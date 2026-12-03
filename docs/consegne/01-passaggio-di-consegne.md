@@ -21,7 +21,8 @@ Il piano Free di Supabase può mettere in pausa i progetti inattivi: se l'app no
 
 | Cosa | Indirizzo |
 | --- | --- |
-| App in produzione | Da completare dopo il collegamento a Cloudflare |
+| App in produzione | https://gestionale.idroservicesrlubertini.workers.dev |
+| Anteprime delle pull request | `https://<nome-ramo>-gestionale.idroservicesrlubertini.workers.dev`, indirizzo scritto da Cloudflare nella pull request |
 | Repository | https://github.com/idroserviceubertini/gestionale |
 | Dashboard Supabase | https://supabase.com/dashboard/project/sdclptqtaxwvmwtcmutn |
 | Dashboard Cloudflare | https://dash.cloudflare.com |

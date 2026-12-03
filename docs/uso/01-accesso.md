@@ -2,7 +2,7 @@
 
 ## Entrare
 
-1. Apri l'indirizzo del gestionale. Finché non c'è il dominio definitivo è l'indirizzo di Cloudflare riportato nel [passaggio di consegne](../consegne/01-passaggio-di-consegne.md).
+1. Apri https://gestionale.idroservicesrlubertini.workers.dev (indirizzo provvisorio, finché non c'è il dominio definitivo).
 2. Scrivi email e password dell'accesso dell'ufficio: le trovi su Dashlane.
 3. Premi **Entra**.
 
