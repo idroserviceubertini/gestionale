@@ -1,0 +1,60 @@
+# Passaggio di consegne
+
+## Di chi è
+
+L'app, il codice e i dati appartengono a Idroservice s.r.l. Tutti gli account sono intestati a Idroservice con l'email idroservicesrlubertini@gmail.com; chi sviluppa lavora come collaboratore. Le credenziali sono su Dashlane e sono state consegnate a Simone man mano che venivano create. In questo repository non ci sono password né chiavi segrete.
+
+## Account
+
+| Servizio | Cosa c'è | Verifica in due passaggi |
+| --- | --- | --- |
+| Google, idroservicesrlubertini@gmail.com | Email di tutti gli account qui sotto e dell'accesso dell'ufficio all'app | Da verificare |
+| GitHub, account `idroserviceubertini` | Repository privato `gestionale`. Collaboratore: `emanuelebaldoni` | Sì: Google Authenticator su iPhone di Manu, Pixel e tablet di Simone; codici di backup su Dashlane |
+| Supabase, organizzazione "Idroservice S.R.L." (piano Free) | Progetto `gestionale`: database, accessi, archivio file | Da verificare |
+| Cloudflare, account di Idroservice | Worker `gestionale`: pubblicazione dell'app | Sì |
+
+L'account Claude di Manu è collegato a GitHub, Supabase e Cloudflare per lavorare sul progetto.
+
+Il piano Free di Supabase può mettere in pausa i progetti inattivi: se l'app non riesce a collegarsi al database, controlla lo stato del progetto nella dashboard di Supabase e riattivalo. La scelta dei piani per l'uso reale è una decisione della fase 5.
+
+## Indirizzi
+
+| Cosa | Indirizzo |
+| --- | --- |
+| App in produzione | Da completare dopo il collegamento a Cloudflare |
+| Repository | https://github.com/idroserviceubertini/gestionale |
+| Dashboard Supabase | https://supabase.com/dashboard/project/sdclptqtaxwvmwtcmutn |
+| Dashboard Cloudflare | https://dash.cloudflare.com |
+
+## Se cambia chi sviluppa
+
+1. GitHub, repository `gestionale`, **Settings**, **Collaborators**: rimuovi chi esce e invita chi entra.
+2. Revoca le app e i token che chi esce aveva collegato: su GitHub le app autorizzate, su Supabase gli access token, su Cloudflare gli API token. Se lavorava con Claude, vanno scollegati anche i connettori del suo account.
+3. Se conosceva le password degli account di Idroservice, cambiale e aggiorna Dashlane.
+4. Fatti consegnare il documento mastro (vedi sotto) in un formato che resti a Idroservice.
+5. Chi entra legge, in ordine: questa pagina, [Architettura](../tecnica/01-architettura.md), [Sviluppo](../tecnica/04-sviluppo.md), [Database](../tecnica/02-database.md).
+
+## Documenti di riferimento
+
+- **Documento mastro** del progetto, con decisioni, fasi, idee scartate e registro delle modifiche: è un documento su claude.ai nell'account di Manu (https://claude.ai/artifact/FhNVS85v2jwEe8UZJx6M7o), visibile solo a chi è autorizzato. Se Manu lascia il progetto va esportato e conservato da Idroservice.
+- **Prototipo** approvato da Francesco e Simone, da cui vengono schermate e stile: https://claude.ai/artifact/QSdTukKir5G9rTvyhQyF4B
+- **Questa guida**, che descrive lo stato reale dell'app.
+
+## Stato del progetto
+
+Aggiornato al 3 dicembre 2026.
+
+| Fase | Stato | Note |
+| --- | --- | --- |
+| 0: preparazione | Completata | Account, hosting, struttura del database |
+| 1: fondamenta | In corso | Prima sessione fatta: struttura del progetto, database su Supabase, accesso, schermate di base, Guida. Prossima: clienti, poi cantieri e interventi, personale, articoli |
+| 2: rapportini e ore | Da iniziare | |
+| 3: magazzino | Da iniziare | |
+| 4: scadenze e personale | Da iniziare | |
+| 5: integrazione e avvio | Da iniziare | |
+
+## Decisioni aperte
+
+- Nome del dominio .com: da scegliere con Francesco e Simone. Criteri: corto, contiene "idroservice", non legato a una sola funzione.
+- Percentuale di ricarico predefinita sugli articoli.
+- Piani a pagamento, backup e ambiente di prova separato prima dell'uso reale (vedi [Sicurezza](../tecnica/03-sicurezza.md)).

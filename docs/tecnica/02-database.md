@@ -1,0 +1,114 @@
+# Database
+
+## Dove sta
+
+Supabase, progetto `gestionale` (ref `sdclptqtaxwvmwtcmutn`) nell'organizzazione "Idroservice S.R.L.", regione eu-west-1 (Irlanda), Postgres 17. Dashboard: https://supabase.com/dashboard/project/sdclptqtaxwvmwtcmutn
+
+Il database è uno solo: lo usano la produzione, le anteprime delle pull request e lo sviluppo in locale.
+
+## Migrazioni
+
+Ogni modifica alla struttura è un file SQL in `supabase/migrations/`, applicato una sola volta e in ordine. Il nome del file inizia con la versione registrata da Supabase, così cartella e database restano allineati.
+
+| Versione | Nome | Cosa fa |
+| --- | --- | --- |
+| 20261203105157 | schema_iniziale | Schema 0.2: tabelle, viste, regole di sicurezza, permessi, archivio per le foto dei rapportini |
+| 20261203105240 | permessi_pulizia | Toglie agli utenti l'esecuzione della funzione `rls_auto_enable` di Supabase e i permessi `truncate`, `references` e `trigger` sulle tabelle |
+
+Una migrazione già applicata non si modifica mai: si scrive una migrazione nuova. La procedura è in [Sviluppo](04-sviluppo.md).
+
+## Convenzioni
+
+- Nomi in italiano, minuscolo con trattino basso.
+- Stati e tipi sono testo con un controllo `check`, non enum: si cambiano con una migrazione semplice.
+- Importi in euro IVA esclusa, `numeric(12,2)`; quantità `numeric(12,3)`.
+- Tariffa oraria e prezzi di vendita si copiano sulla riga quando la si registra: se cambiano, i consuntivi già registrati restano quelli.
+- La giacenza non si salva: si calcola da movimenti di magazzino e bolle.
+- Le tabelle con la colonna `aggiornato_il` la aggiornano da sole a ogni modifica, con un trigger.
+
+## Tabelle
+
+| Area | Tabelle |
+| --- | --- |
+| Accesso e impostazioni | `profili`, `impostazioni` (una sola riga), `campi_personalizzati` |
+| Clienti | `clienti` |
+| Personale | `personale`, `personale_alias` (soprannomi scritti sui rapportini), `personale_documenti`, `dpi_consegnati` |
+| Cantieri e interventi | `lavori` |
+| Fatture e incassi | `fatture`, `fatture_lavori`. Solo il registro: le fatture si emettono con il programma di fatturazione |
+| Rapportini e ore | `rapportini`, `ore`, `rapportini_materiali`, `voci_extra` |
+| Articoli e fornitori | `fornitori`, `articoli` |
+| Magazzino | `bolle`, `bolle_righe`, `movimenti_magazzino` |
+| Attrezzature e mezzi | `attrezzature`, `prestiti_attrezzature`, `mezzi` |
+| Certificazioni e scadenze | `certificazioni`, `documenti_lavoro`, `scadenze` |
+
+In tutto 26 tabelle. Commenti su tabelle e colonne principali sono nel file della migrazione `schema_iniziale`.
+
+## Viste
+
+| Vista | Cosa mostra |
+| --- | --- |
+| `v_articoli` | Articoli con costo medio tra i fornitori (ultimo prezzo di ciascuno), ricarico, prezzo di vendita e giacenza |
+| `v_materiali_lavoro` | Materiali di ogni lavoro da rapportini, magazzino e bolle; l'impostazione `fonte_materiali` decide quale fonte fa fede |
+| `v_lavori_consuntivo` | Consuntivo di ogni lavoro: la base del "da fatturare" |
+| `v_da_fatturare` | Lavori con un residuo da fatturare, esclusi sopralluoghi e preventivi |
+| `v_ore_giornaliere` | Ore per operaio e giornata, base dell'export mensile per il consulente paghe |
+| `v_certificazioni_da_fare` | Certificazioni non ancora consegnate, con i dati del lavoro |
+| `v_da_ripassare` | Rapportini con esito "da ripassare" non ancora ripassati |
+| `v_calendario_scadenze` | Scadenze aperte e scadenze dei documenti del personale, con la data dell'avviso |
+
+Tutte le viste sono `security_invoker`: chi le legge vede solo le righe che le regole gli permettono di vedere.
+
+## Utenti e ruoli
+
+Gli utenti stanno in Supabase Auth. Per usare l'app ognuno ha bisogno anche di una riga nella tabella `profili` con il ruolo `ufficio` oppure `magazzino`. La funzione `private.ruolo_corrente()` restituisce il ruolo di chi è collegato e viene usata da tutte le regole.
+
+Per aggiungere un utente:
+
+1. Dashboard Supabase, **Authentication**, **Users**, **Add user**, **Create new user**: email, password robusta da salvare su Dashlane, opzione **Auto Confirm User** attiva.
+2. Nella dashboard, **SQL Editor**, esegui (cambiando email, ruolo e nome):
+
+```sql
+insert into public.profili (id, ruolo, nome)
+select id, 'ufficio', 'Ufficio Idroservice'
+from auth.users
+where email = 'idroservicesrlubertini@gmail.com';
+```
+
+Le registrazioni libere sono disattivate: un utente creato senza profilo può entrare ma vede solo "Accesso non ancora abilitato" e il database non gli restituisce nessun dato.
+
+## Regole di accesso ai dati
+
+La Row Level Security è attiva su tutte le tabelle. Il progetto ha anche l'opzione che la attiva in automatico su ogni tabella nuova.
+
+| Regola | Dove | Chi | Cosa permette |
+| --- | --- | --- | --- |
+| `ufficio_tutto` | Tutte le tabelle | Ufficio | Tutto |
+| `profilo_proprio` | `profili` | Chiunque sia collegato | Leggere il proprio profilo |
+| `magazzino_legge` | `articoli` attivi, `lavori` accettati o in corso, `personale` attivo e interno, `personale_alias`, `attrezzature` attive, `prestiti_attrezzature` | Magazzino | Leggere |
+| `magazzino_registra` | `movimenti_magazzino` | Magazzino | Inserire uscite e rientri |
+| `magazzino_presta` | `prestiti_attrezzature` | Magazzino | Inserire prestiti |
+| `magazzino_restituisce` | `prestiti_attrezzature` non ancora riportati | Magazzino | Registrare la restituzione |
+
+L'archivio file ha un bucket privato `rapportini`, accessibile solo all'ufficio.
+
+## Permessi
+
+Il progetto non dà permessi in automatico alle tabelle nuove. La migrazione `schema_iniziale` li assegna in modo esplicito:
+
+- utenti collegati (`authenticated`): lettura, inserimento, modifica ed eliminazione sulle tabelle e lettura sulle viste; le regole qui sopra decidono poi quali righe;
+- ruolo di servizio (`service_role`), usato solo lato server: tutti i permessi;
+- utenti non collegati (`anon`): nessun permesso.
+
+Ogni migrazione che crea tabelle o viste deve ripetere questi permessi per i propri oggetti, come nella sezione 15 di `schema_iniziale`.
+
+## Tipi per il codice
+
+`src/lib/database.types.ts` contiene i tipi TypeScript generati dal database e non si modifica a mano. Si rigenera dopo ogni migrazione, con il connettore Supabase di Claude (`generate_typescript_types`) oppure con la CLI:
+
+```sh
+npx supabase gen types typescript --project-id sdclptqtaxwvmwtcmutn > src/lib/database.types.ts
+```
+
+## Controlli
+
+Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 3 dicembre 2026: nessun avviso di sicurezza. Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.

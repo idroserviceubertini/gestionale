@@ -1,0 +1,86 @@
+# Architettura
+
+## In breve
+
+Il gestionale è un'applicazione web a pagina singola (React e TypeScript) pubblicata come file statici su Cloudflare Workers. Il browser parla direttamente con Supabase, che fornisce database Postgres, accessi, archivio dei file e, dalla fase 2, le funzioni lato server. Non c'è un server da mantenere.
+
+```
+Browser: PC dell'ufficio, telefono, tablet (dalla fase 3 anche il terminale TC22)
+  |
+  |-- HTTPS --> Cloudflare Workers: HTML, JavaScript, CSS e caratteri dell'app
+  |
+  |-- HTTPS --> Supabase, regione eu-west-1 (Irlanda)
+                  Auth: accessi con email e password
+                  Database Postgres 17 con Row Level Security
+                  Storage: foto dei rapportini (bucket privato "rapportini")
+                  Edge Functions (dalla fase 2): lettura dei rapportini con l'IA, avvisi
+```
+
+## Perché queste scelte
+
+- **Cloudflare Workers**: pubblicazione automatica a ogni modifica su GitHub, un'anteprima per ogni pull request, nessun server da aggiornare. Se un giorno servirà codice lato server, si aggiunge allo stesso Worker senza cambiare piattaforma.
+- **Supabase**: database Postgres standard, quindi dati esportabili con strumenti comuni; accessi, permessi per riga, archivio file e funzioni nello stesso progetto; dati in Europa.
+- **React, TypeScript e Vite**: strumenti molto diffusi, quindi facile trovare chi li conosce. I tipi generati dal database fanno emergere gli errori prima della pubblicazione.
+
+## Struttura del repository
+
+```
+docs/                  questa guida, letta anche dall'app
+public/                file copiati così come sono: _headers, robots.txt, favicon.svg
+src/
+  main.tsx             avvio dell'app: caratteri, stile, errori dei link di recupero password
+  App.tsx              quale schermata per quale indirizzo e per quale utente
+  config.ts            indirizzo Supabase, chiave pubblica, nome e versione dell'app
+  styles.css           tutto lo stile, con i colori del prototipo
+  componenti/          pezzi riusati: menu (Layout), intestazione, icone, marchio
+  pagine/              un file per schermata
+  lib/                 collegamento a Supabase, gestione dell'accesso, tipi del database, formati
+supabase/migrations/   modifiche al database, in ordine di applicazione
+index.html             pagina di partenza
+wrangler.jsonc         configurazione di Cloudflare
+CLAUDE.md              regole per le sessioni di sviluppo con Claude
+```
+
+## Librerie principali
+
+| Libreria | Versione | A cosa serve |
+| --- | --- | --- |
+| React | 19.3 | Interfaccia |
+| React Router | 8.5 | Indirizzi delle schermate (modalità dichiarativa) |
+| supabase-js | 2.120 | Accesso, database e file su Supabase |
+| react-markdown e remark-gfm | 10.1 e 4.0 | Guida dentro l'app |
+| Fontsource Inter e Space Grotesk | 5.3 | Caratteri inclusi nell'app, senza richieste a servizi esterni |
+| TypeScript | 7.0 | Controllo dei tipi |
+| Vite | 8.4 | Sviluppo locale e build |
+| Wrangler | 4.170 | Pubblicazione su Cloudflare |
+
+Le versioni esatte sono in `package.json` e `package-lock.json`.
+
+## Accesso e ruoli nell'app
+
+- `src/lib/auth.tsx` legge la sessione salvata nel browser da supabase-js, segue i cambi (entrata, uscita, link di recupero password) e carica il profilo dalla tabella `profili`.
+- `src/App.tsx` sceglie cosa mostrare: senza accesso solo la schermata di accesso; con accesso ma senza profilo il messaggio "Accesso non ancora abilitato"; ruolo magazzino la schermata del terminale (fase 3); ruolo ufficio il menu con tutte le schermate.
+- Il link di recupero password riporta a `/reimposta-password`. supabase-js riconosce il link e l'app mostra la schermata per scegliere la nuova password. Se il link è scaduto, l'errore arriva nell'indirizzo: `main.tsx` lo conserva e la schermata di accesso lo spiega.
+
+Nascondere una schermata non protegge niente: i permessi veri sono le regole del database descritte in [Database](02-database.md) e [Sicurezza](03-sicurezza.md).
+
+## Indirizzi delle schermate
+
+| Indirizzo | Schermata | File |
+| --- | --- | --- |
+| `/` | Home | `src/pagine/Home.tsx` |
+| `/clienti`, `/lavori`, `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze`, `/personale`, `/magazzino` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
+| `/impostazioni` | Impostazioni | `src/pagine/Impostazioni.tsx` |
+| `/guida` e `/guida/<pagina>` | Guida | `src/pagine/Guida.tsx` |
+| `/accesso` | Accesso e password dimenticata | `src/pagine/Accesso.tsx` |
+| `/reimposta-password` | Scelta della nuova password | `src/pagine/ReimpostaPassword.tsx` |
+
+## La Guida dentro l'app
+
+`src/pagine/Guida.tsx` include nella build tutti i file `docs/**/*.md` e li mostra con react-markdown. L'indice si costruisce da solo:
+
+- la sezione dipende dalla cartella: `uso`, `tecnica`, `consegne`;
+- il titolo è la prima riga che inizia con `# `;
+- l'ordine è quello alfabetico del nome del file, per questo i file hanno un numero davanti.
+
+I link tra file `.md` funzionano sia su GitHub sia nell'app. La Guida si scarica solo quando la si apre, per non rallentare l'avvio. Il pulsante **?** di ogni schermata punta a una pagina della guida tramite la proprietà `guida` del componente `IntestazionePagina`.
