@@ -27,8 +27,8 @@ import {
   type ValoriTesto,
 } from '../lib/campiPersonalizzati'
 import { formattaData, formattaDataOra, formattaEuro } from '../lib/formato'
-import { classeStato, etichettaStato, etichettaTipo } from '../lib/lavori'
-import { supabase, type Riga } from '../lib/supabase'
+import { classeStato, etichettaStato, etichettaTipo, STATI_APERTI } from '../lib/lavori'
+import { supabase, type Riga, type RigaVista } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 
 const CAMPI_TESTO = [
@@ -408,20 +408,28 @@ export function ClienteScheda() {
   )
 }
 
-type LavoroBreve = Pick<Riga<'lavori'>, 'id' | 'codice' | 'tipo' | 'titolo' | 'stato' | 'data_inizio' | 'comune' | 'cliente_id'>
+type LavoroBreve = Pick<Riga<'lavori'>, 'id' | 'codice' | 'tipo' | 'titolo' | 'stato' | 'data_inizio' | 'comune'>
+type ConsuntivoBreve = Pick<
+  RigaVista<'v_lavori_consuntivo'>,
+  'lavoro_id' | 'stato' | 'valore_da_fatturare' | 'fatturato' | 'incassato' | 'residuo_da_fatturare'
+>
 type FatturaBreve = Pick<Riga<'fatture'>, 'id' | 'tipo' | 'numero' | 'data' | 'imponibile' | 'incassata' | 'data_incasso'>
 
-/** Lavori del cliente, come committente o come cliente finale, e registro delle fatture. */
+/** Stati in cui un lavoro non è ancora accettato: i suoi importi non contano nei totali. */
+const NON_ACCETTATI = ['sopralluogo', 'preventivo']
+
+/** Riepilogo economico, lavori del cliente e registro delle fatture. */
 function LavoriEFatture({ clienteId }: { clienteId: string }) {
   const [lavori, setLavori] = useState<LavoroBreve[] | null>(null)
   const [fatture, setFatture] = useState<FatturaBreve[] | null>(null)
+  const [consuntivi, setConsuntivi] = useState<ConsuntivoBreve[] | null>(null)
 
   useEffect(() => {
     let attivo = true
     supabase
       .from('lavori')
-      .select('id, codice, tipo, titolo, stato, data_inizio, comune, cliente_id')
-      .or(`cliente_id.eq.${clienteId},cliente_finale_id.eq.${clienteId}`)
+      .select('id, codice, tipo, titolo, stato, data_inizio, comune')
+      .eq('cliente_id', clienteId)
       .order('anno', { ascending: false })
       .order('progressivo', { ascending: false })
       .then(({ data }) => attivo && setLavori(data ?? []))
@@ -431,12 +439,60 @@ function LavoriEFatture({ clienteId }: { clienteId: string }) {
       .eq('cliente_id', clienteId)
       .order('data', { ascending: false })
       .then(({ data }) => attivo && setFatture(data ?? []))
+    supabase
+      .from('v_lavori_consuntivo')
+      .select('lavoro_id, stato, valore_da_fatturare, fatturato, incassato, residuo_da_fatturare')
+      .eq('cliente_id', clienteId)
+      .then(({ data }) => attivo && setConsuntivi(data ?? []))
     return () => {
       attivo = false
     }
   }, [clienteId])
 
+  const n = (v: number | null) => v ?? 0
+  const accettati = (consuntivi ?? []).filter((c) => !NON_ACCETTATI.includes(c.stato ?? ''))
+  const somma = (campo: keyof Omit<ConsuntivoBreve, 'lavoro_id' | 'stato'>) => accettati.reduce((t, c) => t + n(c[campo]), 0)
+  const residuo = new Map((consuntivi ?? []).map((c) => [c.lavoro_id, n(c.residuo_da_fatturare)]))
+  const aperti = (lavori ?? []).filter((l) => STATI_APERTI.includes(l.stato)).length
+
   return (
+    <>
+      {consuntivi && consuntivi.length > 0 && (
+        <section className="scheda">
+          <div className="scheda__testa">
+            <h2>Riepilogo economico</h2>
+            <span className="testo-tenue">
+              {consuntivi.length} {consuntivi.length === 1 ? 'lavoro' : 'lavori'}, {aperti} {aperti === 1 ? 'aperto' : 'aperti'}
+            </span>
+          </div>
+          <div className="cifre">
+            <div className="cifra">
+              <span className="cifra__etichetta">Totale lavori</span>
+              <span className="cifra__valore">{formattaEuro(somma('valore_da_fatturare'))}</span>
+            </div>
+            <div className="cifra">
+              <span className="cifra__etichetta">Fatturato</span>
+              <span className="cifra__valore">{formattaEuro(somma('fatturato'))}</span>
+            </div>
+            <div className="cifra">
+              <span className="cifra__etichetta">Incassato</span>
+              <span className="cifra__valore">{formattaEuro(somma('incassato'))}</span>
+            </div>
+            <div className="cifra cifra--forte">
+              <span className="cifra__etichetta">Resta da fatturare</span>
+              <span className="cifra__valore">{formattaEuro(somma('residuo_da_fatturare'))}</span>
+            </div>
+            <div className="cifra">
+              <span className="cifra__etichetta">Da incassare</span>
+              <span className="cifra__valore">{formattaEuro(somma('fatturato') - somma('incassato'))}</span>
+            </div>
+          </div>
+          <p className="testo-tenue">
+            Importi IVA esclusa dei lavori accettati, esclusi quelli ancora in sopralluogo o preventivo. Ore e materiali arrivano dai
+            rapportini dalla fase 2.
+          </p>
+        </section>
+      )}
     <div className="griglia griglia--due">
       <section className="scheda">
         <div className="scheda__testa">
@@ -455,6 +511,7 @@ function LavoriEFatture({ clienteId }: { clienteId: string }) {
                   <th>N.</th>
                   <th>Lavoro</th>
                   <th>Stato</th>
+                  <th className="numero">Da fatturare</th>
                 </tr>
               </thead>
               <tbody>
@@ -469,11 +526,13 @@ function LavoriEFatture({ clienteId }: { clienteId: string }) {
                         {etichettaTipo(l.tipo)}
                         {l.comune && `, ${l.comune}`}
                         {l.data_inizio && `, dal ${formattaData(l.data_inizio)}`}
-                        {l.cliente_id !== clienteId && ', come cliente finale'}
                       </span>
                     </td>
                     <td>
                       <span className={classeStato(l.stato)}>{etichettaStato(l.stato)}</span>
+                    </td>
+                    <td className="numero non-a-capo">
+                      {NON_ACCETTATI.includes(l.stato) ? '' : formattaEuro(residuo.get(l.id) ?? 0)}
                     </td>
                   </tr>
                 ))}
@@ -516,5 +575,6 @@ function LavoriEFatture({ clienteId }: { clienteId: string }) {
         )}
       </section>
     </div>
+    </>
   )
 }

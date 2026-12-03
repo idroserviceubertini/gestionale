@@ -21,7 +21,6 @@ import {
   importoInTesto,
   lavoriAperti,
   leggiImporto,
-  linkValido,
   MODALITA,
   normalizzaNomi,
   STATI,
@@ -31,14 +30,13 @@ import {
 } from '../lib/lavori'
 import { supabase } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
-import { LavoroAllegati } from './LavoroAllegati'
+import { LavoroAllegati, RiepilogoEconomico } from './LavoroAllegati'
 
 interface Modulo {
   tipo: string
   titolo: string
   stato: string
   cliente_id: string
-  cliente_finale_id: string
   indirizzo: string
   comune: string
   provincia: string
@@ -46,7 +44,6 @@ interface Modulo {
   importo: string
   data_inizio: string
   data_fine: string
-  cartella_drive_url: string
   descrizione: string
   note: string
   nomi: string
@@ -59,7 +56,6 @@ function moduloNuovo(tipo: string, clienteId: string): Modulo {
     titolo: '',
     stato: statoIniziale(tipo),
     cliente_id: clienteId,
-    cliente_finale_id: '',
     indirizzo: '',
     comune: '',
     provincia: '',
@@ -67,7 +63,6 @@ function moduloNuovo(tipo: string, clienteId: string): Modulo {
     importo: '',
     data_inizio: '',
     data_fine: '',
-    cartella_drive_url: '',
     descrizione: '',
     note: '',
     nomi: '',
@@ -81,7 +76,6 @@ function daLavoro(l: Lavoro, campi: CampoPersonalizzato[]): Modulo {
     titolo: l.titolo,
     stato: l.stato,
     cliente_id: l.cliente_id,
-    cliente_finale_id: l.cliente_finale_id ?? '',
     indirizzo: l.indirizzo ?? '',
     comune: l.comune ?? '',
     provincia: l.provincia ?? '',
@@ -89,7 +83,6 @@ function daLavoro(l: Lavoro, campi: CampoPersonalizzato[]): Modulo {
     importo: importoInTesto(l.importo_preventivo),
     data_inizio: l.data_inizio ?? '',
     data_fine: l.data_fine ?? '',
-    cartella_drive_url: l.cartella_drive_url ?? '',
     descrizione: l.descrizione ?? '',
     note: l.note ?? '',
     nomi: l.nomi_rapportini.join('\n'),
@@ -110,7 +103,6 @@ function normalizza(m: Modulo) {
     titolo: pulisciTesto(m.titolo) ?? '',
     stato: m.stato,
     cliente_id: m.cliente_id,
-    cliente_finale_id: m.cliente_finale_id || null,
     indirizzo: pulisciTesto(m.indirizzo),
     comune: normalizzaComune(m.comune),
     provincia: normalizzaProvincia(m.provincia),
@@ -118,7 +110,6 @@ function normalizza(m: Modulo) {
     importo_preventivo: m.modalita === 'a_corpo' && Number.isFinite(importo) ? Math.round(importo * 100) / 100 : null,
     data_inizio: m.data_inizio || null,
     data_fine: m.data_fine || null,
-    cartella_drive_url: pulisciTesto(m.cartella_drive_url),
     descrizione: testoLungo(m.descrizione),
     note: testoLungo(m.note),
     nomi_rapportini: normalizzaNomi(m.nomi),
@@ -156,6 +147,8 @@ export function LavoroScheda() {
   // Su un lavoro nuovo i controlli compaiono dopo il primo tentativo di salvataggio, non sul modulo vuoto.
   const [tentato, setTentato] = useState(false)
   const [aperti, setAperti] = useState<LavoroAperto[]>([])
+  // Cresce a ogni modifica di importi o extra, così il riepilogo economico si ricalcola.
+  const [versioneImporti, setVersioneImporti] = useState(0)
   const [inCorso, setInCorso] = useState(false)
   const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(
     appenaCreato ? { tipo: 'ok', testo: 'Lavoro salvato.' } : null,
@@ -197,7 +190,7 @@ export function LavoroScheda() {
     }
   }, [id, nuovo, tipoIniziale, clienteIniziale])
 
-  // Su un lavoro nuovo avvisa se il committente ha già lavori aperti: spesso è lo stesso lavoro.
+  // Su un lavoro nuovo avvisa se il cliente ha già lavori aperti: spesso è lo stesso lavoro.
   useEffect(() => {
     if (!nuovo || !modulo.cliente_id) {
       setAperti([])
@@ -217,8 +210,7 @@ export function LavoroScheda() {
   useAvvisoUscita(modificato)
 
   const dati = useMemo(() => normalizza(modulo), [modulo])
-  const committente = clienti?.find((c) => c.id === modulo.cliente_id) ?? null
-  const clienteFinale = clienti?.find((c) => c.id === modulo.cliente_finale_id) ?? null
+  const cliente = clienti?.find((c) => c.id === modulo.cliente_id) ?? null
   const controlli = nuovo && !tentato ? [] : controlliLavoro(dati)
 
   function cambia<K extends keyof Modulo>(campo: K, valore: Modulo[K]) {
@@ -247,10 +239,7 @@ export function LavoroScheda() {
     setTentato(true)
     const errori: string[] = []
     if (!dati.titolo) errori.push('Scrivi un titolo, per esempio "Sostituzione caldaia" o "Ristrutturazione bagni".')
-    if (!dati.cliente_id) errori.push('Scegli il committente, cioè chi paga il lavoro.')
-    if (dati.cliente_finale_id && dati.cliente_finale_id === dati.cliente_id) {
-      errori.push('Il cliente finale è uguale al committente: lascialo vuoto.')
-    }
+    if (!dati.cliente_id) errori.push('Scegli il cliente, cioè chi paga il lavoro.')
     if (modulo.modalita === 'a_corpo' && modulo.importo.trim() && !Number.isFinite(leggiImporto(modulo.importo))) {
       errori.push("L'importo del preventivo deve essere un numero, per esempio 4.500,00.")
     } else if (dati.importo_preventivo !== null && dati.importo_preventivo < 0) {
@@ -258,9 +247,6 @@ export function LavoroScheda() {
     }
     if (dati.data_inizio && dati.data_fine && dati.data_fine < dati.data_inizio) {
       errori.push('La data di fine è prima della data di inizio.')
-    }
-    if (dati.cartella_drive_url && !linkValido(dati.cartella_drive_url)) {
-      errori.push("Cartella Drive: incolla l'indirizzo completo, che inizia con https://.")
     }
     const extra = testoInValori(campi, modulo.extra, lettura.stato === 'pronto' ? (lettura.lavoro?.campi_extra ?? {}) : {})
     errori.push(...extra.errori)
@@ -296,6 +282,7 @@ export function LavoroScheda() {
     setLettura({ stato: 'pronto', lavoro: data })
     setModulo(daLavoro(data, campi))
     setIniziale(daLavoro(data, campi))
+    setVersioneImporti((v) => v + 1)
     setEsito({ tipo: 'ok', testo: 'Modifiche salvate.' })
   }
 
@@ -338,7 +325,6 @@ export function LavoroScheda() {
 
   const lavoro = lettura.lavoro
   const aPreventivo = modulo.modalita === 'a_corpo'
-  const sorgenteIndirizzo = clienteFinale ?? committente
 
   return (
     <>
@@ -357,15 +343,15 @@ export function LavoroScheda() {
         )}
       </IntestazionePagina>
 
-      {(controlli.length > 0 || committente?.archiviato || aperti.length > 0) && (
+      {(controlli.length > 0 || cliente?.archiviato || aperti.length > 0) && (
         <div className="messaggio messaggio--avviso avvisi">
           {controlli.map((c) => (
             <p key={c.testo}>{c.testo}</p>
           ))}
-          {committente?.archiviato && <p>Il committente è archiviato.</p>}
+          {cliente?.archiviato && <p>Il cliente è archiviato.</p>}
           {aperti.length > 0 && (
             <p>
-              {committente?.denominazione ?? 'Il committente'} ha già {aperti.length === 1 ? 'un lavoro aperto' : `${aperti.length} lavori aperti`}:{' '}
+              {cliente?.denominazione ?? 'Il cliente'} ha già {aperti.length === 1 ? 'un lavoro aperto' : `${aperti.length} lavori aperti`}:{' '}
               {aperti.map((a, i) => (
                 <span key={a.id}>
                   {i > 0 && ', '}
@@ -380,6 +366,8 @@ export function LavoroScheda() {
           )}
         </div>
       )}
+
+ {lavoro && <RiepilogoEconomico lavoroId={lavoro.id} versione={versioneImporti} />}
 
       <form className="scheda modulo-cliente" onSubmit={(e) => void salva(e)} noValidate>
         <Gruppo titolo="Dati principali">
@@ -412,18 +400,11 @@ export function LavoroScheda() {
             largo
           />
           <SceltaCliente
-            etichetta="Committente"
+            etichetta="Cliente"
             obbligatorio="chi paga"
             clienti={clienti}
             valore={modulo.cliente_id || null}
             onChange={(v) => cambia('cliente_id', v ?? '')}
-          />
-          <SceltaCliente
-            etichetta="Cliente finale"
-            aiuto="Solo se il committente è un'altra azienda: il cliente presso cui si lavora."
-            clienti={clienti}
-            valore={modulo.cliente_finale_id || null}
-            onChange={(v) => cambia('cliente_finale_id', v ?? '')}
           />
         </Gruppo>
 
@@ -431,15 +412,15 @@ export function LavoroScheda() {
           <Campo etichetta="Via e numero civico" valore={modulo.indirizzo} onChange={(v) => cambia('indirizzo', v)} largo />
           <Campo etichetta="Comune" valore={modulo.comune} onChange={(v) => cambia('comune', v)} />
           <Campo etichetta="Provincia" valore={modulo.provincia} onChange={(v) => cambia('provincia', v)} />
-          {sorgenteIndirizzo && (
+          {cliente && (
             <div className="campo campo--largo">
-              <button type="button" className="pulsante pulsante--secondario" onClick={() => copiaIndirizzo(sorgenteIndirizzo)}>
-                Uguale a {clienteFinale ? 'cliente finale' : 'committente'}
+              <button type="button" className="pulsante pulsante--secondario" onClick={() => copiaIndirizzo(cliente)}>
+                Uguale al cliente
               </button>
               <small className="campo__aiuto">
-                Copia l'indirizzo di {sorgenteIndirizzo.denominazione}
-                {sorgenteIndirizzo.indirizzo || sorgenteIndirizzo.comune
-                  ? `: ${[sorgenteIndirizzo.indirizzo, sorgenteIndirizzo.comune].filter(Boolean).join(', ')}`
+                Copia l'indirizzo di {cliente.denominazione}
+                {cliente.indirizzo || cliente.comune
+                  ? `: ${[cliente.indirizzo, cliente.comune].filter(Boolean).join(', ')}`
                   : ', che in anagrafica non ce l\'ha'}
                 .
               </small>
@@ -491,37 +472,22 @@ export function LavoroScheda() {
             <span>Note</span>
             <textarea rows={2} value={modulo.note} onChange={(e) => cambia('note', e.target.value)} />
           </label>
-          <Campo
-            etichetta="Cartella Drive"
-            tipo="url"
-            segnaposto="https://drive.google.com/..."
-            aiuto="Link alla cartella del lavoro su Google Drive"
-            valore={modulo.cartella_drive_url}
-            onChange={(v) => cambia('cartella_drive_url', v)}
-            largo
-          />
-          {dati.cartella_drive_url && linkValido(dati.cartella_drive_url) && (
-            <p className="campo--largo">
-              <a href={dati.cartella_drive_url} target="_blank" rel="noopener noreferrer">
-                Apri la cartella Drive
-              </a>
-            </p>
-          )}
         </Gruppo>
 
-        <Gruppo titolo="Riconoscimento sui rapportini">
+        <Gruppo titolo="Come scrivono questo lavoro gli operai">
+          <p className="campo--largo campo__spiegazione">
+            Sui rapportini gli operai non sempre scrivono il cliente come è registrato qui: per esempio "Serena (Edil 2)" invece di
+            "Tesori Serena". Scrivi qui questi nomi, uno per riga: quando arriverà un rapportino con uno di questi nomi, l'app capirà
+            che appartiene a questo lavoro.
+          </p>
           <label className="campo campo--largo">
-            <span>Come lo scrivono gli operai</span>
+            <span>Nomi scritti sui rapportini</span>
             <textarea
               rows={3}
               placeholder={'Serena (Edil 2)\nEdil No Problem'}
               value={modulo.nomi}
               onChange={(e) => cambia('nomi', e.target.value)}
             />
-            <small className="campo__aiuto">
-              Un nome per riga, come compare sui rapportini nel campo cliente o via. Servono a riconoscere il lavoro quando il nome
-              scritto è diverso da quello del committente.
-            </small>
           </label>
         </Gruppo>
 
@@ -555,7 +521,7 @@ export function LavoroScheda() {
         )}
       </form>
 
-      {lavoro && <LavoroAllegati lavoro={lavoro} />}
+      {lavoro && <LavoroAllegati lavoro={lavoro} onCambioImporti={() => setVersioneImporti((v) => v + 1)} />}
     </>
   )
 }

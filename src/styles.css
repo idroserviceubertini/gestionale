@@ -1275,11 +1275,7 @@ input[type='radio'] {
 }
 
 .riga-aggiunta--colonna {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.riga-aggiunta--colonna .pulsante {
-  justify-self: start;
+  grid-template-columns: minmax(160px, 1fr) minmax(220px, 2fr) 160px auto;
 }
 
 .elenco-righe {
@@ -1316,6 +1312,77 @@ input[type='radio'] {
 .modulo h3 {
   margin: 16px 0 4px;
   font-size: 15px;
+}
+
+.cifre {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cifra {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--sfondo);
+}
+
+.cifra--forte {
+  border-color: var(--azzurro);
+  background: var(--blu-tenue);
+}
+
+.cifra__etichetta {
+  color: var(--testo-tenue);
+  font-size: 13px;
+}
+
+.cifra__valore {
+  font-family: var(--carattere-titoli);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.cifra__nota {
+  color: var(--testo-tenue);
+  font-size: 12px;
+}
+
+.elenco-pratiche {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.elenco-pratiche > li {
+  padding: 12px 14px;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-piccolo);
+}
+
+.spunte-requisiti {
+  display: flex;
+  flex-direction: column;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.spunte-requisiti .spunta {
+  font-weight: 400;
+}
+
+.campo__spiegazione {
+  margin: 0;
+  color: var(--testo-tenue);
+  font-size: 14px;
 }
 
 @media (max-width: 960px) {

@@ -1,6 +1,6 @@
 # Cantieri e interventi
 
-La schermata **Cantieri e interventi** raccoglie tutti i lavori di Idroservice. Un cantiere dura nel tempo, un intervento di solito si chiude in un giorno. Entrambi hanno un numero, un committente, il luogo dei lavori e uno stato, e sono il punto a cui si collegano rapportini, ore, materiali, extra, certificazioni e fatture.
+La schermata **Cantieri e interventi** raccoglie tutti i lavori di Idroservice. Un cantiere dura nel tempo, un intervento di solito si chiude in un giorno. Entrambi hanno un numero, un cliente, il luogo dei lavori e uno stato, e sono il punto a cui si collegano rapportini, ore, materiali, extra, certificazioni, pratiche e fatture.
 
 ## Il numero del lavoro
 
@@ -10,21 +10,21 @@ Il numero non si cambia e non si riusa: se un lavoro viene eliminato, il suo num
 
 ## L'elenco
 
-- **Cerca**: trova i lavori per numero, titolo, committente, cliente finale, via, comune, nomi scritti sui rapportini e descrizione. Il numero si cerca come lo si scrive: "2026/14" trova 2026/014. Più parole restringono la ricerca.
+- **Cerca**: trova i lavori per numero, titolo, cliente, via, comune, nomi scritti sui rapportini e descrizione. Il numero si cerca come lo si scrive: "2026/14" trova 2026/014. Più parole restringono la ricerca.
 - **Tipo**: solo cantieri o solo interventi.
 - **Stato**: uno stato preciso, oppure "Aperti" per tutti i lavori da sopralluogo a sospeso.
 - **Controlli**: i lavori con qualcosa da sistemare (vedi sotto).
 - **Ordinare**: un clic sul titolo di una colonna ordina per quella colonna, un secondo clic inverte l'ordine. Di partenza l'elenco va dal numero più recente.
 
-Sotto il titolo di ogni lavoro compaiono in arancione i controlli che non tornano; sotto lo stato, quante certificazioni sono ancora da fare. Ricerca, filtri e ordine restano nell'indirizzo della pagina, come nell'elenco dei clienti.
+Sotto il titolo di ogni lavoro compaiono in arancione i controlli che non tornano; sotto lo stato, quante certificazioni e pratiche sono ancora aperte e a quante mancano dati. Ricerca, filtri e ordine restano nell'indirizzo della pagina, come nell'elenco dei clienti.
 
-Dalla scheda di un cliente, **Apri nell'elenco dei lavori** mostra solo i lavori di quel cliente, come committente o come cliente finale. **Mostra tutti i clienti** toglie il filtro.
+Dalla scheda di un cliente, **Apri nell'elenco dei lavori** mostra solo i lavori di quel cliente. **Mostra tutti i clienti** toglie il filtro.
 
 ## Nuovo lavoro
 
-Si crea con **Nuovo cantiere** o **Nuovo intervento** dall'elenco, oppure con **Nuovo lavoro** dalla scheda di un cliente, che porta il committente già scelto. Il tipo si cambia anche dopo.
+Si crea con **Nuovo cantiere** o **Nuovo intervento** dall'elenco, oppure con **Nuovo lavoro** dalla scheda di un cliente, che porta il cliente già scelto. Il tipo si cambia anche dopo.
 
-Quando scegli il committente, se ha già lavori aperti l'app li elenca in alto: spesso il lavoro c'è già e conviene aprirlo invece di crearne un doppione.
+Quando scegli il cliente, se ha già lavori aperti l'app li elenca in alto: spesso il lavoro c'è già e conviene aprirlo invece di crearne un doppione.
 
 Lo stato di partenza dipende da come nasce il lavoro:
 
@@ -35,23 +35,21 @@ Lo stato di partenza dipende da come nasce il lavoro:
 
 ## La scheda del lavoro
 
+Per un lavoro già salvato, in cima c'è il **Riepilogo economico** e sotto la scheda ci sono **Extra**, **Certificazioni e pratiche** e **Link e cartelle Drive**.
+
 | Parte | Cosa contiene |
 | --- | --- |
-| Dati principali | Tipo, stato, titolo, committente e cliente finale |
-| Luogo dei lavori | Via e numero civico, comune, provincia. **Uguale a** copia l'indirizzo del cliente finale, se c'è, altrimenti del committente |
+| Dati principali | Tipo, stato, titolo e cliente |
+| Luogo dei lavori | Via e numero civico, comune, provincia. **Uguale al cliente** copia l'indirizzo del cliente |
 | Come si fattura | A consuntivo o a preventivo, con l'importo del preventivo |
 | Date | Inizio e fine |
-| Descrizione e note | Testo libero e link alla cartella Drive del lavoro |
-| Riconoscimento sui rapportini | Come gli operai scrivono questo lavoro sui rapportini |
+| Descrizione e note | Testo libero |
+| Come scrivono questo lavoro gli operai | I nomi con cui il lavoro compare sui rapportini |
 | Campi personalizzati | I campi aggiunti dall'ufficio in Impostazioni, se ce ne sono |
 
-Sotto la scheda, per i lavori già salvati, ci sono **Extra**, **Certificazioni** e **Documenti**.
+### Il cliente
 
-### Committente e cliente finale
-
-Il **committente** è chi paga il lavoro ed è obbligatorio. Il **cliente finale** si compila solo quando il committente è un'altra azienda, per esempio un'impresa edile che passa il lavoro a Idroservice: lì si indica il privato presso cui si lavora. Il lavoro compare nella scheda di entrambi.
-
-Entrambi si scelgono dall'anagrafica clienti, cercando per nome, comune, partita IVA o codice Levante. Se il cliente non c'è, crealo da **Clienti** (il link si apre in un'altra scheda del browser, così non perdi il lavoro che stai scrivendo) e poi cercalo di nuovo.
+Il cliente è chi paga il lavoro: un privato, un'azienda o un ente. È obbligatorio e si sceglie dall'anagrafica clienti, cercando per nome, comune, partita IVA o codice Levante. Se il cliente non c'è, crealo da **Clienti** (il link si apre in un'altra scheda del browser, così non perdi il lavoro che stai scrivendo) e poi cercalo di nuovo.
 
 ### Come si fattura
 
@@ -64,25 +62,59 @@ Se l'importo del preventivo non è ancora noto, il lavoro si salva lo stesso e r
 
 ### L'indirizzo dei lavori
 
-L'indirizzo dei lavori si scrive sempre, anche quando è uguale a quello del committente. Su un lavoro nuovo, se manca, il primo **Salva** lo chiede; premendo di nuovo **Salva** il lavoro si salva comunque e resta tra i controlli finché non lo completi.
+L'indirizzo dei lavori si scrive sempre, anche quando è uguale a quello del cliente. Su un lavoro nuovo, se manca, il primo **Salva** lo chiede; premendo di nuovo **Salva** il lavoro si salva comunque e resta tra i controlli finché non lo completi.
 
-### Riconoscimento sui rapportini
+### Come scrivono questo lavoro gli operai
 
-Gli operai non scrivono sempre il cliente come è in anagrafica: sullo stesso cantiere si trovano "Serena Tesori", "Serena (Edil 2)", "Serena / Edildue". In questo campo scrivi un nome per riga, così la lettura dei rapportini (fase 2) riconosce il lavoro anche quando il nome scritto è diverso.
+Sui rapportini gli operai non sempre scrivono il cliente come è registrato nell'app: sullo stesso cantiere si sono trovati "Serena Tesori", "Serena (Edil 2)" e "Serena / Edildue". Qui si scrivono questi nomi, uno per riga: quando arriverà un rapportino con uno di questi nomi (fase 2), l'app capirà che appartiene a questo lavoro. L'obiettivo resta che gli operai compilino il rapportino al meglio; questo campo serve per i casi in cui non succede.
+
+## Riepilogo economico
+
+In cima alla scheda di un lavoro salvato c'è quanto vale il lavoro, IVA esclusa:
+
+| Voce | Cosa conta |
+| --- | --- |
+| Preventivo | Solo per i lavori a preventivo: l'importo, o "Da inserire" |
+| Ore | Ore dei rapportini per la tariffa oraria di ogni riga, con il numero di ore |
+| Materiali | Materiali al prezzo di vendita, dal rapportino o dal magazzino secondo Impostazioni |
+| Extra | Somma degli extra |
+| Totale da fatturare | A consuntivo: ore, materiali ed extra. A preventivo: preventivo più extra |
+| Fatturato, incassato | Dal registro delle fatture |
+| Resta da fatturare, da incassare | Le differenze |
+
+Per i lavori a preventivo, quando ci sono ore e materiali, sotto compare quanto valgono davvero e di quanto sono sopra o sotto il preventivo. Ore, materiali e fatture si riempiono dalla fase 2; finché il lavoro è in sopralluogo o preventivo gli importi sono indicativi.
+
+Anche la scheda del cliente ha il suo **Riepilogo economico**: la somma dei suoi lavori accettati (totale, fatturato, incassato, resta da fatturare, da incassare) e, nell'elenco dei suoi lavori, quanto resta da fatturare per ognuno.
 
 ## Extra
 
 Gli extra sono importi in più rispetto a ore, materiali o preventivo: per esempio "Radiatori al primo piano, 5 pezzi, 400,00". Ogni extra ha data, descrizione e importo IVA esclusa. In fondo c'è il totale. Dalla fase 2 gli extra arriveranno anche dai rapportini e si riconosceranno dalla scritta "Dal rapportino": quelli non si eliminano da qui.
 
-## Certificazioni
+## Certificazioni e pratiche
 
-Si segnano le certificazioni che il lavoro richiede: dichiarazione di conformità, libretto di impianto, iscrizione al CURMIT, F-gas. Ognuna nasce "Da fare" e passa a "Fatta" e "Consegnata", con la data. Per una sostituzione di caldaia di solito servono dichiarazione di conformità, libretto di impianto e iscrizione al CURMIT. Se il cliente non ha più il libretto e va rifatto, il lavoro è a pagamento: aggiungilo agli extra.
+È lo specchietto di cosa serve per rilasciare certificazioni e pratiche del lavoro: cosa c'è già e cosa manca. Per ogni voce si spunta solo se l'informazione c'è (per esempio "Matricola"), non il suo valore, che resta nei documenti.
 
-La schermata **Certificazioni** con tutte quelle ancora da fare arriva nella fase 2; intanto il controllo "Certificazioni da fare" nell'elenco dei lavori le trova.
+| Voce | Cosa si sceglie | Cosa deve esserci per rilasciarla |
+| --- | --- | --- |
+| Dichiarazione di conformità | Impianto: idrico, elettrico, termico, condizionamento o gas. Sullo stesso lavoro se ne aggiungono quante servono | Verificato se il proprietario è diverso dal cliente; informazioni sullo stabile; piantine o disegno dello stabile |
+| Libretto di impianto | | Niente in particolare. Se il cliente non lo ha più va rifatto, a pagamento: aggiungilo agli extra |
+| Iscrizione al CURMIT | Generatore: caldaia o pompa di calore | Matricola; modello; PDR per la caldaia, POD per la pompa di calore |
+| F-gas | | Foto dell'etichetta con matricola e quantità di gas, mandata dal tecnico |
+| Estensione della garanzia | Prodotto: caldaia o condizionatore | Si segna quando la pratica è caricata sul portale dell'estensione |
 
-## Documenti
+Ogni voce mostra la sua situazione:
 
-Link ai file del lavoro su Google Drive: preventivi, foto, schemi, libretti, documenti di sicurezza. Il file resta su Drive: togliendo il link dall'app non si cancella niente.
+| Situazione | Quando |
+| --- | --- |
+| Mancano dati | Manca la scelta (impianto, generatore o prodotto) o almeno una spunta: sotto c'è l'elenco di cosa manca |
+| Pronta da rilasciare | C'è tutto, ma non è ancora rilasciata. Per la garanzia: "Da caricare sul portale" |
+| Rilasciata, Consegnata | Lo stato scelto a mano. Per la garanzia: "Caricata sul portale" |
+
+La schermata **Certificazioni** con quelle ancora aperte di tutti i lavori arriva nella fase 2; intanto nell'elenco dei lavori i controlli "Certificazioni e pratiche aperte" e "Pratiche con dati mancanti" le trovano.
+
+## Link e cartelle Drive
+
+Tutti i link del lavoro su Google Drive, ognuno con il suo titolo: la cartella del cantiere, le foto, il preventivo firmato, gli schemi. Si aggiungono con titolo, link e tipo. Il file resta su Drive: togliendo il link dall'app non si cancella niente.
 
 ## I controlli
 
@@ -94,9 +126,10 @@ I controlli segnalano i dati mancanti o che non tornano senza bloccare il lavoro
 | Senza comune dei lavori | Manca il comune |
 | A preventivo senza importo | Lavoro a preventivo, già accettato o oltre, senza l'importo del preventivo |
 | Date da controllare | La fine è prima dell'inizio, oppure il lavoro è chiuso, fatturato o incassato senza data di fine |
-| Committente archiviato | Il committente è stato archiviato in Clienti |
-| Certificazioni da fare | Almeno una certificazione è ancora "Da fare" |
+| Cliente archiviato | Il cliente è stato archiviato in Clienti |
+| Certificazioni e pratiche aperte | Almeno una certificazione o pratica non è ancora rilasciata, consegnata o caricata |
+| Pratiche con dati mancanti | Almeno una certificazione o pratica aperta ha dati mancanti |
 
 ## Eliminare un lavoro
 
-**Elimina** in alto nella scheda cancella il lavoro con le sue certificazioni e i suoi documenti, dopo una conferma. Serve per i doppioni e gli errori: un lavoro con rapportini, ore, extra, materiali o fatture collegati non si elimina. Se non serve più, cambia lo stato.
+**Elimina** in alto nella scheda cancella il lavoro con le sue certificazioni, pratiche e link, dopo una conferma. Serve per i doppioni e gli errori: un lavoro con rapportini, ore, extra, materiali o fatture collegati non si elimina. Se non serve più, cambia lo stato.

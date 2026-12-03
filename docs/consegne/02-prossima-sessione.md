@@ -6,21 +6,25 @@ Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di
 
 Fase 1, terza sessione chiusa: versione 0.3.0. Oltre ad accesso, Home, Clienti, Impostazioni e Guida funzionano:
 
-- **Cantieri e interventi**: elenco con ricerca per numero, titolo, cliente, via, comune e nomi dei rapportini; filtri per tipo, stato (anche "aperti") e cliente; controlli; ordinamento. Scheda con tipo, stato, titolo, committente e cliente finale scelti dall'anagrafica, luogo dei lavori con "Uguale a", modalità a consuntivo o a preventivo con l'importo, date, descrizione, note, cartella Drive, nomi usati sui rapportini e campi personalizzati. Sotto la scheda: extra, certificazioni (dichiarazione di conformità, libretto di impianto, CURMIT, F-gas) e documenti su Drive. Avviso se il committente ha già lavori aperti. Uso descritto in [Cantieri e interventi](../uso/04-lavori.md).
-- **Scheda cliente**: la sezione "Cantieri e interventi" mostra i lavori come committente o cliente finale e crea un lavoro nuovo con il committente già scelto; in fondo alla scheda i campi personalizzati dei clienti.
+- **Cantieri e interventi**: elenco con ricerca per numero, titolo, cliente, via, comune e nomi dei rapportini; filtri per tipo, stato (anche "aperti") e cliente; controlli; ordinamento. Scheda con riepilogo economico in cima, tipo, stato, titolo, cliente scelto dall'anagrafica, luogo dei lavori con "Uguale al cliente", modalità a consuntivo o a preventivo con l'importo, date, descrizione, note, nomi scritti dagli operai sui rapportini e campi personalizzati. Sotto la scheda: extra; certificazioni e pratiche come specchietto di cosa manca per rilasciarle (dichiarazione di conformità per tipo di impianto, libretto di impianto, CURMIT, F-gas, estensione della garanzia); link a Drive con titolo. Avviso se il cliente ha già lavori aperti. Uso descritto in [Cantieri e interventi](../uso/04-lavori.md).
+- **Scheda cliente**: riepilogo economico dei lavori accettati; la sezione "Cantieri e interventi" mostra i lavori con quanto resta da fatturare e crea un lavoro nuovo con il cliente già scelto; in fondo alla scheda i campi personalizzati dei clienti.
 - **Impostazioni**: gestione dei campi personalizzati di lavori e clienti.
-- **Database**: migrazioni `lavori_numerazione` e `lavori_numerazione_valori_predefiniti` (vedi [Database](../tecnica/02-database.md)).
+- **Database**: migrazioni `lavori_numerazione`, `lavori_numerazione_valori_predefiniti` e `lavori_certificazioni_e_link` (vedi [Database](../tecnica/02-database.md)).
 
-Dati di prova: il cantiere 2026/001 di Tesori Serena a Sirolo (a preventivo, importo da inserire, 4 extra per 995 euro, preso da 8 rapportini dal 3 novembre all'1 dicembre 2026) e l'intervento 2026/002 di Sestilli Fiorisa (sostituzione caldaia del 18 novembre 2026, comune da completare, 3 certificazioni da fare). Nel database ci sono i 323 clienti dell'esportazione di Levante: si tengono, l'integrazione più pulita si valuta nelle fasi finali.
+Dati di prova: il cantiere 2026/001 di Tesori Serena a Sirolo (a preventivo, importo da inserire, 4 extra per 995 euro, preso da 8 rapportini dal 3 novembre all'1 dicembre 2026) e l'intervento 2026/002 di Sestilli Fiorisa (sostituzione caldaia del 18 novembre 2026, comune da completare, certificazioni e pratiche da completare, compresa l'estensione della garanzia). Nel database ci sono i 323 clienti dell'esportazione di Levante: si tengono, l'integrazione più pulita si valuta nelle fasi finali.
 
 ## Decisioni prese in questa sessione
 
 - Numero dei lavori per anno, 2026/001, con un solo contatore per cantieri e interventi; più di 3 cifre se servono.
-- Indirizzo dei lavori sempre scritto, anche se uguale a quello del committente.
+- Indirizzo dei lavori sempre scritto, anche se uguale a quello del cliente.
 - Dati mancanti o contrastanti: mai un blocco che fermi l'ufficio, sempre un controllo visibile e filtrabile.
 - Stati confermati: sopralluogo, preventivo, accettato, in corso, sospeso, chiuso, fatturato, incassato. Dal caricamento di un rapportino un cantiere nuovo parte da "in corso", un intervento da "chiuso"; creati a mano, cantiere da "sopralluogo" e intervento da "in corso".
 - Modalità chiamate "a consuntivo" e "a preventivo" (nel database restano `ore_materiali` e `a_corpo`).
-- Committente = chi paga: un privato, oppure un'azienda collaboratrice che passa il lavoro a Idroservice; in quel caso il privato è il cliente finale.
+- Il cliente del lavoro è chi paga (privato, azienda o ente): non serve distinguere committente e cliente finale.
+- Più link a Drive per lavoro, ognuno con il suo titolo.
+- Certificazioni e pratiche come specchietto di cosa c'è e cosa manca per rilasciarle, con spunte e senza i valori: dichiarazione di conformità per tipo di impianto (idrico, elettrico, termico, condizionamento, gas) con proprietario verificato, informazioni e piantine dello stabile; F-gas con la foto dell'etichetta mandata dal tecnico; CURMIT con matricola, modello e PDR (caldaia) o POD (pompa di calore); libretto senza requisiti; estensione della garanzia di caldaie e condizionatori, conclusa quando è caricata sul portale.
+- Riepilogo economico nella scheda del lavoro e in quella del cliente.
+- Magazzino (fase 3): il tecnico crea carichi e scarichi con un nome libero, che l'ufficio assegna a un lavoro già creato o da creare.
 - Sostituzione caldaia: dichiarazione di conformità, libretto di impianto (se va rifatto è a pagamento) e iscrizione al CURMIT.
 - Il numero d'ordine scritto sul rapportino non interessa all'app: sul modulo nuovo può restare, ma non si usa.
 
@@ -61,6 +65,7 @@ Emerso dagli 8 rapportini del cantiere Tesori e dall'intervento Sestilli:
 ## Lasciato aperto
 
 - Importo del preventivo del cantiere Tesori, comune di via Appennini 3 (Sestilli), categorie di EDILDUE snc ed EDIL NO PROBLEM da controllare in Clienti.
+- Fase 3: `movimenti_magazzino` oggi chiede un lavoro su ogni uscita; va ammesso lo scarico con il solo nome, da assegnare.
 - Advisor di sicurezza di Supabase "Leaked Password Protection Disabled": si attiva con il piano Pro (vedi [Database](../tecnica/02-database.md)).
 - Ricarico predefinito: appena deciso si inserisce da Impostazioni.
 - Colonna `lavori.numero`: da togliere con una migrazione quando nessun codice pubblicato la legge più (dopo il merge di questa versione).

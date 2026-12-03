@@ -268,8 +268,10 @@ export type Database = {
           id: string
           lavoro_id: string
           note: string | null
+          requisiti: NonNullable<Json>
           stato: string
           tipo: string
+          variante: string | null
         }
         ComputedFields: never
         Insert: {
@@ -280,8 +282,10 @@ export type Database = {
           id?: string
           lavoro_id: string
           note?: string | null
+          requisiti?: NonNullable<Json>
           stato?: string
           tipo: string
+          variante?: string | null
         }
         Update: {
           aggiornato_il?: string
@@ -291,8 +295,10 @@ export type Database = {
           id?: string
           lavoro_id?: string
           note?: string | null
+          requisiti?: NonNullable<Json>
           stato?: string
           tipo?: string
+          variante?: string | null
         }
         Relationships: [
           {
@@ -403,7 +409,7 @@ export type Database = {
           creato_il?: string
           id?: string
           lavoro_id: string
-          tipo: string
+          tipo?: string
           titolo: string
           url: string
           uso_social?: boolean
@@ -652,8 +658,6 @@ export type Database = {
           aggiornato_il: string
           anno: number
           campi_extra: NonNullable<Json>
-          cartella_drive_url: string | null
-          cliente_finale_id: string | null
           cliente_id: string
           codice: string | null
           comune: string | null
@@ -679,8 +683,6 @@ export type Database = {
           aggiornato_il?: string
           anno?: number
           campi_extra?: NonNullable<Json>
-          cartella_drive_url?: string | null
-          cliente_finale_id?: string | null
           cliente_id: string
           codice?: never
           comune?: string | null
@@ -705,8 +707,6 @@ export type Database = {
           aggiornato_il?: string
           anno?: number
           campi_extra?: NonNullable<Json>
-          cartella_drive_url?: string | null
-          cliente_finale_id?: string | null
           cliente_id?: string
           codice?: never
           comune?: string | null
@@ -728,13 +728,6 @@ export type Database = {
           titolo?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "lavori_cliente_finale_id_fkey"
-            columns: ["cliente_finale_id"]
-            isOneToOne: false
-            referencedRelation: "clienti"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "lavori_cliente_id_fkey"
             columns: ["cliente_id"]

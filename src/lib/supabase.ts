@@ -12,3 +12,8 @@ type Tabelle = Database['public']['Tables']
 
 /** Una riga della tabella indicata, con i tipi generati dal database. */
 export type Riga<T extends keyof Tabelle> = Tabelle[T]['Row']
+
+type Viste = Database['public']['Views']
+
+/** Una riga della vista indicata. Nelle viste tutte le colonne possono essere vuote. */
+export type RigaVista<T extends keyof Viste> = Viste[T]['Row']

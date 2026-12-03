@@ -76,7 +76,7 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/clienti/nuovo` e `/clienti/<id>` | Scheda del cliente, nuovo o esistente | `src/pagine/ClienteScheda.tsx` |
 | `/clienti/importa` | Import da Excel o CSV | `src/pagine/ClientiImporta.tsx` |
 | `/lavori` | Elenco di cantieri e interventi | `src/pagine/LavoriElenco.tsx` |
-| `/lavori/nuovo` e `/lavori/<id>` | Scheda del lavoro, nuovo o esistente; `?cliente=<id>` e `?tipo=intervento` precompilano il nuovo lavoro | `src/pagine/LavoroScheda.tsx`, con extra, certificazioni e documenti in `src/pagine/LavoroAllegati.tsx` |
+| `/lavori/nuovo` e `/lavori/<id>` | Scheda del lavoro, nuovo o esistente; `?cliente=<id>` e `?tipo=intervento` precompilano il nuovo lavoro | `src/pagine/LavoroScheda.tsx`, con riepilogo economico, extra, certificazioni e pratiche, link a Drive in `src/pagine/LavoroAllegati.tsx` |
 | `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze`, `/personale`, `/magazzino` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
 | `/impostazioni` | Impostazioni, con i campi personalizzati in `src/pagine/ImpostazioniCampi.tsx` | `src/pagine/Impostazioni.tsx` |
 | `/guida` e `/guida/<pagina>` | Guida | `src/pagine/Guida.tsx` |
@@ -100,14 +100,16 @@ Scelte da conoscere:
 
 ## Cantieri e interventi
 
-La logica sta in `src/lib/lavori.ts`: tipi, stati, modalità, certificazioni e tipi di documento con le loro etichette; stato di partenza di un lavoro (`statoIniziale`, a mano o da rapportino); controlli che segnalano senza bloccare (`controlliLavoro`, `controlliElenco`); lettura dell'elenco con committente, cliente finale e certificazioni; lavori aperti di un cliente.
+La logica sta in `src/lib/lavori.ts`: tipi, stati, modalità, certificazioni e pratiche (varianti, requisiti, situazione calcolata), tipi di link con le loro etichette; stato di partenza di un lavoro (`statoIniziale`, a mano o da rapportino); controlli che segnalano senza bloccare (`controlliLavoro`, `controlliElenco`); lettura dell'elenco con cliente e certificazioni; lavori aperti di un cliente.
 
 Scelte da conoscere:
 
 - Il numero (`codice`, per esempio 2026/014) lo assegna il database con il trigger `lavori_numero` alla creazione: l'app non lo calcola mai e non lo può cambiare. Dettagli in [Database](02-database.md).
-- Il committente è `cliente_id`, il cliente finale `cliente_finale_id`: due chiavi verso `clienti`, per cui nelle select si indica il nome della chiave (`clienti!lavori_cliente_id_fkey`).
+- Il cliente del lavoro (`cliente_id`) è chi paga: non c'è un cliente finale separato.
+- Certificazioni e pratiche: in `lavori.ts` `VARIANTI` dice cosa si sceglie per ogni tipo e `REQUISITI` cosa deve esserci per rilasciarla; il database salva solo la variante e le spunte (`certificazioni.variante`, `certificazioni.requisiti`). `situazionePratica` calcola "Mancano dati", "Pronta da rilasciare" o lo stato scelto. Per aggiungere un requisito basta una voce in `REQUISITI`, senza migrazione.
+- Il riepilogo economico legge la vista `v_lavori_consuntivo`: l'app non ricalcola gli importi.
 - L'elenco carica tutti i lavori nel browser a pagine di 1000 righe e filtra lì, come i clienti. Con qualche migliaio di interventi l'anno andrà spostato nel database (filtro per anno o ricerca lato server).
-- I dati mancanti non bloccano il salvataggio: diventano controlli visibili nella scheda e filtrabili nell'elenco. Fanno eccezione solo titolo, committente, date incoerenti e valori illeggibili. L'indirizzo dei lavori di un lavoro nuovo si chiede una volta prima di salvare senza.
+- I dati mancanti non bloccano il salvataggio: diventano controlli visibili nella scheda e filtrabili nell'elenco. Fanno eccezione solo titolo, cliente, date incoerenti e valori illeggibili. L'indirizzo dei lavori di un lavoro nuovo si chiede una volta prima di salvare senza.
 - `SceltaCliente` (in `componenti/`) cerca tra tutti i clienti già caricati, esclusi gli archiviati.
 
 ## Campi personalizzati

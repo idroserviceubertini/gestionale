@@ -13,6 +13,7 @@ import {
   etichettaTipo,
   normalizzaCodiceCercato,
   ordineStato,
+  riepilogoPratiche,
   STATI,
   STATI_APERTI,
   TIPI,
@@ -50,19 +51,18 @@ const perNumero = (a: LavoroElenco, b: LavoroElenco) => a.anno - b.anno || a.pro
 const COLONNE: Colonna[] = [
   { chiave: 'numero', etichetta: 'N.', confronta: perNumero },
   { chiave: 'titolo', etichetta: 'Lavoro', confronta: perTesto((l) => l.titolo) },
-  { chiave: 'committente', etichetta: 'Committente', confronta: perTesto((l) => l.committente?.denominazione) },
+  { chiave: 'cliente', etichetta: 'Cliente', confronta: perTesto((l) => l.cliente?.denominazione) },
   { chiave: 'luogo', etichetta: 'Luogo dei lavori', confronta: perTesto((l) => [l.comune, l.indirizzo].filter(Boolean).join(' ')) },
   { chiave: 'stato', etichetta: 'Stato', confronta: (a, b) => ordineStato(a.stato) - ordineStato(b.stato) },
   { chiave: 'inizio', etichetta: 'Inizio', confronta: perTesto((l) => l.data_inizio), soloSchermoLargo: true },
 ]
 
-/** Testo su cui si cerca: numero, titolo, committente, cliente finale, luogo, nomi dei rapportini, descrizione. */
+/** Testo su cui si cerca: numero, titolo, cliente, luogo, nomi dei rapportini, descrizione. */
 function testoRicerca(l: LavoroElenco): string {
   return [
     l.codice,
     l.titolo,
-    l.committente?.denominazione,
-    l.cliente_finale?.denominazione,
+    l.cliente?.denominazione,
     l.indirizzo,
     l.comune,
     ...l.nomi_rapportini,
@@ -127,10 +127,7 @@ export function LavoriElenco() {
   const lavori = lettura.stato === 'pronto' ? lettura.lavori : []
   const nomeCliente = useMemo(() => {
     if (!cliente) return ''
-    for (const l of lavori) {
-      if (l.committente?.id === cliente) return l.committente.denominazione
-      if (l.cliente_finale?.id === cliente) return l.cliente_finale.denominazione
-    }
+    for (const l of lavori) if (l.cliente?.id === cliente) return l.cliente.denominazione
     return 'cliente scelto'
   }, [lavori, cliente])
 
@@ -144,7 +141,7 @@ export function LavoriElenco() {
       if (tipo && l.tipo !== tipo) return false
       if (stato === 'aperti' && !STATI_APERTI.includes(l.stato)) return false
       if (stato && stato !== 'aperti' && l.stato !== stato) return false
-      if (cliente && l.cliente_id !== cliente && l.cliente_finale_id !== cliente) return false
+      if (cliente && l.cliente_id !== cliente) return false
       if (controllo && !controlliElenco(l).includes(controllo)) return false
       if (parole.length) {
         const testo = testoRicerca(l)
@@ -223,7 +220,7 @@ export function LavoriElenco() {
 
         {cliente && (
           <p className="filtro-attivo">
-            Lavori di <Link to={`/clienti/${cliente}`}>{nomeCliente}</Link>, come committente o cliente finale.{' '}
+            Lavori di <Link to={`/clienti/${cliente}`}>{nomeCliente}</Link>.{' '}
             <button type="button" className="collegamento" onClick={() => cambiaParametro('cliente', '')}>
               Mostra tutti i clienti
             </button>
@@ -284,8 +281,8 @@ export function LavoriElenco() {
                   </thead>
                   <tbody>
                     {visibili.map((l) => {
-                      const avvisi = controlliElenco(l).filter((c) => c !== 'certificazioni-da-fare')
-                      const daFare = l.certificazioni.filter((c) => c.stato === 'da_fare').length
+                      const avvisi = controlliElenco(l).filter((c) => c !== 'pratiche-aperte' && c !== 'pratiche-dati-mancanti')
+                      const pratiche = riepilogoPratiche(l.certificazioni)
                       return (
                         <tr key={l.id} onClick={() => naviga(`/lavori/${l.id}`)}>
                           <td className="non-a-capo">
@@ -302,10 +299,7 @@ export function LavoriElenco() {
                               <span className="sotto sotto--avviso">{avvisi.map((a) => CONTROLLI[a]).join(', ')}</span>
                             )}
                           </td>
-                          <td>
-                            {l.committente?.denominazione}
-                            {l.cliente_finale && <span className="sotto">per {l.cliente_finale.denominazione}</span>}
-                          </td>
+                          <td>{l.cliente?.denominazione}</td>
                           <td>
                             {l.indirizzo ?? <span className="testo-tenue">Via mancante</span>}
                             <span className="sotto">
@@ -315,9 +309,10 @@ export function LavoriElenco() {
                           </td>
                           <td>
                             <span className={classeStato(l.stato)}>{etichettaStato(l.stato)}</span>
-                            {daFare > 0 && (
-                              <span className="sotto">
-                                {daFare} {daFare === 1 ? 'certificazione' : 'certificazioni'} da fare
+                            {pratiche.aperte > 0 && (
+                              <span className={pratiche.conMancanti > 0 ? 'sotto sotto--avviso' : 'sotto'}>
+                                {pratiche.aperte} {pratiche.aperte === 1 ? 'pratica aperta' : 'pratiche aperte'}
+                                {pratiche.conMancanti > 0 && `, a ${pratiche.conMancanti} mancano dati`}
                               </span>
                             )}
                           </td>

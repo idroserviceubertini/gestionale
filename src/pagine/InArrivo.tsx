@@ -25,7 +25,7 @@ export const SCHERMATE_IN_ARRIVO = {
     titolo: 'Certificazioni',
     fase: 'Fase 2',
     testo:
-      'Dichiarazioni di conformità, libretti di impianto, iscrizioni al CURMIT e F-gas ancora da fare o da consegnare, anche sui cantieri già incassati. Intanto si segnano nella scheda di ogni lavoro.',
+      'Dichiarazioni di conformità, libretti di impianto, iscrizioni al CURMIT, F-gas ed estensioni della garanzia ancora aperte, con cosa manca per rilasciarle, anche sui cantieri già incassati. Intanto si gestiscono nella scheda di ogni lavoro.',
   },
   scadenze: {
     titolo: 'Scadenze',

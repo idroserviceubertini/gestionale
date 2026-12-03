@@ -3,15 +3,19 @@ import { Caricamento } from '../componenti/SchermataSemplice'
 import { formattaData, formattaEuro } from '../lib/formato'
 import {
   CERTIFICAZIONI,
-  etichettaCertificazione,
   etichettaDocumento,
   leggiImporto,
   linkValido,
-  STATI_CERTIFICAZIONE,
+  requisitiPratica,
+  requisitoSpuntato,
+  situazionePratica,
+  statiPratica,
   TIPI_DOCUMENTO,
+  titoloPratica,
+  VARIANTI,
   type Lavoro,
 } from '../lib/lavori'
-import { supabase, type Riga } from '../lib/supabase'
+import { supabase, type Riga, type RigaVista } from '../lib/supabase'
 
 type Esito = { tipo: 'ok' | 'errore'; testo: string } | null
 
@@ -29,16 +33,112 @@ function Messaggio({ esito }: { esito: Esito }) {
   )
 }
 
-/** Sezioni sotto la scheda di un lavoro già salvato: extra, certificazioni, documenti. */
-export function LavoroAllegati({ lavoro }: { lavoro: Lavoro }) {
+/** Sezioni sotto la scheda di un lavoro già salvato: extra, certificazioni e pratiche, link a Drive. */
+export function LavoroAllegati({ lavoro, onCambioImporti }: { lavoro: Lavoro; onCambioImporti: () => void }) {
   return (
     <>
-      <VociExtra lavoro={lavoro} />
-      <div className="griglia griglia--due">
-        <Certificazioni lavoroId={lavoro.id} />
-        <Documenti lavoroId={lavoro.id} />
-      </div>
+      <VociExtra lavoro={lavoro} onCambio={onCambioImporti} />
+      <Certificazioni lavoroId={lavoro.id} />
+      <LinkDrive lavoroId={lavoro.id} />
     </>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Riepilogo economico, dalla vista v_lavori_consuntivo
+// ---------------------------------------------------------------------------
+
+type Consuntivo = RigaVista<'v_lavori_consuntivo'>
+
+function Cifra({ etichetta, valore, nota, forte }: { etichetta: string; valore: string; nota?: string; forte?: boolean }) {
+  return (
+    <div className={forte ? 'cifra cifra--forte' : 'cifra'}>
+      <span className="cifra__etichetta">{etichetta}</span>
+      <span className="cifra__valore">{valore}</span>
+      {nota && <span className="cifra__nota">{nota}</span>}
+    </div>
+  )
+}
+
+const ore = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 })
+
+/** Quanto vale il lavoro: ore, materiali, extra, da fatturare, fatturato e incassato. */
+export function RiepilogoEconomico({ lavoroId, versione }: { lavoroId: string; versione: number }) {
+  const [dati, setDati] = useState<Consuntivo | null>(null)
+  const [errore, setErrore] = useState('')
+
+  useEffect(() => {
+    let attivo = true
+    supabase
+      .from('v_lavori_consuntivo')
+      .select('*')
+      .eq('lavoro_id', lavoroId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!attivo) return
+        if (error) setErrore(error.message)
+        else setDati(data)
+      })
+    return () => {
+      attivo = false
+    }
+  }, [lavoroId, versione])
+
+  if (errore) {
+    return (
+      <p className="messaggio messaggio--errore" role="alert">
+        Impossibile calcolare il riepilogo economico: {errore}
+      </p>
+    )
+  }
+  if (!dati) return null
+
+  const n = (v: number | null) => v ?? 0
+  const aPreventivo = dati.modalita === 'a_corpo'
+  const daIncassare = n(dati.fatturato) - n(dati.incassato)
+  const effettivo = n(dati.valore_ore) + n(dati.valore_materiali)
+  const nonAccettato = dati.stato === 'sopralluogo' || dati.stato === 'preventivo'
+
+  return (
+    <section className="scheda">
+      <div className="scheda__testa">
+        <h2>Riepilogo economico</h2>
+        <span className="etichetta">{aPreventivo ? 'A preventivo' : 'A consuntivo'}</span>
+      </div>
+      <div className="cifre">
+        {aPreventivo && (
+          <Cifra
+            etichetta="Preventivo"
+            valore={dati.importo_preventivo === null ? 'Da inserire' : formattaEuro(dati.importo_preventivo)}
+          />
+        )}
+        <Cifra etichetta="Ore" valore={formattaEuro(n(dati.valore_ore))} nota={`${ore.format(n(dati.ore))} ore`} />
+        <Cifra etichetta="Materiali" valore={formattaEuro(n(dati.valore_materiali))} />
+        <Cifra etichetta="Extra" valore={formattaEuro(n(dati.valore_extra))} />
+        <Cifra
+          etichetta="Totale da fatturare"
+          valore={formattaEuro(n(dati.valore_da_fatturare))}
+          nota={aPreventivo ? 'Preventivo più extra' : 'Ore, materiali ed extra'}
+          forte
+        />
+      </div>
+      <div className="cifre">
+        <Cifra etichetta="Fatturato" valore={formattaEuro(n(dati.fatturato))} />
+        <Cifra etichetta="Incassato" valore={formattaEuro(n(dati.incassato))} />
+        <Cifra etichetta="Resta da fatturare" valore={formattaEuro(n(dati.residuo_da_fatturare))} forte />
+        <Cifra etichetta="Da incassare" valore={formattaEuro(daIncassare)} />
+      </div>
+      {aPreventivo && dati.importo_preventivo !== null && effettivo > 0 && (
+        <p className="testo-tenue">
+          Ore e materiali effettivi: {formattaEuro(effettivo)}, cioè {formattaEuro(Math.abs(n(dati.scostamento_dal_preventivo)))}{' '}
+          {n(dati.scostamento_dal_preventivo) > 0 ? 'oltre' : 'sotto'} il preventivo.
+        </p>
+      )}
+      <p className="testo-tenue">
+        Importi IVA esclusa. Ore e materiali arrivano dai rapportini (fase 2), fatture e incassi dal loro registro.
+        {nonAccettato && ' Il lavoro non è ancora accettato: gli importi sono indicativi.'}
+      </p>
+    </section>
   )
 }
 
@@ -46,7 +146,7 @@ export function LavoroAllegati({ lavoro }: { lavoro: Lavoro }) {
 // Extra
 // ---------------------------------------------------------------------------
 
-function VociExtra({ lavoro }: { lavoro: Lavoro }) {
+function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void }) {
   const [voci, setVoci] = useState<Riga<'voci_extra'>[] | null>(null)
   const [data, setData] = useState(oggi())
   const [descrizione, setDescrizione] = useState('')
@@ -89,6 +189,7 @@ function VociExtra({ lavoro }: { lavoro: Lavoro }) {
     setImporto('')
     setEsito({ tipo: 'ok', testo: 'Extra aggiunto.' })
     await carica()
+    onCambio()
   }
 
   async function elimina(voce: Riga<'voci_extra'>) {
@@ -97,6 +198,7 @@ function VociExtra({ lavoro }: { lavoro: Lavoro }) {
     if (error) return setEsito({ tipo: 'errore', testo: `Eliminazione non riuscita: ${error.message}` })
     setEsito(null)
     await carica()
+    onCambio()
   }
 
   const totale = (voci ?? []).reduce((somma, v) => somma + v.importo, 0)
@@ -180,7 +282,7 @@ function VociExtra({ lavoro }: { lavoro: Lavoro }) {
 }
 
 // ---------------------------------------------------------------------------
-// Certificazioni
+// Certificazioni e pratiche: specchietto di cosa c'è e cosa manca per rilasciarle
 // ---------------------------------------------------------------------------
 
 function Certificazioni({ lavoroId }: { lavoroId: string }) {
@@ -190,7 +292,7 @@ function Certificazioni({ lavoroId }: { lavoroId: string }) {
 
   const carica = useCallback(async () => {
     const { data, error } = await supabase.from('certificazioni').select('*').eq('lavoro_id', lavoroId).order('creato_il')
-    if (error) setEsito({ tipo: 'errore', testo: `Impossibile leggere le certificazioni: ${error.message}` })
+    if (error) setEsito({ tipo: 'errore', testo: `Impossibile leggere certificazioni e pratiche: ${error.message}` })
     else setRighe(data)
   }, [lavoroId])
 
@@ -201,76 +303,128 @@ function Certificazioni({ lavoroId }: { lavoroId: string }) {
   async function aggiungi() {
     if (!tipo) return
     const { error } = await supabase.from('certificazioni').insert({ lavoro_id: lavoroId, tipo })
-    if (error) return setEsito({ tipo: 'errore', testo: `Certificazione non aggiunta: ${error.message}` })
+    if (error) return setEsito({ tipo: 'errore', testo: `Non aggiunta: ${error.message}` })
     setTipo('')
     setEsito(null)
     await carica()
   }
 
-  async function aggiorna(id: string, modifiche: Partial<Pick<Riga<'certificazioni'>, 'stato' | 'data' | 'note'>>) {
+  async function aggiorna(id: string, modifiche: Partial<Pick<Riga<'certificazioni'>, 'stato' | 'data' | 'variante' | 'requisiti'>>) {
     const { error } = await supabase.from('certificazioni').update(modifiche).eq('id', id)
     if (error) return setEsito({ tipo: 'errore', testo: `Modifica non salvata: ${error.message}` })
     setEsito(null)
     await carica()
   }
 
+  function spunta(r: Riga<'certificazioni'>, chiave: string, valore: boolean) {
+    const attuali = r.requisiti && typeof r.requisiti === 'object' && !Array.isArray(r.requisiti) ? r.requisiti : {}
+    const nuovi: Record<string, boolean> = {}
+    for (const [k, v] of Object.entries(attuali)) if (v === true) nuovi[k] = true
+    if (valore) nuovi[chiave] = true
+    else delete nuovi[chiave]
+    void aggiorna(r.id, { requisiti: nuovi })
+  }
+
   async function elimina(r: Riga<'certificazioni'>) {
-    if (!window.confirm(`Togliere "${etichettaCertificazione(r.tipo)}" da questo lavoro?`)) return
+    if (!window.confirm(`Togliere "${titoloPratica(r.tipo, r.variante)}" da questo lavoro?`)) return
     const { error } = await supabase.from('certificazioni').delete().eq('id', r.id)
     if (error) return setEsito({ tipo: 'errore', testo: `Eliminazione non riuscita: ${error.message}` })
     await carica()
   }
 
-  const presenti = new Set((righe ?? []).map((r) => r.tipo))
-
   return (
     <section className="scheda">
-      <h2>Certificazioni</h2>
+      <h2>Certificazioni e pratiche</h2>
+      <p className="testo-tenue">
+        Per ogni voce: cosa c'è già e cosa manca per poterla rilasciare. Si spunta solo se l'informazione c'è, il valore resta nei
+        documenti.
+      </p>
       {righe === null && !esito && <Caricamento />}
-      {righe && righe.length === 0 && <p className="testo-tenue">Nessuna certificazione segnata.</p>}
+      {righe && righe.length === 0 && <p className="testo-tenue">Nessuna certificazione o pratica segnata.</p>}
       {righe && righe.length > 0 && (
-        <ul className="elenco-righe">
-          {righe.map((r) => (
-            <li key={r.id}>
-              <div className="elenco-righe__testa">
-                <span className="forte">{etichettaCertificazione(r.tipo)}</span>
-                <button type="button" className="collegamento" onClick={() => void elimina(r)}>
-                  Togli
-                </button>
-              </div>
-              <div className="elenco-righe__campi">
-                <label className="campo">
-                  <span>Stato</span>
-                  <select value={r.stato} onChange={(e) => void aggiorna(r.id, { stato: e.target.value })}>
-                    {STATI_CERTIFICAZIONE.map((s) => (
-                      <option key={s.valore} value={s.valore}>
-                        {s.etichetta}
-                      </option>
+        <ul className="elenco-pratiche">
+          {righe.map((r) => {
+            const situazione = situazionePratica(r)
+            const varianti = VARIANTI[r.tipo]
+            const requisiti = requisitiPratica(r.tipo, r.variante)
+            return (
+              <li key={r.id}>
+                <div className="elenco-righe__testa">
+                  <span>
+                    <span className="forte">{titoloPratica(r.tipo, r.variante)}</span>{' '}
+                    <span className={situazione.classe}>{situazione.testo}</span>
+                  </span>
+                  <button type="button" className="collegamento" onClick={() => void elimina(r)}>
+                    Togli
+                  </button>
+                </div>
+                {situazione.mancanti.length > 0 && <p className="sotto sotto--avviso">Manca: {situazione.mancanti.join(', ')}.</p>}
+                {requisiti.length > 0 && (
+                  <fieldset className="spunte-requisiti">
+                    <legend className="nascosto">Cosa c'è per rilasciarla</legend>
+                    {requisiti.map((q) => (
+                      <label key={q.chiave} className="spunta">
+                        <input
+                          type="checkbox"
+                          checked={requisitoSpuntato(r.requisiti, q.chiave)}
+                          onChange={(e) => spunta(r, q.chiave, e.target.checked)}
+                        />
+                        {q.etichetta}
+                      </label>
                     ))}
-                  </select>
-                </label>
-                <label className="campo">
-                  <span>Data</span>
-                  <input type="date" defaultValue={r.data ?? ''} onBlur={(e) => e.target.value !== (r.data ?? '') && void aggiorna(r.id, { data: e.target.value || null })} />
-                </label>
-              </div>
-              {r.note && <p className="sotto">{r.note}</p>}
-              {r.tipo === 'libretto_impianto' && !r.note && (
-                <small className="campo__aiuto">Se il libretto va rifatto è a pagamento: aggiungilo agli extra.</small>
-              )}
-            </li>
-          ))}
+                  </fieldset>
+                )}
+                <div className="elenco-righe__campi">
+                  {varianti && (
+                    <label className="campo">
+                      <span>{varianti.etichetta}</span>
+                      <select value={r.variante ?? ''} onChange={(e) => void aggiorna(r.id, { variante: e.target.value || null })}>
+                        <option value="">Da scegliere</option>
+                        {varianti.valori.map((v) => (
+                          <option key={v.valore} value={v.valore}>
+                            {v.etichetta}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <label className="campo">
+                    <span>Stato</span>
+                    <select value={r.stato} onChange={(e) => void aggiorna(r.id, { stato: e.target.value })}>
+                      {statiPratica(r.tipo).map((s) => (
+                        <option key={s.valore} value={s.valore}>
+                          {s.etichetta}
+                        </option>
+                      ))}
+                      {!statiPratica(r.tipo).some((s) => s.valore === r.stato) && <option value={r.stato}>{r.stato}</option>}
+                    </select>
+                  </label>
+                  <label className="campo">
+                    <span>Data</span>
+                    <input
+                      type="date"
+                      defaultValue={r.data ?? ''}
+                      onBlur={(e) => e.target.value !== (r.data ?? '') && void aggiorna(r.id, { data: e.target.value || null })}
+                    />
+                  </label>
+                </div>
+                {r.note && <p className="sotto">{r.note}</p>}
+                {r.tipo === 'libretto_impianto' && !r.note && (
+                  <small className="campo__aiuto">Se il cliente non ha più il libretto va rifatto, a pagamento: aggiungilo agli extra.</small>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
       <div className="riga-aggiunta riga-aggiunta--due">
         <label className="campo">
-          <span>Aggiungi certificazione</span>
+          <span>Aggiungi</span>
           <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
             <option value="">Scegli</option>
             {CERTIFICAZIONI.map((c) => (
               <option key={c.valore} value={c.valore}>
                 {c.etichetta}
-                {presenti.has(c.valore) ? ' (già segnata)' : ''}
               </option>
             ))}
           </select>
@@ -285,12 +439,12 @@ function Certificazioni({ lavoroId }: { lavoroId: string }) {
 }
 
 // ---------------------------------------------------------------------------
-// Documenti su Drive
+// Link e cartelle su Drive
 // ---------------------------------------------------------------------------
 
-function Documenti({ lavoroId }: { lavoroId: string }) {
+function LinkDrive({ lavoroId }: { lavoroId: string }) {
   const [righe, setRighe] = useState<Riga<'documenti_lavoro'>[] | null>(null)
-  const [tipo, setTipo] = useState('preventivo')
+  const [tipo, setTipo] = useState('cartella')
   const [titolo, setTitolo] = useState('')
   const [url, setUrl] = useState('')
   const [inCorso, setInCorso] = useState(false)
@@ -298,7 +452,7 @@ function Documenti({ lavoroId }: { lavoroId: string }) {
 
   const carica = useCallback(async () => {
     const { data, error } = await supabase.from('documenti_lavoro').select('*').eq('lavoro_id', lavoroId).order('creato_il')
-    if (error) setEsito({ tipo: 'errore', testo: `Impossibile leggere i documenti: ${error.message}` })
+    if (error) setEsito({ tipo: 'errore', testo: `Impossibile leggere i link: ${error.message}` })
     else setRighe(data)
   }, [lavoroId])
 
@@ -309,24 +463,21 @@ function Documenti({ lavoroId }: { lavoroId: string }) {
   async function aggiungi(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     const link = url.trim()
-    if (!linkValido(link)) return setEsito({ tipo: 'errore', testo: "Incolla il link completo del file su Drive, che inizia con https://." })
+    const nome = titolo.replace(/\s+/g, ' ').trim()
+    if (!nome) return setEsito({ tipo: 'errore', testo: 'Dai un titolo al link, per esempio "Foto del cantiere".' })
+    if (!linkValido(link)) return setEsito({ tipo: 'errore', testo: "Incolla il link completo da Drive, che inizia con https://." })
     setInCorso(true)
     setEsito(null)
-    const { error } = await supabase.from('documenti_lavoro').insert({
-      lavoro_id: lavoroId,
-      tipo,
-      titolo: titolo.replace(/\s+/g, ' ').trim() || etichettaDocumento(tipo),
-      url: link,
-    })
+    const { error } = await supabase.from('documenti_lavoro').insert({ lavoro_id: lavoroId, tipo, titolo: nome, url: link })
     setInCorso(false)
-    if (error) return setEsito({ tipo: 'errore', testo: `Documento non salvato: ${error.message}` })
+    if (error) return setEsito({ tipo: 'errore', testo: `Link non salvato: ${error.message}` })
     setTitolo('')
     setUrl('')
     await carica()
   }
 
   async function elimina(r: Riga<'documenti_lavoro'>) {
-    if (!window.confirm(`Togliere il link "${r.titolo}"? Il file su Drive resta dov'è.`)) return
+    if (!window.confirm(`Togliere il link "${r.titolo}"? Su Drive non si cancella niente.`)) return
     const { error } = await supabase.from('documenti_lavoro').delete().eq('id', r.id)
     if (error) return setEsito({ tipo: 'errore', testo: `Eliminazione non riuscita: ${error.message}` })
     await carica()
@@ -334,10 +485,10 @@ function Documenti({ lavoroId }: { lavoroId: string }) {
 
   return (
     <section className="scheda">
-      <h2>Documenti</h2>
-      <p className="testo-tenue">Link a preventivi, foto, schemi e libretti su Google Drive.</p>
+      <h2>Link e cartelle Drive</h2>
+      <p className="testo-tenue">Cartelle e file del lavoro su Google Drive, ognuno con il suo titolo.</p>
       {righe === null && !esito && <Caricamento />}
-      {righe && righe.length === 0 && <p className="testo-tenue">Nessun documento collegato.</p>}
+      {righe && righe.length === 0 && <p className="testo-tenue">Nessun link.</p>}
       {righe && righe.length > 0 && (
         <ul className="elenco-righe">
           {righe.map((r) => (
@@ -357,6 +508,14 @@ function Documenti({ lavoroId }: { lavoroId: string }) {
       )}
       <form className="riga-aggiunta riga-aggiunta--colonna" onSubmit={(e) => void aggiungi(e)} noValidate>
         <label className="campo">
+          <span>Titolo</span>
+          <input value={titolo} onChange={(e) => setTitolo(e.target.value)} placeholder="Foto del cantiere" />
+        </label>
+        <label className="campo">
+          <span>Link</span>
+          <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://drive.google.com/..." />
+        </label>
+        <label className="campo">
           <span>Tipo</span>
           <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
             {TIPI_DOCUMENTO.map((t) => (
@@ -366,16 +525,8 @@ function Documenti({ lavoroId }: { lavoroId: string }) {
             ))}
           </select>
         </label>
-        <label className="campo">
-          <span>Titolo</span>
-          <input value={titolo} onChange={(e) => setTitolo(e.target.value)} placeholder={etichettaDocumento(tipo)} />
-        </label>
-        <label className="campo">
-          <span>Link su Drive</span>
-          <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://drive.google.com/..." />
-        </label>
         <button type="submit" className="pulsante pulsante--secondario" disabled={inCorso || !url.trim()}>
-          Aggiungi il documento
+          Aggiungi il link
         </button>
       </form>
       <Messaggio esito={esito} />

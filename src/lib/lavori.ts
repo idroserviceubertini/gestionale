@@ -36,20 +36,133 @@ export const MODALITA = [
   },
 ] as const
 
+// Certificazioni e pratiche del lavoro. Le voci di "requisiti" sono le informazioni che devono esserci
+// per poterle rilasciare: si segna solo se ci sono, non il loro valore.
 export const CERTIFICAZIONI = [
   { valore: 'dichiarazione_conformita', etichetta: 'Dichiarazione di conformità' },
   { valore: 'libretto_impianto', etichetta: 'Libretto di impianto' },
   { valore: 'curmit', etichetta: 'Iscrizione al CURMIT' },
   { valore: 'f_gas', etichetta: 'F-gas' },
+  { valore: 'estensione_garanzia', etichetta: 'Estensione della garanzia' },
 ] as const
 
-export const STATI_CERTIFICAZIONE = [
-  { valore: 'da_fare', etichetta: 'Da fare' },
-  { valore: 'fatta', etichetta: 'Fatta' },
-  { valore: 'consegnata', etichetta: 'Consegnata' },
-] as const
+interface Scelta {
+  valore: string
+  etichetta: string
+}
+
+/** Cosa si sceglie per ogni tipo: impianto della dichiarazione, generatore per il CURMIT, prodotto per la garanzia. */
+export const VARIANTI: Record<string, { etichetta: string; valori: Scelta[] }> = {
+  dichiarazione_conformita: {
+    etichetta: 'Impianto',
+    valori: [
+      { valore: 'idrico', etichetta: 'Idrico' },
+      { valore: 'elettrico', etichetta: 'Elettrico' },
+      { valore: 'termico', etichetta: 'Termico' },
+      { valore: 'condizionamento', etichetta: 'Condizionamento' },
+      { valore: 'gas', etichetta: 'Gas' },
+    ],
+  },
+  curmit: {
+    etichetta: 'Generatore',
+    valori: [
+      { valore: 'caldaia', etichetta: 'Caldaia' },
+      { valore: 'pompa_di_calore', etichetta: 'Pompa di calore' },
+    ],
+  },
+  estensione_garanzia: {
+    etichetta: 'Prodotto',
+    valori: [
+      { valore: 'caldaia', etichetta: 'Caldaia' },
+      { valore: 'condizionatore', etichetta: 'Condizionatore' },
+    ],
+  },
+}
+
+interface Requisito {
+  chiave: string
+  etichetta: string
+  /** Vale solo per questa variante, per esempio il PDR solo per le caldaie. */
+  solo?: string
+}
+
+export const REQUISITI: Record<string, Requisito[]> = {
+  dichiarazione_conformita: [
+    { chiave: 'proprietario', etichetta: 'Verificato se il proprietario è diverso dal cliente' },
+    { chiave: 'stabile', etichetta: 'Informazioni sullo stabile' },
+    { chiave: 'piantine', etichetta: 'Piantine o disegno dello stabile' },
+  ],
+  f_gas: [{ chiave: 'foto_etichetta', etichetta: "Foto dell'etichetta con matricola e quantità di gas, mandata dal tecnico" }],
+  curmit: [
+    { chiave: 'matricola', etichetta: 'Matricola' },
+    { chiave: 'modello', etichetta: 'Modello' },
+    { chiave: 'pdr', etichetta: 'PDR', solo: 'caldaia' },
+    { chiave: 'pod', etichetta: 'POD', solo: 'pompa_di_calore' },
+  ],
+}
+
+/** Requisiti che valgono per questa pratica, tenendo conto della variante scelta. */
+export function requisitiPratica(tipo: string, variante: string | null): Requisito[] {
+  return (REQUISITI[tipo] ?? []).filter((r) => !r.solo || r.solo === variante)
+}
+
+export const etichettaVariante = (tipo: string, valore: string) =>
+  VARIANTI[tipo]?.valori.find((v) => v.valore === valore)?.etichetta ?? valore
+
+/** Stati che si scelgono a mano. La garanzia non si consegna: si carica sul portale. */
+export function statiPratica(tipo: string): Scelta[] {
+  if (tipo === 'estensione_garanzia') {
+    return [
+      { valore: 'da_fare', etichetta: 'Da caricare' },
+      { valore: 'fatta', etichetta: 'Caricata sul portale' },
+    ]
+  }
+  return [
+    { valore: 'da_fare', etichetta: 'Da rilasciare' },
+    { valore: 'fatta', etichetta: 'Rilasciata' },
+    { valore: 'consegnata', etichetta: 'Consegnata' },
+  ]
+}
+
+interface DatiPratica {
+  tipo: string
+  stato: string
+  variante: string | null
+  requisiti: unknown
+}
+
+function spuntato(requisiti: unknown, chiave: string): boolean {
+  return Boolean(requisiti && typeof requisiti === 'object' && (requisiti as Record<string, unknown>)[chiave] === true)
+}
+
+/** Situazione della pratica come la mostra lo specchietto: testo, colore e cosa manca per rilasciarla. */
+export function situazionePratica(p: DatiPratica): { testo: string; classe: string; mancanti: string[]; aperta: boolean } {
+  const mancanti: string[] = []
+  if (VARIANTI[p.tipo] && !p.variante) mancanti.push(`${VARIANTI[p.tipo].etichetta} da scegliere`)
+  for (const r of requisitiPratica(p.tipo, p.variante)) if (!spuntato(p.requisiti, r.chiave)) mancanti.push(r.etichetta)
+  const garanzia = p.tipo === 'estensione_garanzia'
+  if (p.stato === 'consegnata') return { testo: 'Consegnata', classe: 'etichetta etichetta--ok', mancanti: [], aperta: false }
+  if (p.stato === 'fatta') {
+    return { testo: garanzia ? 'Caricata sul portale' : 'Rilasciata', classe: 'etichetta etichetta--ok', mancanti: [], aperta: false }
+  }
+  if (mancanti.length > 0) return { testo: 'Mancano dati', classe: 'etichetta etichetta--attesa', mancanti, aperta: true }
+  return { testo: garanzia ? 'Da caricare sul portale' : 'Pronta da rilasciare', classe: 'etichetta etichetta--blu', mancanti, aperta: true }
+}
+
+export function requisitoSpuntato(requisiti: unknown, chiave: string): boolean {
+  return spuntato(requisiti, chiave)
+}
+
+/** "Dichiarazione di conformità, impianto gas", "Iscrizione al CURMIT, caldaia". */
+export function titoloPratica(tipo: string, variante: string | null): string {
+  const base = etichetta(CERTIFICAZIONI, tipo)
+  if (!variante) return base
+  const v = etichettaVariante(tipo, variante).toLowerCase()
+  return tipo === 'dichiarazione_conformita' ? `${base}, impianto ${v}` : `${base}, ${v}`
+}
 
 export const TIPI_DOCUMENTO = [
+  { valore: 'cartella', etichetta: 'Cartella' },
   { valore: 'preventivo', etichetta: 'Preventivo' },
   { valore: 'foto', etichetta: 'Foto' },
   { valore: 'schema', etichetta: 'Schema' },
@@ -67,7 +180,6 @@ export const etichettaTipo = (v: string) => etichetta(TIPI, v)
 export const etichettaStato = (v: string) => etichetta(STATI, v)
 export const etichettaModalita = (v: string) => etichetta(MODALITA, v)
 export const etichettaCertificazione = (v: string) => etichetta(CERTIFICAZIONI, v)
-export const etichettaStatoCertificazione = (v: string) => etichetta(STATI_CERTIFICAZIONE, v)
 export const etichettaDocumento = (v: string) => etichetta(TIPI_DOCUMENTO, v)
 
 /** Posizione dello stato nel ciclo del lavoro, per ordinare l'elenco. */
@@ -103,8 +215,9 @@ export const CONTROLLI = {
   'senza-comune': 'Senza comune dei lavori',
   'preventivo-senza-importo': 'A preventivo senza importo',
   'date-incoerenti': 'Date da controllare',
-  'committente-archiviato': 'Committente archiviato',
-  'certificazioni-da-fare': 'Certificazioni da fare',
+  'cliente-archiviato': 'Cliente archiviato',
+  'pratiche-aperte': 'Certificazioni e pratiche aperte',
+  'pratiche-dati-mancanti': 'Pratiche con dati mancanti',
 } as const
 
 export type Controllo = keyof typeof CONTROLLI
@@ -196,17 +309,15 @@ export function linkValido(testo: string): boolean {
 // ---------------------------------------------------------------------------
 
 export type LavoroElenco = Lavoro & {
-  committente: { id: string; denominazione: string; archiviato: boolean } | null
-  cliente_finale: { id: string; denominazione: string } | null
-  certificazioni: { stato: string }[]
+  cliente: { id: string; denominazione: string; archiviato: boolean } | null
+  certificazioni: DatiPratica[]
 }
 
-const CAMPI_ELENCO =
-  '*, committente:clienti!lavori_cliente_id_fkey(id, denominazione, archiviato), cliente_finale:clienti!lavori_cliente_finale_id_fkey(id, denominazione), certificazioni(stato)'
+const CAMPI_ELENCO = '*, cliente:clienti(id, denominazione, archiviato), certificazioni(tipo, stato, variante, requisiti)'
 
 const PAGINA = 1000
 
-/** Tutti i lavori con committente, cliente finale e stato delle certificazioni, a pagine di 1000. */
+/** Tutti i lavori con il cliente e le certificazioni, a pagine di 1000. */
 export async function caricaLavori(): Promise<LavoroElenco[]> {
   const tutti: LavoroElenco[] = []
   for (let da = 0; ; da += PAGINA) {
@@ -222,15 +333,26 @@ export async function caricaLavori(): Promise<LavoroElenco[]> {
   }
 }
 
-/** Tutti i controlli di un lavoro dell'elenco, compresi quelli che guardano committente e certificazioni. */
+/** Pratiche ancora aperte di un lavoro e quante hanno dati mancanti. */
+export function riepilogoPratiche(pratiche: DatiPratica[]): { aperte: number; conMancanti: number } {
+  const situazioni = pratiche.map(situazionePratica)
+  return {
+    aperte: situazioni.filter((s) => s.aperta).length,
+    conMancanti: situazioni.filter((s) => s.aperta && s.mancanti.length > 0).length,
+  }
+}
+
+/** Tutti i controlli di un lavoro dell'elenco, compresi quelli che guardano cliente e pratiche. */
 export function controlliElenco(l: LavoroElenco): Controllo[] {
   const esiti = controlliLavoro(l).map((e) => e.controllo)
-  if (l.committente?.archiviato) esiti.push('committente-archiviato')
-  if (l.certificazioni.some((c) => c.stato === 'da_fare')) esiti.push('certificazioni-da-fare')
+  if (l.cliente?.archiviato) esiti.push('cliente-archiviato')
+  const pratiche = riepilogoPratiche(l.certificazioni)
+  if (pratiche.aperte > 0) esiti.push('pratiche-aperte')
+  if (pratiche.conMancanti > 0) esiti.push('pratiche-dati-mancanti')
   return esiti
 }
 
-/** Lavori ancora aperti di un cliente, come committente o come cliente finale. */
+/** Lavori ancora aperti di un cliente. */
 export async function lavoriAperti(
   clienteId: string,
   escludiId?: string,
@@ -238,7 +360,7 @@ export async function lavoriAperti(
   const { data, error } = await supabase
     .from('lavori')
     .select('id, codice, titolo, tipo, stato, indirizzo, comune')
-    .or(`cliente_id.eq.${clienteId},cliente_finale_id.eq.${clienteId}`)
+    .eq('cliente_id', clienteId)
     .in('stato', STATI_APERTI)
     .order('anno', { ascending: false })
     .order('progressivo', { ascending: false })
