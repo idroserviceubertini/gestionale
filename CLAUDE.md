@@ -6,6 +6,7 @@ Regole per ogni sessione di sviluppo sul gestionale Idroservice. Valgono insieme
 
 - Proprietario: Idroservice s.r.l. Chi segue lo sviluppo: Manu (Emanuele Baldoni). Utenti: l'ufficio (amministrazione e titolare) e, dalla fase 3, il terminale di magazzino Zebra TC22.
 - Decisioni, fasi e registri del progetto stanno nel documento mastro: https://claude.ai/artifact/FhNVS85v2jwEe8UZJx6M7o. Leggilo all'inizio della sessione se lo raggiungi.
+- All'inizio della sessione leggi `docs/consegne/02-prossima-sessione.md`: dice dove si è arrivati e cosa fare. Aggiornala alla fine della sessione.
 - Prima di cambiare il codice leggi `docs/README.md` e le pagine di `docs/tecnica/` che riguardano il lavoro.
 
 ## Lingua e testi

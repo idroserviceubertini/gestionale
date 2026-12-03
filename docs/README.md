@@ -17,6 +17,7 @@ La stessa guida si legge in due posti: nell'app, dalla voce **Guida** del menu o
 - Per usare l'app: [Accesso e password](uso/01-accesso.md), poi [Le schermate e le fasi](uso/02-schermate.md).
 - Per lavorare sul codice: [Architettura](tecnica/01-architettura.md), poi [Sviluppo](tecnica/04-sviluppo.md).
 - Per prendere in mano il progetto: [Passaggio di consegne](consegne/01-passaggio-di-consegne.md).
+- Per riprendere lo sviluppo: [Prossima sessione](consegne/02-prossima-sessione.md).
 
 ## Stato attuale
 
