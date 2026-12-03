@@ -1,0 +1,92 @@
+import { Link } from 'react-router'
+import { IntestazionePagina } from '../componenti/IntestazionePagina'
+import { formattaDataEstesa, formattaEuro, saluto } from '../lib/formato'
+import { useImpostazioni } from '../lib/useImpostazioni'
+
+const FASI = [
+  { nome: 'Fase 1: fondamenta', cosa: 'Accesso, clienti, cantieri e interventi, personale, articoli', stato: 'In corso' },
+  { nome: 'Fase 2: rapportini e ore', cosa: 'Lettura con IA, ore, consuntivo, da fatturare, fatture', stato: 'Da iniziare' },
+  { nome: 'Fase 3: magazzino', cosa: 'Terminale TC22, bolle dei fornitori, attrezzature', stato: 'Da iniziare' },
+  { nome: 'Fase 4: scadenze e personale', cosa: 'Avvisi, calendario Google, database del personale', stato: 'Da iniziare' },
+  { nome: 'Fase 5: integrazione e avvio', cosa: 'Import dei dati reali, inventario, prova con la carta', stato: 'Da iniziare' },
+]
+
+export function Home() {
+  const oggi = new Date()
+  const impostazioni = useImpostazioni()
+
+  return (
+    <>
+      <IntestazionePagina titolo={saluto(oggi)} sopra={formattaDataEstesa(oggi)} guida="uso/02-schermate" />
+
+      <div className="griglia">
+        <section className="scheda">
+          <h2>Prima versione dell'app</h2>
+          <p>
+            Accesso, menu e guida sono pronti. Le schermate arrivano fase dopo fase: ogni voce del menu dice
+            cosa farà e quando arriva.
+          </p>
+          <Link to="/guida/uso/02-schermate" className="collegamento-forte">
+            Schermate e fasi
+          </Link>
+        </section>
+
+        <section className="scheda">
+          <h2>Collegamento al database</h2>
+          {impostazioni.stato === 'caricamento' && <p className="testo-tenue">Verifica in corso</p>}
+          {impostazioni.stato === 'errore' && (
+            <>
+              <span className="etichetta etichetta--errore">Non collegato</span>
+              <p>Il database non risponde: {impostazioni.messaggio}</p>
+            </>
+          )}
+          {impostazioni.stato === 'pronto' && (
+            <>
+              <span className="etichetta etichetta--ok">Collegato</span>
+              <p>
+                Tariffa oraria registrata: {formattaEuro(impostazioni.impostazioni.tariffa_oraria)} più IVA per
+                operaio.
+              </p>
+            </>
+          )}
+        </section>
+
+        <section className="scheda">
+          <h2>Prossima sessione</h2>
+          <p>
+            Clienti con elenco, scheda e import da Excel; poi cantieri e interventi, personale con i soprannomi e
+            articoli del magazzino.
+          </p>
+        </section>
+      </div>
+
+      <section className="scheda">
+        <h2>Fasi di sviluppo</h2>
+        <div className="tabella-scorrevole">
+          <table className="tabella">
+            <thead>
+              <tr>
+                <th>Fase</th>
+                <th>Cosa contiene</th>
+                <th>Stato</th>
+              </tr>
+            </thead>
+            <tbody>
+              {FASI.map((fase) => (
+                <tr key={fase.nome}>
+                  <td className="forte">{fase.nome}</td>
+                  <td>{fase.cosa}</td>
+                  <td>
+                    <span className={fase.stato === 'In corso' ? 'etichetta etichetta--attesa' : 'etichetta'}>
+                      {fase.stato}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  )
+}

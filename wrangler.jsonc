@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Interfaccia del gestionale pubblicata su Cloudflare Workers: solo file statici,
+  // nessun codice lato server qui (la logica sta in Supabase).
+  // Spiegazione completa: docs/tecnica/05-pubblicazione.md
+  "name": "gestionale",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  // Indirizzi di anteprima su workers.dev per i rami diversi da main (una anteprima per ogni pull request).
+  "preview_urls": true,
+  // Impostazioni delle anteprime: il blocco è obbligatorio per "wrangler preview" e resta vuoto
+  // finché le anteprime non hanno bisogno di valori diversi dalla produzione.
+  "previews": {}
+}

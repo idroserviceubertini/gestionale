@@ -1,0 +1,91 @@
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { Layout } from './componenti/Layout'
+import { Caricamento, SchermataSemplice } from './componenti/SchermataSemplice'
+import { FornitoreAccesso, useAccesso } from './lib/auth'
+import { Accesso } from './pagine/Accesso'
+import { Home } from './pagine/Home'
+import { Impostazioni } from './pagine/Impostazioni'
+import { InArrivo } from './pagine/InArrivo'
+import { ReimpostaPassword } from './pagine/ReimpostaPassword'
+import { MagazzinoTerminale, NonAbilitato, NonTrovata } from './pagine/Stati'
+
+// La Guida porta con sé il lettore Markdown e tutti i testi: si scarica solo quando la si apre.
+const Guida = lazy(() => import('./pagine/Guida').then((modulo) => ({ default: modulo.Guida })))
+
+export default function App() {
+  return (
+    <FornitoreAccesso>
+      <BrowserRouter>
+        <Instradamento />
+      </BrowserRouter>
+    </FornitoreAccesso>
+  )
+}
+
+/** Dopo il login riporta alla pagina che si voleva aprire. */
+function DopoAccesso() {
+  const posizione = useLocation()
+  const destinazione = (posizione.state as { da?: string } | null)?.da
+  return <Navigate to={destinazione && destinazione !== '/accesso' ? destinazione : '/'} replace />
+}
+
+function Instradamento() {
+  const { accesso } = useAccesso()
+  const posizione = useLocation()
+
+  if (accesso.stato === 'caricamento') {
+    return (
+      <SchermataSemplice>
+        <Caricamento />
+      </SchermataSemplice>
+    )
+  }
+
+  if (accesso.stato === 'anonimo') {
+    return (
+      <Routes>
+        <Route path="/accesso" element={<Accesso />} />
+        <Route
+          path="*"
+          element={<Navigate to="/accesso" replace state={{ da: posizione.pathname + posizione.search }} />}
+        />
+      </Routes>
+    )
+  }
+
+  // Link di recupero password, o cambio password da Impostazioni.
+  if (accesso.recuperoPassword || posizione.pathname === '/reimposta-password') {
+    return <ReimpostaPassword />
+  }
+
+  if (!accesso.profilo) return <NonAbilitato />
+  if (accesso.profilo.ruolo === 'magazzino') return <MagazzinoTerminale />
+
+  return (
+    <Routes>
+      <Route path="/accesso" element={<DopoAccesso />} />
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="clienti" element={<InArrivo schermata="clienti" />} />
+        <Route path="lavori" element={<InArrivo schermata="lavori" />} />
+        <Route path="rapportini" element={<InArrivo schermata="rapportini" />} />
+        <Route path="da-fatturare" element={<InArrivo schermata="da-fatturare" />} />
+        <Route path="certificazioni" element={<InArrivo schermata="certificazioni" />} />
+        <Route path="scadenze" element={<InArrivo schermata="scadenze" />} />
+        <Route path="personale" element={<InArrivo schermata="personale" />} />
+        <Route path="magazzino" element={<InArrivo schermata="magazzino" />} />
+        <Route path="impostazioni" element={<Impostazioni />} />
+        <Route
+          path="guida/*"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <Guida />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<NonTrovata />} />
+      </Route>
+    </Routes>
+  )
+}

@@ -1,0 +1,23 @@
+# Guida del gestionale Idroservice
+
+Questa guida spiega come si usa e come è fatto il gestionale di Idroservice s.r.l. È scritta per chi lo usa in ufficio, per chi lo sviluppa oggi e per chi dovrà svilupparlo domani, anche senza aver seguito il progetto dall'inizio.
+
+La stessa guida si legge in due posti: nell'app, dalla voce **Guida** del menu o dal pulsante **?** in alto a destra di ogni schermata, e nel repository GitHub, nella cartella `docs/`. Il testo è uno solo: chi modifica l'app aggiorna la guida nella stessa sessione di lavoro, così le due versioni non si separano mai.
+
+## Come è organizzata
+
+| Parte | Per chi | Cosa contiene |
+| --- | --- | --- |
+| Come si usa | Chi lavora con l'app | Accesso, password, schermate e cosa fa ciascuna |
+| Come è fatta | Chi sviluppa | Architettura, database, sicurezza, sviluppo, pubblicazione |
+| Passaggio di consegne | Idroservice e chi prende in mano il progetto | Account, proprietà, stato dei lavori, decisioni aperte |
+
+## Da dove iniziare
+
+- Per usare l'app: [Accesso e password](uso/01-accesso.md), poi [Le schermate e le fasi](uso/02-schermate.md).
+- Per lavorare sul codice: [Architettura](tecnica/01-architettura.md), poi [Sviluppo](tecnica/04-sviluppo.md).
+- Per prendere in mano il progetto: [Passaggio di consegne](consegne/01-passaggio-di-consegne.md).
+
+## Stato attuale
+
+Versione 0.1.0, fase 1 in corso (dicembre 2026). Funzionano accesso, recupero e cambio della password, menu, Home, Impostazioni in sola lettura e questa Guida. Le altre schermate mostrano già cosa faranno e in quale fase arrivano.
