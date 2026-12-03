@@ -18,7 +18,7 @@ Indirizzi:
 
 Le build di Cloudflare installano da sole le dipendenze e usano Node.js 22, la versione indicata nel file `.node-version`.
 
-`<sottodominio>` è quello dell'account Cloudflare di Idroservice. Le anteprime sono pubbliche come la produzione, ma senza accesso non mostrano dati. Il blocco `previews` di `wrangler.jsonc` contiene le impostazioni delle anteprime: oggi è vuoto perché sono identiche alla produzione.
+`<sottodominio>` è quello dell'account Cloudflare di Idroservice: `idroservicesrlubertini`. La produzione è quindi https://gestionale.idroservicesrlubertini.workers.dev. Le anteprime sono pubbliche come la produzione, ma senza accesso non mostrano dati. Il blocco `previews` di `wrangler.jsonc` contiene le impostazioni delle anteprime: oggi è vuoto perché sono identiche alla produzione.
 
 ## Collegare il repository (una volta sola)
 
