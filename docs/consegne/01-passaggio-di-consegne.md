@@ -48,7 +48,7 @@ Aggiornato al 3 dicembre 2026.
 | Fase | Stato | Note |
 | --- | --- | --- |
 | 0: preparazione | Completata | Account, hosting, struttura del database |
-| 1: fondamenta | In corso | Prima sessione fatta: struttura del progetto, database su Supabase, accesso, schermate di base, Guida. Prossima: clienti, poi cantieri e interventi, personale, articoli |
+| 1: fondamenta | In corso | Fatte: struttura del progetto, database su Supabase, accesso, schermate di base, Guida (prima sessione); clienti con import ed export, Impostazioni modificabili (seconda sessione). Prossime: cantieri e interventi, personale, articoli |
 | 2: rapportini e ore | Da iniziare | |
 | 3: magazzino | Da iniziare | |
 | 4: scadenze e personale | Da iniziare | |
@@ -57,5 +57,6 @@ Aggiornato al 3 dicembre 2026.
 ## Decisioni aperte
 
 - Nome del dominio .com: da scegliere con Francesco e Simone. Criteri: corto, contiene "idroservice", non legato a una sola funzione.
-- Percentuale di ricarico predefinita sugli articoli.
+- Percentuale di ricarico predefinita sugli articoli: appena decisa si inserisce da **Impostazioni**.
+- Categoria dei clienti all'import completo da Levante (fase 5): Levante non la registra. L'import la propone dai dati e si corregge in blocco dall'elenco; va deciso chi controlla le aziende collaboratrici.
 - Backup e ambiente di prova separato prima dell'uso reale (vedi [Sicurezza](../tecnica/03-sicurezza.md)).

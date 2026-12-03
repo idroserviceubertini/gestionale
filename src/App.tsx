@@ -4,6 +4,8 @@ import { Layout } from './componenti/Layout'
 import { Caricamento, SchermataSemplice } from './componenti/SchermataSemplice'
 import { FornitoreAccesso, useAccesso } from './lib/auth'
 import { Accesso } from './pagine/Accesso'
+import { ClienteScheda } from './pagine/ClienteScheda'
+import { ClientiElenco } from './pagine/ClientiElenco'
 import { Home } from './pagine/Home'
 import { Impostazioni } from './pagine/Impostazioni'
 import { InArrivo } from './pagine/InArrivo'
@@ -12,6 +14,8 @@ import { MagazzinoTerminale, NonAbilitato, NonTrovata } from './pagine/Stati'
 
 // La Guida porta con sé il lettore Markdown e tutti i testi: si scarica solo quando la si apre.
 const Guida = lazy(() => import('./pagine/Guida').then((modulo) => ({ default: modulo.Guida })))
+// Anche l'import porta con sé le librerie per leggere Excel e CSV.
+const ClientiImporta = lazy(() => import('./pagine/ClientiImporta').then((modulo) => ({ default: modulo.ClientiImporta })))
 
 export default function App() {
   return (
@@ -67,7 +71,17 @@ function Instradamento() {
       <Route path="/accesso" element={<DopoAccesso />} />
       <Route element={<Layout />}>
         <Route index element={<Home />} />
-        <Route path="clienti" element={<InArrivo schermata="clienti" />} />
+        <Route path="clienti" element={<ClientiElenco />} />
+        <Route path="clienti/nuovo" element={<ClienteScheda />} />
+        <Route
+          path="clienti/importa"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <ClientiImporta />
+            </Suspense>
+          }
+        />
+        <Route path="clienti/:id" element={<ClienteScheda />} />
         <Route path="lavori" element={<InArrivo schermata="lavori" />} />
         <Route path="rapportini" element={<InArrivo schermata="rapportini" />} />
         <Route path="da-fatturare" element={<InArrivo schermata="da-fatturare" />} />

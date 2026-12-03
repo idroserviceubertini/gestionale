@@ -1,21 +1,110 @@
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
-import { formattaEuro } from '../lib/formato'
-import { useImpostazioni } from '../lib/useImpostazioni'
+import { formattaDataOra } from '../lib/formato'
+import { supabase } from '../lib/supabase'
+import { useAvvisoUscita } from '../lib/useAvvisoUscita'
+import { useImpostazioni, type Impostazioni as DatiImpostazioni } from '../lib/useImpostazioni'
 
 const FONTE_MATERIALI = {
-  rapportino: 'I materiali scritti sul rapportino',
-  magazzino: 'Uscite e rientri del terminale TC22 più le bolle consegnate in cantiere',
+  rapportino: {
+    etichetta: 'Materiali del rapportino',
+    spiegazione: 'Fanno fede i materiali scritti sul rapportino. È la scelta finché il terminale TC22 non è in uso.',
+  },
+  magazzino: {
+    etichetta: 'Magazzino',
+    spiegazione:
+      'Fanno fede uscite e rientri del terminale TC22 più le bolle consegnate in cantiere (dalla fase 3); il rapportino serve a segnalare le differenze.',
+  },
 } as const
+
+type Fonte = keyof typeof FONTE_MATERIALI
+
+interface Modulo {
+  tariffa: string
+  ricarico: string
+  giorni: string
+  fonte: Fonte
+}
+
+function daImpostazioni(i: DatiImpostazioni): Modulo {
+  return {
+    tariffa: i.tariffa_oraria.toFixed(2).replace('.', ','),
+    ricarico: i.ricarico_predefinito === null ? '' : String(i.ricarico_predefinito).replace('.', ','),
+    giorni: String(i.giorni_preavviso_predefiniti),
+    fonte: i.fonte_materiali === 'magazzino' ? 'magazzino' : 'rapportino',
+  }
+}
+
+/** Accetta la virgola come separatore dei decimali. */
+function numero(testo: string): number {
+  return Number(testo.trim().replace(/\s/g, '').replace(',', '.'))
+}
 
 export function Impostazioni() {
   const lettura = useImpostazioni()
+  const [salvate, setSalvate] = useState<DatiImpostazioni | null>(null)
+  const [modulo, setModulo] = useState<Modulo | null>(null)
+  const [inCorso, setInCorso] = useState(false)
+  const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
+
+  useEffect(() => {
+    if (lettura.stato === 'pronto') {
+      setSalvate(lettura.impostazioni)
+      setModulo(daImpostazioni(lettura.impostazioni))
+    }
+  }, [lettura])
+
+  const iniziale = salvate ? daImpostazioni(salvate) : null
+  const modificato =
+    modulo !== null && iniziale !== null && (Object.keys(modulo) as (keyof Modulo)[]).some((k) => modulo[k] !== iniziale[k])
+  useAvvisoUscita(modificato)
+
+  function cambia<K extends keyof Modulo>(campo: K, valore: Modulo[K]) {
+    setModulo((m) => (m ? { ...m, [campo]: valore } : m))
+    setEsito(null)
+  }
+
+  async function salva(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    if (!modulo) return
+    const tariffa = numero(modulo.tariffa)
+    const ricarico = modulo.ricarico.trim() === '' ? null : numero(modulo.ricarico)
+    const giorni = numero(modulo.giorni)
+    if (!Number.isFinite(tariffa) || tariffa <= 0 || tariffa >= 100000000) {
+      return setEsito({ tipo: 'errore', testo: 'La tariffa oraria deve essere un importo maggiore di zero, per esempio 40,00.' })
+    }
+    if (ricarico !== null && (!Number.isFinite(ricarico) || ricarico < 0 || ricarico >= 10000)) {
+      return setEsito({ tipo: 'errore', testo: 'Il ricarico deve essere una percentuale da 0 in su, oppure vuoto se non è ancora deciso.' })
+    }
+    if (!Number.isInteger(giorni) || giorni < 0 || giorni > 3650) {
+      return setEsito({ tipo: 'errore', testo: "L'anticipo degli avvisi deve essere un numero intero di giorni, da 0 a 3650." })
+    }
+    setInCorso(true)
+    setEsito(null)
+    const { data, error } = await supabase
+      .from('impostazioni')
+      .update({
+        tariffa_oraria: Math.round(tariffa * 100) / 100,
+        ricarico_predefinito: ricarico === null ? null : Math.round(ricarico * 100) / 100,
+        giorni_preavviso_predefiniti: giorni,
+        fonte_materiali: modulo.fonte,
+      })
+      .eq('id', true)
+      .select('*')
+      .single()
+    setInCorso(false)
+    if (error) return setEsito({ tipo: 'errore', testo: `Salvataggio non riuscito: ${error.message}` })
+    setSalvate(data)
+    setModulo(daImpostazioni(data))
+    setEsito({ tipo: 'ok', testo: 'Impostazioni salvate.' })
+  }
 
   return (
     <>
       <IntestazionePagina titolo="Impostazioni" guida="uso/02-schermate" />
 
-      <section className="scheda">
+      <section className="scheda scheda--stretta">
         <h2>Valori usati nei calcoli</h2>
         {lettura.stato === 'caricamento' && <p className="testo-tenue">Caricamento in corso</p>}
         {lettura.stato === 'errore' && (
@@ -23,37 +112,68 @@ export function Impostazioni() {
             Impossibile leggere le impostazioni: {lettura.messaggio}
           </p>
         )}
-        {lettura.stato === 'pronto' && (
-          <dl className="elenco-valori">
-            <div>
-              <dt>Tariffa oraria</dt>
-              <dd>{formattaEuro(lettura.impostazioni.tariffa_oraria)} più IVA, per operaio</dd>
+        {modulo && (
+          <form className="modulo" onSubmit={(e) => void salva(e)} noValidate>
+            <label className="campo campo--corto">
+              <span>Tariffa oraria per operaio, in euro più IVA</span>
+              <input inputMode="decimal" value={modulo.tariffa} onChange={(e) => cambia('tariffa', e.target.value)} />
+              <small className="campo__aiuto">
+                Si copia su ogni riga di ore quando la si registra: cambiarla non modifica le ore già registrate.
+              </small>
+            </label>
+            <label className="campo campo--corto">
+              <span>Ricarico predefinito sugli articoli, in percentuale</span>
+              <input
+                inputMode="decimal"
+                placeholder="Da decidere"
+                value={modulo.ricarico}
+                onChange={(e) => cambia('ricarico', e.target.value)}
+              />
+              <small className="campo__aiuto">Vale per gli articoli senza un ricarico proprio. Vuoto finché non è deciso.</small>
+            </label>
+            <label className="campo campo--corto">
+              <span>Anticipo predefinito degli avvisi di scadenza, in giorni</span>
+              <input inputMode="numeric" value={modulo.giorni} onChange={(e) => cambia('giorni', e.target.value)} />
+            </label>
+            <fieldset className="gruppo">
+              <legend>Materiali da fatturare</legend>
+              {(Object.keys(FONTE_MATERIALI) as Fonte[]).map((fonte) => (
+                <label key={fonte} className="spunta spunta--scelta">
+                  <input
+                    type="radio"
+                    name="fonte"
+                    value={fonte}
+                    checked={modulo.fonte === fonte}
+                    onChange={() => cambia('fonte', fonte)}
+                  />
+                  <span>
+                    <span className="forte">{FONTE_MATERIALI[fonte].etichetta}</span>
+                    <span className="sotto">{FONTE_MATERIALI[fonte].spiegazione}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            {esito && (
+              <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
+                {esito.testo}
+              </p>
+            )}
+            <div className="azioni">
+              <button type="submit" className="pulsante pulsante--primario" disabled={!modificato || inCorso}>
+                {inCorso ? 'Salvataggio in corso' : 'Salva le impostazioni'}
+              </button>
+              {modificato && iniziale && (
+                <button type="button" className="pulsante pulsante--secondario" onClick={() => setModulo(iniziale)}>
+                  Annulla le modifiche
+                </button>
+              )}
             </div>
-            <div>
-              <dt>Ricarico predefinito sugli articoli</dt>
-              <dd>
-                {lettura.impostazioni.ricarico_predefinito === null
-                  ? 'Da decidere'
-                  : `${lettura.impostazioni.ricarico_predefinito}%`}
-              </dd>
-            </div>
-            <div>
-              <dt>Anticipo predefinito degli avvisi di scadenza</dt>
-              <dd>{lettura.impostazioni.giorni_preavviso_predefiniti} giorni</dd>
-            </div>
-            <div>
-              <dt>Materiali da fatturare</dt>
-              <dd>
-                {FONTE_MATERIALI[lettura.impostazioni.fonte_materiali as keyof typeof FONTE_MATERIALI] ??
-                  lettura.impostazioni.fonte_materiali}
-              </dd>
-            </div>
-          </dl>
+            {salvate && <p className="testo-tenue">Ultima modifica il {formattaDataOra(salvate.aggiornato_il)}.</p>}
+          </form>
         )}
-        <p className="testo-tenue">La modifica di questi valori arriva nella prossima sessione della fase 1.</p>
       </section>
 
-      <section className="scheda">
+      <section className="scheda scheda--stretta">
         <h2>Password</h2>
         <p>L'accesso dell'ufficio è unico: se cambi la password, aggiornala su Dashlane e avvisa chi la usa.</p>
         <Link to="/reimposta-password" className="pulsante pulsante--secondario">

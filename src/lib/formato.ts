@@ -24,3 +24,23 @@ export function saluto(data: Date): string {
   if (ora < 18) return 'Buon pomeriggio'
   return 'Buonasera'
 }
+
+const dataBreve = new Intl.DateTimeFormat('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' })
+const dataOra = new Intl.DateTimeFormat('it-IT', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** "2026-12-03" diventa "03/12/2026". Le date senza ora si leggono come giorno locale. */
+export function formattaData(valore: string): string {
+  const data = /^\d{4}-\d{2}-\d{2}$/.test(valore) ? new Date(`${valore}T00:00:00`) : new Date(valore)
+  return dataBreve.format(data)
+}
+
+/** Data e ora di un salvataggio, per esempio "03/12/2026, 14:05". */
+export function formattaDataOra(valore: string): string {
+  return dataOra.format(new Date(valore))
+}

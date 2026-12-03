@@ -14,6 +14,7 @@ Ogni modifica alla struttura è un file SQL in `supabase/migrations/`, applicato
 | --- | --- | --- |
 | 20261203105157 | schema_iniziale | Schema 0.2: tabelle, viste, regole di sicurezza, permessi, archivio per le foto dei rapportini |
 | 20261203105240 | permessi_pulizia | Toglie agli utenti l'esecuzione della funzione `rls_auto_enable` di Supabase e i permessi `truncate`, `references` e `trigger` sulle tabelle |
+| 20261203130428 | clienti_cellulare | Aggiunge `clienti.cellulare`, separato dal telefono fisso come in Levante, e i commenti su telefono, cellulare e codice esterno |
 
 Una migrazione già applicata non si modifica mai: si scrive una migrazione nuova. La procedura è in [Sviluppo](04-sviluppo.md).
 
@@ -111,4 +112,4 @@ npx supabase gen types typescript --project-id sdclptqtaxwvmwtcmutn > src/lib/da
 
 ## Controlli
 
-Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 3 dicembre 2026: nessun avviso di sicurezza. Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.
+Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 3 dicembre 2026, dopo `clienti_cellulare`: un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.

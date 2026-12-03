@@ -325,6 +325,7 @@ export type Database = {
           campi_extra: NonNullable<Json>
           cap: string | null
           categoria: string
+          cellulare: string | null
           codice_esterno: string | null
           codice_fiscale: string | null
           comune: string | null
@@ -347,6 +348,7 @@ export type Database = {
           campi_extra?: NonNullable<Json>
           cap?: string | null
           categoria: string
+          cellulare?: string | null
           codice_esterno?: string | null
           codice_fiscale?: string | null
           comune?: string | null
@@ -368,6 +370,7 @@ export type Database = {
           campi_extra?: NonNullable<Json>
           cap?: string | null
           categoria?: string
+          cellulare?: string | null
           codice_esterno?: string | null
           codice_fiscale?: string | null
           comune?: string | null
