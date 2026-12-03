@@ -48,7 +48,7 @@ Aggiornato al 3 dicembre 2026.
 | Fase | Stato | Note |
 | --- | --- | --- |
 | 0: preparazione | Completata | Account, hosting, struttura del database |
-| 1: fondamenta | In corso | Fatte: struttura del progetto, database su Supabase, accesso, schermate di base, Guida (prima sessione); clienti con import ed export, Impostazioni modificabili (seconda sessione). Prossime: cantieri e interventi, personale, articoli |
+| 1: fondamenta | In corso | Fatte: struttura del progetto, database su Supabase, accesso, schermate di base, Guida (prima sessione); clienti con import ed export, Impostazioni modificabili (seconda sessione); cantieri e interventi con numero per anno, extra, certificazioni, documenti e campi personalizzati (terza sessione). Prossime: personale, articoli |
 | 2: rapportini e ore | Da iniziare | |
 | 3: magazzino | Da iniziare | |
 | 4: scadenze e personale | Da iniziare | |
@@ -58,5 +58,6 @@ Aggiornato al 3 dicembre 2026.
 
 - Nome del dominio .com: da scegliere con Francesco e Simone. Criteri: corto, contiene "idroservice", non legato a una sola funzione.
 - Percentuale di ricarico predefinita sugli articoli: appena decisa si inserisce da **Impostazioni**.
-- Categoria dei clienti all'import completo da Levante (fase 5): Levante non la registra. L'import la propone dai dati e si corregge in blocco dall'elenco; va deciso chi controlla le aziende collaboratrici.
+- Clienti: l'esportazione completa di Levante (323 clienti) è già nel database e per ora si tiene; nelle fasi finali si valuta un'integrazione più pulita. Levante non registra la categoria: l'import la propone dai dati e si corregge in blocco dall'elenco; va deciso chi controlla le aziende collaboratrici.
+- Materiali sparati con la pistola sugli interventi (fase 3): un intervento nasce di solito dal caricamento del rapportino, quindi quando il materiale esce dal magazzino può non esistere ancora. Serve uno scarico "da assegnare" che l'ufficio collega al lavoro quando carica il rapportino.
 - Backup e ambiente di prova separato prima dell'uso reale (vedi [Sicurezza](../tecnica/03-sicurezza.md)).

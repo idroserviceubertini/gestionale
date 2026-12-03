@@ -32,7 +32,7 @@ src/
   App.tsx              quale schermata per quale indirizzo e per quale utente
   config.ts            indirizzo Supabase, chiave pubblica, nome e versione dell'app
   styles.css           tutto lo stile, con i colori del prototipo
-  componenti/          pezzi riusati: menu (Layout), intestazione, icone, marchio
+  componenti/          pezzi riusati: menu (Layout), intestazione, icone, marchio, campi dei moduli, scelta del cliente, campi personalizzati
   pagine/              un file per schermata
   lib/                 collegamento a Supabase, gestione dell'accesso, tipi del database, formati
 supabase/migrations/   modifiche al database, in ordine di applicazione
@@ -75,8 +75,10 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/clienti` | Elenco dei clienti | `src/pagine/ClientiElenco.tsx` |
 | `/clienti/nuovo` e `/clienti/<id>` | Scheda del cliente, nuovo o esistente | `src/pagine/ClienteScheda.tsx` |
 | `/clienti/importa` | Import da Excel o CSV | `src/pagine/ClientiImporta.tsx` |
-| `/lavori`, `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze`, `/personale`, `/magazzino` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
-| `/impostazioni` | Impostazioni | `src/pagine/Impostazioni.tsx` |
+| `/lavori` | Elenco di cantieri e interventi | `src/pagine/LavoriElenco.tsx` |
+| `/lavori/nuovo` e `/lavori/<id>` | Scheda del lavoro, nuovo o esistente; `?cliente=<id>` e `?tipo=intervento` precompilano il nuovo lavoro | `src/pagine/LavoroScheda.tsx`, con extra, certificazioni e documenti in `src/pagine/LavoroAllegati.tsx` |
+| `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze`, `/personale`, `/magazzino` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
+| `/impostazioni` | Impostazioni, con i campi personalizzati in `src/pagine/ImpostazioniCampi.tsx` | `src/pagine/Impostazioni.tsx` |
 | `/guida` e `/guida/<pagina>` | Guida | `src/pagine/Guida.tsx` |
 | `/accesso` | Accesso e password dimenticata | `src/pagine/Accesso.tsx` |
 | `/reimposta-password` | Scelta della nuova password | `src/pagine/ReimpostaPassword.tsx` |
@@ -95,6 +97,22 @@ Scelte da conoscere:
 - L'import inserisce i clienti nuovi a blocchi di 100; se un blocco fallisce riprova riga per riga per indicare quale riga ha il problema. Gli aggiornamenti vanno uno per cliente, 5 alla volta, e scrivono solo i campi cambiati.
 - Le modifiche in blocco dall'elenco mandano gli id a gruppi di 100, per non superare la lunghezza massima dell'indirizzo della richiesta.
 - Le librerie per Excel e CSV e la schermata di import si scaricano solo quando servono, come la Guida.
+
+## Cantieri e interventi
+
+La logica sta in `src/lib/lavori.ts`: tipi, stati, modalità, certificazioni e tipi di documento con le loro etichette; stato di partenza di un lavoro (`statoIniziale`, a mano o da rapportino); controlli che segnalano senza bloccare (`controlliLavoro`, `controlliElenco`); lettura dell'elenco con committente, cliente finale e certificazioni; lavori aperti di un cliente.
+
+Scelte da conoscere:
+
+- Il numero (`codice`, per esempio 2026/014) lo assegna il database con il trigger `lavori_numero` alla creazione: l'app non lo calcola mai e non lo può cambiare. Dettagli in [Database](02-database.md).
+- Il committente è `cliente_id`, il cliente finale `cliente_finale_id`: due chiavi verso `clienti`, per cui nelle select si indica il nome della chiave (`clienti!lavori_cliente_id_fkey`).
+- L'elenco carica tutti i lavori nel browser a pagine di 1000 righe e filtra lì, come i clienti. Con qualche migliaio di interventi l'anno andrà spostato nel database (filtro per anno o ricerca lato server).
+- I dati mancanti non bloccano il salvataggio: diventano controlli visibili nella scheda e filtrabili nell'elenco. Fanno eccezione solo titolo, committente, date incoerenti e valori illeggibili. L'indirizzo dei lavori di un lavoro nuovo si chiede una volta prima di salvare senza.
+- `SceltaCliente` (in `componenti/`) cerca tra tutti i clienti già caricati, esclusi gli archiviati.
+
+## Campi personalizzati
+
+Le definizioni stanno nella tabella `campi_personalizzati` (scheda, chiave, etichetta, tipo, voci, ordine, attivo), i valori nella colonna `campi_extra` di `lavori` e `clienti`, come oggetto JSON con le chiavi dei campi. `src/lib/campiPersonalizzati.ts` converte tra i valori salvati e il testo dei moduli e genera la chiave dal nome. Al salvataggio si riscrivono solo le chiavi dei campi attivi: i valori dei campi disattivati restano. Il tipo di un campo non si cambia dopo la creazione, perché i valori già salvati non tornerebbero.
 
 ## La Guida dentro l'app
 

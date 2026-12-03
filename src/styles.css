@@ -1152,6 +1152,172 @@ input[type='radio'] {
 
 /* ---------- Telefono e tablet ---------- */
 
+/* ---------- Cantieri e interventi ---------- */
+
+.etichetta--blu {
+  background: var(--blu-tenue);
+  color: var(--blu-scuro);
+}
+
+.filtri--lavori {
+  grid-template-columns: minmax(240px, 2fr) repeat(3, minmax(150px, 1fr));
+}
+
+.filtro-attivo {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--raggio-piccolo);
+  background: var(--blu-tenue);
+  font-size: 14px;
+}
+
+.scheda__testa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.scheda__testa h2 {
+  margin: 0;
+}
+
+.tabella .numero {
+  text-align: right;
+}
+
+.tabella tfoot td {
+  border-top: 1px solid var(--bordo);
+}
+
+.scelta-cliente__scelto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--bordo-campo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--sfondo);
+  font-weight: 400;
+}
+
+.scelta-cliente__azioni {
+  display: flex;
+  gap: 8px;
+}
+
+.scelta-cliente__risultati {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-piccolo);
+  list-style: none;
+  overflow: hidden;
+}
+
+.scelta-cliente__risultati li + li {
+  border-top: 1px solid var(--bordo-leggero);
+}
+
+.scelta-cliente__risultati button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: var(--bianco);
+  color: var(--testo);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.scelta-cliente__risultati button:hover,
+.scelta-cliente__risultati button:focus-visible {
+  background: var(--blu-tenue);
+}
+
+.scelta-cliente__vuoto {
+  margin: 4px 0 0;
+  color: var(--testo-tenue);
+  font-weight: 400;
+}
+
+.scelta-cliente__annulla {
+  align-self: flex-start;
+}
+
+.campo > .pulsante {
+  align-self: flex-start;
+}
+
+.scelta-modalita {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.riga-aggiunta {
+  display: grid;
+  grid-template-columns: 170px minmax(200px, 1fr) 170px auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 16px;
+}
+
+.riga-aggiunta--due {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.riga-aggiunta--colonna {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.riga-aggiunta--colonna .pulsante {
+  justify-self: start;
+}
+
+.elenco-righe {
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.elenco-righe > li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bordo-leggero);
+}
+
+.elenco-righe__testa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.elenco-righe__campi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.campo-disattivato {
+  opacity: 0.6;
+}
+
+.campi-scheda h3,
+.modulo h3 {
+  margin: 16px 0 4px;
+  font-size: 15px;
+}
+
 @media (max-width: 960px) {
   .struttura {
     grid-template-columns: minmax(0, 1fr);
@@ -1210,7 +1376,9 @@ input[type='radio'] {
     gap: 2px;
   }
 
-  .filtri {
+  .filtri,
+  .filtri--lavori,
+  .riga-aggiunta {
     grid-template-columns: minmax(0, 1fr);
   }
 

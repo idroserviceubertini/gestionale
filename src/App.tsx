@@ -9,6 +9,8 @@ import { ClientiElenco } from './pagine/ClientiElenco'
 import { Home } from './pagine/Home'
 import { Impostazioni } from './pagine/Impostazioni'
 import { InArrivo } from './pagine/InArrivo'
+import { LavoriElenco } from './pagine/LavoriElenco'
+import { LavoroScheda } from './pagine/LavoroScheda'
 import { ReimpostaPassword } from './pagine/ReimpostaPassword'
 import { MagazzinoTerminale, NonAbilitato, NonTrovata } from './pagine/Stati'
 
@@ -82,7 +84,9 @@ function Instradamento() {
           }
         />
         <Route path="clienti/:id" element={<ClienteScheda />} />
-        <Route path="lavori" element={<InArrivo schermata="lavori" />} />
+        <Route path="lavori" element={<LavoriElenco />} />
+        <Route path="lavori/nuovo" element={<LavoroScheda />} />
+        <Route path="lavori/:id" element={<LavoroScheda />} />
         <Route path="rapportini" element={<InArrivo schermata="rapportini" />} />
         <Route path="da-fatturare" element={<InArrivo schermata="da-fatturare" />} />
         <Route path="certificazioni" element={<InArrivo schermata="certificazioni" />} />
