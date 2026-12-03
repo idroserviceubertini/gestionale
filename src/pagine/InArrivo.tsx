@@ -9,12 +9,6 @@ interface SchermataInArrivo {
 
 // Cosa farà ogni schermata e in quale fase arriva (documento mastro, sezione Fasi di sviluppo).
 export const SCHERMATE_IN_ARRIVO = {
-  clienti: {
-    titolo: 'Clienti',
-    fase: 'Fase 1, prossima sessione',
-    testo:
-      'Elenco filtrabile e ordinabile per colonne, scheda di ogni cliente con i suoi cantieri e interventi, fatture e incassi. Import, export e aggiornamento in massa da Excel e Google Sheets.',
-  },
   lavori: {
     titolo: 'Cantieri e interventi',
     fase: 'Fase 1',

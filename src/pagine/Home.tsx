@@ -21,10 +21,10 @@ export function Home() {
 
       <div className="griglia">
         <section className="scheda">
-          <h2>Prima versione dell'app</h2>
+          <h2>Cosa è pronto</h2>
           <p>
-            Accesso, menu e guida sono pronti. Le schermate arrivano fase dopo fase: ogni voce del menu dice
-            cosa farà e quando arriva.
+            Clienti con elenco, scheda, import ed export in Excel; Impostazioni modificabili. Le altre schermate
+            arrivano fase dopo fase: ogni voce del menu dice cosa farà e quando arriva.
           </p>
           <Link to="/guida/uso/02-schermate" className="collegamento-forte">
             Schermate e fasi
@@ -53,10 +53,7 @@ export function Home() {
 
         <section className="scheda">
           <h2>Prossima sessione</h2>
-          <p>
-            Clienti con elenco, scheda e import da Excel; poi cantieri e interventi, personale con i soprannomi e
-            articoli del magazzino.
-          </p>
+          <p>Cantieri e interventi; poi personale con i soprannomi dei rapportini e articoli del magazzino.</p>
         </section>
       </div>
 

@@ -9,17 +9,26 @@ Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mos
 | Schermata | Cosa fa |
 | --- | --- |
 | Home | Saluto con la data, stato del collegamento al database con la tariffa oraria in uso, prossima sessione di sviluppo e avanzamento delle fasi |
-| Impostazioni | Mostra i valori usati nei calcoli: tariffa oraria, ricarico predefinito sugli articoli, anticipo degli avvisi di scadenza, da dove si prendono i materiali da fatturare. Da qui si cambia anche la password |
+| Clienti | Elenco con ricerca, filtri, controlli dei dati e ordinamento; scheda modificabile; nuovo cliente; archiviazione; import da Excel e CSV con anteprima; export in Excel. Tutto in [Clienti](03-clienti.md) |
+| Impostazioni | Valori usati nei calcoli, modificabili: tariffa oraria, ricarico predefinito sugli articoli, anticipo degli avvisi di scadenza, da dove si prendono i materiali da fatturare. Da qui si cambia anche la password |
 | Guida | Questa guida |
 
-Nelle Impostazioni i valori per ora si leggono soltanto: la modifica arriva nella prossima sessione della fase 1. Il ricarico predefinito risulta "Da decidere" finché Idroservice non sceglie la percentuale.
+## Le Impostazioni
+
+| Valore | Cosa fa |
+| --- | --- |
+| Tariffa oraria | Euro più IVA per ora di ogni operaio. Si copia su ogni riga di ore quando la si registra: se la cambi, le ore già registrate restano con la tariffa di allora |
+| Ricarico predefinito | Percentuale applicata al costo degli articoli che non hanno un ricarico proprio. Lascialo vuoto finché non è deciso: nell'app risulta "Da decidere" |
+| Anticipo degli avvisi | Quanti giorni prima di una scadenza arriva l'avviso, se la scadenza non ne ha uno suo |
+| Materiali da fatturare | "Materiali del rapportino" finché il terminale TC22 non è in uso; "Magazzino" dalla fase 3, quando fanno fede uscite, rientri e bolle |
+
+I numeri si scrivono con la virgola, per esempio 40,00. **Salva le impostazioni** si attiva quando cambi un valore.
 
 ## In arrivo
 
 | Schermata | Cosa farà | Fase |
 | --- | --- | --- |
-| Clienti | Elenco filtrabile e ordinabile per colonne, scheda di ogni cliente con i suoi cantieri e interventi, fatture e incassi. Import, export e aggiornamento in massa da Excel e Google Sheets | 1, prossima sessione |
-| Cantieri e interventi | Stato del lavoro, committente e indirizzo dei lavori separati, lavori a ore e materiali o a corpo con il preventivo, campi personalizzati, certificazioni richieste e cartella Drive | 1 |
+| Cantieri e interventi | Stato del lavoro, committente e indirizzo dei lavori separati, lavori a ore e materiali o a corpo con il preventivo, campi personalizzati, certificazioni richieste e cartella Drive | 1, prossima sessione |
 | Ore e personale | Anagrafica del personale con i soprannomi scritti sui rapportini. Poi le ore per operaio e giornata, con l'export mensile per il consulente paghe | Personale nella 1, ore nella 2 |
 | Magazzino | Articoli con il codice delle etichette, costo medio tra i fornitori, ricarico e prezzo di vendita. Poi uscite e rientri dal terminale TC22, bolle dei fornitori e attrezzature | Articoli nella 1, movimenti nella 3 |
 | Rapportini | Foto del rapportino, lettura con l'IA e verifica con foto e dati affiancati. Alla conferma le ore vanno al registro presenze e materiali ed extra al cantiere | 2 |

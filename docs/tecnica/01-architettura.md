@@ -49,6 +49,9 @@ CLAUDE.md              regole per le sessioni di sviluppo con Claude
 | React Router | 8.5 | Indirizzi delle schermate (modalità dichiarativa) |
 | supabase-js | 2.120 | Accesso, database e file su Supabase |
 | react-markdown e remark-gfm | 10.1 e 4.0 | Guida dentro l'app |
+| read-excel-file | 9.3 | Lettura dei file `.xlsx` nell'import |
+| write-excel-file | 4.1 | Scrittura dei file `.xlsx` nell'export |
+| papaparse | 5.7 | Lettura dei file CSV nell'import, con riconoscimento del separatore |
 | Fontsource Inter e Space Grotesk | 5.3 | Caratteri inclusi nell'app, senza richieste a servizi esterni |
 | TypeScript | 7.0 | Controllo dei tipi |
 | Vite | 8.4 | Sviluppo locale e build |
@@ -69,11 +72,29 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | Indirizzo | Schermata | File |
 | --- | --- | --- |
 | `/` | Home | `src/pagine/Home.tsx` |
-| `/clienti`, `/lavori`, `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze`, `/personale`, `/magazzino` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
+| `/clienti` | Elenco dei clienti | `src/pagine/ClientiElenco.tsx` |
+| `/clienti/nuovo` e `/clienti/<id>` | Scheda del cliente, nuovo o esistente | `src/pagine/ClienteScheda.tsx` |
+| `/clienti/importa` | Import da Excel o CSV | `src/pagine/ClientiImporta.tsx` |
+| `/lavori`, `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze`, `/personale`, `/magazzino` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
 | `/impostazioni` | Impostazioni | `src/pagine/Impostazioni.tsx` |
 | `/guida` e `/guida/<pagina>` | Guida | `src/pagine/Guida.tsx` |
 | `/accesso` | Accesso e password dimenticata | `src/pagine/Accesso.tsx` |
 | `/reimposta-password` | Scelta della nuova password | `src/pagine/ReimpostaPassword.tsx` |
+
+## Clienti
+
+La logica sta in tre file di `src/lib/`, separati dalle schermate così si possono provare anche fuori dal browser:
+
+- `clienti.ts`: categorie, pulizia dei valori (comune, provincia, CAP, telefoni, partita IVA, codice fiscale, email), controlli formali con la cifra di controllo di partita IVA e codice fiscale, proposta della categoria, ricerca dei doppioni, lettura di tutti i clienti e modifiche in blocco;
+- `importClienti.ts`: lettura di `.xlsx` e CSV (UTF-8 o Windows-1252), riconoscimento della riga delle intestazioni e delle colonne tramite sinonimi, preparazione dell'anteprima e scrittura;
+- `esportaClienti.ts`: colonne dell'export, con le stesse intestazioni che l'import riconosce.
+
+Scelte da conoscere:
+
+- L'elenco carica tutti i clienti nel browser, a pagine di 1000 righe (il limite di Supabase per richiesta), e filtra, ordina e cerca lì: con qualche migliaio di clienti resta immediato e l'export usa gli stessi dati filtrati. Se un giorno i clienti diventassero decine di migliaia, la ricerca andrà spostata nel database (c'è già un indice trigram sulla denominazione).
+- L'import inserisce i clienti nuovi a blocchi di 100; se un blocco fallisce riprova riga per riga per indicare quale riga ha il problema. Gli aggiornamenti vanno uno per cliente, 5 alla volta, e scrivono solo i campi cambiati.
+- Le modifiche in blocco dall'elenco mandano gli id a gruppi di 100, per non superare la lunghezza massima dell'indirizzo della richiesta.
+- Le librerie per Excel e CSV e la schermata di import si scaricano solo quando servono, come la Guida.
 
 ## La Guida dentro l'app
 
