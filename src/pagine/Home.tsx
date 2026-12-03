@@ -23,7 +23,8 @@ export function Home() {
         <section className="scheda">
           <h2>Cosa è pronto</h2>
           <p>
-            Clienti con elenco, scheda, import ed export in Excel; Impostazioni modificabili. Le altre schermate
+            Clienti con elenco, scheda, import ed export in Excel; cantieri e interventi con numerazione per anno,
+            controlli, extra, certificazioni e documenti; campi personalizzati e Impostazioni. Le altre schermate
             arrivano fase dopo fase: ogni voce del menu dice cosa farà e quando arriva.
           </p>
           <Link to="/guida/uso/02-schermate" className="collegamento-forte">
@@ -53,7 +54,7 @@ export function Home() {
 
         <section className="scheda">
           <h2>Prossima sessione</h2>
-          <p>Cantieri e interventi; poi personale con i soprannomi dei rapportini e articoli del magazzino.</p>
+          <p>Personale con i soprannomi dei rapportini; poi articoli del magazzino.</p>
         </section>
       </div>
 

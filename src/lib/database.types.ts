@@ -268,8 +268,10 @@ export type Database = {
           id: string
           lavoro_id: string
           note: string | null
+          requisiti: NonNullable<Json>
           stato: string
           tipo: string
+          variante: string | null
         }
         ComputedFields: never
         Insert: {
@@ -280,8 +282,10 @@ export type Database = {
           id?: string
           lavoro_id: string
           note?: string | null
+          requisiti?: NonNullable<Json>
           stato?: string
           tipo: string
+          variante?: string | null
         }
         Update: {
           aggiornato_il?: string
@@ -291,8 +295,10 @@ export type Database = {
           id?: string
           lavoro_id?: string
           note?: string | null
+          requisiti?: NonNullable<Json>
           stato?: string
           tipo?: string
+          variante?: string | null
         }
         Relationships: [
           {
@@ -403,7 +409,7 @@ export type Database = {
           creato_il?: string
           id?: string
           lavoro_id: string
-          tipo: string
+          tipo?: string
           titolo: string
           url: string
           uso_social?: boolean
@@ -650,9 +656,10 @@ export type Database = {
       lavori: {
         Row: {
           aggiornato_il: string
+          anno: number
           campi_extra: NonNullable<Json>
-          cartella_drive_url: string | null
           cliente_id: string
+          codice: string | null
           comune: string | null
           creato_il: string
           data_fine: string | null
@@ -662,8 +669,10 @@ export type Database = {
           importo_preventivo: number | null
           indirizzo: string | null
           modalita: string
+          nomi_rapportini: string[]
           note: string | null
           numero: number
+          progressivo: number
           provincia: string | null
           stato: string
           tipo: string
@@ -672,9 +681,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           aggiornato_il?: string
+          anno?: number
           campi_extra?: NonNullable<Json>
-          cartella_drive_url?: string | null
           cliente_id: string
+          codice?: never
           comune?: string | null
           creato_il?: string
           data_fine?: string | null
@@ -684,8 +694,10 @@ export type Database = {
           importo_preventivo?: number | null
           indirizzo?: string | null
           modalita?: string
+          nomi_rapportini?: string[]
           note?: string | null
           numero?: never
+          progressivo?: number
           provincia?: string | null
           stato: string
           tipo: string
@@ -693,9 +705,10 @@ export type Database = {
         }
         Update: {
           aggiornato_il?: string
+          anno?: number
           campi_extra?: NonNullable<Json>
-          cartella_drive_url?: string | null
           cliente_id?: string
+          codice?: never
           comune?: string | null
           creato_il?: string
           data_fine?: string | null
@@ -705,8 +718,10 @@ export type Database = {
           importo_preventivo?: number | null
           indirizzo?: string | null
           modalita?: string
+          nomi_rapportini?: string[]
           note?: string | null
           numero?: never
+          progressivo?: number
           provincia?: string | null
           stato?: string
           tipo?: string

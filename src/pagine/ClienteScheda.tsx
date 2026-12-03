@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { CampiPersonalizzati } from '../componenti/CampiPersonalizzati'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
+import { Campo, Gruppo } from '../componenti/Modulo'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import {
   avvisiCliente,
@@ -17,8 +19,16 @@ import {
   pulisciTesto,
   type Cliente,
 } from '../lib/clienti'
+import {
+  caricaCampi,
+  testoInValori,
+  valoriInTesto,
+  type CampoPersonalizzato,
+  type ValoriTesto,
+} from '../lib/campiPersonalizzati'
 import { formattaData, formattaDataOra, formattaEuro } from '../lib/formato'
-import { supabase, type Riga } from '../lib/supabase'
+import { classeStato, etichettaStato, etichettaTipo, STATI_APERTI } from '../lib/lavori'
+import { supabase, type Riga, type RigaVista } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 
 const CAMPI_TESTO = [
@@ -95,6 +105,9 @@ export function ClienteScheda() {
   const [lettura, setLettura] = useState<Lettura>(nuovo ? { stato: 'pronto', cliente: null } : { stato: 'caricamento' })
   const [modulo, setModulo] = useState<Modulo>(MODULO_VUOTO)
   const [iniziale, setIniziale] = useState<Modulo>(MODULO_VUOTO)
+  const [campi, setCampi] = useState<CampoPersonalizzato[]>([])
+  const [extra, setExtra] = useState<ValoriTesto>({})
+  const [extraIniziale, setExtraIniziale] = useState<ValoriTesto>({})
   const [doppioni, setDoppioni] = useState<Doppione[]>([])
   const [doppioniConfermati, setDoppioniConfermati] = useState(false)
   const [inCorso, setInCorso] = useState(false)
@@ -137,7 +150,25 @@ export function ClienteScheda() {
     }
   }, [id, nuovo])
 
-  const modificato = CAMPI_TESTO.some((c) => modulo[c] !== iniziale[c]) || modulo.categoria !== iniziale.categoria
+  useEffect(() => {
+    caricaCampi('clienti').then(
+      (tutti) => setCampi(tutti.filter((c) => c.attivo)),
+      () => undefined,
+    )
+  }, [])
+
+  // I valori dei campi personalizzati si preparano quando ci sono sia il cliente sia i campi.
+  const clienteLetto = lettura.stato === 'pronto' ? lettura.cliente : null
+  useEffect(() => {
+    const valori = valoriInTesto(campi, clienteLetto?.campi_extra ?? {})
+    setExtra(valori)
+    setExtraIniziale(valori)
+  }, [campi, clienteLetto])
+
+  const modificato =
+    CAMPI_TESTO.some((c) => modulo[c] !== iniziale[c]) ||
+    modulo.categoria !== iniziale.categoria ||
+    JSON.stringify(extra) !== JSON.stringify(extraIniziale)
   useAvvisoUscita(modificato)
 
   const dati = useMemo(() => normalizza(modulo), [modulo])
@@ -155,6 +186,12 @@ export function ClienteScheda() {
       setEsito({ tipo: 'errore', testo: 'La denominazione è obbligatoria.' })
       return
     }
+    const valoriExtra = testoInValori(campi, extra, clienteLetto?.campi_extra ?? {})
+    if (valoriExtra.errori.length > 0) {
+      setEsito({ tipo: 'errore', testo: valoriExtra.errori.join(' ') })
+      return
+    }
+    const record = { ...dati, campi_extra: valoriExtra.valori }
     setInCorso(true)
     setEsito(null)
 
@@ -183,7 +220,7 @@ export function ClienteScheda() {
     }
 
     if (nuovo) {
-      const { data, error } = await supabase.from('clienti').insert(dati).select('id').single()
+      const { data, error } = await supabase.from('clienti').insert(record).select('id').single()
       setInCorso(false)
       if (error) return setEsito({ tipo: 'errore', testo: messaggioErrore(error.message) })
       setIniziale(modulo)
@@ -191,7 +228,7 @@ export function ClienteScheda() {
       return
     }
 
-    const { data, error } = await supabase.from('clienti').update(dati).eq('id', id).select('*').single()
+    const { data, error } = await supabase.from('clienti').update(record).eq('id', id).select('*').single()
     setInCorso(false)
     if (error) return setEsito({ tipo: 'errore', testo: messaggioErrore(error.message) })
     setLettura({ stato: 'pronto', cliente: data })
@@ -293,7 +330,7 @@ export function ClienteScheda() {
             aiuto="Cognome e nome per i privati, ragione sociale per le aziende"
             valore={modulo.denominazione}
             onChange={(v) => cambia('denominazione', v)}
-            obbligatorio
+            obbligatorio="obbligatoria"
             largo
           />
           <Campo etichetta="Referente" valore={modulo.referente} onChange={(v) => cambia('referente', v)} />
@@ -331,6 +368,8 @@ export function ClienteScheda() {
           />
         </Gruppo>
 
+        <CampiPersonalizzati campi={campi} valori={extra} onChange={(chiave, v) => setExtra((e) => ({ ...e, [chiave]: v }))} />
+
         {esito && (
           <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
             {esito.testo}
@@ -342,7 +381,12 @@ export function ClienteScheda() {
             {inCorso ? 'Salvataggio in corso' : nuovo ? 'Salva il cliente' : 'Salva le modifiche'}
           </button>
           {!nuovo && modificato && (
-            <button type="button" className="pulsante pulsante--secondario" onClick={() => setModulo(iniziale)} disabled={inCorso}>
+            <button type="button" className="pulsante pulsante--secondario" onClick={() => {
+                setModulo(iniziale)
+                setExtra(extraIniziale)
+              }}
+              disabled={inCorso}
+            >
               Annulla le modifiche
             </button>
           )}
@@ -364,71 +408,30 @@ export function ClienteScheda() {
   )
 }
 
-function Gruppo({ titolo, children }: { titolo: string; children: ReactNode }) {
-  return (
-    <fieldset className="gruppo">
-      <legend>{titolo}</legend>
-      <div className="gruppo__campi">{children}</div>
-    </fieldset>
-  )
-}
-
-interface PropsCampo {
-  etichetta: string
-  valore: string
-  onChange: (valore: string) => void
-  aiuto?: string
-  tipo?: 'text' | 'email' | 'tel'
-  inputMode?: 'numeric'
-  obbligatorio?: boolean
-  largo?: boolean
-}
-
-function Campo({ etichetta, valore, onChange, aiuto, tipo = 'text', inputMode, obbligatorio, largo }: PropsCampo) {
-  return (
-    <label className={largo ? 'campo campo--largo' : 'campo'}>
-      <span>
-        {etichetta}
-        {obbligatorio && <span className="obbligatorio"> (obbligatoria)</span>}
-      </span>
-      <input
-        type={tipo}
-        value={valore}
-        inputMode={inputMode}
-        required={obbligatorio}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      {aiuto && <small className="campo__aiuto">{aiuto}</small>}
-    </label>
-  )
-}
-
-const STATI_LAVORO: Record<string, string> = {
-  sopralluogo: 'Sopralluogo',
-  preventivo: 'Preventivo',
-  accettato: 'Accettato',
-  in_corso: 'In corso',
-  sospeso: 'Sospeso',
-  chiuso: 'Chiuso',
-  fatturato: 'Fatturato',
-  incassato: 'Incassato',
-}
-
-type LavoroBreve = Pick<Riga<'lavori'>, 'id' | 'numero' | 'tipo' | 'titolo' | 'stato' | 'data_inizio'>
+type LavoroBreve = Pick<Riga<'lavori'>, 'id' | 'codice' | 'tipo' | 'titolo' | 'stato' | 'data_inizio' | 'comune'>
+type ConsuntivoBreve = Pick<
+  RigaVista<'v_lavori_consuntivo'>,
+  'lavoro_id' | 'stato' | 'valore_da_fatturare' | 'fatturato' | 'incassato' | 'residuo_da_fatturare'
+>
 type FatturaBreve = Pick<Riga<'fatture'>, 'id' | 'tipo' | 'numero' | 'data' | 'imponibile' | 'incassata' | 'data_incasso'>
 
-/** Sezioni della scheda che si riempiono nelle sessioni successive. */
+/** Stati in cui un lavoro non è ancora accettato: i suoi importi non contano nei totali. */
+const NON_ACCETTATI = ['sopralluogo', 'preventivo']
+
+/** Riepilogo economico, lavori del cliente e registro delle fatture. */
 function LavoriEFatture({ clienteId }: { clienteId: string }) {
   const [lavori, setLavori] = useState<LavoroBreve[] | null>(null)
   const [fatture, setFatture] = useState<FatturaBreve[] | null>(null)
+  const [consuntivi, setConsuntivi] = useState<ConsuntivoBreve[] | null>(null)
 
   useEffect(() => {
     let attivo = true
     supabase
       .from('lavori')
-      .select('id, numero, tipo, titolo, stato, data_inizio')
+      .select('id, codice, tipo, titolo, stato, data_inizio, comune')
       .eq('cliente_id', clienteId)
-      .order('numero', { ascending: false })
+      .order('anno', { ascending: false })
+      .order('progressivo', { ascending: false })
       .then(({ data }) => attivo && setLavori(data ?? []))
     supabase
       .from('fatture')
@@ -436,44 +439,109 @@ function LavoriEFatture({ clienteId }: { clienteId: string }) {
       .eq('cliente_id', clienteId)
       .order('data', { ascending: false })
       .then(({ data }) => attivo && setFatture(data ?? []))
+    supabase
+      .from('v_lavori_consuntivo')
+      .select('lavoro_id, stato, valore_da_fatturare, fatturato, incassato, residuo_da_fatturare')
+      .eq('cliente_id', clienteId)
+      .then(({ data }) => attivo && setConsuntivi(data ?? []))
     return () => {
       attivo = false
     }
   }, [clienteId])
 
+  const n = (v: number | null) => v ?? 0
+  const accettati = (consuntivi ?? []).filter((c) => !NON_ACCETTATI.includes(c.stato ?? ''))
+  const somma = (campo: keyof Omit<ConsuntivoBreve, 'lavoro_id' | 'stato'>) => accettati.reduce((t, c) => t + n(c[campo]), 0)
+  const residuo = new Map((consuntivi ?? []).map((c) => [c.lavoro_id, n(c.residuo_da_fatturare)]))
+  const aperti = (lavori ?? []).filter((l) => STATI_APERTI.includes(l.stato)).length
+
   return (
+    <>
+      {consuntivi && consuntivi.length > 0 && (
+        <section className="scheda">
+          <div className="scheda__testa">
+            <h2>Riepilogo economico</h2>
+            <span className="testo-tenue">
+              {consuntivi.length} {consuntivi.length === 1 ? 'lavoro' : 'lavori'}, {aperti} {aperti === 1 ? 'aperto' : 'aperti'}
+            </span>
+          </div>
+          <div className="cifre">
+            <div className="cifra">
+              <span className="cifra__etichetta">Totale lavori</span>
+              <span className="cifra__valore">{formattaEuro(somma('valore_da_fatturare'))}</span>
+            </div>
+            <div className="cifra">
+              <span className="cifra__etichetta">Fatturato</span>
+              <span className="cifra__valore">{formattaEuro(somma('fatturato'))}</span>
+            </div>
+            <div className="cifra">
+              <span className="cifra__etichetta">Incassato</span>
+              <span className="cifra__valore">{formattaEuro(somma('incassato'))}</span>
+            </div>
+            <div className="cifra cifra--forte">
+              <span className="cifra__etichetta">Resta da fatturare</span>
+              <span className="cifra__valore">{formattaEuro(somma('residuo_da_fatturare'))}</span>
+            </div>
+            <div className="cifra">
+              <span className="cifra__etichetta">Da incassare</span>
+              <span className="cifra__valore">{formattaEuro(somma('fatturato') - somma('incassato'))}</span>
+            </div>
+          </div>
+          <p className="testo-tenue">
+            Importi IVA esclusa dei lavori accettati, esclusi quelli ancora in sopralluogo o preventivo. Ore e materiali arrivano dai
+            rapportini dalla fase 2.
+          </p>
+        </section>
+      )}
     <div className="griglia griglia--due">
       <section className="scheda">
-        <h2>Cantieri e interventi</h2>
+        <div className="scheda__testa">
+          <h2>Cantieri e interventi</h2>
+          <Link to={`/lavori/nuovo?cliente=${clienteId}`} className="pulsante pulsante--secondario">
+            Nuovo lavoro
+          </Link>
+        </div>
         {lavori === null && <Caricamento />}
-        {lavori?.length === 0 && (
-          <p className="testo-tenue">Nessun cantiere o intervento. Si registrano dalla prossima sessione della fase 1.</p>
-        )}
+        {lavori?.length === 0 && <p className="testo-tenue">Nessun cantiere o intervento.</p>}
         {lavori && lavori.length > 0 && (
-          <table className="tabella">
-            <thead>
-              <tr>
-                <th>N.</th>
-                <th>Titolo</th>
-                <th>Stato</th>
-              </tr>
-            </thead>
-            <tbody>
-              {lavori.map((l) => (
-                <tr key={l.id}>
-                  <td>{l.numero}</td>
-                  <td>
-                    {l.titolo}
-                    <span className="sotto">
-                      {l.tipo === 'cantiere' ? 'Cantiere' : 'Intervento'}
-                      {l.data_inizio && `, dal ${formattaData(l.data_inizio)}`}
-                    </span>
-                  </td>
-                  <td>{STATI_LAVORO[l.stato] ?? l.stato}</td>
+          <>
+            <table className="tabella">
+              <thead>
+                <tr>
+                  <th>N.</th>
+                  <th>Lavoro</th>
+                  <th>Stato</th>
+                  <th className="numero">Da fatturare</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {lavori.map((l) => (
+                  <tr key={l.id}>
+                    <td className="non-a-capo">
+                      <Link to={`/lavori/${l.id}`}>{l.codice}</Link>
+                    </td>
+                    <td>
+                      {l.titolo}
+                      <span className="sotto">
+                        {etichettaTipo(l.tipo)}
+                        {l.comune && `, ${l.comune}`}
+                        {l.data_inizio && `, dal ${formattaData(l.data_inizio)}`}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={classeStato(l.stato)}>{etichettaStato(l.stato)}</span>
+                    </td>
+                    <td className="numero non-a-capo">
+                      {NON_ACCETTATI.includes(l.stato) ? '' : formattaEuro(residuo.get(l.id) ?? 0)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>
+              <Link to={`/lavori?cliente=${clienteId}`}>Apri nell'elenco dei lavori</Link>
+            </p>
+          </>
         )}
       </section>
       <section className="scheda">
@@ -507,5 +575,6 @@ function LavoriEFatture({ clienteId }: { clienteId: string }) {
         )}
       </section>
     </div>
+    </>
   )
 }

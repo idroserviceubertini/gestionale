@@ -15,6 +15,9 @@ Ogni modifica alla struttura è un file SQL in `supabase/migrations/`, applicato
 | 20261203105157 | schema_iniziale | Schema 0.2: tabelle, viste, regole di sicurezza, permessi, archivio per le foto dei rapportini |
 | 20261203105240 | permessi_pulizia | Toglie agli utenti l'esecuzione della funzione `rls_auto_enable` di Supabase e i permessi `truncate`, `references` e `trigger` sulle tabelle |
 | 20261203130428 | clienti_cellulare | Aggiunge `clienti.cellulare`, separato dal telefono fisso come in Levante, e i commenti su telefono, cellulare e codice esterno |
+| 20261203160705 | lavori_numerazione | Numero dei lavori per anno (`anno`, `progressivo`, `codice`) con il contatore `private.contatori_lavori` e il trigger `lavori_numero`; `lavori.nomi_rapportini`; `lavori.cliente_finale_id`; toglie il vincolo che rifiutava i lavori a preventivo senza importo (ora è un controllo dell'app); aggiunge `libretto_impianto` ai tipi di certificazione |
+| 20261203160746 | lavori_numerazione_valori_predefiniti | Valori predefiniti formali per `anno` e `progressivo`, così chi crea un lavoro non li deve indicare: li assegna sempre il trigger |
+| 20261203180542 | lavori_certificazioni_e_link | Toglie `lavori.cliente_finale_id` (il cliente è chi paga) e `lavori.cartella_drive_url` (i link passano a `documenti_lavoro`, nuovo tipo `cartella`); aggiunge a `certificazioni` il tipo `estensione_garanzia` e le colonne `variante` e `requisiti` |
 
 Una migrazione già applicata non si modifica mai: si scrive una migrazione nuova. La procedura è in [Sviluppo](04-sviluppo.md).
 
@@ -26,6 +29,16 @@ Una migrazione già applicata non si modifica mai: si scrive una migrazione nuov
 - Tariffa oraria e prezzi di vendita si copiano sulla riga quando la si registra: se cambiano, i consuntivi già registrati restano quelli.
 - La giacenza non si salva: si calcola da movimenti di magazzino e bolle.
 - Le tabelle con la colonna `aggiornato_il` la aggiornano da sole a ogni modifica, con un trigger.
+- I dati mancanti o che non tornano non si bloccano nel database, salvo quando renderebbero sbagliati i conti: li segnala l'app con i controlli.
+
+## Numero dei lavori
+
+Ogni lavoro ha `anno` e `progressivo`, e la colonna calcolata `codice` li mostra come 2026/014 (almeno 3 cifre, di più se servono). Cantieri e interventi condividono il contatore, che riparte ogni anno.
+
+- Il trigger `lavori_numero` (funzione `private.assegna_numero_lavoro`) alla creazione prende l'anno dalla data di inizio, se c'è, altrimenti dall'anno in corso in Italia, e incrementa la riga di quell'anno in `private.contatori_lavori` con una sola istruzione: due lavori creati nello stesso istante non prendono lo stesso numero.
+- Alle modifiche lo stesso trigger rimette anno e progressivo com'erano: il numero non si cambia.
+- `private.contatori_lavori` non è raggiungibile dall'app (schema `private`, nessun permesso a `anon` e `authenticated`): la scrive solo il trigger.
+- La vecchia colonna `numero`, un progressivo unico, resta finché il codice pubblicato la legge; poi si toglie con una migrazione.
 
 ## Tabelle
 
@@ -34,13 +47,13 @@ Una migrazione già applicata non si modifica mai: si scrive una migrazione nuov
 | Accesso e impostazioni | `profili`, `impostazioni` (una sola riga), `campi_personalizzati` |
 | Clienti | `clienti` |
 | Personale | `personale`, `personale_alias` (soprannomi scritti sui rapportini), `personale_documenti`, `dpi_consegnati` |
-| Cantieri e interventi | `lavori` |
+| Cantieri e interventi | `lavori` (il cliente, cioè chi paga, in `cliente_id`) |
 | Fatture e incassi | `fatture`, `fatture_lavori`. Solo il registro: le fatture si emettono con il programma di fatturazione |
 | Rapportini e ore | `rapportini`, `ore`, `rapportini_materiali`, `voci_extra` |
 | Articoli e fornitori | `fornitori`, `articoli` |
 | Magazzino | `bolle`, `bolle_righe`, `movimenti_magazzino` |
 | Attrezzature e mezzi | `attrezzature`, `prestiti_attrezzature`, `mezzi` |
-| Certificazioni e scadenze | `certificazioni`, `documenti_lavoro`, `scadenze` |
+| Certificazioni e scadenze | `certificazioni` (anche pratiche come l'estensione della garanzia; `variante` è il tipo di impianto, il generatore o il prodotto, `requisiti` le spunte di cosa c'è per rilasciarla), `documenti_lavoro` (link a Drive con titolo), `scadenze` |
 
 In tutto 26 tabelle. Commenti su tabelle e colonne principali sono nel file della migrazione `schema_iniziale`.
 
@@ -112,4 +125,4 @@ npx supabase gen types typescript --project-id sdclptqtaxwvmwtcmutn > src/lib/da
 
 ## Controlli
 
-Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 3 dicembre 2026, dopo `clienti_cellulare`: un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.
+Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 3 dicembre 2026, dopo `lavori_certificazioni_e_link`: invariato rispetto alle migrazioni precedenti, un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.

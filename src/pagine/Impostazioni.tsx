@@ -5,6 +5,7 @@ import { formattaDataOra } from '../lib/formato'
 import { supabase } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 import { useImpostazioni, type Impostazioni as DatiImpostazioni } from '../lib/useImpostazioni'
+import { ImpostazioniCampi } from './ImpostazioniCampi'
 
 const FONTE_MATERIALI = {
   rapportino: {
@@ -172,6 +173,8 @@ export function Impostazioni() {
           </form>
         )}
       </section>
+
+      <ImpostazioniCampi />
 
       <section className="scheda scheda--stretta">
         <h2>Password</h2>
