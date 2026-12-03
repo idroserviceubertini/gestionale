@@ -22,7 +22,7 @@ Si apre con un clic su una persona, oppure con **Nuova persona** dall'elenco.
 | Qualifica | Per esempio idraulico, frigorista, segreteria |
 | Rapporto | Interno (dipendente o titolare) oppure esterno |
 | Come si firma sui rapportini | I soprannomi, uno per riga |
-| Telefono ed email | Recapiti di lavoro |
+| Telefono ed email | Facoltativi: per i dipendenti non servono e non generano avvisi |
 | Note | Quello che serve ricordare |
 
 Oggi tutti i tecnici sono interni; il campo esterno resta per chi arriverà in futuro.
@@ -47,7 +47,6 @@ I controlli segnalano i dati da completare senza mai bloccare il salvataggio.
 | --- | --- |
 | Senza soprannome | Persona attiva senza nessun soprannome |
 | Senza cognome | Manca il cognome |
-| Senza telefono | Manca il telefono |
 | Tutti i dati da completare | Almeno uno dei controlli precedenti |
 
 Nella scheda compare anche l'avviso se l'email è scritta male.

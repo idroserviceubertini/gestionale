@@ -272,7 +272,7 @@ export function PersonaScheda() {
           </label>
         </Gruppo>
 
-        <Gruppo titolo="Recapiti">
+        <Gruppo titolo="Recapiti, facoltativi">
           <Campo etichetta="Telefono" tipo="tel" valore={modulo.telefono} onChange={(v) => cambia('telefono', v)} />
           <Campo etichetta="Email" tipo="email" valore={modulo.email} onChange={(v) => cambia('email', v)} />
         </Gruppo>

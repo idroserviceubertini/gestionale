@@ -31,12 +31,12 @@ export function normalizzaSoprannomi(testo: string): string[] {
 }
 
 /** Avvisi della scheda: segnalano senza bloccare il salvataggio. */
-export function avvisiPersona(p: Pick<PersonaConSoprannomi, 'cognome' | 'telefono' | 'soprannomi' | 'attivo'>): string[] {
+/** Telefono ed email sono facoltativi: per i dipendenti non servono, quindi non generano avvisi. */
+export function avvisiPersona(p: Pick<PersonaConSoprannomi, 'cognome' | 'soprannomi' | 'attivo'>): string[] {
   const avvisi: string[] = []
   if (p.attivo && p.soprannomi.length === 0)
     avvisi.push('Nessun soprannome: la lettura dei rapportini la riconoscerà solo da nome e cognome.')
   if (!p.cognome) avvisi.push('Manca il cognome.')
-  if (!p.telefono) avvisi.push('Manca il telefono.')
   return avvisi
 }
 

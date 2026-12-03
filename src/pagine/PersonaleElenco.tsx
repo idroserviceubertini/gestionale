@@ -12,7 +12,6 @@ type Stato =
 const CONTROLLI = {
   'senza-soprannome': 'Senza soprannome',
   'senza-cognome': 'Senza cognome',
-  'senza-telefono': 'Senza telefono',
   'con-avvisi': 'Tutti i dati da completare',
 } as const
 
@@ -62,7 +61,6 @@ export function PersonaleElenco() {
       if (tipo === 'esterni' && p.interno) return false
       if (controllo === 'senza-soprannome' && p.soprannomi.length > 0) return false
       if (controllo === 'senza-cognome' && p.cognome) return false
-      if (controllo === 'senza-telefono' && p.telefono) return false
       if (controllo === 'con-avvisi' && avvisiPersona(p).length === 0) return false
       if (parole.length) {
         const testo = testoRicerca(p)
@@ -159,9 +157,8 @@ export function PersonaleElenco() {
                     <tr>
                       <th>Persona</th>
                       <th>Soprannomi sui rapportini</th>
+                      <th>Qualifica</th>
                       <th>Tipo</th>
-                      <th>Telefono</th>
-                      <th className="solo-schermo-largo">Email</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -183,7 +180,6 @@ export function PersonaleElenco() {
                                 Da completare
                               </span>
                             )}
-                            {p.qualifica && <span className="sotto">{p.qualifica}</span>}
                           </td>
                           <td>
                             {p.soprannomi.length > 0 ? (
@@ -192,11 +188,10 @@ export function PersonaleElenco() {
                               <span className="testo-tenue">Nessuno</span>
                             )}
                           </td>
+                          <td>{p.qualifica}</td>
                           <td>
                             <span className="etichetta">{p.interno ? 'Interno' : 'Esterno'}</span>
                           </td>
-                          <td className="non-a-capo">{p.telefono}</td>
-                          <td className="solo-schermo-largo">{p.email}</td>
                         </tr>
                       )
                     })}

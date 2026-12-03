@@ -6,10 +6,10 @@ Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di
 
 Fase 1, quarta sessione chiusa: versione 0.4.0. Oltre ad accesso, Home, Clienti, Cantieri e interventi, Impostazioni e Guida funziona:
 
-- **Ore e personale**: elenco con ricerca per nome, cognome, soprannome, qualifica e recapiti; filtro interni o esterni; controlli (senza soprannome, senza cognome, senza telefono); persone non attive nascoste. Scheda con nome, cognome, qualifica, rapporto interno o esterno, soprannomi scritti sui rapportini (uno per riga), recapiti e note; disattivazione al posto dell'eliminazione. Un soprannome già di un'altra persona non si salva e l'app dice di chi è. Uso descritto in [Personale](../uso/05-personale.md).
+- **Ore e personale**: elenco con ricerca per nome, cognome, soprannome, qualifica e recapiti; filtro interni o esterni; controlli (senza soprannome, senza cognome); persone non attive nascoste. Scheda con nome, cognome, qualifica, rapporto interno o esterno, soprannomi scritti sui rapportini (uno per riga), recapiti e note; disattivazione al posto dell'eliminazione. Un soprannome già di un'altra persona non si salva e l'app dice di chi è. Uso descritto in [Personale](../uso/05-personale.md).
 - **Database**: nessuna migrazione in questa sessione; tabelle, regole e permessi di `personale` e `personale_alias` erano già pronti.
 
-Dati di prova: 10 persone, tutte interne e attive. Soprannomi: Fra (Francesco Ubertini, titolare), Marco (Marco Ubertini), Simo (Simone Ubertini), Manu (Manuel Andrelli), Ste (Stefano Gobbi), Nico (Niccolò Filippetti), Lino (Lino Saracini), Claudio (Claudio Scoponi). Senza soprannome: Cristiano Lillini (da chiedere) e Martina Tittarelli (segreteria). Telefoni ed email da completare per tutti. Restano il cantiere 2026/001 di Tesori Serena e l'intervento 2026/002 di Sestilli Fiorisa; nella nota del cantiere Tesori c'è l'offerta 189/2026 con le due opzioni (6.800 o 7.300 euro IVA esclusa), opzione scelta da verificare.
+Dati di prova: 10 persone, tutte interne e attive. Soprannomi: Fra (Francesco Ubertini, titolare), Marco (Marco Ubertini), Simo (Simone Ubertini), Manu (Manuel Andrelli), Ste (Stefano Gobbi), Nico (Niccolò Filippetti), Lino (Lino Saracini), Claudio (Claudio Scoponi). Senza soprannome: Cristiano Lillini (da chiedere) e Martina Tittarelli (segreteria). Restano il cantiere 2026/001 di Tesori Serena e l'intervento 2026/002 di Sestilli Fiorisa; nella nota del cantiere Tesori c'è l'offerta 189/2026 con le due opzioni (6.800 o 7.300 euro IVA esclusa), opzione scelta da verificare.
 
 ## Decisioni prese in questa sessione
 
@@ -17,6 +17,7 @@ Dati di prova: 10 persone, tutte interne e attive. Soprannomi: Fra (Francesco Ub
 - Martina è nel personale anche se di solito non è un costo dei cantieri: le sue ore, quando si registreranno, saranno di ufficio.
 - Un soprannome indica una sola persona (chiave primaria del database): se due persone si firmano allo stesso modo, si usa un soprannome con l'iniziale del cognome.
 - Le persone non si eliminano: si disattivano, così le ore restano nello storico.
+- Telefono ed email del personale sono facoltativi e non generano controlli: per i dipendenti non servono.
 - In questa fase i dati di prova incerti o sbagliati restano nel gestionale e si segnalano (note, controlli): servono a provare l'app e a scoprire funzioni utili. I dati veri si caricano nella fase 5.
 
 ## Come si riparte
@@ -59,7 +60,7 @@ Emerso dagli 8 rapportini del cantiere Tesori e dall'intervento Sestilli:
 
 ## Lasciato aperto
 
-- Dati di prova da verificare, segnati nelle note: opzione scelta nell'offerta 189/2026 del cantiere Tesori (importo del preventivo vuoto), comune di via Appennini 3 (Sestilli), categorie di EDILDUE snc ed EDIL NO PROBLEM, soprannome di Cristiano Lillini, telefoni del personale.
+- Dati di prova da verificare, segnati nelle note: opzione scelta nell'offerta 189/2026 del cantiere Tesori (importo del preventivo vuoto), comune di via Appennini 3 (Sestilli), categorie di EDILDUE snc ed EDIL NO PROBLEM, soprannome di Cristiano Lillini.
 - Idea da valutare: poter segnare a mano un dato come incerto o da verificare (clienti, lavori, personale), con un controllo che li elenca. Utile ora per provare l'app con dati di prova e dopo per l'ufficio.
 - Fase 3: `movimenti_magazzino` oggi chiede un lavoro su ogni uscita; va ammesso lo scarico con il solo nome, da assegnare.
 - Advisor di sicurezza di Supabase "Leaked Password Protection Disabled": si attiva con il piano Pro (vedi [Database](../tecnica/02-database.md)).
