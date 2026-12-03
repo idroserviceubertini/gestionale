@@ -15,7 +15,7 @@ L'app, il codice e i dati appartengono a Idroservice s.r.l. Tutti gli account so
 
 L'account Claude di Manu è collegato a GitHub, Supabase e Cloudflare per lavorare sul progetto.
 
-Il piano Free di Supabase può mettere in pausa i progetti inattivi: se l'app non riesce a collegarsi al database, controlla lo stato del progetto nella dashboard di Supabase e riattivalo. La scelta dei piani per l'uso reale è una decisione della fase 5.
+Il piano Free di Supabase può mettere in pausa i progetti inattivi: se l'app non riesce a collegarsi al database, controlla lo stato del progetto nella dashboard di Supabase e riattivalo. All'avvio (fase 5) è previsto il passaggio al piano Pro, che non va in pausa, pagato con la carta aziendale.
 
 ## Indirizzi
 
@@ -57,4 +57,4 @@ Aggiornato al 3 dicembre 2026.
 
 - Nome del dominio .com: da scegliere con Francesco e Simone. Criteri: corto, contiene "idroservice", non legato a una sola funzione.
 - Percentuale di ricarico predefinita sugli articoli.
-- Piani a pagamento, backup e ambiente di prova separato prima dell'uso reale (vedi [Sicurezza](../tecnica/03-sicurezza.md)).
+- Backup e ambiente di prova separato prima dell'uso reale (vedi [Sicurezza](../tecnica/03-sicurezza.md)).

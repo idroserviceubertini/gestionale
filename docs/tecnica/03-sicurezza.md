@@ -42,6 +42,6 @@ Sono in `public/_headers` e Cloudflare le aggiunge a ogni risposta. La Content S
 ## Da decidere prima dell'uso reale (fase 5)
 
 - **Dominio definitivo**: un .com dedicato, acquistato da Idroservice su Cloudflare.
-- **Backup del database**: verificare cosa include il piano Supabase scelto per l'uso reale e, se non basta, aggiungere un'esportazione periodica.
+- **Backup del database**: verificare cosa include il piano Pro di Supabase previsto all'avvio e, se non basta, aggiungere un'esportazione periodica.
 - **Ambiente di prova separato**: oggi anteprime e produzione usano lo stesso database, che contiene solo dati di prova. Con i dati reali conviene un progetto Supabase dedicato alle prove, oppure proteggere le anteprime con Cloudflare Access.
 - **Lunghezza minima della password anche su Supabase**, così il minimo di 12 caratteri vale per qualsiasi strada e non solo dall'app.
