@@ -11,6 +11,8 @@ import { Impostazioni } from './pagine/Impostazioni'
 import { InArrivo } from './pagine/InArrivo'
 import { LavoriElenco } from './pagine/LavoriElenco'
 import { LavoroScheda } from './pagine/LavoroScheda'
+import { PersonaleElenco } from './pagine/PersonaleElenco'
+import { PersonaScheda } from './pagine/PersonaScheda'
 import { ReimpostaPassword } from './pagine/ReimpostaPassword'
 import { MagazzinoTerminale, NonAbilitato, NonTrovata } from './pagine/Stati'
 
@@ -91,7 +93,9 @@ function Instradamento() {
         <Route path="da-fatturare" element={<InArrivo schermata="da-fatturare" />} />
         <Route path="certificazioni" element={<InArrivo schermata="certificazioni" />} />
         <Route path="scadenze" element={<InArrivo schermata="scadenze" />} />
-        <Route path="personale" element={<InArrivo schermata="personale" />} />
+        <Route path="personale" element={<PersonaleElenco />} />
+        <Route path="personale/nuovo" element={<PersonaScheda />} />
+        <Route path="personale/:id" element={<PersonaScheda />} />
         <Route path="magazzino" element={<InArrivo schermata="magazzino" />} />
         <Route path="impostazioni" element={<Impostazioni />} />
         <Route

@@ -48,7 +48,7 @@ Aggiornato al 3 dicembre 2026.
 | Fase | Stato | Note |
 | --- | --- | --- |
 | 0: preparazione | Completata | Account, hosting, struttura del database |
-| 1: fondamenta | In corso | Fatte: struttura del progetto, database su Supabase, accesso, schermate di base, Guida (prima sessione); clienti con import ed export, Impostazioni modificabili (seconda sessione); cantieri e interventi con numero per anno, riepilogo economico, extra, certificazioni e pratiche con cosa manca, link a Drive e campi personalizzati (terza sessione). Prossime: personale, articoli |
+| 1: fondamenta | In corso | Fatte: struttura del progetto, database su Supabase, accesso, schermate di base, Guida (prima sessione); clienti con import ed export, Impostazioni modificabili (seconda sessione); cantieri e interventi con numero per anno, riepilogo economico, extra, certificazioni e pratiche con cosa manca, link a Drive e campi personalizzati (terza sessione); personale con i soprannomi dei rapportini (quarta sessione). Prossima: articoli |
 | 2: rapportini e ore | Da iniziare | |
 | 3: magazzino | Da iniziare | |
 | 4: scadenze e personale | Da iniziare | |

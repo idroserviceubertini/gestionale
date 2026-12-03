@@ -11,6 +11,7 @@ Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mos
 | Home | Saluto con la data, stato del collegamento al database con la tariffa oraria in uso, prossima sessione di sviluppo e avanzamento delle fasi |
 | Clienti | Elenco con ricerca, filtri, controlli dei dati e ordinamento; scheda modificabile; nuovo cliente; archiviazione; import da Excel e CSV con anteprima; export in Excel. Tutto in [Clienti](03-clienti.md) |
 | Cantieri e interventi | Elenco con numero per anno, ricerca, filtri, controlli e ordinamento; scheda con cliente, luogo dei lavori, modalità a consuntivo o a preventivo, riepilogo economico, extra, certificazioni e pratiche con cosa manca per rilasciarle, link a Drive. Tutto in [Cantieri e interventi](04-lavori.md) |
+| Ore e personale | Per ora il personale: elenco con ricerca, filtri e controlli; scheda con i soprannomi scritti sui rapportini; disattivazione. Tutto in [Personale](05-personale.md). Le ore arrivano nella fase 2 |
 | Impostazioni | Valori usati nei calcoli, modificabili: tariffa oraria, ricarico predefinito sugli articoli, anticipo degli avvisi di scadenza, da dove si prendono i materiali da fatturare. Campi personalizzati di lavori e clienti. Da qui si cambia anche la password |
 | Guida | Questa guida |
 
@@ -35,7 +36,7 @@ Nome e voci dell'elenco si cambiano in qualunque momento; il tipo no. Un campo c
 
 | Schermata | Cosa farà | Fase |
 | --- | --- | --- |
-| Ore e personale | Anagrafica del personale con i soprannomi scritti sui rapportini. Poi le ore per operaio e giornata, con l'export mensile per il consulente paghe | Personale nella 1, prossima sessione; ore nella 2 |
+| Ore (in Ore e personale) | Ore per operaio e giornata, dai rapportini, con l'export mensile per il consulente paghe | 2 |
 | Magazzino | Articoli con il codice delle etichette, costo medio tra i fornitori, ricarico e prezzo di vendita. Poi uscite e rientri dal terminale TC22, bolle dei fornitori e attrezzature | Articoli nella 1, movimenti nella 3 |
 | Rapportini | Foto del rapportino, lettura con l'IA e verifica con foto e dati affiancati. Alla conferma le ore vanno al registro presenze e materiali ed extra al cantiere | 2 |
 | Da fatturare | Per ogni cantiere e intervento: ore per la tariffa oraria, materiali, extra, già fatturato e residuo. Per i lavori a preventivo, il preventivo più gli extra | 2 |

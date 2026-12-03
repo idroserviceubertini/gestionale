@@ -38,7 +38,7 @@ Ogni lavoro ha `anno` e `progressivo`, e la colonna calcolata `codice` li mostra
 - Il trigger `lavori_numero` (funzione `private.assegna_numero_lavoro`) alla creazione prende l'anno dalla data di inizio, se c'è, altrimenti dall'anno in corso in Italia, e incrementa la riga di quell'anno in `private.contatori_lavori` con una sola istruzione: due lavori creati nello stesso istante non prendono lo stesso numero.
 - Alle modifiche lo stesso trigger rimette anno e progressivo com'erano: il numero non si cambia.
 - `private.contatori_lavori` non è raggiungibile dall'app (schema `private`, nessun permesso a `anon` e `authenticated`): la scrive solo il trigger.
-- La vecchia colonna `numero`, un progressivo unico, resta finché il codice pubblicato la legge; poi si toglie con una migrazione.
+- La vecchia colonna `numero`, un progressivo unico, non la legge più il codice pubblicato dalla versione 0.3.0, ma la usano ancora le viste `v_lavori_consuntivo` e `v_certificazioni_da_fare`: per toglierla la migrazione deve prima ricreare le due viste senza `numero`.
 
 ## Tabelle
 
@@ -46,7 +46,7 @@ Ogni lavoro ha `anno` e `progressivo`, e la colonna calcolata `codice` li mostra
 | --- | --- |
 | Accesso e impostazioni | `profili`, `impostazioni` (una sola riga), `campi_personalizzati` |
 | Clienti | `clienti` |
-| Personale | `personale`, `personale_alias` (soprannomi scritti sui rapportini), `personale_documenti`, `dpi_consegnati` |
+| Personale | `personale`, `personale_alias` (soprannomi scritti sui rapportini: chiave primaria sul soprannome, in minuscolo, quindi un soprannome indica una sola persona), `personale_documenti`, `dpi_consegnati` |
 | Cantieri e interventi | `lavori` (il cliente, cioè chi paga, in `cliente_id`) |
 | Fatture e incassi | `fatture`, `fatture_lavori`. Solo il registro: le fatture si emettono con il programma di fatturazione |
 | Rapportini e ore | `rapportini`, `ore`, `rapportini_materiali`, `voci_extra` |

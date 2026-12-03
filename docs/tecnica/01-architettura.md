@@ -77,7 +77,9 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/clienti/importa` | Import da Excel o CSV | `src/pagine/ClientiImporta.tsx` |
 | `/lavori` | Elenco di cantieri e interventi | `src/pagine/LavoriElenco.tsx` |
 | `/lavori/nuovo` e `/lavori/<id>` | Scheda del lavoro, nuovo o esistente; `?cliente=<id>` e `?tipo=intervento` precompilano il nuovo lavoro | `src/pagine/LavoroScheda.tsx`, con riepilogo economico, extra, certificazioni e pratiche, link a Drive in `src/pagine/LavoroAllegati.tsx` |
-| `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze`, `/personale`, `/magazzino` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
+| `/personale` | Elenco del personale | `src/pagine/PersonaleElenco.tsx` |
+| `/personale/nuovo` e `/personale/<id>` | Scheda della persona, nuova o esistente, con i soprannomi | `src/pagine/PersonaScheda.tsx` |
+| `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze`, `/magazzino` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
 | `/impostazioni` | Impostazioni, con i campi personalizzati in `src/pagine/ImpostazioniCampi.tsx` | `src/pagine/Impostazioni.tsx` |
 | `/guida` e `/guida/<pagina>` | Guida | `src/pagine/Guida.tsx` |
 | `/accesso` | Accesso e password dimenticata | `src/pagine/Accesso.tsx` |
@@ -111,6 +113,18 @@ Scelte da conoscere:
 - L'elenco carica tutti i lavori nel browser a pagine di 1000 righe e filtra lì, come i clienti. Con qualche migliaio di interventi l'anno andrà spostato nel database (filtro per anno o ricerca lato server).
 - I dati mancanti non bloccano il salvataggio: diventano controlli visibili nella scheda e filtrabili nell'elenco. Fanno eccezione solo titolo, cliente, date incoerenti e valori illeggibili. L'indirizzo dei lavori di un lavoro nuovo si chiede una volta prima di salvare senza.
 - `SceltaCliente` (in `componenti/`) cerca tra tutti i clienti già caricati, esclusi gli archiviati.
+
+## Personale
+
+La logica sta in `src/lib/personale.ts`: lettura di tutto il personale con i soprannomi (poche decine di righe, lette in una volta), nomi da mostrare, pulizia dei soprannomi, avvisi, controllo dei soprannomi già assegnati e allineamento dei soprannomi salvati.
+
+Scelte da conoscere:
+
+- I soprannomi stanno in `personale_alias`, una riga per soprannome, con il soprannome come chiave primaria e in minuscolo (lo impone un `check`). Così un soprannome indica una sola persona: la lettura dei rapportini della fase 2 lo trasforma in `personale_id` senza ambiguità. L'app li mostra con l'iniziale maiuscola.
+- Prima di salvare la scheda l'app controlla se un soprannome è già di un'altra persona e lo dice con il nome; non si affida all'errore del database.
+- Al salvataggio la scheda aggiorna `personale` e poi allinea `personale_alias`: cancella i soprannomi tolti e inserisce i nuovi, senza toccare gli altri.
+- Le persone non si eliminano: `ore.personale_id` le richiama. Si disattivano con `personale.attivo`.
+- Il terminale di magazzino legge solo il personale interno e attivo (regola `magazzino_legge`).
 
 ## Campi personalizzati
 

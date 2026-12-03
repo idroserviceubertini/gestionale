@@ -54,7 +54,7 @@ export function Home() {
 
         <section className="scheda">
           <h2>Prossima sessione</h2>
-          <p>Personale con i soprannomi dei rapportini; poi articoli del magazzino.</p>
+          <p>Articoli del magazzino con codice etichetta, costo medio e ricarico.</p>
         </section>
       </div>
 
