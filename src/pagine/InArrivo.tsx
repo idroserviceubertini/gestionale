@@ -33,12 +33,6 @@ export const SCHERMATE_IN_ARRIVO = {
     testo:
       'Manutenzioni dei clienti, controlli F-gas, contratti di manutenzione, furgoni, tarature, garanzie e scadenze del personale, con avvisi via email e calendario Google.',
   },
-  personale: {
-    titolo: 'Ore e personale',
-    fase: 'Personale nella fase 1, ore nella fase 2',
-    testo:
-      'Anagrafica del personale con i soprannomi scritti sui rapportini. Poi le ore per operaio e giornata, con l\'export mensile per il consulente paghe.',
-  },
   magazzino: {
     titolo: 'Magazzino',
     fase: 'Articoli nella fase 1, movimenti nella fase 3',
