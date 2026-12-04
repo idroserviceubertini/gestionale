@@ -12,7 +12,7 @@ Fase 1 chiusa con la quinta sessione: versione 0.5.0. Oltre ad accesso, Home, Cl
 - **Fornitori**: elenco e scheda, disattivazione, nome unico.
 - **Database**: migrazione `articoli_magazzino` (vedi [Database](../tecnica/02-database.md)).
 
-Dati di prova caricati dall'esportazione di Levante del 4 dicembre 2026: 1.065 articoli (2 lavorazioni, i carotaggi; "RL" senza descrizione caricato come non attivo; 27 senza unità di misura messi a pz con una nota), 2 attrezzature (pressatrice Pressgun e Powerclear, che in Levante erano articoli a costo zero), 8 fornitori (EDIF, AEF, Cardinale, Unicom, Imeter, Arbo, Cambielli, Pesaresi). Il fornitore abituale è assegnato dal prefisso del codice solo dove è certo: AEF, EDI (EDIF), CAR (Cardinale), PES (Pesaresi), ARB (Arbo). La giacenza di Levante non è stata importata: 217 articoli erano in negativo, si parte dall'inventario fisico. I costi sono quelli di Levante, alcuni fermi al 2020-2023: si aggiornano alla configurazione finale.
+Dati di prova dall'esportazione di Levante del 4 dicembre 2026. Già nel database: 9 fornitori (EDIF, con partita IVA e telefono dalla fattura 956010; AEF, Cardinale, Unicom, Imeter, Arbo, Cambielli, Pesaresi, CM Clima) e 2 attrezzature (pressatrice Pressgun e Powerclear, che in Levante erano articoli a costo zero). Gli articoli (1.065) si caricano con l'import dell'app dal file preparato in sessione, così si prova anche l'import: 2 lavorazioni (i carotaggi), "RL" senza descrizione come non attivo, 27 senza unità di misura messi a pz con una nota. Il fornitore abituale è assegnato dal prefisso del codice solo dove è certo: AEF, EDI (EDIF), CAR (Cardinale), PES (Pesaresi), ARB (Arbo), CMC (CM Clima). La giacenza di Levante non si importa: 217 articoli erano in negativo, si parte dall'inventario fisico. I costi sono quelli di Levante, alcuni fermi al 2020-2023: si aggiornano alla configurazione finale.
 
 ## Decisioni prese in questa sessione
 
@@ -22,7 +22,7 @@ Dati di prova caricati dall'esportazione di Levante del 4 dicembre 2026: 1.065 a
 - Le lavorazioni (per esempio i carotaggi) sono articoli che si fatturano ma non hanno giacenza.
 - Le attrezzature speciali stanno in magazzino a costo zero, non vanno in fattura e servono a sapere chi le prende, quando e per quale lavoro. Un gruppo di attrezzi che esce insieme ha un solo codice.
 - Un codice indica una sola cosa tra articoli e attrezzature.
-- Desiderio per la fase 3: caricare bolle e fatture d'acquisto per tenere aggiornati i costi. Proposta: leggere il file XML della fattura elettronica del fornitore, che ha già codici, quantità e prezzi netti, invece della foto della bolla.
+- Fase 3: i costi si aggiornano caricando il file XML della fattura elettronica del fornitore (non il file dei metadati `_MT_` e non il PDF). Provato su una fattura EDIF di ottobre 2026 (186 righe): prezzi netti già scontati; niente campo CodiceArticolo, il codice sta nella descrizione a colonne fisse (6 caratteri di marca, 16 di codice, poi la descrizione); righe di trasporto, spese d'incasso e RAEE da saltare; resi con prezzo negativo; lo stesso articolo a prezzi diversi nello stesso mese (vale l'ultimo); 39 bolle, quasi tutte con un riferimento d'ordine che spesso è il cantiere ("CANTIERE MATELICA", "VIA ZARA"); il fornitore si riconosce dalla partita IVA. Solo 2 codici su 145 coincidono con quelli delle etichette: serve una tabella dei codici dei fornitori per articolo, che l'ufficio abbina una volta e l'app ricorda.
 
 ## Come si riparte
 
@@ -53,8 +53,8 @@ Emerso dagli 8 rapportini del cantiere Tesori e dall'intervento Sestilli:
 
 ## Lasciato aperto
 
-- Domande sul magazzino: regole fisse di ricarico per tipologia o fascia di costo, se ci sono; ricarico predefinito; fornitore dei codici di 8 cifre (747 iniziano per 12) e dei prefissi COM, CAGN, CMC, ROM e CRF; cos'è il numero piccolo in alto sull'etichetta (per esempio 00159719); con quale stampante e programma si stampano oggi le etichette, per stamparle dall'app.
-- Stampa delle etichette con il codice a barre (Code 128) per articoli nuovi e attrezzature: da fare quando si conosce la stampante.
+- Magazzino: niente regole fisse di ricarico per ora; ricarico predefinito da decidere. Fornitore dei codici di 8 cifre e numero piccolo sulle etichette: non interessano.
+- Stampa delle etichette con il codice a barre per articoli nuovi e attrezzature: Idroservice usa una Dymo LabelWriter; serve il formato delle etichette (codice sulla confezione del rotolo) per impaginarle.
 - Fase 3: `movimenti_magazzino` oggi chiede un lavoro su ogni uscita; va ammesso lo scarico con il solo nome, da assegnare. Le uscite dal terminale copiano il prezzo di vendita da `v_articoli`: per questo il ruolo magazzino ora legge le impostazioni.
 - Dati di prova da verificare, segnati nelle note: opzione scelta nell'offerta 189/2026 del cantiere Tesori (importo del preventivo vuoto), comune di via Appennini 3 (Sestilli), categorie di EDILDUE snc ed EDIL NO PROBLEM, soprannome di Cristiano Lillini, articolo "RL" e articoli senza unità di misura.
 - Idea da valutare: poter segnare a mano un dato come incerto o da verificare (clienti, lavori, personale, articoli), con un controllo che li elenca.
