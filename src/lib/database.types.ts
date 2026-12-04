@@ -83,6 +83,59 @@ export type Database = {
           },
         ]
       }
+      articoli_codici_fornitore: {
+        Row: {
+          aggiornato_il: string
+          articolo_id: string
+          chiave: string | null
+          codice: string
+          creato_il: string
+          fornitore_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          aggiornato_il?: string
+          articolo_id: string
+          chiave?: never
+          codice: string
+          creato_il?: string
+          fornitore_id: string
+          id?: string
+        }
+        Update: {
+          aggiornato_il?: string
+          articolo_id?: string
+          chiave?: never
+          codice?: string
+          creato_il?: string
+          fornitore_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articoli_codici_fornitore_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "articoli"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articoli_codici_fornitore_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "v_articoli"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articoli_codici_fornitore_fornitore_id_fkey"
+            columns: ["fornitore_id"]
+            isOneToOne: false
+            referencedRelation: "fornitori"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attrezzature: {
         Row: {
           aggiornato_il: string
