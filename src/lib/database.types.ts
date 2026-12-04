@@ -1,6 +1,3 @@
-// Tipi del database generati da Supabase (generate_typescript_types).
-// Non modificare a mano: si rigenerano dopo ogni migrazione.
-
 export type Json =
   | string
   | number
@@ -24,11 +21,17 @@ export type Database = {
           codice: string
           codice_esterno: string | null
           costo_acquisto: number | null
+          costo_aggiornato_il: string | null
           creato_il: string
           descrizione: string
+          fornitore_id: string | null
           id: string
+          marca: string | null
           note: string | null
           ricarico_percentuale: number | null
+          scorta_minima: number | null
+          tipo: string
+          ubicazione: string | null
           unita_misura: string
         }
         ComputedFields: never
@@ -38,11 +41,17 @@ export type Database = {
           codice: string
           codice_esterno?: string | null
           costo_acquisto?: number | null
+          costo_aggiornato_il?: string | null
           creato_il?: string
           descrizione: string
+          fornitore_id?: string | null
           id?: string
+          marca?: string | null
           note?: string | null
           ricarico_percentuale?: number | null
+          scorta_minima?: number | null
+          tipo?: string
+          ubicazione?: string | null
           unita_misura?: string
         }
         Update: {
@@ -51,48 +60,104 @@ export type Database = {
           codice?: string
           codice_esterno?: string | null
           costo_acquisto?: number | null
+          costo_aggiornato_il?: string | null
           creato_il?: string
           descrizione?: string
+          fornitore_id?: string | null
           id?: string
+          marca?: string | null
           note?: string | null
           ricarico_percentuale?: number | null
+          scorta_minima?: number | null
+          tipo?: string
+          ubicazione?: string | null
           unita_misura?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "articoli_fornitore_id_fkey"
+            columns: ["fornitore_id"]
+            isOneToOne: false
+            referencedRelation: "fornitori"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       attrezzature: {
         Row: {
           aggiornato_il: string
           attiva: boolean
-          codice: string | null
+          codice: string
           creato_il: string
           descrizione: string
           id: string
           note: string | null
           numero_serie: string | null
+          tipo: string
+          ubicazione: string | null
         }
         ComputedFields: never
         Insert: {
           aggiornato_il?: string
           attiva?: boolean
-          codice?: string | null
+          codice: string
           creato_il?: string
           descrizione: string
           id?: string
           note?: string | null
           numero_serie?: string | null
+          tipo?: string
+          ubicazione?: string | null
         }
         Update: {
           aggiornato_il?: string
           attiva?: boolean
-          codice?: string | null
+          codice?: string
           creato_il?: string
           descrizione?: string
           id?: string
           note?: string | null
           numero_serie?: string | null
+          tipo?: string
+          ubicazione?: string | null
         }
         Relationships: []
+      }
+      attrezzature_contenuto: {
+        Row: {
+          attrezzatura_id: string
+          creato_il: string
+          descrizione: string
+          id: string
+          ordine: number
+          quantita: number
+        }
+        ComputedFields: never
+        Insert: {
+          attrezzatura_id: string
+          creato_il?: string
+          descrizione: string
+          id?: string
+          ordine?: number
+          quantita?: number
+        }
+        Update: {
+          attrezzatura_id?: string
+          creato_il?: string
+          descrizione?: string
+          id?: string
+          ordine?: number
+          quantita?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attrezzature_contenuto_attrezzatura_id_fkey"
+            columns: ["attrezzatura_id"]
+            isOneToOne: false
+            referencedRelation: "attrezzature"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       bolle: {
         Row: {
@@ -591,6 +656,7 @@ export type Database = {
       fornitori: {
         Row: {
           aggiornato_il: string
+          attivo: boolean
           codice_esterno: string | null
           creato_il: string
           denominazione: string
@@ -603,6 +669,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           aggiornato_il?: string
+          attivo?: boolean
           codice_esterno?: string | null
           creato_il?: string
           denominazione: string
@@ -614,6 +681,7 @@ export type Database = {
         }
         Update: {
           aggiornato_il?: string
+          attivo?: boolean
           codice_esterno?: string | null
           creato_il?: string
           denominazione?: string
@@ -1499,19 +1567,37 @@ export type Database = {
     Views: {
       v_articoli: {
         Row: {
+          aggiornato_il: string | null
           attivo: boolean | null
           codice: string | null
-          costo_medio: number | null
+          costo_acquisto: number | null
+          costo_aggiornato_il: string | null
+          creato_il: string | null
           descrizione: string | null
-          fornitori_con_prezzo: number | null
+          fornitore: string | null
+          fornitore_id: string | null
           giacenza: number | null
           id: string | null
+          marca: string | null
+          note: string | null
           prezzo_vendita: number | null
           ricarico_percentuale: number | null
+          ricarico_proprio: number | null
+          scorta_minima: number | null
+          tipo: string | null
+          ubicazione: string | null
           unita_misura: string | null
         }
         ComputedFields: never
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "articoli_fornitore_id_fkey"
+            columns: ["fornitore_id"]
+            isOneToOne: false
+            referencedRelation: "fornitori"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       v_calendario_scadenze: {
         Row: {
