@@ -4,10 +4,10 @@ Regole per ogni sessione di sviluppo sul gestionale Idroservice. Valgono insieme
 
 ## Contesto
 
-- Proprietario: Idroservice s.r.l. Chi segue lo sviluppo: Manu (Emanuele Baldoni). Utenti: l'ufficio (amministrazione e titolare) e, dalla fase 3, il terminale di magazzino Zebra TC22.
-- Decisioni, fasi e registri del progetto stanno nel documento mastro: https://claude.ai/artifact/FhNVS85v2jwEe8UZJx6M7o. Leggilo all'inizio della sessione se lo raggiungi.
-- All'inizio della sessione leggi `docs/consegne/02-prossima-sessione.md`: dice dove si è arrivati e cosa fare. Aggiornala alla fine della sessione.
+- Proprietario: Idroservice s.r.l. Chi segue lo sviluppo: Manu (Emanuele Baldoni), consulente esterno. Utenti dell'app: l'ufficio (amministrazione e titolare) e, dalla fase 3, il terminale di magazzino Zebra TC22. Si lavora con l'account Claude di Idroservice.
+- All'inizio della sessione leggi `progetto/README.md` (documento mastro: stato, regole, indice) e `docs/consegne/02-prossima-sessione.md` (dove si è arrivati e cosa fare). Gli altri file di `progetto/` aprili solo quando servono: per esempio `progetto/decisioni.md` prima di una scelta che potrebbe essere già stata fatta.
 - Prima di cambiare il codice leggi `docs/README.md` e le pagine di `docs/tecnica/` che riguardano il lavoro.
+- Attività da fare e registro del lavoro stanno nel Notion di Idroservice (collegamento in `progetto/README.md`). Asana non si usa.
 
 ## Lingua e testi
 
@@ -20,7 +20,8 @@ Regole per ogni sessione di sviluppo sul gestionale Idroservice. Valgono insieme
 
 - Un ramo per sessione e pull request verso `main`. Mai push diretto su `main`.
 - Prima di chiudere: `npm run build` senza errori.
-- Aggiorna `docs/` nella stessa sessione in cui cambi il comportamento dell'app: la Guida nell'app legge quei file.
+- Aggiorna `docs/` nella stessa sessione in cui cambi il comportamento dell'app: la Guida nell'app legge quei file. `progetto/` invece non entra nella Guida.
+- A fine sessione: aggiorna `docs/consegne/02-prossima-sessione.md`; in `progetto/` le decisioni nuove in cima a `decisioni.md`, lo stato in `README.md` e una riga in `registro-modifiche.md`; nel Notion di Idroservice la pagina Gestionale, una voce nel Registro e le attività.
 - Nessun segreto nel repository: in `src/config.ts` ci sono solo l'indirizzo e la publishable key di Supabase. Le chiavi segrete vanno nei segreti delle Edge Functions di Supabase o di Cloudflare.
 - Nessuna password o dato di accesso in chat, nei file o nei commit.
 
@@ -34,6 +35,7 @@ Regole per ogni sessione di sviluppo sul gestionale Idroservice. Valgono insieme
 
 ## Riferimenti
 
+- Documento mastro: `progetto/README.md`
 - Architettura e struttura delle cartelle: `docs/tecnica/01-architettura.md`
 - Procedure di sviluppo: `docs/tecnica/04-sviluppo.md`
 - Pubblicazione su Cloudflare: `docs/tecnica/05-pubblicazione.md`

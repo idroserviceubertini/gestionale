@@ -1,6 +1,8 @@
-# Prossima sessione: fase 2, rapportini
+# Prossima sessione: correggere il carico bolle, unire la pull request #8, poi la fase 2
 
 Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di sviluppo.
+
+Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice: la prima sessione lì riparte dal ramo `fase-1-articoli` (pull request #8, non ancora unita), corregge il carico bolle come scritto in "Prima di tutto", fa provare l'anteprima e unisce. Il messaggio di fine sessione del 4 dicembre, che Manu vuole leggere nel nuovo account, è in [progetto/nuovo-account-claude.md](../../progetto/nuovo-account-claude.md), sezione 8.
 
 ## Dove siamo (4 dicembre 2026)
 
@@ -48,14 +50,14 @@ Ordine di abbinamento proposto: fornitore + codice fornitore già noto (automati
 
 ## Come si riparte
 
-1. Collegare alla sessione il repository GitHub `idroserviceubertini/gestionale` e leggere `CLAUDE.md`, questa guida e il documento mastro (link nel [passaggio di consegne](01-passaggio-di-consegne.md)).
-2. Creare un ramo per la sessione, per esempio `fase-2-rapportini`.
+1. Collegare alla sessione il repository GitHub `idroserviceubertini/gestionale` e leggere `CLAUDE.md`, questa guida e `progetto/README.md`.
+2. La correzione del carico bolle si fa sul ramo `fase-1-articoli`, così entra nella pull request #8. Dopo l'unione, un ramo nuovo per la fase 2, per esempio `fase-2-rapportini`.
 3. Il database si raggiunge con il connettore Supabase (progetto `sdclptqtaxwvmwtcmutn`), la pubblicazione è automatica dopo il merge.
 4. Serve la carta aziendale per il credito dell'API di Anthropic (lettura dei rapportini con l'IA) e l'account della Console Anthropic con l'email di Idroservice.
 
 ## Obiettivo della fase 2
 
-Rapportini fotografati e letti con l'IA, verifica dell'ufficio con foto e dati affiancati, ore per persona e giornata, materiali ed extra sul lavoro, consuntivo e da fatturare. Il piano di dettaglio della fase è nel documento mastro.
+Rapportini fotografati e letti con l'IA, verifica dell'ufficio con foto e dati affiancati, ore per persona e giornata, materiali ed extra sul lavoro, consuntivo e da fatturare. Il piano di dettaglio della fase è in `progetto/fasi.md` e `progetto/requisiti.md`.
 
 ## Da ricordare per i rapportini
 

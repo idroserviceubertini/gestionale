@@ -13,7 +13,7 @@ L'app, il codice e i dati appartengono a Idroservice s.r.l. Tutti gli account so
 | Supabase, organizzazione "Idroservice S.R.L." (piano Free) | Progetto `gestionale`: database, accessi, archivio file | Da verificare |
 | Cloudflare, account di Idroservice | Worker `gestionale`: pubblicazione dell'app | Sì |
 
-L'account Claude di Manu è collegato a GitHub, Supabase e Cloudflare per lavorare sul progetto.
+Dal 4 dicembre 2026 lo sviluppo si fa con l'account Claude di Idroservice, collegato a GitHub, Supabase, Cloudflare e al Notion di Idroservice. Prima si usava l'account Claude di Manu. Come è stato configurato: [progetto/nuovo-account-claude.md](../../progetto/nuovo-account-claude.md).
 
 Il piano Free di Supabase può mettere in pausa i progetti inattivi: se l'app non riesce a collegarsi al database, controlla lo stato del progetto nella dashboard di Supabase e riattivalo. All'avvio (fase 5) è previsto il passaggio al piano Pro, che non va in pausa, pagato con la carta aziendale.
 
@@ -32,12 +32,11 @@ Il piano Free di Supabase può mettere in pausa i progetti inattivi: se l'app no
 1. GitHub, repository `gestionale`, **Settings**, **Collaborators**: rimuovi chi esce e invita chi entra.
 2. Revoca le app e i token che chi esce aveva collegato: su GitHub le app autorizzate, su Supabase gli access token, su Cloudflare gli API token. Se lavorava con Claude, vanno scollegati anche i connettori del suo account.
 3. Se conosceva le password degli account di Idroservice, cambiale e aggiorna Dashlane.
-4. Fatti consegnare il documento mastro (vedi sotto) in un formato che resti a Idroservice.
-5. Chi entra legge, in ordine: questa pagina, [Architettura](../tecnica/01-architettura.md), [Sviluppo](../tecnica/04-sviluppo.md), [Database](../tecnica/02-database.md).
+4. Chi entra legge, in ordine: questa pagina, [Architettura](../tecnica/01-architettura.md), [Sviluppo](../tecnica/04-sviluppo.md), [Database](../tecnica/02-database.md).
 
 ## Documenti di riferimento
 
-- **Documento mastro** del progetto, con decisioni, fasi, idee scartate e registro delle modifiche: è un documento su claude.ai nell'account di Manu (https://claude.ai/artifact/FhNVS85v2jwEe8UZJx6M7o), visibile solo a chi è autorizzato. Se Manu lascia il progetto va esportato e conservato da Idroservice.
+- **Documento mastro** del progetto, con decisioni, requisiti, fasi, idee scartate e registro delle modifiche: è nel repository, in [progetto/](../../progetto/README.md). Fino al 4 dicembre 2026 era un documento Claude nell'account di Manu, che resta come archivio.
 - **Prototipo** approvato da Francesco e Simone, da cui vengono schermate e stile: https://claude.ai/artifact/QSdTukKir5G9rTvyhQyF4B
 - **Questa guida**, che descrive lo stato reale dell'app.
 

@@ -1,0 +1,16 @@
+# Fasi di sviluppo
+
+Parte del documento mastro (vedi [README](README.md)).
+
+Lo sviluppo è diviso in 7 fasi dopo la raccolta dei requisiti; si parte da rapportini e ore perché sono la strada più corta per fatturare prima. Ogni fase richiede una o più sessioni: ognuna parte da questo documento e lo aggiorna alla fine.
+
+| Fase | Cosa contiene | Stato |
+| --- | --- | --- |
+| Requisiti | Tre giri di domande, analisi di 5 rapportini reali, questo documento | Completata |
+| 0. Preparazione | Account GitHub (Idroservice e Manu), Supabase e Cloudflare con l'email Idroservice; scelta dell'hosting; struttura del database. La carta aziendale passa alla fase 2 (credito API) e all'avvio (Supabase Pro, dominio) | Completata |
+| 1. Fondamenta | Accesso, clienti con elenco filtrabile, scheda e import/export in massa; cantieri e interventi con stati, committente e indirizzo separati, campi personalizzati, segnalazione certificazioni, collegamento a Drive; personale con alias; articoli con codice etichetta, prezzo medio e ricarico; sezione Guida con la documentazione | In corso |
+| 2. Rapportini e ore | Modello cartaceo nuovo; foto, lettura IA e verifica; ore per operaio e attività interne; consuntivo e confronto con il preventivo; extra; vista da fatturare; fatture e incassi; vista certificazioni; export mensile delle ore. Prima di iniziare serve la carta aziendale per il credito API di Claude | Da iniziare |
+| 3. Magazzino e attrezzature | Schermata sul TC22 per uscite e rientri per cantiere; bolle dei fornitori (in cantiere e reintegro); registro attrezzature | Da iniziare |
+| 4. Scadenze e personale | Scadenze con anticipo impostabile, avvisi email, calendario Google; database del personale completo (qualifiche, corsi, visite, DPI) | Da iniziare |
+| 5. Integrazione e avvio | Import dei dati reali (articoli e clienti da Levante, Excel delle ore), inventario fisico, prova in parallelo con la carta, formazione | Da iniziare |
+| 6. Dopo l'avvio | Scorte minime e riordino, inventari periodici, matricole e garanzie, collegamenti con Make, Zapier e Claude | Da iniziare |
