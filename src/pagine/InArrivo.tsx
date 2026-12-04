@@ -33,12 +33,6 @@ export const SCHERMATE_IN_ARRIVO = {
     testo:
       'Manutenzioni dei clienti, controlli F-gas, contratti di manutenzione, furgoni, tarature, garanzie e scadenze del personale, con avvisi via email e calendario Google.',
   },
-  magazzino: {
-    titolo: 'Magazzino',
-    fase: 'Articoli nella fase 1, movimenti nella fase 3',
-    testo:
-      'Articoli con il codice delle etichette, costo medio tra i fornitori, ricarico e prezzo di vendita. Poi uscite e rientri dal terminale TC22, bolle dei fornitori e attrezzature.',
-  },
 } satisfies Record<string, SchermataInArrivo>
 
 export type ChiaveSchermata = keyof typeof SCHERMATE_IN_ARRIVO

@@ -6,6 +6,12 @@ import { FornitoreAccesso, useAccesso } from './lib/auth'
 import { Accesso } from './pagine/Accesso'
 import { ClienteScheda } from './pagine/ClienteScheda'
 import { ClientiElenco } from './pagine/ClientiElenco'
+import { ArticoliElenco } from './pagine/ArticoliElenco'
+import { ArticoloScheda } from './pagine/ArticoloScheda'
+import { AttrezzatureElenco } from './pagine/AttrezzatureElenco'
+import { AttrezzaturaScheda } from './pagine/AttrezzaturaScheda'
+import { FornitoreScheda } from './pagine/FornitoreScheda'
+import { FornitoriElenco } from './pagine/FornitoriElenco'
 import { Home } from './pagine/Home'
 import { Impostazioni } from './pagine/Impostazioni'
 import { InArrivo } from './pagine/InArrivo'
@@ -20,6 +26,7 @@ import { MagazzinoTerminale, NonAbilitato, NonTrovata } from './pagine/Stati'
 const Guida = lazy(() => import('./pagine/Guida').then((modulo) => ({ default: modulo.Guida })))
 // Anche l'import porta con sé le librerie per leggere Excel e CSV.
 const ClientiImporta = lazy(() => import('./pagine/ClientiImporta').then((modulo) => ({ default: modulo.ClientiImporta })))
+const ArticoliImporta = lazy(() => import('./pagine/ArticoliImporta').then((modulo) => ({ default: modulo.ArticoliImporta })))
 
 export default function App() {
   return (
@@ -96,7 +103,23 @@ function Instradamento() {
         <Route path="personale" element={<PersonaleElenco />} />
         <Route path="personale/nuovo" element={<PersonaScheda />} />
         <Route path="personale/:id" element={<PersonaScheda />} />
-        <Route path="magazzino" element={<InArrivo schermata="magazzino" />} />
+        <Route path="magazzino" element={<ArticoliElenco />} />
+        <Route
+          path="magazzino/importa"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <ArticoliImporta />
+            </Suspense>
+          }
+        />
+        <Route path="magazzino/articoli/nuovo" element={<ArticoloScheda />} />
+        <Route path="magazzino/articoli/:id" element={<ArticoloScheda />} />
+        <Route path="magazzino/attrezzature" element={<AttrezzatureElenco />} />
+        <Route path="magazzino/attrezzature/nuova" element={<AttrezzaturaScheda />} />
+        <Route path="magazzino/attrezzature/:id" element={<AttrezzaturaScheda />} />
+        <Route path="magazzino/fornitori" element={<FornitoriElenco />} />
+        <Route path="magazzino/fornitori/nuovo" element={<FornitoreScheda />} />
+        <Route path="magazzino/fornitori/:id" element={<FornitoreScheda />} />
         <Route path="impostazioni" element={<Impostazioni />} />
         <Route
           path="guida/*"

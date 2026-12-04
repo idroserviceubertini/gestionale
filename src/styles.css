@@ -1385,6 +1385,79 @@ input[type='radio'] {
   font-size: 14px;
 }
 
+/* ---------- Magazzino ---------- */
+
+.schede-magazzino {
+  margin: 0 0 16px;
+}
+
+.schede-magazzino .schede-filtro__voce {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.tabella .numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.codice {
+  font-variant-numeric: tabular-nums;
+}
+
+.barra-selezione input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--bordo-campo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--bianco);
+  color: var(--testo);
+  font: inherit;
+  font-size: 16px;
+}
+
+.campo-breve {
+  width: 130px;
+}
+
+.prezzi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.prezzi .campo input {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.prezzi__nota {
+  margin: 8px 0 0;
+}
+
+.riga-aggiunta--inventario {
+  grid-template-columns: 220px minmax(200px, 1fr) auto;
+}
+
+.riga-aggiunta--uscita {
+  grid-template-columns: minmax(160px, 1fr) minmax(200px, 1.5fr) minmax(140px, 1fr) auto;
+}
+
+.campo-con-pulsante {
+  display: flex;
+  gap: 8px;
+}
+
+.campo-con-pulsante input {
+  flex: 1;
+  min-width: 0;
+}
+
 @media (max-width: 960px) {
   .struttura {
     grid-template-columns: minmax(0, 1fr);
@@ -1459,5 +1532,9 @@ input[type='radio'] {
 
   .solo-schermo-largo {
     display: none;
+  }
+
+  .prezzi {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

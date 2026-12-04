@@ -4,9 +4,9 @@ import { formattaDataEstesa, formattaEuro, saluto } from '../lib/formato'
 import { useImpostazioni } from '../lib/useImpostazioni'
 
 const FASI = [
-  { nome: 'Fase 1: fondamenta', cosa: 'Accesso, clienti, cantieri e interventi, personale, articoli', stato: 'In corso' },
+  { nome: 'Fase 1: fondamenta', cosa: 'Accesso, clienti, cantieri e interventi, personale, magazzino', stato: 'Completata' },
   { nome: 'Fase 2: rapportini e ore', cosa: 'Lettura con IA, ore, consuntivo, da fatturare, fatture', stato: 'Da iniziare' },
-  { nome: 'Fase 3: magazzino', cosa: 'Terminale TC22, bolle dei fornitori, attrezzature', stato: 'Da iniziare' },
+  { nome: 'Fase 3: magazzino', cosa: 'Terminale TC22, uscite e rientri, bolle e fatture dei fornitori', stato: 'Da iniziare' },
   { nome: 'Fase 4: scadenze e personale', cosa: 'Avvisi, calendario Google, database del personale', stato: 'Da iniziare' },
   { nome: 'Fase 5: integrazione e avvio', cosa: 'Import dei dati reali, inventario, prova con la carta', stato: 'Da iniziare' },
 ]
@@ -24,8 +24,9 @@ export function Home() {
           <h2>Cosa è pronto</h2>
           <p>
             Clienti con elenco, scheda, import ed export in Excel; cantieri e interventi con numerazione per anno,
-            controlli, extra, certificazioni e documenti; campi personalizzati e Impostazioni. Le altre schermate
-            arrivano fase dopo fase: ogni voce del menu dice cosa farà e quando arriva.
+            controlli, extra, certificazioni e documenti; personale con i soprannomi dei rapportini; magazzino con
+            articoli, prezzi, inventario, attrezzature e fornitori; campi personalizzati e Impostazioni. Le altre
+            schermate arrivano fase dopo fase: ogni voce del menu dice cosa farà e quando arriva.
           </p>
           <Link to="/guida/uso/02-schermate" className="collegamento-forte">
             Schermate e fasi
@@ -54,7 +55,7 @@ export function Home() {
 
         <section className="scheda">
           <h2>Prossima sessione</h2>
-          <p>Articoli del magazzino con codice etichetta, costo medio e ricarico.</p>
+          <p>Fase 2: rapportini letti con l'IA, ore e consuntivo dei lavori.</p>
         </section>
       </div>
 
@@ -75,7 +76,7 @@ export function Home() {
                   <td className="forte">{fase.nome}</td>
                   <td>{fase.cosa}</td>
                   <td>
-                    <span className={fase.stato === 'In corso' ? 'etichetta etichetta--attesa' : 'etichetta'}>
+                    <span className={fase.stato === 'In corso' ? 'etichetta etichetta--attesa' : fase.stato === 'Completata' ? 'etichetta etichetta--ok' : 'etichetta'}>
                       {fase.stato}
                     </span>
                   </td>

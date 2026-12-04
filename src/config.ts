@@ -14,7 +14,7 @@ export const SUPABASE_PUBLISHABLE_KEY: string =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? 'sb_publishable_Bl3gZwqzzcOpHRLqk8mMFg_f9mwJuGU'
 
 export const NOME_APP = 'Idroservice Gestionale'
-export const VERSIONE_APP = '0.4.0'
+export const VERSIONE_APP = '0.5.0'
 
 // Lunghezza minima della password scelta da chi usa l'app.
 export const LUNGHEZZA_MINIMA_PASSWORD = 12
