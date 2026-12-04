@@ -12,7 +12,7 @@
 | Rischio | Protezione |
 | --- | --- |
 | Qualcuno trova l'indirizzo dell'app | Servono email e password. Senza accesso il database non risponde su nessuna tabella: il ruolo `anon` non ha permessi |
-| Uso improprio dell'accesso del terminale di magazzino | Il ruolo magazzino legge solo articoli, lavori aperti, personale e attrezzature e scrive solo movimenti e prestiti |
+| Uso improprio dell'accesso del terminale di magazzino | Il ruolo magazzino legge solo articoli, lavori aperti, personale, attrezzature con il loro contenuto e impostazioni, e scrive solo movimenti e prestiti |
 | Tabella nuova creata senza regole | La Row Level Security si attiva da sola sulle tabelle nuove e senza permessi espliciti la tabella non è raggiungibile dall'app |
 | Indicizzazione sui motori di ricerca | `robots.txt`, intestazione `X-Robots-Tag: noindex` e meta robots in `index.html` |
 | App inserita dentro un altro sito per ingannare chi clicca | `X-Frame-Options: DENY` e `frame-ancestors 'none'` |

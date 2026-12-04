@@ -43,21 +43,22 @@ Il piano Free di Supabase può mettere in pausa i progetti inattivi: se l'app no
 
 ## Stato del progetto
 
-Aggiornato al 3 dicembre 2026.
+Aggiornato al 4 dicembre 2026.
 
 | Fase | Stato | Note |
 | --- | --- | --- |
 | 0: preparazione | Completata | Account, hosting, struttura del database |
-| 1: fondamenta | In corso | Fatte: struttura del progetto, database su Supabase, accesso, schermate di base, Guida (prima sessione); clienti con import ed export, Impostazioni modificabili (seconda sessione); cantieri e interventi con numero per anno, riepilogo economico, extra, certificazioni e pratiche con cosa manca, link a Drive e campi personalizzati (terza sessione); personale con i soprannomi dei rapportini (quarta sessione). Prossima: articoli |
+| 1: fondamenta | Completata | Struttura del progetto, database su Supabase, accesso, schermate di base, Guida (prima sessione); clienti con import ed export, Impostazioni modificabili (seconda sessione); cantieri e interventi con numero per anno, riepilogo economico, extra, certificazioni e pratiche con cosa manca, link a Drive e campi personalizzati (terza sessione); personale con i soprannomi dei rapportini (quarta sessione); magazzino con articoli, prezzi collegati, inventario, import ed export, attrezzature e fornitori (quinta sessione) |
 | 2: rapportini e ore | Da iniziare | |
-| 3: magazzino | Da iniziare | |
+| 3: magazzino | Da iniziare | Anagrafiche già pronte dalla fase 1: restano terminale TC22, uscite e rientri, bolle e fatture dei fornitori |
 | 4: scadenze e personale | Da iniziare | |
 | 5: integrazione e avvio | Da iniziare | |
 
 ## Decisioni aperte
 
 - Nome del dominio .com: da scegliere con Francesco e Simone. Criteri: corto, contiene "idroservice", non legato a una sola funzione.
-- Percentuale di ricarico predefinita sugli articoli: appena decisa si inserisce da **Impostazioni**.
+- Ricarico: Idroservice parte dal costo netto pagato al fornitore e applica un ricarico che dipende da costo e tipologia del materiale; lo sconto sul listino non si usa. Il ricarico si decide per articolo, anche in blocco dall'elenco. Da chiarire se ci sono regole fisse (per tipologia o fascia di costo) da proporre in automatico, e il ricarico predefinito da mettere in **Impostazioni**.
+- Articoli: l'esportazione di Levante (1.067 righe) è nel database come dati di prova, con i costi di Levante; i prezzi aggiornati si caricano alla configurazione finale, con export e reimport. Da chiarire il fornitore dei codici di 8 cifre e dei prefissi COM, CAGN, CMC, ROM e CRF, il numero piccolo in alto sulle etichette e la stampante delle etichette.
 - Clienti: l'esportazione completa di Levante (323 clienti) è già nel database e per ora si tiene; nelle fasi finali si valuta un'integrazione più pulita. Levante non registra la categoria: l'import la propone dai dati e si corregge in blocco dall'elenco; va deciso chi controlla le aziende collaboratrici.
 - Scarichi di magazzino (fase 3): si fa come oggi. Il tecnico crea un carico o uno scarico e gli dà un nome che Martina riconosce; Martina lo assegna a un cantiere o intervento già creato o da creare. Oggi il database chiede un lavoro su ogni uscita (`movimenti_magazzino`): nella fase 3 una migrazione deve ammettere gli scarichi con il solo nome, da assegnare dopo.
 - Backup e ambiente di prova separato prima dell'uso reale (vedi [Sicurezza](../tecnica/03-sicurezza.md)).

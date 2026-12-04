@@ -14,11 +14,11 @@ La stessa guida si legge in due posti: nell'app, dalla voce **Guida** del menu o
 
 ## Da dove iniziare
 
-- Per usare l'app: [Accesso e password](uso/01-accesso.md), [Le schermate e le fasi](uso/02-schermate.md), [Clienti](uso/03-clienti.md), [Cantieri e interventi](uso/04-lavori.md), [Personale](uso/05-personale.md).
+- Per usare l'app: [Accesso e password](uso/01-accesso.md), [Le schermate e le fasi](uso/02-schermate.md), [Clienti](uso/03-clienti.md), [Cantieri e interventi](uso/04-lavori.md), [Personale](uso/05-personale.md), [Magazzino](uso/06-magazzino.md).
 - Per lavorare sul codice: [Architettura](tecnica/01-architettura.md), poi [Sviluppo](tecnica/04-sviluppo.md).
 - Per prendere in mano il progetto: [Passaggio di consegne](consegne/01-passaggio-di-consegne.md).
 - Per riprendere lo sviluppo: [Prossima sessione](consegne/02-prossima-sessione.md).
 
 ## Stato attuale
 
-Versione 0.4.0, fase 1 in corso (dicembre 2026). Funzionano accesso, recupero e cambio della password, menu, Home, Clienti (elenco, scheda, import ed export), Cantieri e interventi (elenco, scheda, extra, certificazioni, documenti), Personale (elenco, scheda, soprannomi dei rapportini), campi personalizzati, Impostazioni modificabili e questa Guida. Le altre schermate mostrano già cosa faranno e in quale fase arrivano.
+Versione 0.5.0, fase 1 completata (dicembre 2026). Funzionano accesso, recupero e cambio della password, menu, Home, Clienti (elenco, scheda, import ed export), Cantieri e interventi (elenco, scheda, extra, certificazioni, documenti), Personale (elenco, scheda, soprannomi dei rapportini), Magazzino (articoli con prezzi e inventario, import ed export, attrezzature, fornitori), campi personalizzati, Impostazioni modificabili e questa Guida. Le altre schermate mostrano già cosa faranno e in quale fase arrivano.

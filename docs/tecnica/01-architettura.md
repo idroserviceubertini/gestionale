@@ -79,7 +79,12 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/lavori/nuovo` e `/lavori/<id>` | Scheda del lavoro, nuovo o esistente; `?cliente=<id>` e `?tipo=intervento` precompilano il nuovo lavoro | `src/pagine/LavoroScheda.tsx`, con riepilogo economico, extra, certificazioni e pratiche, link a Drive in `src/pagine/LavoroAllegati.tsx` |
 | `/personale` | Elenco del personale | `src/pagine/PersonaleElenco.tsx` |
 | `/personale/nuovo` e `/personale/<id>` | Scheda della persona, nuova o esistente, con i soprannomi | `src/pagine/PersonaScheda.tsx` |
-| `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze`, `/magazzino` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
+| `/magazzino` | Elenco degli articoli, con le schede Articoli, Attrezzature, Fornitori in cima (`src/componenti/SchedeMagazzino.tsx`) | `src/pagine/ArticoliElenco.tsx` |
+| `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, giacenza, inventario e movimenti | `src/pagine/ArticoloScheda.tsx` |
+| `/magazzino/importa` | Import degli articoli da Excel o CSV | `src/pagine/ArticoliImporta.tsx` |
+| `/magazzino/attrezzature`, `/magazzino/attrezzature/nuova` e `/magazzino/attrezzature/<id>` | Elenco e scheda delle attrezzature, con contenuto dei gruppi e uscite e rientri | `src/pagine/AttrezzatureElenco.tsx`, `src/pagine/AttrezzaturaScheda.tsx` |
+| `/magazzino/fornitori`, `/magazzino/fornitori/nuovo` e `/magazzino/fornitori/<id>` | Elenco e scheda dei fornitori | `src/pagine/FornitoriElenco.tsx`, `src/pagine/FornitoreScheda.tsx` |
+| `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
 | `/impostazioni` | Impostazioni, con i campi personalizzati in `src/pagine/ImpostazioniCampi.tsx` | `src/pagine/Impostazioni.tsx` |
 | `/guida` e `/guida/<pagina>` | Guida | `src/pagine/Guida.tsx` |
 | `/accesso` | Accesso e password dimenticata | `src/pagine/Accesso.tsx` |
@@ -125,6 +130,25 @@ Scelte da conoscere:
 - Al salvataggio la scheda aggiorna `personale` e poi allinea `personale_alias`: cancella i soprannomi tolti e inserisce i nuovi, senza toccare gli altri.
 - Le persone non si eliminano: `ore.personale_id` le richiama. Si disattivano con `personale.attivo`.
 - Il terminale di magazzino legge solo il personale interno e attivo (regola `magazzino_legge`).
+
+## Magazzino
+
+La logica sta in `src/lib/`:
+
+- `articoli.ts`: tipi (materiale, lavorazione), unità di misura e loro sinonimi (NR e PZ diventano pz), lettura dei numeri all'italiana, calcolo di prezzo di vendita e ricarico, controlli, lettura di articoli e movimenti, inventario, controllo dei codici già usati;
+- `importArticoli.ts` ed `esportaArticoli.ts`: import con il codice come chiave e anteprima dei cambiamenti, export con le stesse intestazioni;
+- `attrezzature.ts`: attrezzature, contenuto dei gruppi, uscite e rientri;
+- `fornitori.ts`: fornitori con il numero di articoli e confronto dei nomi.
+
+Scelte da conoscere:
+
+- Il prezzo di vendita non si salva: la vista `v_articoli` lo calcola come costo netto per (1 + ricarico / 100), arrotondato al centesimo, con il ricarico proprio dell'articolo o quello predefinito. L'app rifà lo stesso calcolo mentre si scrive (`prezzoDaRicarico`) con interi, così il browser e il database danno lo stesso centesimo. Scrivendo il prezzo, `ricaricoDaPrezzo` trova il ricarico a 4 decimali che lo ridà esatto.
+- Fa fede il costo netto dell'articolo (`articoli.costo_acquisto`), l'ultimo pagato: non più la media tra i fornitori prevista all'inizio. Dalla fase 3 le bolle e le fatture lo aggiorneranno. La data dell'ultimo cambio (`costo_aggiornato_il`) la scrive un trigger.
+- La giacenza si calcola nella vista da movimenti e bolle verso il magazzino. L'inventario non la scrive: registra un movimento di tipo `rettifica` per la differenza tra quantità contata e giacenza, dalla scheda o dall'import (colonna "Giacenza contata").
+- I codici sono unici tra articoli e attrezzature, senza distinguere maiuscole e minuscole: lo garantisce il database (indici su `lower(codice)` e trigger `codice_magazzino_unico`); l'app controlla prima di salvare per dare un messaggio chiaro.
+- L'import riconosce l'esportazione degli articoli di Levante salvata come .xlsx: la colonna "Codice" lì contiene dei "+" e i codici stanno nella colonna dopo, senza intestazione, e `abbinaColonneArticoli` sposta l'abbinamento. "Giacenza", listini e sconti non si importano.
+- Nell'import le celle vuote non cancellano; il prezzo di vendita del file serve solo a ricavare il ricarico se il ricarico non è cambiato; i numeri dei CSV si leggono con le migliaia col punto, quelli degli .xlsx no (arrivano già con il punto decimale).
+- Elenco e anteprima caricano tutti gli articoli nel browser, come i clienti: con qualche migliaio di righe resta immediato. L'anteprima dell'import mostra 200 righe per volta.
 
 ## Campi personalizzati
 

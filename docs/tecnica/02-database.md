@@ -18,6 +18,7 @@ Ogni modifica alla struttura è un file SQL in `supabase/migrations/`, applicato
 | 20261203160705 | lavori_numerazione | Numero dei lavori per anno (`anno`, `progressivo`, `codice`) con il contatore `private.contatori_lavori` e il trigger `lavori_numero`; `lavori.nomi_rapportini`; `lavori.cliente_finale_id`; toglie il vincolo che rifiutava i lavori a preventivo senza importo (ora è un controllo dell'app); aggiunge `libretto_impianto` ai tipi di certificazione |
 | 20261203160746 | lavori_numerazione_valori_predefiniti | Valori predefiniti formali per `anno` e `progressivo`, così chi crea un lavoro non li deve indicare: li assegna sempre il trigger |
 | 20261203180542 | lavori_certificazioni_e_link | Toglie `lavori.cliente_finale_id` (il cliente è chi paga) e `lavori.cartella_drive_url` (i link passano a `documenti_lavoro`, nuovo tipo `cartella`); aggiunge a `certificazioni` il tipo `estensione_garanzia` e le colonne `variante` e `requisiti` |
+| VERSIONE_MAGAZZINO | articoli_magazzino | Articoli: `tipo` (materiale o lavorazione), `marca`, `fornitore_id`, `ubicazione`, `scorta_minima`, `costo_aggiornato_il` con il trigger `articoli_data_costo`; ricarico (`articoli.ricarico_percentuale`, `impostazioni.ricarico_predefinito`) a 4 decimali; `v_articoli` ricreata con il prezzo dal costo netto, non più dalla media tra i fornitori; `fornitori.attivo` e nome unico; attrezzature singole o gruppi (`attrezzature.tipo`, `ubicazione`, tabella `attrezzature_contenuto`) con codice automatico ATT0001; codici unici tra articoli e attrezzature senza distinguere maiuscole e minuscole (trigger `codice_magazzino_unico`); il ruolo magazzino legge le impostazioni |
 
 Una migrazione già applicata non si modifica mai: si scrive una migrazione nuova. La procedura è in [Sviluppo](04-sviluppo.md).
 
@@ -30,6 +31,16 @@ Una migrazione già applicata non si modifica mai: si scrive una migrazione nuov
 - La giacenza non si salva: si calcola da movimenti di magazzino e bolle.
 - Le tabelle con la colonna `aggiornato_il` la aggiornano da sole a ogni modifica, con un trigger.
 - I dati mancanti o che non tornano non si bloccano nel database, salvo quando renderebbero sbagliati i conti: li segnala l'app con i controlli.
+
+## Codici del magazzino
+
+Articoli e attrezzature hanno un codice, quello dell'etichetta letto dal terminale. Un codice indica una cosa sola:
+
+- gli indici unici `articoli_codice_maiuscole` e `attrezzature_codice_maiuscole` su `lower(codice)` impediscono due codici uguali nella stessa tabella senza distinguere maiuscole e minuscole;
+- il trigger `codice_magazzino_unico` (funzione `private.codice_magazzino_unico`) su entrambe le tabelle toglie gli spazi ai lati e rifiuta un codice già usato nell'altra tabella;
+- il trigger `attrezzature_codice_automatico` (funzione `private.assegna_codice_attrezzatura`) assegna ATT0001, ATT0002 e così via quando un'attrezzatura arriva senza codice, con la sequenza `private.codici_attrezzature`, saltando i codici già usati.
+
+Il trigger `articoli_data_costo` scrive in `articoli.costo_aggiornato_il` la data di oggi quando il costo cambia, salvo quando la data arriva insieme al costo (per esempio dall'import iniziale da Levante).
 
 ## Numero dei lavori
 
@@ -50,18 +61,18 @@ Ogni lavoro ha `anno` e `progressivo`, e la colonna calcolata `codice` li mostra
 | Cantieri e interventi | `lavori` (il cliente, cioè chi paga, in `cliente_id`) |
 | Fatture e incassi | `fatture`, `fatture_lavori`. Solo il registro: le fatture si emettono con il programma di fatturazione |
 | Rapportini e ore | `rapportini`, `ore`, `rapportini_materiali`, `voci_extra` |
-| Articoli e fornitori | `fornitori`, `articoli` |
+| Articoli e fornitori | `fornitori`, `articoli` (materiali e lavorazioni, con costo netto e ricarico proprio) |
 | Magazzino | `bolle`, `bolle_righe`, `movimenti_magazzino` |
-| Attrezzature e mezzi | `attrezzature`, `prestiti_attrezzature`, `mezzi` |
+| Attrezzature e mezzi | `attrezzature` (singole o gruppi), `attrezzature_contenuto` (cosa contiene un gruppo), `prestiti_attrezzature`, `mezzi` |
 | Certificazioni e scadenze | `certificazioni` (anche pratiche come l'estensione della garanzia; `variante` è il tipo di impianto, il generatore o il prodotto, `requisiti` le spunte di cosa c'è per rilasciarla), `documenti_lavoro` (link a Drive con titolo), `scadenze` |
 
-In tutto 26 tabelle. Commenti su tabelle e colonne principali sono nel file della migrazione `schema_iniziale`.
+In tutto 27 tabelle. Commenti su tabelle e colonne principali sono nel file della migrazione `schema_iniziale`.
 
 ## Viste
 
 | Vista | Cosa mostra |
 | --- | --- |
-| `v_articoli` | Articoli con costo medio tra i fornitori (ultimo prezzo di ciascuno), ricarico, prezzo di vendita e giacenza |
+| `v_articoli` | Articoli con fornitore, ricarico proprio e ricarico valido (proprio o predefinito), prezzo di vendita calcolato dal costo netto e arrotondato al centesimo, giacenza (solo materiali) da movimenti e bolle verso il magazzino |
 | `v_materiali_lavoro` | Materiali di ogni lavoro da rapportini, magazzino e bolle; l'impostazione `fonte_materiali` decide quale fonte fa fede |
 | `v_lavori_consuntivo` | Consuntivo di ogni lavoro: la base del "da fatturare" |
 | `v_da_fatturare` | Lavori con un residuo da fatturare, esclusi sopralluoghi e preventivi |
@@ -98,7 +109,7 @@ La Row Level Security è attiva su tutte le tabelle. Il progetto ha anche l'opzi
 | --- | --- | --- | --- |
 | `ufficio_tutto` | Tutte le tabelle | Ufficio | Tutto |
 | `profilo_proprio` | `profili` | Chiunque sia collegato | Leggere il proprio profilo |
-| `magazzino_legge` | `articoli` attivi, `lavori` accettati o in corso, `personale` attivo e interno, `personale_alias`, `attrezzature` attive, `prestiti_attrezzature` | Magazzino | Leggere |
+| `magazzino_legge` | `articoli` attivi, `lavori` accettati o in corso, `personale` attivo e interno, `personale_alias`, `attrezzature` attive, `attrezzature_contenuto`, `prestiti_attrezzature`, `impostazioni` | Magazzino | Leggere |
 | `magazzino_registra` | `movimenti_magazzino` | Magazzino | Inserire uscite e rientri |
 | `magazzino_presta` | `prestiti_attrezzature` | Magazzino | Inserire prestiti |
 | `magazzino_restituisce` | `prestiti_attrezzature` non ancora riportati | Magazzino | Registrare la restituzione |
