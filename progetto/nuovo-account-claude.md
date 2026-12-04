@@ -7,30 +7,23 @@ Cosa passa e cosa no:
 - Passa tutto ciò che riguarda il gestionale e le informazioni sull'azienda.
 - Resta nell'account di Manu, che è un consulente esterno: il lavoro di marketing (per ora si fa lì), le chat passate, il progetto Asana nel workspace Blexo, le sue schede Notion e i suoi strumenti personali.
 
-## 1. Da decidere prima: piano e persone
-
-Il nuovo account ha un piano personale, ma lo useranno Manu, Simone, la segreteria e forse Francesco. Le condizioni d'uso di Anthropic non permettono di condividere l'accesso a un account personale. Le strade sono due:
-
-- **Piano Team** di Idroservice, con un posto per ogni persona. Il progetto del gestionale si condivide con tutti; ognuno ripete sul proprio account i passi 3 e 4 qui sotto.
-- **Account personale usato solo da Manu.** Simone e la segreteria usano l'app e Notion, non Claude.
-
-## 2. Ordine delle operazioni
+## 1. Ordine delle operazioni
 
 1. Accedi al nuovo account. Nelle impostazioni attiva la memoria, la ricerca nelle chat passate e la ricerca web.
-2. **Preferenze**: incolla il testo della sezione 3 nelle istruzioni per Claude delle impostazioni.
-3. **Memoria**: nella sezione Memoria delle impostazioni avvia l'import e incolla il testo della sezione 4. Poi controlla cosa ha salvato: l'import è sperimentale.
-4. **Connettori**: collega quelli della sezione 5, ognuno con il login di Idroservice.
-5. **Notion**: crea l'account Notion con l'email aziendale e collega il connettore Notion. Poi apri una chat nuova, fuori dai progetti, e incolla la richiesta della sezione 6.
-6. **Progetto**: crea "Gestionale Idroservice" con la descrizione e le istruzioni della sezione 7.
-7. **Prima chat nel progetto**: incolla il messaggio della sezione 8.
-8. **Nell'account di Manu**: digli che il Notion di Idroservice è pronto. Le attività del gestionale ancora aperte su Asana si chiudono lì.
+2. **Preferenze**: incolla il testo della sezione 2 nelle istruzioni per Claude delle impostazioni.
+3. **Memoria**: nella sezione Memoria delle impostazioni avvia l'import e incolla il testo della sezione 3. Poi controlla cosa ha salvato: l'import è sperimentale.
+4. **Connettori**: collega quelli della sezione 4, ognuno con il login di Idroservice.
+5. **Notion**: crea l'account Notion con l'email aziendale e collega il connettore Notion. Poi apri una chat nuova, fuori dai progetti, e incolla la richiesta della sezione 5. Tieni i collegamenti che ti restituisce.
+6. **Progetto**: crea "Gestionale Idroservice" con la descrizione e le istruzioni della sezione 6.
+7. **Prima chat nel progetto**: incolla il messaggio della sezione 7, con i collegamenti di Notion.
+8. **Nell'account di Manu**: digli che le attività sono su Notion. Quelle del gestionale ancora aperte su Asana si chiudono lì.
 
-## 3. Preferenze
+## 2. Preferenze
 
 ```
 Rispondi sempre in italiano, dando del tu, con un tono diretto e pratico. Lascia in inglese i termini tecnici di uso comune.
 
-Questo account è di Idroservice s.r.l., impresa di impianti di Ancona. Lo usano Manu (Emanuele Baldoni, consulente esterno che sviluppa il gestionale), Simone Ubertini, la segreteria (Martina Tittarelli) e a volte Francesco Ubertini, il titolare. Se non si capisce chi scrive e la risposta cambierebbe, chiedilo. Con Manu puoi entrare nei dettagli tecnici; con gli altri usa parole semplici, senza gergo, e di' cosa fare in pratica.
+Questo account è di Idroservice s.r.l., impresa di impianti di Ancona. Sono Manu (Emanuele Baldoni), consulente esterno di Idroservice e sviluppatore del gestionale: con me puoi entrare nei dettagli tecnici. I testi destinati a Francesco, Simone o alla segreteria scrivili con parole semplici, senza gergo, dicendo cosa fare in pratica.
 
 Formato:
 - Non usare mai la lineetta lunga (em dash, carattere Unicode U+2014) in nessun testo.
@@ -54,7 +47,7 @@ Risparmio crediti (l'abbonamento è dell'azienda):
 Attività e registro: stanno nel Notion di Idroservice, nei database Attività e Registro. Quando emerge un'attività creala lì con chi la fa e una scadenza (quella reale, altrimenti oggi); quando cambia aggiornala; quando è fatta segnala come fatta. A fine compito aggiungi una voce al Registro e riepiloga in una riga le attività create, aggiornate e chiuse. Gli eventi da mettere in calendario proponili prima di aggiungerli.
 ```
 
-## 4. Memoria da importare
+## 3. Memoria da importare
 
 ```
 Informazioni su Idroservice s.r.l., da ricordare come contesto di lavoro.
@@ -91,7 +84,7 @@ Gestionale (web app su misura)
 - Attività e registro del lavoro: nel Notion di Idroservice.
 ```
 
-## 5. Connettori
+## 4. Connettori
 
 | Connettore | Account | A cosa serve |
 | --- | --- | --- |
@@ -105,7 +98,7 @@ Gestionale (web app su misura)
 
 Non si collegano: Asana, Canva, Brevo e gli strumenti di marketing, che restano nell'account di Manu.
 
-## 6. Notion di Idroservice: richiesta da incollare
+## 5. Notion di Idroservice: richiesta da incollare
 
 ```
 Configura il Notion di Idroservice, collegato con il connettore Notion. Il workspace è vuoto. Crea questa struttura, in italiano, semplice da usare anche per chi non è pratico.
@@ -138,7 +131,7 @@ Poi crea queste attività (scadenza: quella indicata, altrimenti oggi):
 Alla fine mandami i collegamenti delle pagine e dei database: vanno scritti in progetto/README.md del repository, nella tabella Collegamenti.
 ```
 
-## 7. Progetto "Gestionale Idroservice"
+## 6. Progetto "Gestionale Idroservice"
 
 Nome: `Gestionale Idroservice`
 
@@ -153,7 +146,7 @@ Istruzioni:
 ```
 Ogni chat riparte dal repository GitHub idroserviceubertini/gestionale: collegalo alla sessione e leggi, in quest'ordine, CLAUDE.md, progetto/README.md e docs/consegne/02-prossima-sessione.md. Non farti rispiegare il contesto: sta lì. Gli altri file di progetto/ e docs/ aprili solo quando servono, per spendere pochi crediti. All'inizio guarda anche le segnalazioni nuove nel database "Segnalazioni gestionale" del Notion di Idroservice.
 
-Chi scrive: di solito Manu (Emanuele Baldoni), consulente esterno che sviluppa l'app. A volte Simone o la segreteria, che provano l'app e segnalano problemi o richieste: con loro niente gergo tecnico, spiega cosa cambia nell'app e come provarlo.
+Quando prepari spiegazioni per Simone o la segreteria, che provano l'app e segnalano problemi, niente gergo tecnico: cosa cambia nell'app e come provarlo.
 
 Regole di sviluppo: quelle di CLAUDE.md (un ramo per sessione e pull request verso main, build senza errori, documentazione aggiornata nella stessa sessione, migrazioni nuove e mai modificate, niente segreti nel repository).
 
@@ -162,10 +155,12 @@ A fine sessione: aggiorna docs/consegne/02-prossima-sessione.md; in progetto/ le
 Database: connettore Supabase, progetto sdclptqtaxwvmwtcmutn, unico per produzione e prove. Pubblicazione: Cloudflare Workers, automatica dopo l'unione della pull request; ogni pull request ha la sua anteprima.
 ```
 
-## 8. Prima chat nel progetto
+## 7. Prima chat nel progetto
 
 ```
-Riprendiamo la web app gestionale di Idroservice dal nuovo account. Collega il repository idroserviceubertini/gestionale, ramo fase-1-articoli, e leggi CLAUDE.md, progetto/README.md e docs/consegne/02-prossima-sessione.md, partendo dalla sezione "Prima di tutto". Poi mostrami il messaggio di fine sessione del 4 dicembre, che trovi in progetto/nuovo-account-claude.md, sezione 8. Infine dimmi cosa hai capito dello stato del progetto e come proponi di correggere il carico bolle, prima di scrivere codice.
+Riprendiamo la web app gestionale di Idroservice dal nuovo account. Collega il repository idroserviceubertini/gestionale, ramo fase-1-articoli, e leggi CLAUDE.md, progetto/README.md e docs/consegne/02-prossima-sessione.md, partendo dalla sezione "Prima di tutto". Poi mostrami il messaggio di fine sessione del 4 dicembre, che trovi in progetto/nuovo-account-claude.md, sezione 7. Infine dimmi cosa hai capito dello stato del progetto e come proponi di correggere il carico bolle, prima di scrivere codice.
+
+Collegamenti del Notion di Idroservice, da scrivere nella tabella Collegamenti di progetto/README.md: [incolla qui i collegamenti]
 ```
 
 ### Messaggio di fine sessione del 4 dicembre 2026
@@ -194,7 +189,7 @@ Scritto nell'account di Manu prima del passaggio; Manu vuole leggerlo qui. Il do
 >
 > Asana: aggiornata "provare l'anteprima della pull request #8 e unirla" (nome e note, scadenza oggi); nessuna creata, completata o eliminata.
 
-## 9. Cosa resta nell'account di Manu
+## 8. Cosa resta nell'account di Manu
 
 - Il lavoro di marketing per Idroservice (campagna caldaie, recensioni Google, Meta, sito), con le sue chat e i suoi documenti. Se un giorno si aprirà un progetto di marketing nell'account di Idroservice, si preparerà un passaggio a parte.
 - Le chat di sviluppo del gestionale, dalla parte 1 alla parte 5, e la chat "Abbinamento fattura XML e articoli" con lo script `abbina2.py` e il file delle fatture EDIF abbinate.

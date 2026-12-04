@@ -6,7 +6,7 @@ Le prime decisioni sono del 2 dicembre 2026, prese in tre giri di domande e risp
 
 | Data | Area | Decisione |
 | --- | --- | --- |
-| 04/12/2026 | Progetto | Lo sviluppo del gestionale passa all'account Claude di Idroservice, con piano personale, usato da Manu, Simone, la segreteria e forse Francesco. Manu resta un consulente esterno: marketing e sviluppo sono competenze sue, e il marketing resta sul suo account. |
+| 04/12/2026 | Progetto | Lo sviluppo del gestionale passa all'account Claude di Idroservice. Manu resta un consulente esterno: marketing e sviluppo sono competenze sue, e il marketing resta sul suo account. |
 | 04/12/2026 | Progetto | Il documento mastro sta nel repository, in `progetto/`, diviso in file brevi da leggere solo quando servono. Sostituisce la decisione del 02/12/2026 sul documento mastro come Doc Claude collegato a Notion e Asana. |
 | 04/12/2026 | Progetto | Attività da fare e registro del lavoro vanno nel Notion di Idroservice, da aprire e configurare con l'account Claude di Idroservice. Asana non si collega a quell'account. |
 | 04/12/2026 | Magazzino | L'import di bolle e fatture non crea mai articoli da solo: le righe non riconosciute vanno in una coda da abbinare, dove si sceglie "è questo articolo" o "crea nuovo"; la scelta si salva nei codici fornitore. Il carico bolle della pull request #8, che crea gli articoli in automatico, va corretto prima di usarlo con dati veri. |

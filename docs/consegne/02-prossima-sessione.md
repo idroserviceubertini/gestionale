@@ -2,7 +2,7 @@
 
 Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di sviluppo.
 
-Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice: la prima sessione lì riparte dal ramo `fase-1-articoli` (pull request #8, non ancora unita), corregge il carico bolle come scritto in "Prima di tutto", fa provare l'anteprima e unisce. Il messaggio di fine sessione del 4 dicembre, che Manu vuole leggere nel nuovo account, è in [progetto/nuovo-account-claude.md](../../progetto/nuovo-account-claude.md), sezione 8.
+Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice: la prima sessione lì riparte dal ramo `fase-1-articoli` (pull request #8, non ancora unita), corregge il carico bolle come scritto in "Prima di tutto", fa provare l'anteprima e unisce. Il messaggio di fine sessione del 4 dicembre, che Manu vuole leggere nel nuovo account, è in [progetto/nuovo-account-claude.md](../../progetto/nuovo-account-claude.md), sezione 7.
 
 ## Dove siamo (4 dicembre 2026)
 
