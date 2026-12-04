@@ -21,7 +21,7 @@
 
 ## Intestazioni di sicurezza
 
-Sono in `public/_headers` e Cloudflare le aggiunge a ogni risposta. La Content Security Policy elenca i servizi esterni che l'app può contattare: oggi solo il progetto Supabase. Quando si aggiunge un servizio (per esempio Google nella fase 4) va aggiunto anche lì, altrimenti il browser blocca le richieste.
+Sono in `public/_headers` e Cloudflare le aggiunge a ogni risposta. La Content Security Policy elenca i servizi esterni che l'app può contattare: oggi solo il progetto Supabase. Quando si aggiunge un servizio (per esempio Google nella fase 4) va aggiunto anche lì, altrimenti il browser blocca le richieste. `worker-src 'self' blob:` serve alle librerie dei file Excel: per i file sopra i 160 kB comprimono e scompattano in un worker creato al momento, e senza questa regola il browser lo blocca e l'export o l'import restano fermi senza messaggi (successo con l'export di oltre mille articoli).
 
 ## Chiavi e segreti
 
