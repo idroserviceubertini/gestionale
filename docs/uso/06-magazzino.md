@@ -2,20 +2,21 @@
 
 La schermata **Magazzino** ha tre parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature** e **Fornitori**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra.
 
-Uscite e rientri dal terminale Zebra TC22, bolle e fatture dei fornitori arrivano nella fase 3. Già adesso si possono preparare articoli, prezzi, inventario, attrezzature e fornitori.
+Uscite e rientri dal terminale Zebra TC22 e la lettura diretta della fattura elettronica arrivano nella fase 3. Già adesso si possono preparare articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, caricare bolle e fatture da un file Excel e stampare le etichette.
 
 ## Il codice
 
 Ogni articolo e ogni attrezzatura ha un codice: quello stampato sull'etichetta interna e nel codice a barre che il TC22 leggerà. Per gli articoli che arrivano da Levante è il codice in grassetto dell'etichetta, per esempio 12591109.
 
 - Il codice è unico: lo stesso codice non può stare su due articoli, e nemmeno su un articolo e un'attrezzatura, altrimenti il terminale non saprebbe cosa ha letto. Maiuscole e minuscole non contano.
+- Un articolo nuovo senza codice prende il numero di 8 cifre che segue quelli di Levante, dal 12973698 in poi; i numeri già usati si saltano. Finché si creano articoli anche in Levante i due programmi possono dare lo stesso numero a cose diverse: l'app non accetta due codici uguali, ma conviene creare gli articoli in un posto solo.
 - Negli import fa fede il codice: se in un file un articolo ha un nome diverso ma lo stesso codice, è lo stesso articolo e l'anteprima segnala il cambio di nome.
 
 ## Gli articoli
 
 ### L'elenco
 
-- **Cerca**: per codice, descrizione, marca, fornitore, ubicazione e note. Più parole restringono la ricerca.
+- **Cerca**: per codice, descrizione, marca, fornitore, ubicazione, note e codici dei fornitori (con o senza spazi). Più parole restringono la ricerca.
 - **Tipo**: solo i materiali o solo le lavorazioni.
 - **Fornitore**: gli articoli di un fornitore abituale, oppure quelli senza fornitore.
 - **Controlli**: gli articoli con qualcosa da guardare (vedi sotto).
@@ -30,13 +31,14 @@ Con le caselle a sinistra si scelgono più articoli (quella nell'intestazione li
 - **Applica il ricarico**: dà a tutti la stessa percentuale, per esempio a tutta la raccorderia cercata per descrizione;
 - **Usa il predefinito**: toglie il ricarico proprio, così vale quello delle Impostazioni;
 - **Cambia fornitore in**: assegna il fornitore abituale;
-- **Disattiva**, oppure **Riattiva** quando si guardano i non attivi.
+- **Disattiva**, oppure **Riattiva** quando si guardano i non attivi;
+- **Stampa etichette**: un'etichetta per ogni articolo scelto (vedi Etichette, più sotto).
 
 ### La scheda
 
 | Campo | Cosa scrivere |
 | --- | --- |
-| Codice | Obbligatorio: quello dell'etichetta |
+| Codice | Quello dell'etichetta. In un articolo nuovo si può lasciare vuoto: lo assegna l'app |
 | Tipo | Materiale, oppure lavorazione (per esempio un carotaggio): si fattura ma non ha giacenza |
 | Descrizione | Obbligatoria |
 | Marca | Facoltativa, aiuta a riconoscere i materiali scritti sui rapportini |
@@ -62,6 +64,15 @@ Si salvano il costo e il ricarico, non il prezzo: quando il costo cambia (a mano
 
 Il prezzo copiato su rapportini e uscite di magazzino è quello del momento in cui si registrano: se domani cambia, i lavori già registrati restano come sono.
 
+### I codici dei fornitori
+
+Lo stesso materiale si compra da più fornitori e ognuno lo chiama con il suo codice. L'articolo resta uno, con il codice interno dell'etichetta, e nella sezione **Codici fornitore** della scheda si aggiungono i codici di ogni fornitore, anche più di uno per fornitore. Con questi l'app riconosce l'articolo nelle bolle e nelle fatture.
+
+- Per EDIF il codice comprende la marca, come nella fattura: per esempio HIS 1234567. Lo stesso numero può esistere per marche diverse.
+- Spazi e maiuscole non contano: "his 123 45" e "HIS12345" sono lo stesso codice.
+- Per ogni fornitore un codice porta a un solo articolo. Se lo aggiungi a un secondo articolo, l'app dice a quale è già assegnato.
+- I codici si aggiungono anche con l'import (colonne "Codici EDIF", "Codici AEF"…) e si imparano da soli caricando le bolle: vedi sotto.
+
 ### Giacenza e inventario
 
 Per i materiali, sotto la scheda ci sono la giacenza, la scorta minima, il valore al costo e lo storico dei movimenti.
@@ -85,7 +96,7 @@ I controlli segnalano e non bloccano niente.
 
 ## Export e import in Excel
 
-**Esporta** scarica in Excel gli articoli che vedi nell'elenco, con i filtri applicati. Il file si modifica in Excel e si reimporta con **Importa**:
+**Esporta** scarica in Excel gli articoli che vedi nell'elenco, con i filtri applicati, e a fine scaricamento lo conferma con un messaggio. Il file ha due fogli: **Articoli**, con una colonna di codici per ogni fornitore ("Codici EDIF", "Codici AEF"…, più codici separati da " / "), e **Carichi**, vuoto, per caricare bolle e fatture (vedi Bolle e fatture da file, più sotto). Il foglio Articoli si modifica in Excel e si reimporta con **Importa**:
 
 1. **File**: un .xlsx o un CSV con una riga di intestazioni. L'esportazione degli articoli di Levante va prima aperta in Excel e salvata come .xlsx.
 2. **Colonne**: le colonne riconosciute sono già abbinate; controlla e cambia se serve. Serve almeno il codice.
@@ -99,9 +110,60 @@ Regole dell'import:
 - Per aggiornare i prezzi basta cambiare il **Costo netto**: il prezzo di vendita segue con lo stesso ricarico. Se cambi il **Ricarico %** vale quello; se cambi solo il **Prezzo di vendita**, l'import ricava il ricarico che lo dà.
 - Nella colonna **Giacenza contata** si scrivono le quantità dell'inventario: per ogni riga l'import registra la differenza con la giacenza. La colonna **Giacenza** è solo da leggere e non si importa.
 - Un fornitore scritto nel file che non c'è ancora viene creato.
+- Nelle colonne dei codici fornitore i codici nuovi si aggiungono e una cella vuota non toglie niente (un codice si toglie dalla scheda). Un codice che oggi è di un altro articolo passa a questo ed è segnalato come cambiamento importante.
 - Listini e sconti di altri programmi non si importano: conta il costo netto.
 
 Nell'anteprima i **Cambiamenti importanti** sono quelli da guardare prima di confermare: descrizione, tipo, unità di misura o stato cambiati, costo o prezzo di vendita che variano più del 20%. Il filtro con lo stesso nome li mostra tutti insieme; ogni riga si può escludere togliendo la spunta.
+
+## Bolle e fatture da file
+
+**Carica bolle**, in alto nell'elenco degli articoli, carica un foglio con le righe delle bolle: aggiorna le giacenze (o carica il materiale sul cantiere), i costi d'acquisto e i codici dei fornitori, e crea gli articoli nuovi. Il foglio è **Carichi**, nel file che scarichi con **Esporta**; si compila a mano o con l'IA partendo dalla fattura elettronica.
+
+| Colonna | Cosa scrivere |
+| --- | --- |
+| Fornitore | Obbligatorio, come nell'elenco dei fornitori |
+| Documento | Facoltativo, per esempio "Fattura EDIF 956010 del 31/10/2026": finisce nelle note della bolla |
+| Bolla n. e Data bolla | Obbligatori: numero e data del DDT |
+| Cantiere | Facoltativo: il numero del lavoro (2026/007) o il nome del cantiere, se la merce è andata lì |
+| Codice articolo | Il codice interno, quando si sa |
+| Codice fornitore | Il codice del fornitore, per EDIF con la marca |
+| Descrizione e Unità di misura | Servono per gli articoli nuovi |
+| Quantità | Obbligatoria. Una quantità negativa è un reso: la riga si salta |
+| Costo unitario | Obbligatorio: il prezzo netto della riga, IVA esclusa |
+
+Regole:
+
+- L'articolo si trova dal **Codice articolo**, altrimenti dal **Codice fornitore**. Se mancano tutti e due, o il codice fornitore è nuovo e il codice articolo è vuoto, si crea un articolo nuovo con il codice automatico; la pagina finale elenca i codici nuovi da etichettare.
+- Un codice fornitore scritto accanto a un codice articolo si aggiunge ai codici di quell'articolo.
+- Ogni bolla (fornitore, numero, data) si carica una volta sola. Se c'è già, per esempio perché è stata inserita a mano, dal file si prendono solo i costi.
+- Nell'anteprima si sceglie la destinazione di ogni bolla: **Magazzino** o un lavoro. L'app la propone dalla colonna Cantiere; se non riconosce il cantiere chiede di sceglierla.
+- Costi: per ogni articolo vale il documento più recente e, nello stesso documento, il prezzo più alto. Se in magazzino c'è un costo con una data più recente, non cambia. Le righe a costo zero (omaggi) caricano la quantità ma non toccano il costo.
+- Finché ci sono righe con errori non si carica niente: si corregge il file e si ricarica, così nessuna bolla resta a metà.
+
+### Con l'IA
+
+Si dà all'IA il file esportato e il file XML della fattura elettronica (quello senza `_MT_` nel nome; il PDF non serve) e le si chiede di compilare il foglio Carichi. Le istruzioni da darle:
+
+- una riga del foglio per ogni riga della fattura, senza sommare le righe dello stesso articolo;
+- saltare spese di trasporto e d'incasso, RAEE e CONAI;
+- Bolla n. e Data bolla dai DDT della fattura; Cantiere dal riferimento d'ordine, se nomina un cantiere;
+- Costo unitario: il prezzo unitario della riga, che è già netto;
+- Codice fornitore: per EDIF la marca (i primi 6 caratteri della descrizione) e il codice (i 16 caratteri dopo), per esempio HIS 1234567;
+- Codice articolo solo se è sicuro, cercando il codice fornitore nelle colonne "Codici …" del foglio Articoli; se non è sicuro va lasciato vuoto, insieme alla descrizione della fattura.
+
+Poi si carica il file con **Carica bolle** e si controlla l'anteprima.
+
+## Etichette
+
+Le etichette si stampano con la Dymo LabelWriter 550 sul rotolo 99012 (89 x 36 mm): codice in grassetto, codice a barre (Code 128, quello che legge il TC22) e descrizione. **Stampa etichetta** è nella scheda dell'articolo e dell'attrezzatura; dall'elenco degli articoli **Stampa etichette** ne stampa una per ogni articolo scelto.
+
+Si apre la stampa del browser. La prima volta, in Chrome:
+
+1. **Destinazione**: la Dymo LabelWriter 550 (sul computer deve esserci il programma DYMO Connect, che installa la stampante).
+2. **Altre impostazioni**: formato carta 99012 Large Address, margini Nessuno, scala Predefinita, senza intestazioni e piè di pagina.
+3. Stampa. Chrome ricorda le scelte per le volte dopo.
+
+Prima di etichettare il magazzino conviene stamparne una di prova e controllare che il lettore la legga.
 
 ## Le attrezzature
 
@@ -121,5 +183,4 @@ L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale
 
 ## Cosa arriva dopo
 
-- Fase 3: uscite e rientri di materiali e attrezzature dal terminale TC22; bolle e fatture dei fornitori che aggiornano costi e giacenze; scarichi con il solo nome che Martina assegna al lavoro.
-- Stampa delle etichette con il codice a barre per articoli nuovi e attrezzature, quando sapremo con quale stampante si stampano oggi.
+- Fase 3: uscite e rientri di materiali e attrezzature dal terminale TC22; il file XML della fattura elettronica caricato direttamente nell'app, con l'anteprima delle righe abbinate, da abbinare ed escluse; scarichi con il solo nome che Martina assegna al lavoro.

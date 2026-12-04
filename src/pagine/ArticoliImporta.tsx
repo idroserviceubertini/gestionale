@@ -2,10 +2,11 @@ import { useMemo, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { caricaArticoli } from '../lib/articoli'
-import { caricaFornitori } from '../lib/fornitori'
+import { caricaCodiciFornitore } from '../lib/codiciFornitore'
+import { caricaFornitori, type FornitoreElenco } from '../lib/fornitori'
 import {
   abbinaColonneArticoli,
-  CAMPI_IMPORT_ARTICOLI,
+  campiImportArticoli,
   eseguiImportArticoli,
   haImportanti,
   leggiFile,
@@ -73,6 +74,7 @@ export function ArticoliImporta() {
   const [file, setFile] = useState<FileLetto | null>(null)
   const [rigaIntestazioni, setRigaIntestazioni] = useState(0)
   const [abbinamento, setAbbinamento] = useState<(CampoImportArticolo | '')[]>([])
+  const [fornitori, setFornitori] = useState<FornitoreElenco[]>([])
   const [righe, setRighe] = useState<RigaImportArticolo[]>([])
   const [filtro, setFiltro] = useState<Filtro>('tutte')
   const [mostrate, setMostrate] = useState(RIGHE_PER_PAGINA)
@@ -90,11 +92,12 @@ export function ArticoliImporta() {
     setErrore(null)
     setInCorso(true)
     try {
-      const letto = await leggiFile(scelto)
+      const [letto, elencoFornitori] = await Promise.all([leggiFile(scelto, 'Articoli'), caricaFornitori()])
       const intestazioni = trovaRigaIntestazioniArticoli(letto.righe)
       setFile(letto)
+      setFornitori(elencoFornitori)
       setRigaIntestazioni(intestazioni)
-      setAbbinamento(abbinaColonneArticoli(letto.righe, intestazioni))
+      setAbbinamento(abbinaColonneArticoli(letto.righe, intestazioni, elencoFornitori))
       setPasso('colonne')
     } catch (e) {
       setErrore(`Impossibile leggere il file: ${(e as Error).message}`)
@@ -114,9 +117,10 @@ export function ArticoliImporta() {
     setErrore(null)
     setInCorso(true)
     try {
-      const [esistenti, fornitori, attrezzature, impostazioni] = await Promise.all([
+      const [esistenti, elencoFornitori, codici, attrezzature, impostazioni] = await Promise.all([
         caricaArticoli(),
         caricaFornitori(),
+        caricaCodiciFornitore(),
         supabase.from('attrezzature').select('codice'),
         supabase.from('impostazioni').select('ricarico_predefinito').single(),
       ])
@@ -125,7 +129,8 @@ export function ArticoliImporta() {
       setRighe(
         preparaRigheArticoli(file, rigaIntestazioni, abbinamento, {
           esistenti,
-          fornitori,
+          fornitori: elencoFornitori,
+          codici,
           codiciAttrezzature: new Set(attrezzature.data.map((a) => a.codice.toLowerCase())),
           ricaricoPredefinito: impostazioni.data.ricarico_predefinito,
           migliaiaColPunto: !file.nome.toLowerCase().endsWith('.xlsx'),
@@ -227,7 +232,9 @@ export function ArticoliImporta() {
           <p className="testo-tenue">
             Fa fede il codice: se un codice c'è già, l'articolo si aggiorna anche se nel file ha un nome diverso, e l'anteprima
             te lo segnala. Per aggiornare i prezzi basta cambiare il costo netto: il prezzo di vendita segue con lo stesso
-            ricarico. Per l'inventario scrivi le quantità nella colonna "Giacenza contata".
+            ricarico. Per l'inventario scrivi le quantità nella colonna "Giacenza contata". I codici dei fornitori si aggiungono
+            nelle colonne "Codici EDIF", "Codici AEF" e così via, più codici separati da " / ". Per caricare bolle e fatture c'è{' '}
+            <Link to="/magazzino/carichi">Carica bolle</Link>.
           </p>
         </section>
       )}
@@ -263,7 +270,7 @@ export function ArticoliImporta() {
                           onChange={(e) => abbina(colonna, e.target.value as CampoImportArticolo | '')}
                         >
                           <option value="">Non importare</option>
-                          {CAMPI_IMPORT_ARTICOLI.map((c) => (
+                          {campiImportArticoli(fornitori).map((c) => (
                             <option key={c.campo} value={c.campo}>
                               {c.etichetta}
                             </option>
@@ -439,6 +446,12 @@ export function ArticoliImporta() {
               <>
                 {' '}
                 Inventari registrati: <strong>{risultato.inventari}</strong>.
+              </>
+            )}
+            {risultato.codiciFornitore > 0 && (
+              <>
+                {' '}
+                Codici fornitore aggiunti o spostati: <strong>{risultato.codiciFornitore}</strong>.
               </>
             )}
           </p>

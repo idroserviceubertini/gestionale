@@ -13,8 +13,9 @@ import {
   type TipoArticolo,
 } from './articoli'
 import { aBlocchi, pulisciTesto } from './clienti'
+import { chiaveCodice, indiceCodici, separaCodici, type CodiceFornitore } from './codiciFornitore'
 import type { Database } from './database.types'
-import { trovaFornitore, type Fornitore } from './fornitori'
+import { chiaveFornitore, trovaFornitore, type Fornitore } from './fornitori'
 import type { FileLetto } from './importClienti'
 import { supabase } from './supabase'
 
@@ -30,7 +31,7 @@ export const SOGLIA_VARIAZIONE = 20
 // Colonne riconosciute
 // ---------------------------------------------------------------------------
 
-export type CampoImportArticolo =
+type CampoBase =
   | 'codice'
   | 'tipo'
   | 'descrizione'
@@ -45,6 +46,11 @@ export type CampoImportArticolo =
   | 'giacenza_contata'
   | 'attivo'
   | 'note'
+
+/** I campi fissi più una colonna di codici per ogni fornitore: "codici:<id del fornitore>". */
+export type CampoImportArticolo = CampoBase | `codici:${string}`
+
+type FornitoreMinimo = Pick<Fornitore, 'id' | 'denominazione'>
 
 interface DefinizioneCampo {
   campo: CampoImportArticolo
@@ -83,10 +89,23 @@ function chiaveIntestazione(testo: string): string {
     .replace(/[^a-z0-9]/g, '')
 }
 
-function campoDaIntestazione(intestazione: string): CampoImportArticolo | null {
+/** Le colonne dei codici fornitore si chiamano "Codici EDIF", "Codice AEF", "Cod. fornitore Arbo" e simili. */
+function campoDaIntestazione(intestazione: string, fornitori: FornitoreMinimo[] = []): CampoImportArticolo | null {
   const chiave = chiaveIntestazione(intestazione)
   if (!chiave) return null
-  return CAMPI_IMPORT_ARTICOLI.find((c) => c.sinonimi.includes(chiave))?.campo ?? null
+  const fisso = CAMPI_IMPORT_ARTICOLI.find((c) => c.sinonimi.includes(chiave))?.campo
+  if (fisso) return fisso
+  const resto = /^(?:codici|codice|cod)(?:fornitore)?(.+)$/.exec(chiave)?.[1]
+  const fornitore = resto ? fornitori.find((f) => chiaveFornitore(f.denominazione) === resto) : undefined
+  return fornitore ? `codici:${fornitore.id}` : null
+}
+
+/** I campi da proporre nella scelta delle colonne: quelli fissi e una colonna di codici per ogni fornitore. */
+export function campiImportArticoli(fornitori: FornitoreMinimo[]): { campo: CampoImportArticolo; etichetta: string }[] {
+  return [
+    ...CAMPI_IMPORT_ARTICOLI.map(({ campo, etichetta }) => ({ campo, etichetta })),
+    ...fornitori.map((f) => ({ campo: `codici:${f.id}` as const, etichetta: `Codici ${f.denominazione}` })),
+  ]
 }
 
 /** La riga delle intestazioni è, tra le prime dieci, quella con più nomi di colonna riconosciuti. */
@@ -108,11 +127,15 @@ export function trovaRigaIntestazioniArticoli(righe: string[][]): number {
  * Nell'esportazione di Levante l'intestazione "Codice" sta sopra una colonna di "+" e i codici sono nella colonna
  * dopo, senza intestazione: in quel caso il codice si sposta sulla colonna giusta.
  */
-export function abbinaColonneArticoli(righe: string[][], rigaIntestazioni: number): (CampoImportArticolo | '')[] {
+export function abbinaColonneArticoli(
+  righe: string[][],
+  rigaIntestazioni: number,
+  fornitori: FornitoreMinimo[] = [],
+): (CampoImportArticolo | '')[] {
   const intestazioni = righe[rigaIntestazioni]
   const usati = new Set<CampoImportArticolo>()
   const abbinamento = intestazioni.map((intestazione) => {
-    const campo = campoDaIntestazione(intestazione)
+    const campo = campoDaIntestazione(intestazione, fornitori)
     if (!campo || usati.has(campo)) return '' as const
     usati.add(campo)
     return campo
@@ -128,7 +151,11 @@ export function abbinaColonneArticoli(righe: string[][], rigaIntestazioni: numbe
   return abbinamento
 }
 
-export function etichettaCampoArticolo(campo: CampoImportArticolo): string {
+export function etichettaCampoArticolo(campo: CampoImportArticolo, fornitori: FornitoreMinimo[] = []): string {
+  if (campo.startsWith('codici:')) {
+    const fornitore = fornitori.find((f) => `codici:${f.id}` === campo)
+    return fornitore ? `Codici ${fornitore.denominazione}` : 'Codici fornitore'
+  }
   return CAMPI_IMPORT_ARTICOLI.find((c) => c.campo === campo)?.etichetta ?? campo
 }
 
@@ -164,6 +191,10 @@ export interface RigaImportArticolo {
   modifiche: Modifica[]
   /** Quantità contata: si registra la differenza con la giacenza come movimento d'inventario. */
   inventario: { prima: number; dopo: number } | null
+  /** Codici fornitore da aggiungere all'articolo. */
+  codiciNuovi: { fornitore_id: string; codice: string }[]
+  /** Codici fornitore che oggi sono di un altro articolo e passano a questo. */
+  codiciSpostati: { id: string; codice: string }[]
   avvisi: string[]
 }
 
@@ -184,7 +215,9 @@ function quantita(valore: number | null): string {
 
 interface Contesto {
   esistenti: Articolo[]
-  fornitori: Pick<Fornitore, 'id' | 'denominazione'>[]
+  fornitori: FornitoreMinimo[]
+  /** I codici fornitore già presenti. */
+  codici: CodiceFornitore[]
   codiciAttrezzature: Set<string>
   ricaricoPredefinito: number | null
   /** Nei CSV "1.250" vale milleduecentocinquanta; negli .xlsx i numeri arrivano già con il punto decimale. */
@@ -199,6 +232,10 @@ export function preparaRigheArticoli(
   contesto: Contesto,
 ): RigaImportArticolo[] {
   const perCodice = new Map(contesto.esistenti.map((a) => [a.codice.toLowerCase(), a]))
+  const perId = new Map(contesto.esistenti.map((a) => [a.id, a]))
+  const codiciPresenti = indiceCodici(contesto.codici)
+  const codiciNelFile = new Map<string, number>()
+  const nomeFornitore = new Map(contesto.fornitori.map((f) => [f.id, f.denominazione]))
   const giaVisti = new Map<string, number>()
   const colonna = new Map<CampoImportArticolo, number>()
   abbinamento.forEach((campo, i) => {
@@ -211,6 +248,7 @@ export function preparaRigheArticoli(
       const i = colonna.get(campo)
       return i === undefined ? '' : (cella[i] ?? '').trim()
     }
+    const colonneCodici = [...colonna.keys()].filter((c) => c.startsWith('codici:'))
     const avvisi: string[] = []
     const numeroDa = (campo: CampoImportArticolo, nome: string): number | null => {
       const t = testo(campo)
@@ -236,6 +274,8 @@ export function preparaRigheArticoli(
       fornitoreDaCreare: null,
       modifiche: [],
       inventario: null,
+      codiciNuovi: [],
+      codiciSpostati: [],
       avvisi,
     }
 
@@ -266,13 +306,53 @@ export function preparaRigheArticoli(
     const contata = numeroDa('giacenza_contata', 'Giacenza contata')
 
     // Fornitore: quello presente con lo stesso nome, altrimenti uno nuovo da creare.
-    const nomeFornitore = pulisciTesto(testo('fornitore'))
+    const nomeFornitoreFile = pulisciTesto(testo('fornitore'))
     let fornitoreId: string | null = null
     let fornitoreDaCreare: string | null = null
-    if (nomeFornitore) {
-      const trovato = trovaFornitore(contesto.fornitori, nomeFornitore)
+    if (nomeFornitoreFile) {
+      const trovato = trovaFornitore(contesto.fornitori, nomeFornitoreFile)
       if (trovato) fornitoreId = trovato.id
-      else fornitoreDaCreare = nomeFornitore
+      else fornitoreDaCreare = nomeFornitoreFile
+    }
+
+    // Codici fornitore: si aggiungono, una cella vuota non toglie niente. Un codice di un altro articolo passa a questo
+    // (cambiamento importante); lo stesso codice su due righe del file si tiene solo la prima volta.
+    const codiciNuovi: RigaImportArticolo['codiciNuovi'] = []
+    const codiciSpostati: RigaImportArticolo['codiciSpostati'] = []
+    const codiciModifiche: Modifica[] = []
+    for (const campo of colonneCodici) {
+      const idFornitore = campo.slice('codici:'.length)
+      const fornitore = nomeFornitore.get(idFornitore) ?? 'fornitore'
+      const aggiunti: string[] = []
+      // Una cella uguale a un codice già presente è quel codice, anche se contiene " / ".
+      const cellaCodici = testo(campo)
+      const intera = codiciPresenti.get(`${idFornitore}|${chiaveCodice(cellaCodici)}`)
+      for (const codiceFornitore of intera ? [intera.codice] : separaCodici(cellaCodici)) {
+        const chiave = `${idFornitore}|${chiaveCodice(codiceFornitore)}`
+        const rigaPrima = codiciNelFile.get(chiave)
+        if (rigaPrima !== undefined) {
+          avvisi.push(`Codice ${fornitore} ${codiceFornitore} già alla riga ${rigaPrima}: qui non si aggiunge.`)
+          continue
+        }
+        codiciNelFile.set(chiave, numero)
+        const presente = codiciPresenti.get(chiave)
+        if (!presente) {
+          codiciNuovi.push({ fornitore_id: idFornitore, codice: codiceFornitore })
+          aggiunti.push(codiceFornitore)
+        } else if (presente.articolo_id !== perCodice.get(codice.toLowerCase())?.id) {
+          const altro = perId.get(presente.articolo_id)
+          codiciSpostati.push({ id: presente.id, codice: codiceFornitore })
+          codiciModifiche.push({
+            etichetta: `Codice ${fornitore}`,
+            prima: `${presente.codice} sull'articolo ${altro ? `${altro.codice} (${altro.descrizione})` : 'di un altro articolo'}`,
+            dopo: 'spostato su questo',
+            importante: true,
+            scritta: true,
+          })
+        }
+      }
+      if (aggiunti.length > 0)
+        codiciModifiche.push({ etichetta: `Codici ${fornitore}`, prima: 'aggiunti', dopo: aggiunti.join(' / '), importante: false, scritta: true })
     }
 
     // ----- Articolo nuovo -----
@@ -308,7 +388,18 @@ export function preparaRigheArticoli(
         attivo: attivo ?? true,
         note,
       }
-      return { ...base, esito: 'nuovo', includi: true, descrizione, dati, fornitoreDaCreare, inventario }
+      return {
+        ...base,
+        esito: 'nuovo',
+        includi: true,
+        descrizione,
+        dati,
+        fornitoreDaCreare,
+        inventario,
+        modifiche: codiciModifiche.filter((m) => m.importante),
+        codiciNuovi,
+        codiciSpostati,
+      }
     }
 
     // ----- Articolo presente: solo i campi cambiati; le celle vuote non cancellano -----
@@ -336,7 +427,7 @@ export function preparaRigheArticoli(
     }
     if (fornitoreDaCreare || (fornitoreId && fornitoreId !== esistente.fornitore_id)) {
       if (fornitoreId) dati.fornitore_id = fornitoreId
-      aggiungi('Fornitore', esistente.fornitore ?? 'nessuno', nomeFornitore ?? '', false)
+      aggiungi('Fornitore', esistente.fornitore ?? 'nessuno', nomeFornitoreFile ?? '', false)
       if (fornitoreDaCreare) avvisi.push(`Fornitore nuovo: "${fornitoreDaCreare}" verrà creato.`)
     }
 
@@ -418,7 +509,13 @@ export function preparaRigheArticoli(
       }
     }
 
-    const cambia = Object.keys(dati).length > 0 || inventario !== null || fornitoreDaCreare !== null
+    modifiche.push(...codiciModifiche)
+    const cambia =
+      Object.keys(dati).length > 0 ||
+      inventario !== null ||
+      fornitoreDaCreare !== null ||
+      codiciNuovi.length > 0 ||
+      codiciSpostati.length > 0
     return {
       ...base,
       esito: cambia ? 'aggiorna' : 'invariato',
@@ -429,6 +526,8 @@ export function preparaRigheArticoli(
       fornitoreDaCreare,
       modifiche,
       inventario,
+      codiciNuovi,
+      codiciSpostati,
     }
   })
 }
@@ -441,6 +540,7 @@ export interface RisultatoImportArticoli {
   inseriti: number
   aggiornati: number
   inventari: number
+  codiciFornitore: number
   fornitoriCreati: string[]
   errori: { numero: number; messaggio: string }[]
 }
@@ -460,7 +560,14 @@ export async function eseguiImportArticoli(
   const scelte = righe.filter((r) => r.includi && (r.esito === 'nuovo' || r.esito === 'aggiorna'))
   const nuove = scelte.filter((r) => r.esito === 'nuovo')
   const aggiornamenti = scelte.filter((r) => r.esito === 'aggiorna')
-  const risultato: RisultatoImportArticoli = { inseriti: 0, aggiornati: 0, inventari: 0, fornitoriCreati: [], errori: [] }
+  const risultato: RisultatoImportArticoli = {
+    inseriti: 0,
+    aggiornati: 0,
+    inventari: 0,
+    codiciFornitore: 0,
+    fornitoriCreati: [],
+    errori: [],
+  }
   const totale = nuove.length + aggiornamenti.length
   let fatti = 0
   avanzamento(0, totale)
@@ -512,7 +619,7 @@ export async function eseguiImportArticoli(
       blocco.map(async (riga) => {
         const dati = conFornitore(riga)
         if (Object.keys(dati).length === 0) {
-          risultato.aggiornati += riga.inventario ? 0 : 1
+          risultato.aggiornati += riga.inventario || riga.codiciNuovi.length || riga.codiciSpostati.length ? 0 : 1
           return
         }
         const { error } = await supabase
@@ -542,6 +649,44 @@ export async function eseguiImportArticoli(
     const { error } = await supabase.from('movimenti_magazzino').insert(blocco)
     if (error) throw new Error(`Inventari non registrati: ${error.message}`)
     risultato.inventari += blocco.length
+  }
+
+  // 5. Codici fornitore: prima si spostano quelli che passano da un altro articolo, poi si aggiungono i nuovi.
+  for (const riga of scelte) {
+    if (errate.has(riga.numero)) continue
+    const articoloId = riga.esistente?.id ?? idInseriti.get(riga.numero)
+    if (!articoloId) continue
+    for (const spostato of riga.codiciSpostati) {
+      const { error } = await supabase.from('articoli_codici_fornitore').update({ articolo_id: articoloId }).eq('id', spostato.id)
+      if (error) risultato.errori.push({ numero: riga.numero, messaggio: `Codice ${spostato.codice} non spostato: ${error.message}` })
+      else risultato.codiciFornitore += 1
+    }
+  }
+  const codiciDaAggiungere = scelte.flatMap((riga) => {
+    const articoloId = riga.esistente?.id ?? idInseriti.get(riga.numero)
+    if (!articoloId || errate.has(riga.numero)) return []
+    return riga.codiciNuovi.map((c) => ({ ...c, articolo_id: articoloId, numero: riga.numero }))
+  })
+  for (const blocco of aBlocchi(codiciDaAggiungere, 100)) {
+    const { error } = await supabase
+      .from('articoli_codici_fornitore')
+      .insert(blocco.map(({ numero: _numero, ...c }) => c))
+    if (!error) {
+      risultato.codiciFornitore += blocco.length
+      continue
+    }
+    for (const { numero, ...c } of blocco) {
+      const { error: erroreRiga } = await supabase.from('articoli_codici_fornitore').insert(c)
+      if (erroreRiga)
+        risultato.errori.push({
+          numero,
+          messaggio:
+            erroreRiga.code === '23505'
+              ? `Codice fornitore ${c.codice} già usato da un altro articolo`
+              : `Codice fornitore ${c.codice} non aggiunto: ${erroreRiga.message}`,
+        })
+      else risultato.codiciFornitore += 1
+    }
   }
 
   risultato.errori.sort((a, b) => a.numero - b.numero)

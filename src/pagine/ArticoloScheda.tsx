@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useStampaEtichette } from '../componenti/Etichette'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Campo, Gruppo } from '../componenti/Modulo'
 import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
@@ -26,6 +27,12 @@ import {
   type TipoArticolo,
 } from '../lib/articoli'
 import { pulisciTesto } from '../lib/clienti'
+import {
+  aggiungiCodiceFornitore,
+  caricaCodiciArticolo,
+  eliminaCodiceFornitore,
+  type CodiceFornitore,
+} from '../lib/codiciFornitore'
 import { formattaData, formattaDataOra } from '../lib/formato'
 import { caricaFornitori, type FornitoreElenco } from '../lib/fornitori'
 import { supabase } from '../lib/supabase'
@@ -97,13 +104,13 @@ interface DatiArticolo {
 }
 
 /** Valida e pulisce i valori. Restituisce i dati da salvare e il primo errore da mostrare, se c'è. */
-function normalizza(m: Modulo): { dati: DatiArticolo; errore: string | null } {
+function normalizza(m: Modulo, nuovo: boolean): { dati: DatiArticolo; errore: string | null } {
   const costo = leggiNumero(m.costo, false)
   const ricarico = leggiNumero(m.ricarico, false)
   const scorta = leggiNumero(m.scorta, false)
   const note = m.note.trim()
   let errore: string | null = null
-  if (!m.codice.trim()) errore = "Il codice è obbligatorio: è quello dell'etichetta."
+  if (!m.codice.trim() && !nuovo) errore = "Il codice è obbligatorio: è quello dell'etichetta."
   else if (!pulisciTesto(m.descrizione)) errore = 'La descrizione è obbligatoria.'
   else if (Number.isNaN(costo) || (costo !== null && costo < 0)) errore = 'Il costo netto deve essere un importo, per esempio 3,37.'
   else if (Number.isNaN(ricarico)) errore = 'Il ricarico deve essere una percentuale, per esempio 40 o 42,5.'
@@ -178,7 +185,8 @@ export function ArticoloScheda() {
 
   const articolo = lettura.stato === 'pronto' ? lettura.articolo : null
   const fornitori = lettura.stato === 'pronto' ? lettura.fornitori : []
-  const { dati, errore: erroreModulo } = useMemo(() => normalizza(modulo), [modulo])
+  const etichette = useStampaEtichette()
+  const { dati, errore: erroreModulo } = useMemo(() => normalizza(modulo, nuovo), [modulo, nuovo])
 
   // Calcoli dei tre campi collegati.
   const costo = leggiNumero(modulo.costo, false)
@@ -235,7 +243,7 @@ export function ArticoloScheda() {
     setInCorso(true)
     setEsito(null)
     try {
-      const occupato = await codiceOccupato(dati.codice, id)
+      const occupato = dati.codice ? await codiceOccupato(dati.codice, id) : null
       if (occupato) {
         setEsito({ tipo: 'errore', testo: `Il codice ${dati.codice} è già usato da ${occupato}. Ogni etichetta deve indicare una cosa sola.` })
         setInCorso(false)
@@ -324,6 +332,15 @@ export function ArticoloScheda() {
           <button
             type="button"
             className="pulsante pulsante--secondario"
+            onClick={() => etichette.stampa([{ codice: articolo.codice, descrizione: articolo.descrizione }])}
+          >
+            Stampa etichetta
+          </button>
+        )}
+        {articolo && (
+          <button
+            type="button"
+            className="pulsante pulsante--secondario"
             disabled={inCorso}
             onClick={() => void cambiaAttivo(!articolo.attivo)}
           >
@@ -350,8 +367,12 @@ export function ArticoloScheda() {
         <Gruppo titolo="Dati principali">
           <Campo
             etichetta="Codice"
-            obbligatorio="obbligatorio"
-            aiuto="Quello stampato sull'etichetta e nel codice a barre"
+            obbligatorio={nuovo ? undefined : 'obbligatorio'}
+            aiuto={
+              nuovo
+                ? "Quello dell'etichetta. Se lo lasci vuoto l'app assegna il numero successivo, come le etichette di Levante"
+                : "Quello stampato sull'etichetta e nel codice a barre"
+            }
             valore={modulo.codice}
             onChange={(v) => cambia('codice', v)}
           />
@@ -511,6 +532,10 @@ export function ArticoloScheda() {
         )}
       </form>
 
+      {etichette.elemento}
+
+      {articolo && articolo.tipo === 'materiale' && <CodiciFornitore articolo={articolo} fornitori={fornitori} />}
+
       {articolo && articolo.tipo === 'materiale' && (
         <Giacenza
           articolo={articolo}
@@ -521,6 +546,123 @@ export function ArticoloScheda() {
         />
       )}
     </>
+  )
+}
+
+/** I codici con cui i fornitori chiamano l'articolo: servono ad abbinare le righe di bolle e fatture. */
+function CodiciFornitore({ articolo, fornitori }: { articolo: Articolo; fornitori: FornitoreElenco[] }) {
+  const [codici, setCodici] = useState<CodiceFornitore[] | null>(null)
+  const [errore, setErrore] = useState<string | null>(null)
+  const [fornitore, setFornitore] = useState(articolo.fornitore_id ?? '')
+  const [codice, setCodice] = useState('')
+  const [inCorso, setInCorso] = useState(false)
+  const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
+  const nomi = new Map(fornitori.map((f) => [f.id, f.denominazione]))
+
+  useEffect(() => {
+    caricaCodiciArticolo(articolo.id).then(setCodici, (e: Error) => setErrore(e.message))
+  }, [articolo.id])
+
+  async function aggiungi(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    if (!fornitore) {
+      setEsito({ tipo: 'errore', testo: 'Scegli il fornitore.' })
+      return
+    }
+    setInCorso(true)
+    setEsito(null)
+    try {
+      const nuovo = await aggiungiCodiceFornitore(articolo.id, fornitore, codice)
+      setCodici((c) => [...(c ?? []), nuovo])
+      setCodice('')
+      setEsito({ tipo: 'ok', testo: `Codice ${nuovo.codice} aggiunto.` })
+    } catch (e) {
+      setEsito({ tipo: 'errore', testo: (e as Error).message })
+    }
+    setInCorso(false)
+  }
+
+  async function togli(c: CodiceFornitore) {
+    setInCorso(true)
+    setEsito(null)
+    try {
+      await eliminaCodiceFornitore(c.id)
+      setCodici((elenco) => (elenco ?? []).filter((x) => x.id !== c.id))
+      setEsito({ tipo: 'ok', testo: `Codice ${c.codice} tolto.` })
+    } catch (e) {
+      setEsito({ tipo: 'errore', testo: `Codice non tolto: ${(e as Error).message}` })
+    }
+    setInCorso(false)
+  }
+
+  return (
+    <section className="scheda">
+      <h2>Codici fornitore</h2>
+      <p className="testo-tenue">
+        Il codice con cui ogni fornitore chiama questo articolo, anche più di uno: con questi l'app riconosce l'articolo nelle
+        bolle e nelle fatture. Per EDIF scrivi anche la marca, per esempio HIS 1234567. Spazi e maiuscole non contano.
+      </p>
+      {errore && (
+        <p className="messaggio messaggio--errore" role="alert">
+          Impossibile leggere i codici: {errore}
+        </p>
+      )}
+      {codici === null && !errore && <Caricamento />}
+      {codici && codici.length > 0 && (
+        <table className="tabella tabella--compatta">
+          <thead>
+            <tr>
+              <th>Fornitore</th>
+              <th>Codice</th>
+              <th>
+                <span className="nascosto">Azioni</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {codici.map((c) => (
+              <tr key={c.id}>
+                <td>{nomi.get(c.fornitore_id) ?? ''}</td>
+                <td className="codice">{c.codice}</td>
+                <td>
+                  <button type="button" className="collegamento" disabled={inCorso} onClick={() => void togli(c)}>
+                    Togli
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {codici && codici.length === 0 && <p className="testo-tenue">Nessun codice fornitore.</p>}
+      <form className="riga-aggiunta riga-aggiunta--inventario" onSubmit={(e) => void aggiungi(e)} noValidate>
+        <label className="campo">
+          <span>Fornitore</span>
+          <select value={fornitore} onChange={(e) => setFornitore(e.target.value)}>
+            <option value="">Scegli</option>
+            {fornitori
+              .filter((f) => f.attivo)
+              .map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.denominazione}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="campo">
+          <span>Codice del fornitore</span>
+          <input value={codice} onChange={(e) => setCodice(e.target.value)} />
+        </label>
+        <button type="submit" className="pulsante pulsante--secondario" disabled={inCorso || !codice.trim()}>
+          Aggiungi
+        </button>
+      </form>
+      {esito && (
+        <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
+          {esito.testo}
+        </p>
+      )}
+    </section>
   )
 }
 

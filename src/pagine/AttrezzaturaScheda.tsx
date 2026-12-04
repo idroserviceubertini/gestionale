@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useStampaEtichette } from '../componenti/Etichette'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Campo, Gruppo } from '../componenti/Modulo'
 import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
@@ -97,6 +98,7 @@ export function AttrezzaturaScheda() {
   useAvvisoUscita(modificato)
   const pezzi = useMemo(() => leggiContenuto(modulo.contenuto), [modulo.contenuto])
   const attrezzatura = lettura.stato === 'pronto' ? lettura.attrezzatura : null
+  const etichette = useStampaEtichette()
 
   function cambia(campo: keyof Modulo, valore: string) {
     setModulo((m) => ({ ...m, [campo]: valore }))
@@ -192,6 +194,22 @@ export function AttrezzaturaScheda() {
           <button
             type="button"
             className="pulsante pulsante--secondario"
+            onClick={() =>
+              etichette.stampa([
+                {
+                  codice: attrezzatura.codice,
+                  descrizione: attrezzatura.tipo === 'gruppo' ? `${attrezzatura.descrizione} (gruppo)` : attrezzatura.descrizione,
+                },
+              ])
+            }
+          >
+            Stampa etichetta
+          </button>
+        )}
+        {attrezzatura && (
+          <button
+            type="button"
+            className="pulsante pulsante--secondario"
             disabled={inCorso}
             onClick={() => void cambiaAttiva(!attrezzatura.attiva)}
           >
@@ -199,6 +217,7 @@ export function AttrezzaturaScheda() {
           </button>
         )}
       </IntestazionePagina>
+      {etichette.elemento}
 
       <SchedeMagazzino />
 

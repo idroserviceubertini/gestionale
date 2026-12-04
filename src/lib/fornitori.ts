@@ -9,7 +9,7 @@ const confronto = new Intl.Collator('it', { sensitivity: 'base', numeric: true }
 
 /** Tutti i fornitori, attivi e no. Sono poche decine: si leggono in una volta. */
 export async function caricaFornitori(): Promise<FornitoreElenco[]> {
-  const { data, error } = await supabase.from('fornitori').select('*, articoli(count)')
+  const { data, error } = await supabase.from('fornitori').select('*, articoli!articoli_fornitore_id_fkey(count)')
   if (error) throw new Error(error.message)
   return data
     .map(({ articoli, ...f }) => ({ ...f, articoli: articoli[0]?.count ?? 0 }))

@@ -82,6 +82,7 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/magazzino` | Elenco degli articoli, con le schede Articoli, Attrezzature, Fornitori in cima (`src/componenti/SchedeMagazzino.tsx`) | `src/pagine/ArticoliElenco.tsx` |
 | `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, giacenza, inventario e movimenti | `src/pagine/ArticoloScheda.tsx` |
 | `/magazzino/importa` | Import degli articoli da Excel o CSV | `src/pagine/ArticoliImporta.tsx` |
+| `/magazzino/carichi` | Carico di bolle e fatture dal foglio Carichi: articoli nuovi, codici fornitore, costi, destinazione delle bolle | `src/pagine/CarichiImporta.tsx` |
 | `/magazzino/attrezzature`, `/magazzino/attrezzature/nuova` e `/magazzino/attrezzature/<id>` | Elenco e scheda delle attrezzature, con contenuto dei gruppi e uscite e rientri | `src/pagine/AttrezzatureElenco.tsx`, `src/pagine/AttrezzaturaScheda.tsx` |
 | `/magazzino/fornitori`, `/magazzino/fornitori/nuovo` e `/magazzino/fornitori/<id>` | Elenco e scheda dei fornitori | `src/pagine/FornitoriElenco.tsx`, `src/pagine/FornitoreScheda.tsx` |
 | `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
@@ -136,14 +137,20 @@ Scelte da conoscere:
 La logica sta in `src/lib/`:
 
 - `articoli.ts`: tipi (materiale, lavorazione), unità di misura e loro sinonimi (NR e PZ diventano pz), lettura dei numeri all'italiana, calcolo di prezzo di vendita e ricarico, controlli, lettura di articoli e movimenti, inventario, controllo dei codici già usati;
-- `importArticoli.ts` ed `esportaArticoli.ts`: import con il codice come chiave e anteprima dei cambiamenti, export con le stesse intestazioni;
+- `importArticoli.ts` ed `esportaArticoli.ts`: import con il codice come chiave e anteprima dei cambiamenti, export con le stesse intestazioni più una colonna di codici per fornitore e il foglio vuoto "Carichi";
+- `codiciFornitore.ts`: codici dei fornitori per articolo, confronto senza spazi e maiuscole, più codici in una cella separati da " / ";
+- `importCarichi.ts`: lettura del foglio Carichi, abbinamento delle righe (codice articolo, poi codice fornitore, altrimenti articolo nuovo), bolle, costi e scrittura;
+- `codice128.ts` e il componente `Etichette.tsx`: codice a barre Code 128 (set C per le cifre in numero pari, B per il resto) e stampa delle etichette Dymo 89 x 36 mm con la stampa del browser;
 - `attrezzature.ts`: attrezzature, contenuto dei gruppi, uscite e rientri;
 - `fornitori.ts`: fornitori con il numero di articoli e confronto dei nomi.
 
 Scelte da conoscere:
 
 - Il prezzo di vendita non si salva: la vista `v_articoli` lo calcola come costo netto per (1 + ricarico / 100), arrotondato al centesimo, con il ricarico proprio dell'articolo o quello predefinito. L'app rifà lo stesso calcolo mentre si scrive (`prezzoDaRicarico`) con interi, così il browser e il database danno lo stesso centesimo. Scrivendo il prezzo, `ricaricoDaPrezzo` trova il ricarico a 4 decimali che lo ridà esatto.
-- Fa fede il costo netto dell'articolo (`articoli.costo_acquisto`), l'ultimo pagato: non più la media tra i fornitori prevista all'inizio. Dalla fase 3 le bolle e le fatture lo aggiorneranno. La data dell'ultimo cambio (`costo_aggiornato_il`) la scrive un trigger.
+- Fa fede il costo netto dell'articolo (`articoli.costo_acquisto`), l'ultimo pagato: non più la media tra i fornitori prevista all'inizio. Lo aggiornano la scheda, l'import e il carico delle bolle; la data dell'ultimo cambio (`costo_aggiornato_il`) la scrive un trigger, salvo quando arriva con il costo (il carico delle bolle scrive la data del documento).
+- Carico delle bolle (`importCarichi.ts`): per ogni articolo vale il documento più recente e, nello stesso documento, il prezzo più alto; un costo più recente già in magazzino non cambia. Ogni bolla (fornitore, numero, data) si scrive una volta sola, lo garantisce anche il vincolo unico di `bolle`; se c'è già, dal file si prendono solo i costi. Con righe in errore non si scrive niente. Se le righe di una bolla non si salvano, la bolla appena creata si cancella, così si può ricaricare.
+- Stampa delle etichette: `useStampaEtichette` mette le etichette in un elemento figlio di `body` e aggiunge la classe `stampa-etichette`, che in stampa nasconde il resto dell'app; il formato della pagina (`@page` 89 x 36 mm) sta in un `<style>` che esiste solo durante la stampa, così le altre stampe non cambiano. Le classi delle etichette stampate sono `adesivo`, perché `etichetta` è già quella dei badge.
+- La CSP permette `worker-src 'self' blob:`: le librerie dei file Excel comprimono e scompattano i file sopra i 160 kB in un worker creato da un blob.
 - La giacenza si calcola nella vista da movimenti e bolle verso il magazzino. L'inventario non la scrive: registra un movimento di tipo `rettifica` per la differenza tra quantità contata e giacenza, dalla scheda o dall'import (colonna "Giacenza contata").
 - I codici sono unici tra articoli e attrezzature, senza distinguere maiuscole e minuscole: lo garantisce il database (indici su `lower(codice)` e trigger `codice_magazzino_unico`); l'app controlla prima di salvare per dare un messaggio chiaro.
 - L'import riconosce l'esportazione degli articoli di Levante salvata come .xlsx: la colonna "Codice" lì contiene dei "+" e i codici stanno nella colonna dopo, senza intestazione, e `abbinaColonneArticoli` sposta l'abbinamento. "Giacenza", listini e sconti non si importano.

@@ -10,9 +10,13 @@ Fase 1 chiusa con la quinta sessione: versione 0.5.0. Oltre ad accesso, Home, Cl
 - **Export e import in Excel**: fa fede il codice; anteprima con i cambiamenti importanti (descrizione, tipo, unità, stato, costo o prezzo oltre il 20%); colonna "Giacenza contata" per l'inventario; riconosce l'esportazione di Levante salvata come .xlsx.
 - **Attrezzature**: singole o gruppi di attrezzi con un solo codice e l'elenco del contenuto, codice automatico ATT0001, uscite e rientri registrati a mano dall'ufficio con persona e lavoro.
 - **Fornitori**: elenco e scheda, disattivazione, nome unico.
-- **Database**: migrazione `articoli_magazzino` (vedi [Database](../tecnica/02-database.md)).
+- **Codici fornitore**: ogni articolo ha il suo codice interno e uno o più codici per fornitore (per EDIF con la marca); si gestiscono dalla scheda, dall'import e si imparano caricando le bolle. Gli articoli nuovi senza codice prendono il numero di 8 cifre che segue quelli di Levante (dal 12973698).
+- **Carica bolle**: il foglio "Carichi" dell'export, compilato a mano o con l'IA dalla fattura elettronica, carica bolle in magazzino o sui lavori, crea gli articoli nuovi, aggiorna costi e codici fornitore. Ogni bolla si carica una volta sola.
+- **Etichette**: stampa con codice a barre Code 128 per Dymo LabelWriter 550, rotolo 99012 (89 x 36 mm), dalla scheda di articoli e attrezzature e dall'elenco degli articoli.
+- **Database**: migrazioni `articoli_magazzino` e `codici_fornitore` (vedi [Database](../tecnica/02-database.md)).
+- Corretto un blocco della CSP: l'export di oltre mille articoli restava fermo senza errori perché la libreria Excel usa un worker per i file sopra i 160 kB.
 
-Dati di prova dall'esportazione di Levante del 4 dicembre 2026. Già nel database: 9 fornitori (EDIF, con partita IVA e telefono dalla fattura 956010; AEF, Cardinale, Unicom, Imeter, Arbo, Cambielli, Pesaresi, CM Clima) e 2 attrezzature (pressatrice Pressgun e Powerclear, che in Levante erano articoli a costo zero). Gli articoli (1.065) si caricano con l'import dell'app dal file preparato in sessione, così si prova anche l'import: 2 lavorazioni (i carotaggi), "RL" senza descrizione come non attivo, 27 senza unità di misura messi a pz con una nota. Il fornitore abituale è assegnato dal prefisso del codice solo dove è certo: AEF, EDI (EDIF), CAR (Cardinale), PES (Pesaresi), ARB (Arbo), CMC (CM Clima). La giacenza di Levante non si importa: 217 articoli erano in negativo, si parte dall'inventario fisico. I costi sono quelli di Levante, alcuni fermi al 2020-2023: si aggiornano alla configurazione finale.
+Dati di prova dall'esportazione di Levante del 4 dicembre 2026. Già nel database: 9 fornitori (EDIF, con partita IVA e telefono dalla fattura 956010; AEF, Cardinale, Unicom, Imeter, Arbo, Cambielli, Pesaresi, CM Clima) e 2 attrezzature (pressatrice Pressgun e Powerclear, che in Levante erano articoli a costo zero). Gli articoli di Levante sono stati importati da Manu con l'import dell'app: 1.064 (non "RL", senza descrizione), con 2 lavorazioni (i carotaggi) e 27 senza unità di misura messi a pz con una nota; il ricarico predefinito è al 35% ed è stato applicato a quasi tutti. Il fornitore abituale è assegnato dal prefisso del codice solo dove è certo: AEF, EDI (EDIF), CAR (Cardinale), PES (Pesaresi), ARB (Arbo), CMC (CM Clima). La giacenza di Levante non si importa: 217 articoli erano in negativo, si parte dall'inventario fisico. I costi sono quelli di Levante, alcuni fermi al 2020-2023: si aggiornano alla configurazione finale.
 
 ## Decisioni prese in questa sessione
 
@@ -22,7 +26,13 @@ Dati di prova dall'esportazione di Levante del 4 dicembre 2026. Già nel databas
 - Le lavorazioni (per esempio i carotaggi) sono articoli che si fatturano ma non hanno giacenza.
 - Le attrezzature speciali stanno in magazzino a costo zero, non vanno in fattura e servono a sapere chi le prende, quando e per quale lavoro. Un gruppo di attrezzi che esce insieme ha un solo codice.
 - Un codice indica una sola cosa tra articoli e attrezzature.
-- Fase 3: i costi si aggiornano caricando il file XML della fattura elettronica del fornitore (non il file dei metadati `_MT_` e non il PDF). Provato su una fattura EDIF di ottobre 2026 (186 righe): prezzi netti già scontati; niente campo CodiceArticolo, il codice sta nella descrizione a colonne fisse (6 caratteri di marca, 16 di codice, poi la descrizione); righe di trasporto, spese d'incasso e RAEE da saltare; resi con prezzo negativo; lo stesso articolo a prezzi diversi nello stesso mese (vale l'ultimo); 39 bolle, quasi tutte con un riferimento d'ordine che spesso è il cantiere ("CANTIERE MATELICA", "VIA ZARA"); il fornitore si riconosce dalla partita IVA. Solo 2 codici su 145 coincidono con quelli delle etichette: serve una tabella dei codici dei fornitori per articolo, che l'ufficio abbina una volta e l'app ricorda.
+- Un articolo ha un solo codice interno e uno o più codici fornitore: lo stesso materiale comprato da più fornitori resta un articolo.
+- Gli articoli nuovi che arrivano da una fattura prendono il codice dall'app, con il numero di 8 cifre che segue quelli di Levante.
+- Quantità: le carica la fattura, una volta sola per ogni DDT; se un DDT è già stato inserito a mano, dalla fattura si prende solo il costo.
+- Costo d'acquisto: se nello stesso documento lo stesso articolo ha prezzi diversi, vale il più alto.
+- Etichette: Dymo LabelWriter 550, rotolo 36 x 89 mm. Numero piccolo sulle etichette e fornitore dei codici di 8 cifre non interessano; niente regole fisse di ricarico per ora.
+- La lettura diretta del file XML nell'app resta alla fase 3; intanto si usa il foglio Carichi, anche con l'IA.
+- Fase 3: i costi si aggiornano caricando il file XML della fattura elettronica del fornitore (non il file dei metadati `_MT_` e non il PDF). Provato su una fattura EDIF di ottobre 2026 (186 righe): prezzi netti già scontati; niente campo CodiceArticolo, il codice sta nella descrizione a colonne fisse (6 caratteri di marca, 16 di codice, poi la descrizione); righe di trasporto, spese d'incasso e RAEE da saltare; resi con prezzo negativo; lo stesso articolo a prezzi diversi nello stesso mese (vale il più alto); 39 bolle, quasi tutte con un riferimento d'ordine che spesso è il cantiere ("CANTIERE MATELICA", "VIA ZARA"); il fornitore si riconosce dalla partita IVA. Solo 2 codici su 145 coincidono con quelli delle etichette: serve una tabella dei codici dei fornitori per articolo, che l'ufficio abbina una volta e l'app ricorda.
 
 ## Come si riparte
 
@@ -53,10 +63,11 @@ Emerso dagli 8 rapportini del cantiere Tesori e dall'intervento Sestilli:
 
 ## Lasciato aperto
 
-- Magazzino: niente regole fisse di ricarico per ora; ricarico predefinito da decidere. Fornitore dei codici di 8 cifre e numero piccolo sulle etichette: non interessano.
-- Stampa delle etichette con il codice a barre per articoli nuovi e attrezzature: Idroservice usa una Dymo LabelWriter; serve il formato delle etichette (codice sulla confezione del rotolo) per impaginarle.
+- Etichette: va fatta una stampa di prova sulla Dymo (impostazioni nella [Guida](../uso/06-magazzino.md)) e controllato che il TC22 la legga.
+- File Excel prodotto da Manu con lo script `abbina2.py` (articoli di Levante abbinati alle fatture EDIF in un'altra chat): se serve importarlo, va guardato il file e adattato al foglio Carichi.
+- Fase 3: lettura diretta del file XML della fattura nell'app, con le regole già viste nello script di Manu: marca di 6 caratteri e codice tra 13 e 17, caratteri ½ ¼ ° scritti male (codifica CP437), prefisso numerico come "186 HIS", righe da escludere (spese, RAEE, CONAI), resi e omaggi (Natura N1).
 - Fase 3: `movimenti_magazzino` oggi chiede un lavoro su ogni uscita; va ammesso lo scarico con il solo nome, da assegnare. Le uscite dal terminale copiano il prezzo di vendita da `v_articoli`: per questo il ruolo magazzino ora legge le impostazioni.
-- Dati di prova da verificare, segnati nelle note: opzione scelta nell'offerta 189/2026 del cantiere Tesori (importo del preventivo vuoto), comune di via Appennini 3 (Sestilli), categorie di EDILDUE snc ed EDIL NO PROBLEM, soprannome di Cristiano Lillini, articolo "RL" e articoli senza unità di misura.
+- Dati di prova da verificare, segnati nelle note: opzione scelta nell'offerta 189/2026 del cantiere Tesori (importo del preventivo vuoto), comune di via Appennini 3 (Sestilli), categorie di EDILDUE snc ed EDIL NO PROBLEM, soprannome di Cristiano Lillini, articoli senza unità di misura.
 - Idea da valutare: poter segnare a mano un dato come incerto o da verificare (clienti, lavori, personale, articoli), con un controllo che li elenca.
 - Advisor di sicurezza di Supabase "Leaked Password Protection Disabled": si attiva con il piano Pro (vedi [Database](../tecnica/02-database.md)).
 - Colonna `lavori.numero`: il codice pubblicato non la legge più, ma la usano le viste `v_lavori_consuntivo` e `v_certificazioni_da_fare`. Per toglierla serve una migrazione che ricrei le due viste senza `numero`.

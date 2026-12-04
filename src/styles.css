@@ -821,6 +821,10 @@ input[type='radio'] {
   color: var(--testo-tenue);
 }
 
+.riga--avviso td {
+  background: var(--arancio-sfondo);
+}
+
 /* ---------- Import ---------- */
 
 .passi {
@@ -1537,4 +1541,64 @@ input[type='radio'] {
   .prezzi {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ---------- Etichette (Dymo LabelWriter 550, rotolo 99012 da 89 x 36 mm) ---------- */
+
+.etichette-stampa {
+  display: none;
+}
+
+@media print {
+  body.stampa-etichette > :not(.etichette-stampa) {
+    display: none !important;
+  }
+
+  body.stampa-etichette {
+    background: #fff;
+  }
+
+  body.stampa-etichette .etichette-stampa {
+    display: block;
+  }
+}
+
+.adesivo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 89mm;
+  height: 36mm;
+  padding: 2mm 3mm;
+  overflow: hidden;
+  break-after: page;
+  background: #fff;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.adesivo:last-child {
+  break-after: auto;
+}
+
+.adesivo__codice {
+  font-size: 18pt;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.adesivo__barre {
+  display: block;
+  height: 15mm;
+  fill: #000;
+}
+
+.adesivo__descrizione {
+  width: 100%;
+  max-height: 2.3em;
+  overflow: hidden;
+  font-size: 8pt;
+  line-height: 1.15;
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useStampaEtichette } from '../componenti/Etichette'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
@@ -15,12 +16,13 @@ import {
   type Articolo,
   type ControlloArticolo,
 } from '../lib/articoli'
+import { caricaCodiciFornitore, type CodiceFornitore } from '../lib/codiciFornitore'
 import { caricaFornitori, type FornitoreElenco } from '../lib/fornitori'
 import { esportaArticoli, nomeFileExportArticoli } from '../lib/esportaArticoli'
 
 type Stato =
   | { stato: 'caricamento' }
-  | { stato: 'pronto'; articoli: Articolo[]; fornitori: FornitoreElenco[] }
+  | { stato: 'pronto'; articoli: Articolo[]; fornitori: FornitoreElenco[]; codici: CodiceFornitore[] }
   | { stato: 'errore'; messaggio: string }
 
 interface Colonna {
@@ -43,9 +45,12 @@ const COLONNE: Colonna[] = [
 
 const confronto = new Intl.Collator('it', { sensitivity: 'base', numeric: true })
 
-/** Testo su cui si cerca: codice, descrizione, marca, fornitore, ubicazione, note. */
-function testoRicerca(a: Articolo): string {
-  return [a.codice, a.descrizione, a.marca, a.fornitore, a.ubicazione, a.note].filter(Boolean).join(' ').toLowerCase()
+/** Testo su cui si cerca: codice, descrizione, marca, fornitore, ubicazione, note e codici dei fornitori. */
+function testoRicerca(a: Articolo, codici: string[]): string {
+  return [a.codice, a.descrizione, a.marca, a.fornitore, a.ubicazione, a.note, ...codici, ...codici.map((c) => c.replace(/\s/g, ''))]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
 }
 
 export function ArticoliElenco() {
@@ -57,6 +62,7 @@ export function ArticoliElenco() {
   const [inCorso, setInCorso] = useState(false)
   const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
   const naviga = useNavigate()
+  const etichette = useStampaEtichette()
 
   const ricerca = parametri.get('q') ?? ''
   const tipo = parametri.get('tipo') ?? ''
@@ -68,8 +74,8 @@ export function ArticoliElenco() {
 
   const carica = useCallback(async () => {
     try {
-      const [articoli, fornitori] = await Promise.all([caricaArticoli(), caricaFornitori()])
-      setLettura({ stato: 'pronto', articoli, fornitori })
+      const [articoli, fornitori, codici] = await Promise.all([caricaArticoli(), caricaFornitori(), caricaCodiciFornitore()])
+      setLettura({ stato: 'pronto', articoli, fornitori, codici })
     } catch (errore) {
       setLettura({ stato: 'errore', messaggio: (errore as Error).message })
     }
@@ -108,6 +114,12 @@ export function ArticoliElenco() {
 
   const articoli = lettura.stato === 'pronto' ? lettura.articoli : []
   const fornitori = lettura.stato === 'pronto' ? lettura.fornitori : []
+  const codici = useMemo(() => (lettura.stato === 'pronto' ? lettura.codici : []), [lettura])
+  const codiciDi = useMemo(() => {
+    const mappa = new Map<string, string[]>()
+    for (const c of codici) mappa.set(c.articolo_id, [...(mappa.get(c.articolo_id) ?? []), c.codice])
+    return mappa
+  }, [codici])
 
   const visibili = useMemo(() => {
     const parole = ricerca.toLowerCase().split(/\s+/).filter(Boolean)
@@ -122,7 +134,7 @@ export function ArticoliElenco() {
         if (controllo === 'con-avvisi' ? esiti.length === 0 : !esiti.some((e) => e.controllo === controllo)) return false
       }
       if (parole.length) {
-        const testo = testoRicerca(a)
+        const testo = testoRicerca(a, codiciDi.get(a.id) ?? [])
         if (!parole.every((parola) => testo.includes(parola))) return false
       }
       return true
@@ -134,7 +146,7 @@ export function ArticoliElenco() {
       const esito = typeof va === 'number' && typeof vb === 'number' ? va - vb : confronto.compare(String(va), String(vb))
       return discendente ? -esito : esito
     })
-  }, [articoli, ricerca, tipo, fornitore, controllo, nonAttivi, ordine, discendente])
+  }, [articoli, codiciDi, ricerca, tipo, fornitore, controllo, nonAttivi, ordine, discendente])
 
   const nonAttiviNascosti = nonAttivi ? 0 : articoli.filter((a) => !a.attivo).length
   const idSelezionati = visibili.filter((a) => selezionati.has(a.id)).map((a) => a.id)
@@ -181,11 +193,18 @@ export function ArticoliElenco() {
 
   async function esporta() {
     setEsito(null)
+    setInCorso(true)
     try {
-      await esportaArticoli(visibili, nomeFileExportArticoli())
+      const nomeFile = nomeFileExportArticoli()
+      await esportaArticoli(visibili, nomeFile, { fornitori: fornitori.filter((f) => f.attivo), codici })
+      setEsito({
+        tipo: 'ok',
+        testo: `Scaricato ${nomeFile} con ${visibili.length} ${visibili.length === 1 ? 'articolo' : 'articoli'}: lo trovi nella cartella dei download.`,
+      })
     } catch (errore) {
       setEsito({ tipo: 'errore', testo: `Export non riuscito: ${(errore as Error).message}` })
     }
+    setInCorso(false)
   }
 
   const filtriAttivi = Boolean(ricerca || tipo || fornitore || controllo || nonAttivi)
@@ -194,6 +213,9 @@ export function ArticoliElenco() {
   return (
     <>
       <IntestazionePagina titolo="Magazzino" guida="uso/06-magazzino">
+        <Link to="/magazzino/carichi" className="pulsante pulsante--secondario">
+          Carica bolle
+        </Link>
         <Link to="/magazzino/importa" className="pulsante pulsante--secondario">
           Importa
         </Link>
@@ -201,7 +223,7 @@ export function ArticoliElenco() {
           type="button"
           className="pulsante pulsante--secondario"
           onClick={() => void esporta()}
-          disabled={visibili.length === 0}
+          disabled={visibili.length === 0 || inCorso}
           title="Scarica in Excel gli articoli che vedi nell'elenco"
         >
           Esporta
@@ -363,8 +385,21 @@ export function ArticoliElenco() {
                 >
                   {nonAttivi ? 'Riattiva' : 'Disattiva'}
                 </button>
+                <button
+                  type="button"
+                  className="pulsante pulsante--secondario"
+                  disabled={inCorso}
+                  onClick={() =>
+                    etichette.stampa(
+                      visibili.filter((a) => selezionati.has(a.id)).map((a) => ({ codice: a.codice, descrizione: a.descrizione })),
+                    )
+                  }
+                >
+                  Stampa etichette
+                </button>
               </div>
             )}
+            {etichette.elemento}
 
             {visibili.length === 0 ? (
               <p className="testo-tenue">Nessun articolo corrisponde ai filtri.</p>

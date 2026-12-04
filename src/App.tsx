@@ -27,6 +27,7 @@ const Guida = lazy(() => import('./pagine/Guida').then((modulo) => ({ default: m
 // Anche l'import porta con sé le librerie per leggere Excel e CSV.
 const ClientiImporta = lazy(() => import('./pagine/ClientiImporta').then((modulo) => ({ default: modulo.ClientiImporta })))
 const ArticoliImporta = lazy(() => import('./pagine/ArticoliImporta').then((modulo) => ({ default: modulo.ArticoliImporta })))
+const CarichiImporta = lazy(() => import('./pagine/CarichiImporta').then((modulo) => ({ default: modulo.CarichiImporta })))
 
 export default function App() {
   return (
@@ -109,6 +110,14 @@ function Instradamento() {
           element={
             <Suspense fallback={<Caricamento />}>
               <ArticoliImporta />
+            </Suspense>
+          }
+        />
+        <Route
+          path="magazzino/carichi"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <CarichiImporta />
             </Suspense>
           }
         />
