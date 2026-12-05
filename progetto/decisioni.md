@@ -6,6 +6,8 @@ Le prime decisioni sono del 2 dicembre 2026, prese in tre giri di domande e risp
 
 | Data | Area | Decisione |
 | --- | --- | --- |
+| 05/12/2026 | Magazzino | In Da abbinare si possono creare o scartare più righe insieme, sempre con una conferma. "Seleziona tutte" sceglie solo le righe senza una proposta forte (stesso codice presso un altro fornitore, stessa descrizione, codice nella descrizione), per non creare doppioni: quelle si guardano una per una. |
+| 05/12/2026 | Interfaccia | In tutti gli elenchi una colonna # numera le righe come si vedono; scorrendo un elenco lungo i controlli restano in cima ridotti a ricerca, conteggio e azioni sui selezionati; il menu laterale si riduce alle icone con una transizione. |
 | 05/12/2026 | Magazzino | La bolla è l'unica fonte delle quantità, la fattura l'unica fonte dei costi, e non si toccano mai: la fattura non guarda le bolle registrate, non confronta quantità e non carica niente in magazzino. Sostituisce la decisione del 04/12/2026 per cui le quantità le carica la fattura. Il controllo "DDT in fattura che non trovo tra le bolle" si potrà aggiungere come semplice elenco. |
 | 05/12/2026 | Magazzino | Caricare la bolla e caricare la fattura sono due funzioni con lo stesso motore di abbinamento: stessi codici fornitore e stessa coda da abbinare. L'unica cosa che l'app impara è quale articolo corrisponde a un codice del fornitore. |
 | 05/12/2026 | Magazzino | Le bolle di solito non hanno prezzi: la riga di bolla nasce senza costo. Il materiale consegnato in cantiere prende il prezzo di vendita dall'ultimo costo noto dell'articolo. |

@@ -33,11 +33,33 @@ function classeVoce({ isActive }: { isActive: boolean }) {
   return isActive ? 'voce voce--attiva' : 'voce'
 }
 
-/** Struttura delle schermate dell'ufficio: menu laterale e contenuto. */
+const CHIAVE_MENU_RIDOTTO = 'menu-ridotto'
+
+function leggiMenuRidotto(): boolean {
+  try {
+    return localStorage.getItem(CHIAVE_MENU_RIDOTTO) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** Struttura delle schermate dell'ufficio: menu laterale e contenuto. Sul computer il menu si riduce alle sole icone. */
 export function Layout() {
   const { accesso, esci } = useAccesso()
   const [menuAperto, setMenuAperto] = useState(false)
+  const [menuRidotto, setMenuRidotto] = useState(leggiMenuRidotto)
   const posizione = useLocation()
+
+  function cambiaMenuRidotto() {
+    setMenuRidotto((ridotto) => {
+      try {
+        localStorage.setItem(CHIAVE_MENU_RIDOTTO, ridotto ? '0' : '1')
+      } catch {
+        // Senza localStorage la scelta vale finché la pagina resta aperta.
+      }
+      return !ridotto
+    })
+  }
 
   // Su telefono il menu si chiude da solo quando si cambia schermata.
   useEffect(() => setMenuAperto(false), [posizione.pathname])
@@ -45,7 +67,7 @@ export function Layout() {
   const nome = accesso.stato === 'collegato' ? accesso.profilo?.nome : undefined
 
   return (
-    <div className="struttura">
+    <div className={menuRidotto ? 'struttura struttura--menu-ridotto' : 'struttura'}>
       <a className="salta-al-contenuto" href="#contenuto">
         Vai al contenuto
       </a>
@@ -68,24 +90,45 @@ export function Layout() {
         <nav id="navigazione" className="menu__navigazione" aria-label="Menu principale">
           <div className="menu__gruppo">
             {VOCI.map((voce) => (
-              <NavLink key={voce.a} to={voce.a} end={voce.a === '/'} className={classeVoce}>
+              <NavLink
+                key={voce.a}
+                to={voce.a}
+                end={voce.a === '/'}
+                className={classeVoce}
+                title={menuRidotto ? voce.etichetta : undefined}
+              >
                 <Icona nome={voce.icona} />
-                {voce.etichetta}
+                <span className="voce__testo">{voce.etichetta}</span>
               </NavLink>
             ))}
           </div>
           <div className="menu__gruppo menu__gruppo--servizio">
             {VOCI_SERVIZIO.map((voce) => (
-              <NavLink key={voce.a} to={voce.a} className={classeVoce}>
+              <NavLink key={voce.a} to={voce.a} className={classeVoce} title={menuRidotto ? voce.etichetta : undefined}>
                 <Icona nome={voce.icona} />
-                {voce.etichetta}
+                <span className="voce__testo">{voce.etichetta}</span>
               </NavLink>
             ))}
-            <button type="button" className="voce voce--pulsante" onClick={() => void esci()}>
+            <button
+              type="button"
+              className="voce voce--pulsante"
+              onClick={() => void esci()}
+              title={menuRidotto ? 'Esci' : undefined}
+            >
               <Icona nome="esci" />
-              Esci
+              <span className="voce__testo">Esci</span>
             </button>
           </div>
+          <button
+            type="button"
+            className="voce voce--pulsante menu__riduci"
+            onClick={cambiaMenuRidotto}
+            aria-expanded={!menuRidotto}
+            title={menuRidotto ? 'Allarga il menu' : 'Riduci il menu alle icone'}
+          >
+            <Icona nome={menuRidotto ? 'espandi' : 'riduci'} />
+            <span className="voce__testo">Riduci il menu</span>
+          </button>
           <p className="menu__piede">
             {nome && (
               <>

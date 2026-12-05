@@ -34,6 +34,7 @@
   --raggio: 12px;
   --raggio-piccolo: 8px;
   --larghezza-menu: 264px;
+  --larghezza-menu-ridotto: 72px;
 }
 
 *,
@@ -137,6 +138,7 @@ a {
   display: grid;
   grid-template-columns: var(--larghezza-menu) minmax(0, 1fr);
   min-height: 100vh;
+  transition: grid-template-columns 220ms ease;
 }
 
 .salta-al-contenuto {
@@ -163,6 +165,7 @@ a {
   flex-direction: column;
   height: 100vh;
   padding: 20px 14px;
+  overflow-x: hidden;
   overflow-y: auto;
   background: var(--blu-notte);
   color: var(--testo-menu);
@@ -254,15 +257,48 @@ a {
   font-weight: 600;
 }
 
-/* Il piede resta in fondo al menu anche quando le voci sono poche. */
+/* Le scritte del menu non vanno a capo: quando il menu si riduce restano tagliate e sfumano. */
+.voce,
+.marchio__testo,
 .menu__piede {
-  margin: auto 0 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.voce__testo,
+.marchio__testo,
+.menu__piede {
+  transition: opacity 160ms ease;
+}
+
+/* Il pulsante per ridurre il menu e il piede restano in fondo anche quando le voci sono poche. */
+.menu__riduci {
+  margin-top: auto;
+  color: var(--testo-menu-tenue);
+}
+
+.menu__piede {
+  margin: 12px 0 0;
+  text-overflow: ellipsis;
   padding: 12px 14px;
   border-radius: 10px;
   background: var(--blu-notte-chiaro);
   color: var(--testo-menu-tenue);
   font-size: 12px;
   line-height: 1.5;
+}
+
+@media (min-width: 961px) {
+  .struttura--menu-ridotto {
+    grid-template-columns: var(--larghezza-menu-ridotto) minmax(0, 1fr);
+  }
+
+  .struttura--menu-ridotto .voce__testo,
+  .struttura--menu-ridotto .marchio__testo,
+  .struttura--menu-ridotto .menu__piede {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 .contenuto {
@@ -784,6 +820,61 @@ input[type='radio'] {
   cursor: default;
 }
 
+/* Posizione della riga nell'elenco, come la vedi con filtri e ordinamento di quel momento. */
+.tabella .colonna-posizione {
+  width: 1%;
+  color: var(--testo-tenue);
+  white-space: nowrap;
+}
+
+.tabella tbody tr.riga--selezionata td {
+  background: var(--blu-tenue);
+}
+
+/* Controlli degli elenchi: scorrendo restano in cima, ridotti a ricerca, conteggio e azioni sui selezionati. */
+.controlli-elenco__sentinella {
+  height: 1px;
+  margin-bottom: -1px;
+}
+
+.controlli-elenco {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flow-root;
+  margin: 0 -20px;
+  padding: 0 20px;
+  background: var(--bianco);
+}
+
+.controlli-elenco--fisso {
+  padding-top: 10px;
+  border-bottom: 1px solid var(--bordo);
+  box-shadow: 0 8px 12px -10px rgba(15, 30, 60, 0.35);
+}
+
+.controlli-elenco--fisso .filtri {
+  grid-template-columns: minmax(240px, 480px);
+  margin-bottom: 8px;
+}
+
+.controlli-elenco--fisso .filtri > :not(.filtri__ricerca) {
+  display: none;
+}
+
+.controlli-elenco--fisso .filtri__ricerca > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.controlli-elenco--fisso .barra-selezione {
+  margin-bottom: 10px;
+}
+
 .ordina {
   display: inline-flex;
   align-items: center;
@@ -988,6 +1079,13 @@ input[type='radio'] {
 @media (prefers-reduced-motion: reduce) {
   .caricamento__punto {
     animation: none;
+  }
+
+  .struttura,
+  .voce__testo,
+  .marchio__testo,
+  .menu__piede {
+    transition: none;
   }
 }
 
@@ -1480,6 +1578,18 @@ input[type='radio'] {
 
   .menu__interruttore {
     display: inline-flex;
+  }
+
+  .menu__riduci {
+    display: none;
+  }
+
+  .menu__piede {
+    margin-top: auto;
+  }
+
+  .controlli-elenco {
+    position: static;
   }
 
   .menu__navigazione {

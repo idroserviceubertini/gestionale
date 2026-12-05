@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { ControlliElenco } from '../componenti/ControlliElenco'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { avvisiPersona, caricaPersonale, mostraSoprannome, nomeCompleto, type PersonaConSoprannomi } from '../lib/personale'
@@ -82,44 +83,61 @@ export function PersonaleElenco() {
       </IntestazionePagina>
 
       <section className="scheda">
-        <div className="filtri">
-          <label className="campo filtri__ricerca">
-            <span>Cerca</span>
-            <input
-              type="search"
-              placeholder="Nome, cognome, soprannome, qualifica, telefono"
-              value={ricerca}
-              onChange={(e) => cambiaParametro('q', e.target.value)}
-            />
-          </label>
-          <label className="campo">
-            <span>Interni o esterni</span>
-            <select value={tipo} onChange={(e) => cambiaParametro('tipo', e.target.value)}>
-              <option value="">Tutti</option>
-              <option value="interni">Interni</option>
-              <option value="esterni">Esterni</option>
-            </select>
-          </label>
-          <label className="campo">
-            <span>Controlli</span>
-            <select value={controllo} onChange={(e) => cambiaParametro('controllo', e.target.value)}>
-              <option value="">Nessuno</option>
-              {Object.entries(CONTROLLI).map(([valore, etichetta]) => (
-                <option key={valore} value={valore}>
-                  {etichetta}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="spunta filtri__spunta">
-            <input
-              type="checkbox"
-              checked={nonAttivi}
-              onChange={(e) => cambiaParametro('non-attivi', e.target.checked ? '1' : '')}
-            />
-            Mostra non attivi
-          </label>
-        </div>
+        <ControlliElenco>
+          <div className="filtri">
+            <label className="campo filtri__ricerca">
+              <span>Cerca</span>
+              <input
+                type="search"
+                placeholder="Nome, cognome, soprannome, qualifica, telefono"
+                value={ricerca}
+                onChange={(e) => cambiaParametro('q', e.target.value)}
+              />
+            </label>
+            <label className="campo">
+              <span>Interni o esterni</span>
+              <select value={tipo} onChange={(e) => cambiaParametro('tipo', e.target.value)}>
+                <option value="">Tutti</option>
+                <option value="interni">Interni</option>
+                <option value="esterni">Esterni</option>
+              </select>
+            </label>
+            <label className="campo">
+              <span>Controlli</span>
+              <select value={controllo} onChange={(e) => cambiaParametro('controllo', e.target.value)}>
+                <option value="">Nessuno</option>
+                {Object.entries(CONTROLLI).map(([valore, etichetta]) => (
+                  <option key={valore} value={valore}>
+                    {etichetta}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="spunta filtri__spunta">
+              <input
+                type="checkbox"
+                checked={nonAttivi}
+                onChange={(e) => cambiaParametro('non-attivi', e.target.checked ? '1' : '')}
+              />
+              Mostra non attivi
+            </label>
+          </div>
+          {lettura.stato === 'pronto' && persone.length > 0 && (
+            <>
+              <div className="riepilogo">
+                <p>
+                  <strong>{visibili.length}</strong> {visibili.length === 1 ? 'persona' : 'persone'}
+                  {nonAttiviNascosti > 0 && <span className="testo-tenue"> · {nonAttiviNascosti} non attive nascoste</span>}
+                </p>
+                {filtriAttivi && (
+                  <button type="button" className="collegamento" onClick={() => setParametri({}, { replace: true })}>
+                    Togli i filtri
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </ControlliElenco>
 
         {lettura.stato === 'caricamento' && <Caricamento />}
         {lettura.stato === 'errore' && (
@@ -136,18 +154,6 @@ export function PersonaleElenco() {
 
         {lettura.stato === 'pronto' && persone.length > 0 && (
           <>
-            <div className="riepilogo">
-              <p>
-                <strong>{visibili.length}</strong> {visibili.length === 1 ? 'persona' : 'persone'}
-                {nonAttiviNascosti > 0 && <span className="testo-tenue"> · {nonAttiviNascosti} non attive nascoste</span>}
-              </p>
-              {filtriAttivi && (
-                <button type="button" className="collegamento" onClick={() => setParametri({}, { replace: true })}>
-                  Togli i filtri
-                </button>
-              )}
-            </div>
-
             {visibili.length === 0 ? (
               <p className="testo-tenue">Nessuna persona corrisponde ai filtri.</p>
             ) : (
@@ -155,6 +161,7 @@ export function PersonaleElenco() {
                 <table className="tabella tabella--elenco">
                   <thead>
                     <tr>
+                      <th className="numero colonna-posizione">#</th>
                       <th>Persona</th>
                       <th>Soprannomi sui rapportini</th>
                       <th>Qualifica</th>
@@ -162,7 +169,7 @@ export function PersonaleElenco() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visibili.map((p) => {
+                    {visibili.map((p, i) => {
                       const avvisi = avvisiPersona(p)
                       return (
                         <tr
@@ -170,6 +177,7 @@ export function PersonaleElenco() {
                           className={p.attivo ? undefined : 'riga--archiviata'}
                           onClick={() => naviga(`/personale/${p.id}`)}
                         >
+                          <td className="numero colonna-posizione">{i + 1}</td>
                           <td>
                             <Link to={`/personale/${p.id}`} className="collegamento-riga" onClick={(e) => e.stopPropagation()}>
                               {nomeCompleto(p)}

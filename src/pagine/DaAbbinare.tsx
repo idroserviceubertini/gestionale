@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { useStampaEtichette, type DatiEtichetta } from '../componenti/Etichette'
+import { ControlliElenco } from '../componenti/ControlliElenco'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
@@ -11,8 +13,11 @@ import {
   candidati,
   cercaArticoli,
   creaEAbbina,
+  creaInBlocco,
+  PROPOSTA_FORTE,
   raggruppa,
   scarta,
+  type Candidato,
   type GruppoDaAbbinare,
   type RigaDaAbbinare,
 } from '../lib/daAbbinare'
@@ -22,7 +27,9 @@ type Stato =
   | { stato: 'pronto'; righe: RigaDaAbbinare[]; articoli: Articolo[]; codici: CodiceFornitore[] }
   | { stato: 'errore'; messaggio: string }
 
-type Esito = { tipo: 'ok' | 'errore'; testo: string; articoloId?: string }
+type Esito = { tipo: 'ok' | 'errore'; testo: string; articoloId?: string; creati?: DatiEtichetta[] }
+
+type Conferma = 'crea' | 'scarta' | null
 
 /** Righe di bolle e fatture che l'app non ha riconosciuto: si abbinano a un articolo o se ne crea uno nuovo. */
 export function DaAbbinare() {
@@ -30,6 +37,10 @@ export function DaAbbinare() {
   const [aperto, setAperto] = useState<string | null>(null)
   const [esito, setEsito] = useState<Esito | null>(null)
   const [letture, setLetture] = useState(0)
+  const [selezionati, setSelezionati] = useState<Set<string>>(new Set())
+  const [conferma, setConferma] = useState<Conferma>(null)
+  const [inCorso, setInCorso] = useState(false)
+  const etichette = useStampaEtichette()
 
   const carica = useCallback(() => {
     Promise.all([caricaDaAbbinare(), caricaArticoli(), caricaCodiciFornitore()]).then(
@@ -41,12 +52,56 @@ export function DaAbbinare() {
   useEffect(carica, [carica])
 
   const gruppi = useMemo(() => (lettura.stato === 'pronto' ? raggruppa(lettura.righe) : []), [lettura])
+  // Le proposte si calcolano una volta per gruppo: servono all'elenco, al pannello e a "Seleziona tutte".
+  const proposte = useMemo(
+    () =>
+      new Map(lettura.stato === 'pronto' ? gruppi.map((g) => [g.chiave, candidati(g, lettura.articoli, lettura.codici)]) : []),
+    [gruppi, lettura],
+  )
+  const forte = (g: GruppoDaAbbinare) => (proposte.get(g.chiave)?.[0]?.punteggio ?? 0) >= PROPOSTA_FORTE
+  const senzaProposta = gruppi.filter((g) => !forte(g))
+  const scelti = gruppi.filter((g) => selezionati.has(g.chiave))
+  const tuttiScelti = senzaProposta.length > 0 && senzaProposta.every((g) => selezionati.has(g.chiave))
 
   function fatto(nuovo: Esito) {
     setEsito(nuovo)
     setAperto(null)
+    setSelezionati(new Set())
+    setConferma(null)
     setLetture((n) => n + 1)
     carica()
+  }
+
+  function scegli(chiave: string, si: boolean) {
+    setConferma(null)
+    setSelezionati((attuali) => {
+      const nuovi = new Set(attuali)
+      if (si) nuovi.add(chiave)
+      else nuovi.delete(chiave)
+      return nuovi
+    })
+  }
+
+  async function eseguiInBlocco() {
+    setInCorso(true)
+    try {
+      if (conferma === 'crea') {
+        const creati = await creaInBlocco(scelti.map((g) => g.righe[0].id))
+        fatto({
+          tipo: 'ok',
+          testo: `Creati ${creati.length === 1 ? '1 articolo nuovo' : `${creati.length} articoli nuovi`}: ${creati.map((c) => c.codice).join(', ')}.`,
+          creati: creati.map((c) => ({ codice: c.codice, descrizione: c.descrizione })),
+        })
+      } else if (conferma === 'scarta') {
+        const ids = scelti.flatMap((g) => g.righe.map((r) => r.id))
+        await scarta(ids)
+        fatto({ tipo: 'ok', testo: `Scartate ${ids.length === 1 ? '1 riga' : `${ids.length} righe`}: non entrano in magazzino e non cambiano costi.` })
+      }
+    } catch (e) {
+      setEsito({ tipo: 'errore', testo: (e as Error).message })
+      setConferma(null)
+    }
+    setInCorso(false)
   }
 
   return (
@@ -68,7 +123,7 @@ export function DaAbbinare() {
         </p>
 
         {esito && (
-          <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
+          <div className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
             {esito.testo}
             {esito.articoloId && (
               <>
@@ -76,8 +131,17 @@ export function DaAbbinare() {
                 <Link to={`/magazzino/articoli/${esito.articoloId}`}>Apri la scheda per stampare l'etichetta</Link>.
               </>
             )}
-          </p>
+            {esito.creati && esito.creati.length > 0 && (
+              <>
+                {' '}
+                <button type="button" className="collegamento" onClick={() => etichette.stampa(esito.creati ?? [])}>
+                  Stampa le etichette
+                </button>
+              </>
+            )}
+          </div>
         )}
+        {etichette.elemento}
 
         {lettura.stato === 'caricamento' && <Caricamento />}
         {lettura.stato === 'errore' && (
@@ -92,16 +156,67 @@ export function DaAbbinare() {
         )}
         {lettura.stato === 'pronto' && gruppi.length > 0 && (
           <>
-            <div className="riepilogo">
-              <p>
-                <strong>{gruppi.length}</strong> {gruppi.length === 1 ? 'articolo da abbinare' : 'articoli da abbinare'}
-                {lettura.righe.length > gruppi.length && <span className="testo-tenue"> · {lettura.righe.length} righe</span>}
-              </p>
-            </div>
+            <ControlliElenco>
+              <div className="riepilogo">
+                <p>
+                  <strong>{gruppi.length}</strong> {gruppi.length === 1 ? 'articolo da abbinare' : 'articoli da abbinare'}
+                  {lettura.righe.length > gruppi.length && <span className="testo-tenue"> · {lettura.righe.length} righe</span>}
+                  {gruppi.length > senzaProposta.length && (
+                    <span className="testo-tenue"> · {gruppi.length - senzaProposta.length} con una proposta da controllare</span>
+                  )}
+                </p>
+              </div>
+              {scelti.length > 0 && (
+                <div className="barra-selezione" role="region" aria-label="Azioni sulle righe selezionate">
+                  <strong>{scelti.length === 1 ? '1 selezionata' : `${scelti.length} selezionate`}</strong>
+                  {conferma === null ? (
+                    <>
+                      <button type="button" className="pulsante pulsante--primario" onClick={() => setConferma('crea')} disabled={inCorso}>
+                        {scelti.length === 1 ? 'Crea 1 articolo nuovo' : `Crea ${scelti.length} articoli nuovi`}
+                      </button>
+                      <button type="button" className="pulsante pulsante--secondario" onClick={() => setConferma('scarta')} disabled={inCorso}>
+                        Non sono materiale: scarta
+                      </button>
+                      <button type="button" className="collegamento" onClick={() => setSelezionati(new Set())} disabled={inCorso}>
+                        Togli la selezione
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <span>
+                        {conferma === 'crea'
+                          ? `Creo ${scelti.length === 1 ? '1 articolo' : `${scelti.length} articoli`} con codice automatico, descrizione e unità del fornitore. Le descrizioni si possono correggere dopo dalla scheda.`
+                          : `Scarto ${scelti.length === 1 ? 'la riga scelta' : `le ${scelti.length} righe scelte`}: non entrano in magazzino e non cambiano costi.`}
+                      </span>
+                      <button type="button" className="pulsante pulsante--primario" onClick={() => void eseguiInBlocco()} disabled={inCorso}>
+                        {inCorso ? 'Un momento' : 'Conferma'}
+                      </button>
+                      <button type="button" className="pulsante pulsante--secondario" onClick={() => setConferma(null)} disabled={inCorso}>
+                        Annulla
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </ControlliElenco>
             <div className="tabella-scorrevole">
               <table className="tabella tabella--compatta">
                 <thead>
                   <tr>
+                    <th className="colonna-spunta">
+                      <input
+                        type="checkbox"
+                        aria-label="Seleziona tutte le righe senza una proposta da controllare"
+                        title="Seleziona tutte le righe senza una proposta da controllare"
+                        checked={tuttiScelti}
+                        disabled={senzaProposta.length === 0}
+                        onChange={(e) => {
+                          setConferma(null)
+                          setSelezionati(e.target.checked ? new Set(senzaProposta.map((g) => g.chiave)) : new Set())
+                        }}
+                      />
+                    </th>
+                    <th className="numero colonna-posizione">#</th>
                     <th>Fornitore</th>
                     <th>Nel documento</th>
                     <th>Da dove arriva</th>
@@ -109,10 +224,14 @@ export function DaAbbinare() {
                   </tr>
                 </thead>
                 <tbody>
-                  {gruppi.map((g) => (
+                  {gruppi.map((g, i) => (
                     <RigaGruppo
                       key={g.chiave}
+                      posizione={i + 1}
                       gruppo={g}
+                      proposti={proposte.get(g.chiave) ?? []}
+                      selezionato={selezionati.has(g.chiave)}
+                      seleziona={(si) => scegli(g.chiave, si)}
                       aperto={aperto === g.chiave}
                       apri={() => {
                         setEsito(null)
@@ -140,23 +259,45 @@ function quantitaECosto(r: RigaDaAbbinare): string {
   return parti.join(', ')
 }
 
-interface PropsGruppo {
+interface PropsPannello {
   gruppo: GruppoDaAbbinare
-  aperto: boolean
-  apri: () => void
+  proposti: Candidato[]
   articoli: Articolo[]
   codici: CodiceFornitore[]
   fatto: (esito: Esito) => void
 }
 
-function RigaGruppo({ gruppo, aperto, apri, articoli, codici, fatto }: PropsGruppo) {
+interface PropsGruppo extends PropsPannello {
+  posizione: number
+  selezionato: boolean
+  seleziona: (si: boolean) => void
+  aperto: boolean
+  apri: () => void
+}
+
+function RigaGruppo({ posizione, gruppo, proposti, selezionato, seleziona, aperto, apri, articoli, codici, fatto }: PropsGruppo) {
+  const proposta = proposti[0] && proposti[0].punteggio >= PROPOSTA_FORTE ? proposti[0] : null
   return (
     <>
-      <tr className={aperto ? 'riga--avviso' : undefined}>
+      <tr className={aperto ? 'riga--avviso' : selezionato ? 'riga--selezionata' : undefined}>
+        <td className="colonna-spunta">
+          <input
+            type="checkbox"
+            aria-label={`Seleziona ${gruppo.codiceFornitore ?? gruppo.descrizione}`}
+            checked={selezionato}
+            onChange={(e) => seleziona(e.target.checked)}
+          />
+        </td>
+        <td className="numero colonna-posizione">{posizione}</td>
         <td>{gruppo.fornitore}</td>
         <td>
           {gruppo.codiceFornitore && <span className="forte codice">{gruppo.codiceFornitore}</span>}
           <span className="sotto">{gruppo.descrizione}</span>
+          {proposta && (
+            <span className="sotto sotto--avviso">
+              Proposta: {proposta.articolo.codice} {proposta.articolo.descrizione} ({proposta.motivo.toLowerCase()})
+            </span>
+          )}
         </td>
         <td>
           {gruppo.righe.map((r) => (
@@ -174,8 +315,8 @@ function RigaGruppo({ gruppo, aperto, apri, articoli, codici, fatto }: PropsGrup
       </tr>
       {aperto && (
         <tr>
-          <td colSpan={4}>
-            <PannelloAbbina gruppo={gruppo} articoli={articoli} codici={codici} fatto={fatto} />
+          <td colSpan={6}>
+            <PannelloAbbina gruppo={gruppo} proposti={proposti} articoli={articoli} codici={codici} fatto={fatto} />
           </td>
         </tr>
       )}
@@ -183,14 +324,13 @@ function RigaGruppo({ gruppo, aperto, apri, articoli, codici, fatto }: PropsGrup
   )
 }
 
-function PannelloAbbina({ gruppo, articoli, codici, fatto }: Omit<PropsGruppo, 'aperto' | 'apri'>) {
+function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPannello) {
   const [ricerca, setRicerca] = useState('')
   const [descrizione, setDescrizione] = useState(gruppo.descrizione)
   const [unita, setUnita] = useState(normalizzaUnita(gruppo.unita) ?? 'pz')
   const [inCorso, setInCorso] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
 
-  const proposti = useMemo(() => candidati(gruppo, articoli, codici), [gruppo, articoli, codici])
   const trovati = useMemo(() => cercaArticoli(ricerca, articoli, codici), [ricerca, articoli, codici])
   const primaRiga = gruppo.righe[0].id
   const quante = (n: number) => (n === 1 ? '1 riga' : `${n} righe`)
@@ -265,8 +405,9 @@ function PannelloAbbina({ gruppo, articoli, codici, fatto }: Omit<PropsGruppo, '
 
       <h3>Oppure crea un articolo nuovo</h3>
       <p className="testo-tenue">
-        Prende il codice automatico e {gruppo.fornitore} come fornitore abituale. Scrivi una descrizione generica, che vada bene
-        anche per lo stesso materiale di altre marche (per esempio "Interruttore bipolare 16A").
+        Prende il codice automatico e {gruppo.fornitore} come fornitore abituale. Il codice del fornitore resta collegato al nuovo
+        articolo, così la prossima bolla lo riconosce da sola. Scrivi una descrizione generica, che vada bene anche per lo stesso
+        materiale di altre marche (per esempio "Interruttore bipolare 16A").
       </p>
       <div className="filtri">
         <label className="campo filtri__ricerca">
@@ -290,7 +431,7 @@ function PannelloAbbina({ gruppo, articoli, codici, fatto }: Omit<PropsGruppo, '
           Non è materiale: scarta
         </button>
         <button type="button" className="pulsante pulsante--primario" onClick={crea} disabled={inCorso || !descrizione.trim()}>
-          {inCorso ? 'Un momento' : 'Crea e abbina'}
+          {inCorso ? 'Un momento' : 'Crea articolo nuovo'}
         </button>
       </div>
     </div>

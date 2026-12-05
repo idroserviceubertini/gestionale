@@ -36,7 +36,7 @@ export function CarichiImporta() {
   const [lavori, setLavori] = useState<LavoroScelta[]>([])
   const [destinazioni, setDestinazioni] = useState<Map<string, string>>(new Map())
   const [mostrate, setMostrate] = useState(RIGHE_PER_PAGINA)
-  const [soloAvvisi, setSoloAvvisi] = useState(false)
+  const [soloDaControllare, setSoloDaControllare] = useState(false)
   const [inCorso, setInCorso] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
   const [risultato, setRisultato] = useState<RisultatoCarichi | null>(null)
@@ -122,7 +122,10 @@ export function CarichiImporta() {
     setPasso('file')
   }
 
-  const righeVisibili = anteprima ? anteprima.righe.filter((r) => !soloAvvisi || r.errore || r.avvisi.length > 0) : []
+  // Da controllare: righe da abbinare, con avvisi o con errori.
+  const righeVisibili = anteprima
+    ? anteprima.righe.filter((r) => !soloDaControllare || r.esito === 'da-abbinare' || r.errore || r.avvisi.length > 0)
+    : []
   const lavoriAperti = lavori.filter((l) => STATI_APERTI.includes(l.stato))
 
   return (
@@ -325,9 +328,10 @@ export function CarichiImporta() {
           <section className="scheda">
             <h2>Righe</h2>
             <label className="spunta">
-              <input type="checkbox" checked={soloAvvisi} onChange={(e) => setSoloAvvisi(e.target.checked)} />
-              Solo righe con avvisi o errori
+              <input type="checkbox" checked={soloDaControllare} onChange={(e) => setSoloDaControllare(e.target.checked)} />
+              Solo righe da controllare (da abbinare, con avvisi o con errori)
             </label>
+            {righeVisibili.length === 0 && <p className="testo-tenue">Nessuna riga da controllare.</p>}
             <div className="tabella-scorrevole">
               <table className="tabella tabella--compatta">
                 <thead>

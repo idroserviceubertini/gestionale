@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { ControlliElenco } from '../componenti/ControlliElenco'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
@@ -69,41 +70,59 @@ export function AttrezzatureElenco() {
       <SchedeMagazzino />
 
       <section className="scheda">
-        <div className="filtri">
-          <label className="campo filtri__ricerca">
-            <span>Cerca</span>
-            <input
-              type="search"
-              placeholder="Codice, descrizione, numero di serie, chi l'ha presa"
-              value={ricerca}
-              onChange={(e) => cambiaParametro('q', e.target.value)}
-            />
-          </label>
-          <label className="campo">
-            <span>Tipo</span>
-            <select value={tipo} onChange={(e) => cambiaParametro('tipo', e.target.value)}>
-              <option value="">Tutte</option>
-              <option value="singola">Attrezzi singoli</option>
-              <option value="gruppo">Gruppi di attrezzi</option>
-            </select>
-          </label>
-          <label className="campo">
-            <span>Dove si trova</span>
-            <select value={dove} onChange={(e) => cambiaParametro('dove', e.target.value)}>
-              <option value="">Ovunque</option>
-              <option value="magazzino">In magazzino</option>
-              <option value="fuori">Fuori, presa da qualcuno</option>
-            </select>
-          </label>
-          <label className="spunta filtri__spunta">
-            <input
-              type="checkbox"
-              checked={nonAttive}
-              onChange={(e) => cambiaParametro('non-attive', e.target.checked ? '1' : '')}
-            />
-            Mostra non attive
-          </label>
-        </div>
+        <ControlliElenco>
+          <div className="filtri">
+            <label className="campo filtri__ricerca">
+              <span>Cerca</span>
+              <input
+                type="search"
+                placeholder="Codice, descrizione, numero di serie, chi l'ha presa"
+                value={ricerca}
+                onChange={(e) => cambiaParametro('q', e.target.value)}
+              />
+            </label>
+            <label className="campo">
+              <span>Tipo</span>
+              <select value={tipo} onChange={(e) => cambiaParametro('tipo', e.target.value)}>
+                <option value="">Tutte</option>
+                <option value="singola">Attrezzi singoli</option>
+                <option value="gruppo">Gruppi di attrezzi</option>
+              </select>
+            </label>
+            <label className="campo">
+              <span>Dove si trova</span>
+              <select value={dove} onChange={(e) => cambiaParametro('dove', e.target.value)}>
+                <option value="">Ovunque</option>
+                <option value="magazzino">In magazzino</option>
+                <option value="fuori">Fuori, presa da qualcuno</option>
+              </select>
+            </label>
+            <label className="spunta filtri__spunta">
+              <input
+                type="checkbox"
+                checked={nonAttive}
+                onChange={(e) => cambiaParametro('non-attive', e.target.checked ? '1' : '')}
+              />
+              Mostra non attive
+            </label>
+          </div>
+          {lettura.stato === 'pronto' && attrezzature.length > 0 && (
+            <>
+              <div className="riepilogo">
+                <p>
+                  <strong>{visibili.length}</strong> {visibili.length === 1 ? 'attrezzatura' : 'attrezzature'}
+                  {fuori > 0 && <span className="testo-tenue"> · {fuori} fuori dal magazzino</span>}
+                  {nascoste > 0 && <span className="testo-tenue"> · {nascoste} non attive nascoste</span>}
+                </p>
+                {filtriAttivi && (
+                  <button type="button" className="collegamento" onClick={() => setParametri({}, { replace: true })}>
+                    Togli i filtri
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </ControlliElenco>
 
         {lettura.stato === 'caricamento' && <Caricamento />}
         {lettura.stato === 'errore' && (
@@ -121,30 +140,20 @@ export function AttrezzatureElenco() {
         )}
         {lettura.stato === 'pronto' && attrezzature.length > 0 && (
           <>
-            <div className="riepilogo">
-              <p>
-                <strong>{visibili.length}</strong> {visibili.length === 1 ? 'attrezzatura' : 'attrezzature'}
-                {fuori > 0 && <span className="testo-tenue"> · {fuori} fuori dal magazzino</span>}
-                {nascoste > 0 && <span className="testo-tenue"> · {nascoste} non attive nascoste</span>}
-              </p>
-              {filtriAttivi && (
-                <button type="button" className="collegamento" onClick={() => setParametri({}, { replace: true })}>
-                  Togli i filtri
-                </button>
-              )}
-            </div>
             <div className="tabella-scorrevole">
               <table className="tabella tabella--elenco">
                 <thead>
                   <tr>
+                    <th className="numero colonna-posizione">#</th>
                     <th>Codice</th>
                     <th>Attrezzatura</th>
                     <th>Dove si trova</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {visibili.map((a) => (
+                  {visibili.map((a, i) => (
                     <tr key={a.id} className={a.attiva ? undefined : 'riga--archiviata'} onClick={() => naviga(`/magazzino/attrezzature/${a.id}`)}>
+                      <td className="numero colonna-posizione">{i + 1}</td>
                       <td className="non-a-capo">
                         <Link
                           to={`/magazzino/attrezzature/${a.id}`}

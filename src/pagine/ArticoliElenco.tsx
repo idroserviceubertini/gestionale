@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useStampaEtichette } from '../componenti/Etichette'
+import { ControlliElenco } from '../componenti/ControlliElenco'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
@@ -236,57 +237,153 @@ export function ArticoliElenco() {
       <SchedeMagazzino />
 
       <section className="scheda">
-        <div className="filtri">
-          <label className="campo filtri__ricerca">
-            <span>Cerca</span>
-            <input
-              type="search"
-              placeholder="Codice, descrizione, marca, fornitore, ubicazione"
-              value={ricerca}
-              onChange={(e) => cambiaParametro('q', e.target.value)}
-            />
-          </label>
-          <label className="campo">
-            <span>Tipo</span>
-            <select value={tipo} onChange={(e) => cambiaParametro('tipo', e.target.value)}>
-              <option value="">Tutti</option>
-              <option value="materiale">Materiali</option>
-              <option value="lavorazione">Lavorazioni</option>
-            </select>
-          </label>
-          <label className="campo">
-            <span>Fornitore</span>
-            <select value={fornitore} onChange={(e) => cambiaParametro('fornitore', e.target.value)}>
-              <option value="">Tutti</option>
-              {fornitori.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.denominazione}
-                  {f.attivo ? '' : ' (non attivo)'}
-                </option>
-              ))}
-              <option value="nessuno">Senza fornitore</option>
-            </select>
-          </label>
-          <label className="campo">
-            <span>Controlli</span>
-            <select value={controllo} onChange={(e) => cambiaParametro('controllo', e.target.value)}>
-              <option value="">Nessuno</option>
-              {Object.entries(CONTROLLI_ARTICOLI).map(([valore, etichetta]) => (
-                <option key={valore} value={valore}>
-                  {etichetta}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="spunta filtri__spunta">
-            <input
-              type="checkbox"
-              checked={nonAttivi}
-              onChange={(e) => cambiaParametro('non-attivi', e.target.checked ? '1' : '')}
-            />
-            Mostra non attivi
-          </label>
-        </div>
+        <ControlliElenco>
+          <div className="filtri">
+            <label className="campo filtri__ricerca">
+              <span>Cerca</span>
+              <input
+                type="search"
+                placeholder="Codice, descrizione, marca, fornitore, ubicazione"
+                value={ricerca}
+                onChange={(e) => cambiaParametro('q', e.target.value)}
+              />
+            </label>
+            <label className="campo">
+              <span>Tipo</span>
+              <select value={tipo} onChange={(e) => cambiaParametro('tipo', e.target.value)}>
+                <option value="">Tutti</option>
+                <option value="materiale">Materiali</option>
+                <option value="lavorazione">Lavorazioni</option>
+              </select>
+            </label>
+            <label className="campo">
+              <span>Fornitore</span>
+              <select value={fornitore} onChange={(e) => cambiaParametro('fornitore', e.target.value)}>
+                <option value="">Tutti</option>
+                {fornitori.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.denominazione}
+                    {f.attivo ? '' : ' (non attivo)'}
+                  </option>
+                ))}
+                <option value="nessuno">Senza fornitore</option>
+              </select>
+            </label>
+            <label className="campo">
+              <span>Controlli</span>
+              <select value={controllo} onChange={(e) => cambiaParametro('controllo', e.target.value)}>
+                <option value="">Nessuno</option>
+                {Object.entries(CONTROLLI_ARTICOLI).map(([valore, etichetta]) => (
+                  <option key={valore} value={valore}>
+                    {etichetta}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="spunta filtri__spunta">
+              <input
+                type="checkbox"
+                checked={nonAttivi}
+                onChange={(e) => cambiaParametro('non-attivi', e.target.checked ? '1' : '')}
+              />
+              Mostra non attivi
+            </label>
+          </div>
+          {lettura.stato === 'pronto' && articoli.length > 0 && (
+            <>
+              <div className="riepilogo">
+                <p>
+                  <strong>{visibili.length}</strong> {visibili.length === 1 ? 'articolo' : 'articoli'}
+                  {nonAttiviNascosti > 0 && <span className="testo-tenue"> · {nonAttiviNascosti} non attivi nascosti</span>}
+                </p>
+                {filtriAttivi && (
+                  <button type="button" className="collegamento" onClick={() => setParametri({}, { replace: true })}>
+                    Togli i filtri
+                  </button>
+                )}
+              </div>
+
+              {idSelezionati.length > 0 && (
+                <div className="barra-selezione" role="region" aria-label="Azioni sugli articoli selezionati">
+                  <strong>{idSelezionati.length} selezionati</strong>
+                  <label className="barra-selezione__gruppo">
+                    <span className="nascosto">Nuovo ricarico in percentuale</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      className="campo-breve"
+                      placeholder="Ricarico %"
+                      value={nuovoRicarico}
+                      onChange={(e) => setNuovoRicarico(e.target.value)}
+                      disabled={inCorso}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="pulsante pulsante--primario"
+                    disabled={!nuovoRicarico.trim() || inCorso}
+                    onClick={applicaRicarico}
+                  >
+                    Applica il ricarico
+                  </button>
+                  <button
+                    type="button"
+                    className="pulsante pulsante--secondario"
+                    disabled={inCorso}
+                    onClick={() => void applica({ ricarico_percentuale: null }, 'Ricarico predefinito')}
+                    title="Toglie il ricarico proprio: vale quello delle Impostazioni"
+                  >
+                    Usa il predefinito
+                  </button>
+                  <label className="barra-selezione__gruppo">
+                    <span className="nascosto">Fornitore abituale</span>
+                    <select value={nuovoFornitore} onChange={(e) => setNuovoFornitore(e.target.value)} disabled={inCorso}>
+                      <option value="">Cambia fornitore in...</option>
+                      {fornitoriAttivi.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.denominazione}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    className="pulsante pulsante--secondario"
+                    disabled={!nuovoFornitore || inCorso}
+                    onClick={() =>
+                      void applica(
+                        { fornitore_id: nuovoFornitore },
+                        `Fornitore cambiato in ${fornitori.find((f) => f.id === nuovoFornitore)?.denominazione ?? ''}`,
+                      )
+                    }
+                  >
+                    Applica
+                  </button>
+                  <button
+                    type="button"
+                    className="pulsante pulsante--secondario"
+                    disabled={inCorso}
+                    onClick={() => void applica({ attivo: !nonAttivi ? false : true }, nonAttivi ? 'Riattivati' : 'Disattivati')}
+                  >
+                    {nonAttivi ? 'Riattiva' : 'Disattiva'}
+                  </button>
+                  <button
+                    type="button"
+                    className="pulsante pulsante--secondario"
+                    disabled={inCorso}
+                    onClick={() =>
+                      etichette.stampa(
+                        visibili.filter((a) => selezionati.has(a.id)).map((a) => ({ codice: a.codice, descrizione: a.descrizione })),
+                      )
+                    }
+                  >
+                    Stampa etichette
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </ControlliElenco>
 
         {esito && (
           <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
@@ -309,96 +406,6 @@ export function ArticoliElenco() {
 
         {lettura.stato === 'pronto' && articoli.length > 0 && (
           <>
-            <div className="riepilogo">
-              <p>
-                <strong>{visibili.length}</strong> {visibili.length === 1 ? 'articolo' : 'articoli'}
-                {nonAttiviNascosti > 0 && <span className="testo-tenue"> · {nonAttiviNascosti} non attivi nascosti</span>}
-              </p>
-              {filtriAttivi && (
-                <button type="button" className="collegamento" onClick={() => setParametri({}, { replace: true })}>
-                  Togli i filtri
-                </button>
-              )}
-            </div>
-
-            {idSelezionati.length > 0 && (
-              <div className="barra-selezione" role="region" aria-label="Azioni sugli articoli selezionati">
-                <strong>{idSelezionati.length} selezionati</strong>
-                <label className="barra-selezione__gruppo">
-                  <span className="nascosto">Nuovo ricarico in percentuale</span>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    className="campo-breve"
-                    placeholder="Ricarico %"
-                    value={nuovoRicarico}
-                    onChange={(e) => setNuovoRicarico(e.target.value)}
-                    disabled={inCorso}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="pulsante pulsante--primario"
-                  disabled={!nuovoRicarico.trim() || inCorso}
-                  onClick={applicaRicarico}
-                >
-                  Applica il ricarico
-                </button>
-                <button
-                  type="button"
-                  className="pulsante pulsante--secondario"
-                  disabled={inCorso}
-                  onClick={() => void applica({ ricarico_percentuale: null }, 'Ricarico predefinito')}
-                  title="Toglie il ricarico proprio: vale quello delle Impostazioni"
-                >
-                  Usa il predefinito
-                </button>
-                <label className="barra-selezione__gruppo">
-                  <span className="nascosto">Fornitore abituale</span>
-                  <select value={nuovoFornitore} onChange={(e) => setNuovoFornitore(e.target.value)} disabled={inCorso}>
-                    <option value="">Cambia fornitore in...</option>
-                    {fornitoriAttivi.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.denominazione}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  className="pulsante pulsante--secondario"
-                  disabled={!nuovoFornitore || inCorso}
-                  onClick={() =>
-                    void applica(
-                      { fornitore_id: nuovoFornitore },
-                      `Fornitore cambiato in ${fornitori.find((f) => f.id === nuovoFornitore)?.denominazione ?? ''}`,
-                    )
-                  }
-                >
-                  Applica
-                </button>
-                <button
-                  type="button"
-                  className="pulsante pulsante--secondario"
-                  disabled={inCorso}
-                  onClick={() => void applica({ attivo: !nonAttivi ? false : true }, nonAttivi ? 'Riattivati' : 'Disattivati')}
-                >
-                  {nonAttivi ? 'Riattiva' : 'Disattiva'}
-                </button>
-                <button
-                  type="button"
-                  className="pulsante pulsante--secondario"
-                  disabled={inCorso}
-                  onClick={() =>
-                    etichette.stampa(
-                      visibili.filter((a) => selezionati.has(a.id)).map((a) => ({ codice: a.codice, descrizione: a.descrizione })),
-                    )
-                  }
-                >
-                  Stampa etichette
-                </button>
-              </div>
-            )}
             {etichette.elemento}
 
             {visibili.length === 0 ? (
@@ -416,6 +423,7 @@ export function ArticoliElenco() {
                           onChange={selezionaTutti}
                         />
                       </th>
+                      <th className="numero colonna-posizione">#</th>
                       {COLONNE.map((colonna) => {
                         const attiva = ordine === colonna.chiave
                         const classi = [colonna.soloSchermoLargo ? 'solo-schermo-largo' : '', colonna.numerica ? 'numero' : '']
@@ -439,7 +447,7 @@ export function ArticoliElenco() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visibili.map((a) => {
+                    {visibili.map((a, i) => {
                       const avvisi = controlliArticolo(a)
                       return (
                         <tr
@@ -455,6 +463,7 @@ export function ArticoliElenco() {
                               onChange={() => selezionaUno(a.id)}
                             />
                           </td>
+                          <td className="numero colonna-posizione">{i + 1}</td>
                           <td className="non-a-capo">
                             <Link
                               to={`/magazzino/articoli/${a.id}`}

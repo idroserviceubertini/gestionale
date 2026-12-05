@@ -171,3 +171,13 @@ export async function scarta(ids: string[]): Promise<void> {
   const { error } = await supabase.from('righe_da_abbinare').update({ stato: 'scartata' }).in('id', ids)
   if (error) throw new Error(error.message)
 }
+
+/** Da questo punteggio una proposta è "forte": la riga resta fuori da "Seleziona tutte" per non creare doppioni. */
+export const PROPOSTA_FORTE = 70
+
+/** Un articolo nuovo per ogni riga, con descrizione e unità del fornitore: tutto o niente. */
+export async function creaInBlocco(rigaIds: string[]): Promise<{ id: string; codice: string; descrizione: string; righe: number }[]> {
+  const { data, error } = await supabase.rpc('crea_articoli_da_righe', { p_righe: rigaIds })
+  if (error) throw new Error(`${error.message}. Non è stato creato niente.`)
+  return data as { id: string; codice: string; descrizione: string; righe: number }[]
+}

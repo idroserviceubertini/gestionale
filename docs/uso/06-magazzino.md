@@ -22,7 +22,7 @@ Ogni articolo e ogni attrezzatura ha un codice: quello stampato sull'etichetta i
 - **Controlli**: gli articoli con qualcosa da guardare (vedi sotto).
 - **Mostra non attivi**: fa vedere anche gli articoli disattivati.
 
-Un clic sull'intestazione di una colonna ordina l'elenco, un secondo clic inverte l'ordine. Accanto alla descrizione compare **Lavorazione** in blu per le lavorazioni e **Da controllare** in arancione se un controllo segnala qualcosa: passando sopra con il mouse si legge cosa.
+Un clic sull'intestazione di una colonna ordina l'elenco, un secondo clic inverte l'ordine. La colonna **#** numera le righe come le vedi in quel momento, con filtri e ordinamento. Accanto alla descrizione compare **Lavorazione** in blu per le lavorazioni e **Da controllare** in arancione se un controllo segnala qualcosa: passando sopra con il mouse si legge cosa.
 
 ### Più articoli insieme
 
@@ -152,8 +152,17 @@ Regole:
 Qui finiscono le righe che l'app non ha riconosciuto. Righe uguali (stesso fornitore e stesso codice) stanno insieme e si abbinano in una volta. Con **Abbina** si apre la riga e si sceglie:
 
 - **È questo**, accanto a uno degli articoli proposti o a uno trovato con la ricerca. L'app propone gli articoli che hanno lo stesso codice presso un altro fornitore, la stessa descrizione, il codice del fornitore scritto nella descrizione (va controllato: a volte sbaglia) o una descrizione simile. Nessuna proposta si abbina da sola.
-- **Crea e abbina**, se l'articolo non c'è: prende il codice automatico e il fornitore della riga. Conviene una descrizione generica, che vada bene anche per lo stesso materiale di altre marche, per esempio "Interruttore bipolare 16A". Poi si apre la scheda e si stampa l'etichetta.
+- **Crea articolo nuovo**, se l'articolo non c'è: crea l'articolo con il codice automatico e il fornitore della riga, e gli collega il codice del fornitore, così la prossima volta la riga si riconosce da sola. Conviene una descrizione generica, che vada bene anche per lo stesso materiale di altre marche, per esempio "Interruttore bipolare 16A". Poi si apre la scheda e si stampa l'etichetta.
 - **Non è materiale: scarta**, per righe come trasporto e imballo: non entrano in magazzino e non cambiano costi.
+
+Quando la riga ha una proposta forte (stesso codice presso un altro fornitore, stessa descrizione o codice scritto nella descrizione), la proposta compare già nell'elenco, sotto la descrizione: va controllata prima di creare un articolo, per non fare doppioni.
+
+**Più righe insieme.** Con le caselle a sinistra si scelgono più righe; la casella nell'intestazione sceglie tutte quelle **senza** una proposta forte, che sono quasi sempre articoli davvero nuovi. Compare una barra con due azioni, e ognuna chiede conferma prima di fare qualcosa:
+
+- **Crea N articoli nuovi**: un articolo per riga, con codice automatico, descrizione e unità di misura scritte dal fornitore. Le descrizioni si correggono dopo dalla scheda. Alla fine il messaggio offre **Stampa le etichette** degli articoli appena creati.
+- **Non sono materiale: scarta**: per trasporto, imballo e simili.
+
+Se qualcosa va storto non viene creato niente.
 
 Abbinando, l'app ricorda il codice del fornitore, così la volta dopo la riga si riconosce da sola. Le righe di bolla entrano in quel momento in giacenza o sul cantiere; quelle di fattura aggiornano il costo con la stessa regola di sopra.
 

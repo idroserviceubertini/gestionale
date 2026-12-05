@@ -1,6 +1,8 @@
 # Le schermate e le fasi
 
-Il menu a sinistra (su telefono si apre con il pulsante **Menu** in alto) ha le stesse voci del prototipo approvato da Francesco e Simone. Ogni schermata ha in alto a destra il pulsante **?**, che porta alla pagina di questa guida che la spiega.
+Il menu a sinistra (su telefono si apre con il pulsante **Menu** in alto) ha le stesse voci del prototipo approvato da Francesco e Simone. Sul computer **Riduci il menu**, in fondo al menu, lo stringe alle sole icone per avere più spazio; passando sopra un'icona si legge il nome della voce, e la freccia nello stesso punto lo riallarga. L'app ricorda la scelta. Ogni schermata ha in alto a destra il pulsante **?**, che porta alla pagina di questa guida che la spiega.
+
+Negli elenchi (clienti, lavori, personale, articoli, attrezzature, fornitori, righe da abbinare) la colonna **#** numera le righe come le vedi, con filtri e ordinamento di quel momento. Sul computer, scorrendo un elenco lungo, i controlli restano in cima in versione ridotta: ricerca, numero di righe e azioni sulle righe scelte. Gli altri filtri tornano tornando in cima.
 
 Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mostrano cosa faranno e in quale fase arrivano.
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { ControlliElenco } from '../componenti/ControlliElenco'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
@@ -58,25 +59,37 @@ export function FornitoriElenco() {
       <SchedeMagazzino />
 
       <section className="scheda">
-        <div className="filtri">
-          <label className="campo filtri__ricerca">
-            <span>Cerca</span>
-            <input
-              type="search"
-              placeholder="Nome, partita IVA, telefono, email"
-              value={ricerca}
-              onChange={(e) => cambiaParametro('q', e.target.value)}
-            />
-          </label>
-          <label className="spunta filtri__spunta">
-            <input
-              type="checkbox"
-              checked={nonAttivi}
-              onChange={(e) => cambiaParametro('non-attivi', e.target.checked ? '1' : '')}
-            />
-            Mostra non attivi
-          </label>
-        </div>
+        <ControlliElenco>
+          <div className="filtri">
+            <label className="campo filtri__ricerca">
+              <span>Cerca</span>
+              <input
+                type="search"
+                placeholder="Nome, partita IVA, telefono, email"
+                value={ricerca}
+                onChange={(e) => cambiaParametro('q', e.target.value)}
+              />
+            </label>
+            <label className="spunta filtri__spunta">
+              <input
+                type="checkbox"
+                checked={nonAttivi}
+                onChange={(e) => cambiaParametro('non-attivi', e.target.checked ? '1' : '')}
+              />
+              Mostra non attivi
+            </label>
+          </div>
+          {lettura.stato === 'pronto' && fornitori.length > 0 && (
+            <>
+              <div className="riepilogo">
+                <p>
+                  <strong>{visibili.length}</strong> {visibili.length === 1 ? 'fornitore' : 'fornitori'}
+                  {nascosti > 0 && <span className="testo-tenue"> · {nascosti} non attivi nascosti</span>}
+                </p>
+              </div>
+            </>
+          )}
+        </ControlliElenco>
 
         {lettura.stato === 'caricamento' && <Caricamento />}
         {lettura.stato === 'errore' && (
@@ -91,16 +104,11 @@ export function FornitoriElenco() {
         )}
         {lettura.stato === 'pronto' && fornitori.length > 0 && (
           <>
-            <div className="riepilogo">
-              <p>
-                <strong>{visibili.length}</strong> {visibili.length === 1 ? 'fornitore' : 'fornitori'}
-                {nascosti > 0 && <span className="testo-tenue"> · {nascosti} non attivi nascosti</span>}
-              </p>
-            </div>
             <div className="tabella-scorrevole">
               <table className="tabella tabella--elenco">
                 <thead>
                   <tr>
+                    <th className="numero colonna-posizione">#</th>
                     <th>Fornitore</th>
                     <th className="numero">Articoli</th>
                     <th>Telefono</th>
@@ -109,8 +117,9 @@ export function FornitoriElenco() {
                   </tr>
                 </thead>
                 <tbody>
-                  {visibili.map((f) => (
+                  {visibili.map((f, i) => (
                     <tr key={f.id} className={f.attivo ? undefined : 'riga--archiviata'} onClick={() => naviga(`/magazzino/fornitori/${f.id}`)}>
+                      <td className="numero colonna-posizione">{i + 1}</td>
                       <td>
                         <Link to={`/magazzino/fornitori/${f.id}`} className="collegamento-riga" onClick={(e) => e.stopPropagation()}>
                           {f.denominazione}

@@ -32,7 +32,7 @@ src/
   App.tsx              quale schermata per quale indirizzo e per quale utente
   config.ts            indirizzo Supabase, chiave pubblica, nome e versione dell'app
   styles.css           tutto lo stile, con i colori del prototipo
-  componenti/          pezzi riusati: menu (Layout), intestazione, icone, marchio, campi dei moduli, scelta del cliente, campi personalizzati
+  componenti/          pezzi riusati: menu (Layout, riducibile alle icone, scelta salvata in localStorage), controlli degli elenchi fissi in cima (ControlliElenco), intestazione, icone, marchio, campi dei moduli, scelta del cliente, campi personalizzati
   pagine/              un file per schermata
   lib/                 collegamento a Supabase, gestione dell'accesso, tipi del database, formati
 supabase/migrations/   modifiche al database, in ordine di applicazione

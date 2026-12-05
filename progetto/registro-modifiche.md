@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 05/12/2026 | Dopo la prima prova di Manu sulla pull request #8: 2 decisioni nuove (creazione in blocco in Da abbinare, colonna # e controlli fissi negli elenchi, menu riducibile); aggiornati stato e consegna. |
 | 05/12/2026 | Carico di bolle e fatture corretto nella pull request #8: nuovo file bolle-e-fatture.md con flusso, casistiche e ordine di lavoro; 5 decisioni nuove, sostituita quella del 04/12/2026 sulle quantità caricate dalla fattura; collegamenti al Notion di Idroservice nella tabella Collegamenti; aggiornati stato e prossimo passo. |
 | 04/12/2026 | Documento mastro spostato dal documento Claude dell'account di Manu al repository, in `progetto/`, diviso in file; tolti i collegamenti a Notion e Asana di Manu; 3 decisioni nuove sul passaggio all'account Claude di Idroservice; stato e prossimo passo nel README. |
 | 04/12/2026 | Fase 1, quinta sessione, seconda parte nella pull request #8: corretto l'export che con più di mille articoli restava fermo (CSP), codici fornitore, carico delle bolle dal foglio Carichi, codice automatico degli articoli, etichette Dymo; migrazione codici_fornitore; 5 decisioni nuove; chiusa la domanda sulle etichette; aggiornati stato e prossimo passo. |

@@ -1968,6 +1968,7 @@ export type Database = {
         Args: { p_articolo: string; p_riga: string }
         Returns: number
       }
+      crea_articoli_da_righe: { Args: { p_righe: string[] }; Returns: Json }
       crea_articolo_da_riga: {
         Args: { p_descrizione: string; p_riga: string; p_unita_misura: string }
         Returns: Json
