@@ -27,6 +27,7 @@ Provare l'anteprima della pull request #8 (carico di bolle e fatture e coda Da a
 | [decisioni.md](decisioni.md) | Tutte le decisioni con data e area, le più recenti in cima |
 | [requisiti.md](requisiti.md) | Cosa deve fare l'app, modulo per modulo |
 | [bolle-e-fatture.md](bolle-e-fatture.md) | Il flusso di bolle e fatture, le casistiche e l'ordine di lavoro |
+| [procedura-carichi-ia.md](procedura-carichi-ia.md) | Le regole per far compilare all'IA il foglio Carichi da una bolla o da una fattura |
 | [rapportini.md](rapportini.md) | Il modello cartaceo nuovo e l'analisi dei 5 rapportini reali |
 | [stack-e-database.md](stack-e-database.md) | Stack, account, costi e disegno iniziale del database |
 | [fasi.md](fasi.md) | Le 7 fasi di sviluppo e il loro stato |
