@@ -1,5 +1,5 @@
 // Icone a tratto, 24x24. Le prime riprendono quelle del prototipo approvato;
-// impostazioni, guida, aiuto, esci e menu seguono lo stesso disegno a linea.
+// impostazioni, guida, aiuto, esci, menu, riduci ed espandi seguono lo stesso disegno a linea.
 const ICONE = {
   home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   clienti:
@@ -17,6 +17,8 @@ const ICONE = {
   aiuto: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
   esci: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
   menu: 'M3 6h18M3 12h18M3 18h18',
+  riduci: 'M11 17l-5-5 5-5M18 17l-5-5 5-5',
+  espandi: 'M13 17l5-5-5-5M6 17l5-5-5-5',
   goccia: 'M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3z',
 } as const
 

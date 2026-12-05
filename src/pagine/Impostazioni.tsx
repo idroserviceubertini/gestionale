@@ -87,7 +87,7 @@ export function Impostazioni() {
       .from('impostazioni')
       .update({
         tariffa_oraria: Math.round(tariffa * 100) / 100,
-        ricarico_predefinito: ricarico === null ? null : Math.round(ricarico * 100) / 100,
+        ricarico_predefinito: ricarico === null ? null : Math.round(ricarico * 10000) / 10000,
         giorni_preavviso_predefiniti: giorni,
         fonte_materiali: modulo.fonte,
       })

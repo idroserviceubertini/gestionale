@@ -18,6 +18,10 @@ Ogni modifica alla struttura è un file SQL in `supabase/migrations/`, applicato
 | 20261203160705 | lavori_numerazione | Numero dei lavori per anno (`anno`, `progressivo`, `codice`) con il contatore `private.contatori_lavori` e il trigger `lavori_numero`; `lavori.nomi_rapportini`; `lavori.cliente_finale_id`; toglie il vincolo che rifiutava i lavori a preventivo senza importo (ora è un controllo dell'app); aggiunge `libretto_impianto` ai tipi di certificazione |
 | 20261203160746 | lavori_numerazione_valori_predefiniti | Valori predefiniti formali per `anno` e `progressivo`, così chi crea un lavoro non li deve indicare: li assegna sempre il trigger |
 | 20261203180542 | lavori_certificazioni_e_link | Toglie `lavori.cliente_finale_id` (il cliente è chi paga) e `lavori.cartella_drive_url` (i link passano a `documenti_lavoro`, nuovo tipo `cartella`); aggiunge a `certificazioni` il tipo `estensione_garanzia` e le colonne `variante` e `requisiti` |
+| 20261204100335 | articoli_magazzino | Articoli: `tipo` (materiale o lavorazione), `marca`, `fornitore_id`, `ubicazione`, `scorta_minima`, `costo_aggiornato_il` con il trigger `articoli_data_costo`; ricarico (`articoli.ricarico_percentuale`, `impostazioni.ricarico_predefinito`) a 4 decimali; `v_articoli` ricreata con il prezzo dal costo netto, non più dalla media tra i fornitori; `fornitori.attivo` e nome unico; attrezzature singole o gruppi (`attrezzature.tipo`, `ubicazione`, tabella `attrezzature_contenuto`) con codice automatico ATT0001; codici unici tra articoli e attrezzature senza distinguere maiuscole e minuscole (trigger `codice_magazzino_unico`); il ruolo magazzino legge le impostazioni |
+| 20261204114553 | codici_fornitore | Tabella `articoli_codici_fornitore` (i codici con cui i fornitori chiamano un articolo, unici per fornitore); codice interno automatico degli articoli dal 12973698 (trigger `articoli_codice_automatico`, sequenza `private.codici_articoli`); il ruolo magazzino legge `bolle` e `bolle_righe`, che entrano nella giacenza di `v_articoli` |
+| 20261205114033 | carico_bolle_coda | `bolle_righe.costo_unitario` facoltativo (le bolle di solito non hanno prezzi); tabella `righe_da_abbinare` (coda delle righe di bolle e fatture non riconosciute); funzioni `registra_carichi` (carico del foglio Carichi in una sola transazione), `abbina_riga` e `crea_articolo_da_riga` |
+| 20261205140506 | crea_articoli_da_righe | Funzione `crea_articoli_da_righe(p_righe)`: crea in blocco un articolo per ogni riga da abbinare scelta, in una sola transazione |
 
 Una migrazione già applicata non si modifica mai: si scrive una migrazione nuova. La procedura è in [Sviluppo](04-sviluppo.md).
 
@@ -30,6 +34,32 @@ Una migrazione già applicata non si modifica mai: si scrive una migrazione nuov
 - La giacenza non si salva: si calcola da movimenti di magazzino e bolle.
 - Le tabelle con la colonna `aggiornato_il` la aggiornano da sole a ogni modifica, con un trigger.
 - I dati mancanti o che non tornano non si bloccano nel database, salvo quando renderebbero sbagliati i conti: li segnala l'app con i controlli.
+
+## Codici del magazzino
+
+Articoli e attrezzature hanno un codice, quello dell'etichetta letto dal terminale. Un codice indica una cosa sola:
+
+- gli indici unici `articoli_codice_maiuscole` e `attrezzature_codice_maiuscole` su `lower(codice)` impediscono due codici uguali nella stessa tabella senza distinguere maiuscole e minuscole;
+- il trigger `codice_magazzino_unico` (funzione `private.codice_magazzino_unico`) su entrambe le tabelle toglie gli spazi ai lati e rifiuta un codice già usato nell'altra tabella;
+- il trigger `attrezzature_codice_automatico` (funzione `private.assegna_codice_attrezzatura`) assegna ATT0001, ATT0002 e così via quando un'attrezzatura arriva senza codice, con la sequenza `private.codici_attrezzature`, saltando i codici già usati;
+- il trigger `articoli_codice_automatico` (funzione `private.assegna_codice_articolo`) fa lo stesso per gli articoli con il numero di 8 cifre che segue quelli di Levante, dalla sequenza `private.codici_articoli` che parte da 12973698. Il suo nome viene prima di `articoli_codice_unico`: i trigger dello stesso momento partono in ordine alfabetico, quindi il controllo dei doppioni vede già il codice assegnato.
+
+I codici dei fornitori stanno in `articoli_codici_fornitore`: un articolo ne ha quanti servono, anche più di uno per fornitore. La colonna calcolata `chiave` è il codice senza spazi e in maiuscolo, e il vincolo `articoli_codici_fornitore_unico` su (`fornitore_id`, `chiave`) fa sì che per ogni fornitore un codice porti a un solo articolo. Per EDIF il codice comprende la marca (per esempio HIS 1234567), come nella fattura.
+
+## Bolle, fatture e coda da abbinare
+
+Decisione del 5 dicembre 2026: la bolla è l'unica fonte delle quantità, la fattura l'unica fonte dei costi. L'import non crea mai articoli da solo.
+
+- **Bolle**: ogni bolla va in `bolle` con le sue righe in `bolle_righe`. Una riga riconosciuta ha `articolo_id` ed entra subito in giacenza (destinazione magazzino) o sul lavoro, con `prezzo_vendita_unitario` copiato da `v_articoli`. Una riga non riconosciuta nasce senza `articolo_id`, quindi fuori da giacenza e consuntivo, e ha una riga collegata in `righe_da_abbinare` (`bolla_riga_id`, unica, con cancellazione a cascata). `costo_unitario` è facoltativo e solo informativo.
+- **Fatture**: non scrivono in `bolle`. Aggiornano `articoli.costo_acquisto` e `costo_aggiornato_il` solo se la data del documento non è più vecchia di quella già registrata; le righe non riconosciute vanno in `righe_da_abbinare` con `origine = 'fattura'` e il costo, una sola volta per fornitore, documento, codice e descrizione.
+- **`registra_carichi(dati jsonb)`** riceve dall'app codici fornitore da imparare, bolle con righe, costi e righe di fattura da abbinare, e scrive tutto in una sola transazione: se una bolla è già caricata (vincolo unico su fornitore, numero, data) o qualcosa fallisce, non resta scritto niente.
+- **`abbina_riga(p_riga, p_articolo)`** abbina la riga e tutte quelle ancora in coda dello stesso fornitore con la stessa `chiave` (o, senza codice, con la stessa descrizione); aggiunge il codice a `articoli_codici_fornitore`; aggiorna il costo dalle righe di fattura (documento più recente, prezzo più alto); scrive `articolo_id` e, per i lavori, il prezzo di vendita sulle righe di bolla collegate. Rifiuta le lavorazioni. Restituisce quante righe ha abbinato.
+- **`crea_articolo_da_riga(p_riga, p_descrizione, p_unita_misura)`** crea il materiale con il codice automatico e il fornitore della riga, poi chiama `abbina_riga`. Restituisce id, codice e righe abbinate.
+- **`crea_articoli_da_righe(p_righe uuid[])`** chiama `crea_articolo_da_riga` per ogni riga ancora `da_abbinare`, con descrizione e unità di misura della riga; salta quelle già abbinate nel frattempo (per esempio perché avevano lo stesso codice di una riga precedente). Tutto in una transazione: se una creazione fallisce non resta niente. Restituisce id, codice, descrizione e righe abbinate di ogni articolo creato.
+- Le quattro funzioni sono `security invoker` con `search_path` vuoto: valgono le regole di accesso di chi le chiama, quindi scrive solo l'ufficio. `execute` è dato a `authenticated` e `service_role`, tolto a `anon`.
+- `righe_da_abbinare.stato`: `da_abbinare`, `abbinata` (con `articolo_id` e `abbinata_il`), `scartata` (trasporto, imballo e simili: la riga di bolla resta senza articolo).
+
+Il trigger `articoli_data_costo` scrive in `articoli.costo_aggiornato_il` la data di oggi quando il costo cambia, salvo quando la data arriva insieme al costo (per esempio dall'import iniziale da Levante).
 
 ## Numero dei lavori
 
@@ -50,18 +80,18 @@ Ogni lavoro ha `anno` e `progressivo`, e la colonna calcolata `codice` li mostra
 | Cantieri e interventi | `lavori` (il cliente, cioè chi paga, in `cliente_id`) |
 | Fatture e incassi | `fatture`, `fatture_lavori`. Solo il registro: le fatture si emettono con il programma di fatturazione |
 | Rapportini e ore | `rapportini`, `ore`, `rapportini_materiali`, `voci_extra` |
-| Articoli e fornitori | `fornitori`, `articoli` |
-| Magazzino | `bolle`, `bolle_righe`, `movimenti_magazzino` |
-| Attrezzature e mezzi | `attrezzature`, `prestiti_attrezzature`, `mezzi` |
+| Articoli e fornitori | `fornitori`, `articoli` (materiali e lavorazioni, con costo netto e ricarico proprio), `articoli_codici_fornitore` (codici dei fornitori per articolo) |
+| Magazzino | `bolle`, `bolle_righe`, `righe_da_abbinare` (coda delle righe non riconosciute), `movimenti_magazzino` |
+| Attrezzature e mezzi | `attrezzature` (singole o gruppi), `attrezzature_contenuto` (cosa contiene un gruppo), `prestiti_attrezzature`, `mezzi` |
 | Certificazioni e scadenze | `certificazioni` (anche pratiche come l'estensione della garanzia; `variante` è il tipo di impianto, il generatore o il prodotto, `requisiti` le spunte di cosa c'è per rilasciarla), `documenti_lavoro` (link a Drive con titolo), `scadenze` |
 
-In tutto 26 tabelle. Commenti su tabelle e colonne principali sono nel file della migrazione `schema_iniziale`.
+In tutto 28 tabelle. Commenti su tabelle e colonne principali sono nel file della migrazione `schema_iniziale`.
 
 ## Viste
 
 | Vista | Cosa mostra |
 | --- | --- |
-| `v_articoli` | Articoli con costo medio tra i fornitori (ultimo prezzo di ciascuno), ricarico, prezzo di vendita e giacenza |
+| `v_articoli` | Articoli con fornitore, ricarico proprio e ricarico valido (proprio o predefinito), prezzo di vendita calcolato dal costo netto e arrotondato al centesimo, giacenza (solo materiali) da movimenti e bolle verso il magazzino |
 | `v_materiali_lavoro` | Materiali di ogni lavoro da rapportini, magazzino e bolle; l'impostazione `fonte_materiali` decide quale fonte fa fede |
 | `v_lavori_consuntivo` | Consuntivo di ogni lavoro: la base del "da fatturare" |
 | `v_da_fatturare` | Lavori con un residuo da fatturare, esclusi sopralluoghi e preventivi |
@@ -96,9 +126,9 @@ La Row Level Security è attiva su tutte le tabelle. Il progetto ha anche l'opzi
 
 | Regola | Dove | Chi | Cosa permette |
 | --- | --- | --- | --- |
-| `ufficio_tutto` | Tutte le tabelle | Ufficio | Tutto |
+| `ufficio_tutto` | Tutte le tabelle | Ufficio | Tutto (`righe_da_abbinare` ha solo questa: il magazzino non la vede) |
 | `profilo_proprio` | `profili` | Chiunque sia collegato | Leggere il proprio profilo |
-| `magazzino_legge` | `articoli` attivi, `lavori` accettati o in corso, `personale` attivo e interno, `personale_alias`, `attrezzature` attive, `prestiti_attrezzature` | Magazzino | Leggere |
+| `magazzino_legge` | `articoli` attivi, `articoli_codici_fornitore`, `bolle`, `bolle_righe`, `lavori` accettati o in corso, `personale` attivo e interno, `personale_alias`, `attrezzature` attive, `attrezzature_contenuto`, `prestiti_attrezzature`, `impostazioni` | Magazzino | Leggere |
 | `magazzino_registra` | `movimenti_magazzino` | Magazzino | Inserire uscite e rientri |
 | `magazzino_presta` | `prestiti_attrezzature` | Magazzino | Inserire prestiti |
 | `magazzino_restituisce` | `prestiti_attrezzature` non ancora riportati | Magazzino | Registrare la restituzione |
@@ -125,4 +155,4 @@ npx supabase gen types typescript --project-id sdclptqtaxwvmwtcmutn > src/lib/da
 
 ## Controlli
 
-Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 3 dicembre 2026, dopo `lavori_certificazioni_e_link`: invariato rispetto alle migrazioni precedenti, un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.
+Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 5 dicembre 2026, dopo `carico_bolle_coda`: invariato rispetto alle migrazioni precedenti, un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.

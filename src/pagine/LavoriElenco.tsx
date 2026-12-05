@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { ControlliElenco } from '../componenti/ControlliElenco'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { formattaData } from '../lib/formato'
@@ -172,51 +173,67 @@ export function LavoriElenco() {
       </IntestazionePagina>
 
       <section className="scheda">
-        <div className="filtri filtri--lavori">
-          <label className="campo filtri__ricerca">
-            <span>Cerca</span>
-            <input
-              type="search"
-              placeholder="Numero, titolo, cliente, via, comune"
-              value={ricerca}
-              onChange={(e) => cambiaParametro('q', e.target.value)}
-            />
-          </label>
-          <label className="campo">
-            <span>Tipo</span>
-            <select value={tipo} onChange={(e) => cambiaParametro('tipo', e.target.value)}>
-              <option value="">Tutti</option>
-              {TIPI.map((t) => (
-                <option key={t.valore} value={t.valore}>
-                  {t.etichetta === 'Cantiere' ? 'Cantieri' : 'Interventi'}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="campo">
-            <span>Stato</span>
-            <select value={stato} onChange={(e) => cambiaParametro('stato', e.target.value)}>
-              <option value="">Tutti</option>
-              <option value="aperti">Aperti, da sopralluogo a sospeso</option>
-              {STATI.map((s) => (
-                <option key={s.valore} value={s.valore}>
-                  {s.etichetta}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="campo">
-            <span>Controlli</span>
-            <select value={controllo} onChange={(e) => cambiaParametro('controllo', e.target.value)}>
-              <option value="">Nessuno</option>
-              {Object.entries(CONTROLLI).map(([valore, etichetta]) => (
-                <option key={valore} value={valore}>
-                  {etichetta}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <ControlliElenco>
+          <div className="filtri filtri--lavori">
+            <label className="campo filtri__ricerca">
+              <span>Cerca</span>
+              <input
+                type="search"
+                placeholder="Numero, titolo, cliente, via, comune"
+                value={ricerca}
+                onChange={(e) => cambiaParametro('q', e.target.value)}
+              />
+            </label>
+            <label className="campo">
+              <span>Tipo</span>
+              <select value={tipo} onChange={(e) => cambiaParametro('tipo', e.target.value)}>
+                <option value="">Tutti</option>
+                {TIPI.map((t) => (
+                  <option key={t.valore} value={t.valore}>
+                    {t.etichetta === 'Cantiere' ? 'Cantieri' : 'Interventi'}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="campo">
+              <span>Stato</span>
+              <select value={stato} onChange={(e) => cambiaParametro('stato', e.target.value)}>
+                <option value="">Tutti</option>
+                <option value="aperti">Aperti, da sopralluogo a sospeso</option>
+                {STATI.map((s) => (
+                  <option key={s.valore} value={s.valore}>
+                    {s.etichetta}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="campo">
+              <span>Controlli</span>
+              <select value={controllo} onChange={(e) => cambiaParametro('controllo', e.target.value)}>
+                <option value="">Nessuno</option>
+                {Object.entries(CONTROLLI).map(([valore, etichetta]) => (
+                  <option key={valore} value={valore}>
+                    {etichetta}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {lettura.stato === 'pronto' && lavori.length > 0 && (
+            <>
+              <div className="riepilogo">
+                <p>
+                  <strong>{visibili.length}</strong> {visibili.length === 1 ? 'lavoro' : 'lavori'}
+                </p>
+                {filtriAttivi && (
+                  <button type="button" className="collegamento" onClick={() => setParametri({}, { replace: true })}>
+                    Togli i filtri
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </ControlliElenco>
 
         {cliente && (
           <p className="filtro-attivo">
@@ -242,17 +259,6 @@ export function LavoriElenco() {
 
         {lettura.stato === 'pronto' && lavori.length > 0 && (
           <>
-            <div className="riepilogo">
-              <p>
-                <strong>{visibili.length}</strong> {visibili.length === 1 ? 'lavoro' : 'lavori'}
-              </p>
-              {filtriAttivi && (
-                <button type="button" className="collegamento" onClick={() => setParametri({}, { replace: true })}>
-                  Togli i filtri
-                </button>
-              )}
-            </div>
-
             {visibili.length === 0 ? (
               <p className="testo-tenue">Nessun lavoro corrisponde ai filtri.</p>
             ) : (
@@ -260,6 +266,7 @@ export function LavoriElenco() {
                 <table className="tabella tabella--elenco">
                   <thead>
                     <tr>
+                      <th className="numero colonna-posizione">#</th>
                       {COLONNE.map((colonna) => {
                         const attiva = ordine === colonna.chiave
                         return (
@@ -280,11 +287,12 @@ export function LavoriElenco() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visibili.map((l) => {
+                    {visibili.map((l, i) => {
                       const avvisi = controlliElenco(l).filter((c) => c !== 'pratiche-aperte' && c !== 'pratiche-dati-mancanti')
                       const pratiche = riepilogoPratiche(l.certificazioni)
                       return (
                         <tr key={l.id} onClick={() => naviga(`/lavori/${l.id}`)}>
+                          <td className="numero colonna-posizione">{i + 1}</td>
                           <td className="non-a-capo">
                             <Link to={`/lavori/${l.id}`} className="collegamento-riga" onClick={(e) => e.stopPropagation()}>
                               {l.codice}

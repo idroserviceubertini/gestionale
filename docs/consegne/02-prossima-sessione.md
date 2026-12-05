@@ -1,49 +1,76 @@
-# Prossima sessione: articoli del magazzino
+# Prossima sessione: provare e unire la pull request #8, poi la fase 2
 
 Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di sviluppo.
 
-## Dove siamo (3 dicembre 2026)
+Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il 5 dicembre, prima sessione lì, è stato corretto il carico di bolle e fatture sul ramo `fase-1-articoli` (pull request #8, non ancora unita): ora va provata l'anteprima e unita. Il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md).
 
-Fase 1, quarta sessione chiusa: versione 0.4.0. Oltre ad accesso, Home, Clienti, Cantieri e interventi, Impostazioni e Guida funziona:
+## Fatto il 5 dicembre 2026
 
-- **Ore e personale**: elenco con ricerca per nome, cognome, soprannome, qualifica e recapiti; filtro interni o esterni; controlli (senza soprannome, senza cognome); persone non attive nascoste. Scheda con nome, cognome, qualifica, rapporto interno o esterno, soprannomi scritti sui rapportini (uno per riga), recapiti e note; disattivazione al posto dell'eliminazione. Un soprannome già di un'altra persona non si salva e l'app dice di chi è. Uso descritto in [Personale](../uso/05-personale.md).
-- **Database**: nessuna migrazione in questa sessione; tabelle, regole e permessi di `personale` e `personale_alias` erano già pronti.
+- **Bolla e fattura separate.** Carica bolle e fatture chiede prima cosa contiene il file. Bolle: carica solo le quantità, in magazzino o sul cantiere; il costo, di solito assente, resta sulla riga. Fattura: aggiorna solo i costi (documento più recente, prezzo più alto), non crea bolle e non tocca le quantità.
+- **Niente articoli creati da soli.** Le righe non riconosciute vanno nella coda **Da abbinare** (quarta scheda del Magazzino, con il numero): articoli proposti (stesso codice presso un altro fornitore, stessa descrizione, codice nella descrizione, descrizione simile), ricerca, "Crea articolo nuovo" con codice automatico, "Scarta". Abbinando si impara il codice fornitore, si abbinano anche le righe uguali e le righe di bolla entrano in giacenza o sul lavoro.
+- **Dopo la prima prova di Manu** (stesso giorno): nell'anteprima del carico il filtro "Solo righe da controllare" comprende anche le righe da abbinare (prima le nascondeva e l'elenco restava vuoto); in Da abbinare la proposta forte si vede già nell'elenco, e creazione o scarto si fanno in blocco con conferma (la casella dell'intestazione sceglie solo le righe senza proposta forte, punteggio 70 o più, per non creare doppioni), con le etichette da stampare alla fine. Migrazione `crea_articoli_da_righe`, provata con una transazione annullata e la sequenza dei codici riportata dov'era.
+- **Guida**: casella di ricerca che mostra solo le sezioni con le parole cercate, con un estratto, e link diretti a ogni titolo (ancore come su GitHub). Logica in `src/lib/ricercaGuida.ts`.
+- **Per tutta l'app**: colonna # negli elenchi; controlli degli elenchi fissi in cima in versione ridotta quando si scorre (componente `ControlliElenco`, solo sul computer); menu laterale riducibile alle icone con transizione, scelta salvata nel browser.
+- **Database**: migrazione `carico_bolle_coda` con `righe_da_abbinare`, `bolle_righe.costo_unitario` facoltativo e le funzioni `registra_carichi` (tutto in una transazione: prima le scritture erano separate e un errore a metà lasciava dati parziali), `abbina_riga`, `crea_articolo_da_riga`. Provata sul database con una transazione annullata: carico, coda, abbinamento con costo dalla fattura, creazione, bolla doppia bloccata. Un numero della sequenza dei codici articolo è stato consumato dalla prova (le sequenze non tornano indietro): nessun effetto pratico.
+- Interfaccia provata in un browser con dati simulati (bolle, fattura, coda, creazione in blocco, elenco di 60 articoli, menu ridotto, telefono): mai con dati veri.
+- Guida (pagina Magazzino) aggiornata, con le istruzioni per l'IA per bolle (foto) e fatture (XML).
 
-Dati di prova: 10 persone, tutte interne e attive. Soprannomi: Fra (Francesco Ubertini, titolare), Marco (Marco Ubertini), Simo (Simone Ubertini), Manu (Manuel Andrelli), Ste (Stefano Gobbi), Nico (Niccolò Filippetti), Lino (Lino Saracini), Claudio (Claudio Scoponi). Senza soprannome: Cristiano Lillini (da chiedere) e Martina Tittarelli (segreteria). Restano il cantiere 2026/001 di Tesori Serena e l'intervento 2026/002 di Sestilli Fiorisa; nella nota del cantiere Tesori c'è l'offerta 189/2026 con le due opzioni (6.800 o 7.300 euro IVA esclusa), opzione scelta da verificare.
+## Dove siamo (4 dicembre 2026)
 
-## Decisioni prese in questa sessione
+Fase 1 chiusa con la quinta sessione: versione 0.5.0. Oltre ad accesso, Home, Clienti, Cantieri e interventi, Ore e personale, Impostazioni e Guida funziona il **Magazzino**, descritto in [Magazzino](../uso/06-magazzino.md):
 
-- Non ci sono tecnici esterni: tutti i tecnici sono interni. Il campo interno o esterno resta per il futuro e parte da "interno". Si potranno aggiungere persone in qualunque momento.
-- Martina è nel personale anche se di solito non è un costo dei cantieri: le sue ore, quando si registreranno, saranno di ufficio.
-- Un soprannome indica una sola persona (chiave primaria del database): se due persone si firmano allo stesso modo, si usa un soprannome con l'iniziale del cognome.
-- Le persone non si eliminano: si disattivano, così le ore restano nello storico.
-- Telefono ed email del personale sono facoltativi e non generano controlli: per i dipendenti non servono.
-- In questa fase i dati di prova incerti o sbagliati restano nel gestionale e si segnalano (note, controlli): servono a provare l'app e a scoprire funzioni utili. I dati veri si caricano nella fase 5.
+- **Articoli**: materiali e lavorazioni con il codice dell'etichetta; costo netto, ricarico e prezzo di vendita collegati (si salvano costo e ricarico a 4 decimali, il prezzo si calcola in `v_articoli`); marca, fornitore abituale, ubicazione e scorta minima; controlli; modifiche in blocco di ricarico, fornitore e stato; giacenza calcolata, inventario dalla scheda e storico dei movimenti.
+- **Export e import in Excel**: fa fede il codice; anteprima con i cambiamenti importanti (descrizione, tipo, unità, stato, costo o prezzo oltre il 20%); colonna "Giacenza contata" per l'inventario; riconosce l'esportazione di Levante salvata come .xlsx.
+- **Attrezzature**: singole o gruppi di attrezzi con un solo codice e l'elenco del contenuto, codice automatico ATT0001, uscite e rientri registrati a mano dall'ufficio con persona e lavoro.
+- **Fornitori**: elenco e scheda, disattivazione, nome unico.
+- **Codici fornitore**: ogni articolo ha il suo codice interno e uno o più codici per fornitore (per EDIF con la marca); si gestiscono dalla scheda, dall'import e si imparano caricando le bolle. Gli articoli nuovi senza codice prendono il numero di 8 cifre che segue quelli di Levante (dal 12973698).
+- **Carica bolle**: il foglio "Carichi" dell'export, compilato a mano o con l'IA dalla fattura elettronica, carica bolle in magazzino o sui lavori, crea gli articoli nuovi, aggiorna costi e codici fornitore. Ogni bolla si carica una volta sola.
+- **Etichette**: stampa con codice a barre Code 128 per Dymo LabelWriter 550, rotolo 99012 (89 x 36 mm), dalla scheda di articoli e attrezzature e dall'elenco degli articoli.
+- **Database**: migrazioni `articoli_magazzino` e `codici_fornitore` (vedi [Database](../tecnica/02-database.md)).
+- Corretto un blocco della CSP: l'export di oltre mille articoli restava fermo senza errori perché la libreria Excel usa un worker per i file sopra i 160 kB.
+
+Dati di prova dall'esportazione di Levante del 4 dicembre 2026. Già nel database: 9 fornitori (EDIF, con partita IVA e telefono dalla fattura 956010; AEF, Cardinale, Unicom, Imeter, Arbo, Cambielli, Pesaresi, CM Clima) e 2 attrezzature (pressatrice Pressgun e Powerclear, che in Levante erano articoli a costo zero). Gli articoli di Levante sono stati importati da Manu con l'import dell'app: 1.064 (non "RL", senza descrizione), con 2 lavorazioni (i carotaggi) e 27 senza unità di misura messi a pz con una nota; il ricarico predefinito è al 35% ed è stato applicato a quasi tutti. Il fornitore abituale è assegnato dal prefisso del codice solo dove è certo: AEF, EDI (EDIF), CAR (Cardinale), PES (Pesaresi), ARB (Arbo), CMC (CM Clima). La giacenza di Levante non si importa: 217 articoli erano in negativo, si parte dall'inventario fisico. I costi sono quelli di Levante, alcuni fermi al 2020-2023: si aggiornano alla configurazione finale.
+
+## Decisioni della sessione del 4 dicembre
+
+- Idroservice parte dal costo netto pagato al fornitore e applica un ricarico; lo sconto sul listino non si usa. Fa fede il costo netto dell'articolo, l'ultimo pagato, non la media tra i fornitori prevista nel documento mastro.
+- Costo, ricarico e prezzo di vendita si aggiornano a vicenda: cambiando il prezzo si ricalcola il ricarico, cambiando il ricarico il prezzo, cambiando il costo il prezzo segue con lo stesso ricarico. Il ricarico si decide per singolo articolo.
+- Export e reimport del magazzino in Excel, con il codice come chiave anche se cambia il nome, e segnalazione dei cambiamenti importanti.
+- Le lavorazioni (per esempio i carotaggi) sono articoli che si fatturano ma non hanno giacenza.
+- Le attrezzature speciali stanno in magazzino a costo zero, non vanno in fattura e servono a sapere chi le prende, quando e per quale lavoro. Un gruppo di attrezzi che esce insieme ha un solo codice.
+- Un codice indica una sola cosa tra articoli e attrezzature.
+- Un articolo ha un solo codice interno e uno o più codici fornitore: lo stesso materiale comprato da più fornitori resta un articolo.
+- Gli articoli nuovi che arrivano da una fattura prendono il codice dall'app, con il numero di 8 cifre che segue quelli di Levante.
+- Quantità: le carica la fattura, una volta sola per ogni DDT. Sostituita il 5 dicembre: la bolla è l'unica fonte delle quantità, la fattura dei costi.
+- Costo d'acquisto: se nello stesso documento lo stesso articolo ha prezzi diversi, vale il più alto.
+- Etichette: Dymo LabelWriter 550, rotolo 36 x 89 mm. Numero piccolo sulle etichette e fornitore dei codici di 8 cifre non interessano; niente regole fisse di ricarico per ora.
+- La lettura diretta del file XML nell'app resta alla fase 3; intanto si usa il foglio Carichi, anche con l'IA.
+- Fase 3: i costi si aggiornano caricando il file XML della fattura elettronica del fornitore (non il file dei metadati `_MT_` e non il PDF). Provato su una fattura EDIF di ottobre 2026 (186 righe): prezzi netti già scontati; niente campo CodiceArticolo, il codice sta nella descrizione a colonne fisse (6 caratteri di marca, 16 di codice, poi la descrizione); righe di trasporto, spese d'incasso e RAEE da saltare; resi con prezzo negativo; lo stesso articolo a prezzi diversi nello stesso mese (vale il più alto); 39 bolle, quasi tutte con un riferimento d'ordine che spesso è il cantiere ("CANTIERE MATELICA", "VIA ZARA"); il fornitore si riconosce dalla partita IVA. Solo 2 codici su 145 coincidono con quelli delle etichette: serve una tabella dei codici dei fornitori per articolo, che l'ufficio abbina una volta e l'app ricorda.
+
+## Anagrafica articoli: cosa resta
+
+Decisioni prese da Manu il 4 dicembre 2026 in una chat parallela ("Abbinamento fattura XML e articoli"), dopo aver provato l'abbinamento di 4 fatture EDIF con i 1.065 articoli di Levante: pochissimi articoli riconosciuti, perché ogni fornitore chiama lo stesso materiale con codici e descrizioni diversi. Il punto 3 è fatto dal 5 dicembre; gli altri restano da fare dopo l'unione della pull request #8.
+
+1. **Un articolo interno, tanti codici fornitore.** Fatto con `articoli_codici_fornitore`. Mancano, previsti nella proposta: descrizione del fornitore, unità di misura del fornitore e fattore di conversione, ultimo prezzo e data dell'ultimo acquisto.
+2. **Il codice produttore fa da ponte tra fornitori.** Per ogni articolo una o più coppie marca + codice produttore (per esempio Gewiss 20503), uguali da qualsiasi distributore: servono a riconoscere l'articolo anche nella prima fattura di un fornitore nuovo. Da fare: tabella `codici_produttore`.
+3. **L'import non crea mai articoli da solo.** Le righe non riconosciute vanno in una coda "da abbinare": l'app propone i candidati e chi carica sceglie "è questo articolo" oppure "crea nuovo" (con il codice automatico). La scelta si salva nei codici fornitore e la volta dopo l'abbinamento è automatico. **Fatto il 5 dicembre** (tabella `righe_da_abbinare`, schermata Da abbinare).
+4. **Funzione "unisci articoli".** Un doppione si unisce all'articolo giusto: movimenti, bolle, codici fornitore e codici produttore passano sull'articolo che resta.
+5. **Articoli generici** ("Interruttore bipolare 16A", "Cavo FS17 1,5 blu"), così marche diverse dello stesso materiale stanno sullo stesso articolo. Un materiale con nome proprio (un modello di caldaia o di climatizzatore) si valuta caso per caso, ma resta un articolo generico con il modello nel nome. Marca e codice produttore stanno nelle tabelle dei codici, non sull'articolo (oggi `articoli.marca` esiste: da rivedere).
+
+Ordine di abbinamento proposto: fornitore + codice fornitore già noto (automatico); marca + codice produttore noto (automatico, da segnalare per un controllo); codice produttore trovato nella descrizione di un articolo di Levante (solo proposta: nei test dava falsi positivi, per esempio il plenum "X DAIKIN FBA50A9" scambiato per l'unità FBA50A9); descrizione identica dopo aver normalizzato spazi e il prefisso "TH/" (proposta); descrizioni simili solo per ordinare i candidati, mai automatico. Prima dell'avvio conviene far passare qualche mese di fatture dei fornitori principali dalla coda di revisione, per avere un'anagrafica mappata e senza doppioni.
 
 ## Come si riparte
 
-1. Collegare alla sessione il repository GitHub `idroserviceubertini/gestionale` e leggere `CLAUDE.md`, questa guida e il documento mastro (link nel [passaggio di consegne](01-passaggio-di-consegne.md)).
-2. Creare un ramo per la sessione, per esempio `fase-1-articoli`.
+1. Collegare alla sessione il repository GitHub `idroserviceubertini/gestionale` e leggere `CLAUDE.md`, questa guida e `progetto/README.md`.
+2. Provare l'anteprima della pull request #8 (ramo `fase-1-articoli`): caricare una bolla vera e la sua fattura, abbinare le righe, controllare giacenza e costi. Poi unire. Dopo l'unione, un ramo nuovo per la fase 2, per esempio `fase-2-rapportini`.
 3. Il database si raggiunge con il connettore Supabase (progetto `sdclptqtaxwvmwtcmutn`), la pubblicazione è automatica dopo il merge.
+4. Serve la carta aziendale per il credito dell'API di Anthropic (lettura dei rapportini con l'IA) e l'account della Console Anthropic con l'email di Idroservice.
 
-## Obiettivo della sessione
+## Obiettivo della fase 2
 
-| Parte | Cosa deve fare |
-| --- | --- |
-| Elenco degli articoli | Codice dell'etichetta interna, descrizione, unità di misura, costo, ricarico e prezzo di vendita (vista `v_articoli`), attivi e no, con ricerca |
-| Scheda | Dati dell'articolo, ricarico proprio o predefinito da Impostazioni, prezzo di vendita calcolato |
-| Fornitori | Elenco e scheda essenziali, perché il costo medio arriva dai prezzi dei fornitori |
-| Import | Da Excel o CSV, se Idroservice ha già un elenco degli articoli |
-| Guida | Pagina d'uso degli articoli |
+Rapportini fotografati e letti con l'IA, verifica dell'ufficio con foto e dati affiancati, ore per persona e giornata, materiali ed extra sul lavoro, consuntivo e da fatturare. Il piano di dettaglio della fase è in `progetto/fasi.md` e `progetto/requisiti.md`.
 
-## Da preparare prima della sessione
-
-- Una foto di un'etichetta interna degli articoli, per capire com'è fatto il codice.
-- Se esiste, l'elenco degli articoli (circa 500) in Excel o esportato da Levante, con codice, descrizione, unità di misura e costo.
-- I fornitori principali.
-- Il ricarico predefinito, se è stato deciso.
-
-## Da ricordare per la sessione rapportini (fase 2)
+## Da ricordare per i rapportini
 
 Emerso dagli 8 rapportini del cantiere Tesori e dall'intervento Sestilli:
 
@@ -57,16 +84,17 @@ Emerso dagli 8 rapportini del cantiere Tesori e dall'intervento Sestilli:
 - I materiali possono superare il riquadro del modulo (22 righe sull'intervento Sestilli): il modulo nuovo ha bisogno di più righe o del retro.
 - Le ore vanno a una persona del personale: la lettura cerca il nome scritto tra i soprannomi (`personale_alias`), poi tra nomi e cognomi. Se non trova nessuno o trova più persone, propone e chiede conferma; quando l'ufficio abbina un nome nuovo, l'app propone di aggiungerlo ai soprannomi di quella persona.
 - Le ore di Martina, quando si registreranno, sono di ufficio e non vanno sui cantieri.
+- Materiali dei rapportini: la lettura cerca l'articolo per codice, poi per descrizione e marca ("5 valvole RBM 3/8"); se non lo trova propone una voce libera con prezzo a mano, che l'ufficio può trasformare in articolo. Il prezzo di vendita si copia sulla riga al momento della conferma.
 
 ## Lasciato aperto
 
-- Dati di prova da verificare, segnati nelle note: opzione scelta nell'offerta 189/2026 del cantiere Tesori (importo del preventivo vuoto), comune di via Appennini 3 (Sestilli), categorie di EDILDUE snc ed EDIL NO PROBLEM, soprannome di Cristiano Lillini.
-- Idea da valutare: poter segnare a mano un dato come incerto o da verificare (clienti, lavori, personale), con un controllo che li elenca. Utile ora per provare l'app con dati di prova e dopo per l'ufficio.
-- Fase 3: `movimenti_magazzino` oggi chiede un lavoro su ogni uscita; va ammesso lo scarico con il solo nome, da assegnare.
+- Bolle e fatture (vedi [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md)): da chiedere a Simone se i fornitori principali mandano il DDT in PDF, dopo quanto rientrano le bolle dal cantiere e da quale programma di contabilità si scaricano gli XML. Da fare: fattore di conversione per le confezioni, scarico dei resi al fornitore, elenco "DDT in fattura che non trovo tra le bolle" se servirà.
+- Etichette: va fatta una stampa di prova sulla Dymo (impostazioni nella [Guida](../uso/06-magazzino.md)) e controllato che il TC22 la legga.
+- File Excel prodotto da Manu con lo script `abbina2.py` (articoli di Levante abbinati alle fatture EDIF in un'altra chat): se serve importarlo, va guardato il file e adattato al foglio Carichi.
+- Fase 3: lettura diretta del file XML della fattura nell'app, con le regole già viste nello script di Manu: marca di 6 caratteri e codice tra 13 e 17, caratteri ½ ¼ ° scritti male (codifica CP437), prefisso numerico come "186 HIS", righe da escludere (spese, RAEE, CONAI), resi e omaggi (Natura N1).
+- Fase 3: `movimenti_magazzino` oggi chiede un lavoro su ogni uscita; va ammesso lo scarico con il solo nome, da assegnare. Le uscite dal terminale copiano il prezzo di vendita da `v_articoli`: per questo il ruolo magazzino ora legge le impostazioni.
+- Dati di prova da verificare, segnati nelle note: opzione scelta nell'offerta 189/2026 del cantiere Tesori (importo del preventivo vuoto), comune di via Appennini 3 (Sestilli), categorie di EDILDUE snc ed EDIL NO PROBLEM, soprannome di Cristiano Lillini, articoli senza unità di misura.
+- Idea da valutare: poter segnare a mano un dato come incerto o da verificare (clienti, lavori, personale, articoli), con un controllo che li elenca.
 - Advisor di sicurezza di Supabase "Leaked Password Protection Disabled": si attiva con il piano Pro (vedi [Database](../tecnica/02-database.md)).
-- Ricarico predefinito: appena deciso si inserisce da Impostazioni.
 - Colonna `lavori.numero`: il codice pubblicato non la legge più, ma la usano le viste `v_lavori_consuntivo` e `v_certificazioni_da_fare`. Per toglierla serve una migrazione che ricrei le due viste senza `numero`.
-
-## Sessioni successive della fase 1
-
-Con gli articoli la fase 1 è completa. Poi la fase 2: rapportini e ore.
+- Il pacchetto principale dell'app supera i 600 kB e la build lo segnala: quando servirà, le schermate meno usate si possono caricare solo quando si aprono, come già la Guida e gli import.

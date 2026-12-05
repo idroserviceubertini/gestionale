@@ -12,7 +12,7 @@
 | Rischio | Protezione |
 | --- | --- |
 | Qualcuno trova l'indirizzo dell'app | Servono email e password. Senza accesso il database non risponde su nessuna tabella: il ruolo `anon` non ha permessi |
-| Uso improprio dell'accesso del terminale di magazzino | Il ruolo magazzino legge solo articoli, lavori aperti, personale e attrezzature e scrive solo movimenti e prestiti |
+| Uso improprio dell'accesso del terminale di magazzino | Il ruolo magazzino legge solo articoli, lavori aperti, personale, attrezzature con il loro contenuto e impostazioni, e scrive solo movimenti e prestiti |
 | Tabella nuova creata senza regole | La Row Level Security si attiva da sola sulle tabelle nuove e senza permessi espliciti la tabella non è raggiungibile dall'app |
 | Indicizzazione sui motori di ricerca | `robots.txt`, intestazione `X-Robots-Tag: noindex` e meta robots in `index.html` |
 | App inserita dentro un altro sito per ingannare chi clicca | `X-Frame-Options: DENY` e `frame-ancestors 'none'` |
@@ -21,7 +21,7 @@
 
 ## Intestazioni di sicurezza
 
-Sono in `public/_headers` e Cloudflare le aggiunge a ogni risposta. La Content Security Policy elenca i servizi esterni che l'app può contattare: oggi solo il progetto Supabase. Quando si aggiunge un servizio (per esempio Google nella fase 4) va aggiunto anche lì, altrimenti il browser blocca le richieste.
+Sono in `public/_headers` e Cloudflare le aggiunge a ogni risposta. La Content Security Policy elenca i servizi esterni che l'app può contattare: oggi solo il progetto Supabase. Quando si aggiunge un servizio (per esempio Google nella fase 4) va aggiunto anche lì, altrimenti il browser blocca le richieste. `worker-src 'self' blob:` serve alle librerie dei file Excel: per i file sopra i 160 kB comprimono e scompattano in un worker creato al momento, e senza questa regola il browser lo blocca e l'export o l'import restano fermi senza messaggi (successo con l'export di oltre mille articoli).
 
 ## Chiavi e segreti
 

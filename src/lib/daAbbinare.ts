@@ -1,0 +1,183 @@
+import type { Articolo } from './articoli'
+import { chiaveCodice, type CodiceFornitore } from './codiciFornitore'
+import { supabase, type Riga } from './supabase'
+
+// Coda da abbinare: righe di bolle e fatture che l'import non ha riconosciuto. Si abbinano a un articolo esistente o a
+// uno nuovo; il database impara il codice fornitore e abbina anche le righe uguali ancora in coda.
+
+export type RigaDaAbbinare = Riga<'righe_da_abbinare'> & { fornitore: string }
+
+/** Righe uguali (stesso fornitore e stesso codice, o senza codice e con la stessa descrizione): si abbinano insieme. */
+export interface GruppoDaAbbinare {
+  chiave: string
+  righe: RigaDaAbbinare[]
+  fornitoreId: string
+  fornitore: string
+  codiceFornitore: string | null
+  descrizione: string
+  unita: string | null
+}
+
+export interface Candidato {
+  articolo: Articolo
+  punteggio: number
+  motivo: string
+}
+
+export async function caricaDaAbbinare(): Promise<RigaDaAbbinare[]> {
+  const { data, error } = await supabase
+    .from('righe_da_abbinare')
+    .select('*, fornitori(denominazione)')
+    .eq('stato', 'da_abbinare')
+    .order('creato_il')
+  if (error) throw new Error(error.message)
+  return data.map(({ fornitori, ...r }) => ({ ...r, fornitore: fornitori?.denominazione ?? '' }))
+}
+
+export async function contaDaAbbinare(): Promise<number> {
+  const { count, error } = await supabase
+    .from('righe_da_abbinare')
+    .select('id', { count: 'exact', head: true })
+    .eq('stato', 'da_abbinare')
+  if (error) throw new Error(error.message)
+  return count ?? 0
+}
+
+function normale(testo: string): string {
+  return testo
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/^th\//, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export function raggruppa(righe: RigaDaAbbinare[]): GruppoDaAbbinare[] {
+  const gruppi = new Map<string, GruppoDaAbbinare>()
+  for (const r of righe) {
+    const chiave = `${r.fornitore_id}|${r.chiave ?? `d|${r.descrizione.trim().toLowerCase()}`}`
+    const gruppo = gruppi.get(chiave)
+    if (gruppo) gruppo.righe.push(r)
+    else
+      gruppi.set(chiave, {
+        chiave,
+        righe: [r],
+        fornitoreId: r.fornitore_id,
+        fornitore: r.fornitore,
+        codiceFornitore: r.codice_fornitore,
+        descrizione: r.descrizione,
+        unita: r.unita_misura,
+      })
+  }
+  return [...gruppi.values()]
+}
+
+function parole(testo: string): Set<string> {
+  return new Set(
+    normale(testo)
+      .split(/[^a-z0-9,.]+/)
+      .map((p) => p.replace(/^[,.]+|[,.]+$/g, ''))
+      .filter((p) => p.length >= 2),
+  )
+}
+
+/**
+ * Articoli proposti per un gruppo, dal più probabile. Nessuno si abbina da solo: decide chi abbina.
+ * - stesso codice usato per lo stesso articolo da un altro fornitore;
+ * - stessa descrizione, senza contare spazi, maiuscole e il prefisso "TH/";
+ * - codice del fornitore scritto nella descrizione dell'articolo (con Levante dava anche falsi positivi);
+ * - descrizioni simili, per parole in comune.
+ */
+export function candidati(gruppo: GruppoDaAbbinare, articoli: Articolo[], codici: CodiceFornitore[], quanti = 5): Candidato[] {
+  const materiali = articoli.filter((a) => a.tipo === 'materiale' && a.attivo)
+  const perId = new Map(materiali.map((a) => [a.id, a]))
+  const punteggi = new Map<string, Candidato>()
+  const proponi = (articolo: Articolo | undefined, punteggio: number, motivo: string) => {
+    if (!articolo) return
+    const gia = punteggi.get(articolo.id)
+    if (!gia || gia.punteggio < punteggio) punteggi.set(articolo.id, { articolo, punteggio, motivo })
+  }
+
+  if (gruppo.codiceFornitore) {
+    const chiave = chiaveCodice(gruppo.codiceFornitore)
+    for (const c of codici)
+      if (c.chiave === chiave && c.fornitore_id !== gruppo.fornitoreId) proponi(perId.get(c.articolo_id), 95, 'Stesso codice di un altro fornitore')
+    // Il codice senza la marca (per EDIF i primi caratteri): almeno 4 caratteri con una cifra.
+    const pezzi = gruppo.codiceFornitore
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((p) => p.length >= 4 && /\d/.test(p))
+    if (pezzi.length > 0)
+      for (const a of materiali) {
+        const descrizione = ` ${normale(a.descrizione)} `
+        if (pezzi.some((p) => descrizione.includes(` ${p} `))) proponi(a, 70, 'Codice nella descrizione: controlla')
+      }
+  }
+
+  const descrizione = normale(gruppo.descrizione)
+  const paroleRiga = parole(gruppo.descrizione)
+  for (const a of materiali) {
+    if (normale(a.descrizione) === descrizione) {
+      proponi(a, 90, 'Stessa descrizione')
+      continue
+    }
+    if (paroleRiga.size === 0) continue
+    const paroleArticolo = parole(a.descrizione)
+    let comuni = 0
+    for (const p of paroleRiga) if (paroleArticolo.has(p)) comuni += 1
+    if (comuni === 0) continue
+    const simile = comuni / (paroleRiga.size + paroleArticolo.size - comuni)
+    if (simile >= 0.25) proponi(a, Math.round(60 * simile), 'Descrizione simile')
+  }
+
+  return [...punteggi.values()].sort((x, y) => y.punteggio - x.punteggio).slice(0, quanti)
+}
+
+/** Ricerca libera tra i materiali attivi: codice, descrizione o codice fornitore. */
+export function cercaArticoli(testo: string, articoli: Articolo[], codici: CodiceFornitore[], quanti = 10): Articolo[] {
+  const cercate = normale(testo).split(' ').filter(Boolean)
+  if (cercate.length === 0) return []
+  const codiciDi = new Map<string, string[]>()
+  for (const c of codici) codiciDi.set(c.articolo_id, [...(codiciDi.get(c.articolo_id) ?? []), c.codice])
+  return articoli
+    .filter((a) => a.tipo === 'materiale' && a.attivo)
+    .filter((a) => {
+      const t = normale([a.codice, a.descrizione, ...(codiciDi.get(a.id) ?? [])].join(' '))
+      return cercate.every((p) => t.includes(p))
+    })
+    .slice(0, quanti)
+}
+
+/** Abbina il gruppo (basta una riga: il database prende anche le altre uguali). Restituisce le righe abbinate. */
+export async function abbina(rigaId: string, articoloId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('abbina_riga', { p_riga: rigaId, p_articolo: articoloId })
+  if (error) throw new Error(error.message)
+  return data
+}
+
+export async function creaEAbbina(rigaId: string, descrizione: string, unita: string): Promise<{ id: string; codice: string; righe: number }> {
+  const { data, error } = await supabase.rpc('crea_articolo_da_riga', {
+    p_riga: rigaId,
+    p_descrizione: descrizione,
+    p_unita_misura: unita,
+  })
+  if (error) throw new Error(error.message)
+  return data as { id: string; codice: string; righe: number }
+}
+
+/** Righe che non sono materiale da magazzino (trasporto, imballo, spese): restano registrate ma fuori dalla coda. */
+export async function scarta(ids: string[]): Promise<void> {
+  const { error } = await supabase.from('righe_da_abbinare').update({ stato: 'scartata' }).in('id', ids)
+  if (error) throw new Error(error.message)
+}
+
+/** Da questo punteggio una proposta è "forte": la riga resta fuori da "Seleziona tutte" per non creare doppioni. */
+export const PROPOSTA_FORTE = 70
+
+/** Un articolo nuovo per ogni riga, con descrizione e unità del fornitore: tutto o niente. */
+export async function creaInBlocco(rigaIds: string[]): Promise<{ id: string; codice: string; descrizione: string; righe: number }[]> {
+  const { data, error } = await supabase.rpc('crea_articoli_da_righe', { p_righe: rigaIds })
+  if (error) throw new Error(`${error.message}. Non è stato creato niente.`)
+  return data as { id: string; codice: string; descrizione: string; righe: number }[]
+}

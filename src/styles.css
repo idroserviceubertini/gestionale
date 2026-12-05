@@ -34,6 +34,7 @@
   --raggio: 12px;
   --raggio-piccolo: 8px;
   --larghezza-menu: 264px;
+  --larghezza-menu-ridotto: 72px;
 }
 
 *,
@@ -137,6 +138,7 @@ a {
   display: grid;
   grid-template-columns: var(--larghezza-menu) minmax(0, 1fr);
   min-height: 100vh;
+  transition: grid-template-columns 220ms ease;
 }
 
 .salta-al-contenuto {
@@ -163,6 +165,7 @@ a {
   flex-direction: column;
   height: 100vh;
   padding: 20px 14px;
+  overflow-x: hidden;
   overflow-y: auto;
   background: var(--blu-notte);
   color: var(--testo-menu);
@@ -254,15 +257,48 @@ a {
   font-weight: 600;
 }
 
-/* Il piede resta in fondo al menu anche quando le voci sono poche. */
+/* Le scritte del menu non vanno a capo: quando il menu si riduce restano tagliate e sfumano. */
+.voce,
+.marchio__testo,
 .menu__piede {
-  margin: auto 0 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.voce__testo,
+.marchio__testo,
+.menu__piede {
+  transition: opacity 160ms ease;
+}
+
+/* Il pulsante per ridurre il menu e il piede restano in fondo anche quando le voci sono poche. */
+.menu__riduci {
+  margin-top: auto;
+  color: var(--testo-menu-tenue);
+}
+
+.menu__piede {
+  margin: 12px 0 0;
+  text-overflow: ellipsis;
   padding: 12px 14px;
   border-radius: 10px;
   background: var(--blu-notte-chiaro);
   color: var(--testo-menu-tenue);
   font-size: 12px;
   line-height: 1.5;
+}
+
+@media (min-width: 961px) {
+  .struttura--menu-ridotto {
+    grid-template-columns: var(--larghezza-menu-ridotto) minmax(0, 1fr);
+  }
+
+  .struttura--menu-ridotto .voce__testo,
+  .struttura--menu-ridotto .marchio__testo,
+  .struttura--menu-ridotto .menu__piede {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 .contenuto {
@@ -784,6 +820,61 @@ input[type='radio'] {
   cursor: default;
 }
 
+/* Posizione della riga nell'elenco, come la vedi con filtri e ordinamento di quel momento. */
+.tabella .colonna-posizione {
+  width: 1%;
+  color: var(--testo-tenue);
+  white-space: nowrap;
+}
+
+.tabella tbody tr.riga--selezionata td {
+  background: var(--blu-tenue);
+}
+
+/* Controlli degli elenchi: scorrendo restano in cima, ridotti a ricerca, conteggio e azioni sui selezionati. */
+.controlli-elenco__sentinella {
+  height: 1px;
+  margin-bottom: -1px;
+}
+
+.controlli-elenco {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flow-root;
+  margin: 0 -20px;
+  padding: 0 20px;
+  background: var(--bianco);
+}
+
+.controlli-elenco--fisso {
+  padding-top: 10px;
+  border-bottom: 1px solid var(--bordo);
+  box-shadow: 0 8px 12px -10px rgba(15, 30, 60, 0.35);
+}
+
+.controlli-elenco--fisso .filtri {
+  grid-template-columns: minmax(240px, 480px);
+  margin-bottom: 8px;
+}
+
+.controlli-elenco--fisso .filtri > :not(.filtri__ricerca) {
+  display: none;
+}
+
+.controlli-elenco--fisso .filtri__ricerca > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.controlli-elenco--fisso .barra-selezione {
+  margin-bottom: 10px;
+}
+
 .ordina {
   display: inline-flex;
   align-items: center;
@@ -819,6 +910,10 @@ input[type='radio'] {
 .riga--archiviata td,
 .riga--tenue td {
   color: var(--testo-tenue);
+}
+
+.riga--avviso td {
+  background: var(--arancio-sfondo);
 }
 
 /* ---------- Import ---------- */
@@ -985,6 +1080,17 @@ input[type='radio'] {
   .caricamento__punto {
     animation: none;
   }
+
+  .struttura,
+  .voce__testo,
+  .marchio__testo,
+  .menu__piede {
+    transition: none;
+  }
+
+  .titolo-trovato {
+    animation: none;
+  }
 }
 
 /* ---------- Guida ---------- */
@@ -1043,6 +1149,85 @@ input[type='radio'] {
 .guida__documento {
   margin-bottom: 0;
   padding: 28px 32px;
+}
+
+/* Ricerca nella Guida */
+
+.guida__cerca {
+  margin-bottom: 16px;
+}
+
+.guida__cerca input {
+  width: 100%;
+  max-width: 640px;
+}
+
+.documento .risultati-guida {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.documento .risultati-guida li {
+  margin: 0;
+}
+
+.risultato-guida {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--raggio-piccolo);
+  color: var(--testo);
+  text-decoration: none;
+}
+
+.risultato-guida:hover {
+  background: #f0f3f7;
+}
+
+.risultato-guida__percorso {
+  color: var(--testo-tenue);
+  font-size: 12px;
+}
+
+.risultato-guida__titolo {
+  color: var(--blu);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.risultato-guida__estratto {
+  color: var(--testo-tenue);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.risultato-guida mark {
+  border-radius: 2px;
+  background: #fff0b3;
+  color: var(--testo);
+}
+
+/* Titoli raggiungibili con un link diretto: restano visibili sotto la barra del menu su telefono. */
+.documento [id] {
+  scroll-margin-top: 16px;
+}
+
+.titolo-trovato {
+  animation: titolo-trovato 1.8s ease-out;
+}
+
+@keyframes titolo-trovato {
+  from {
+    background: #fff0b3;
+  }
+  to {
+    background: transparent;
+  }
 }
 
 /* Testo Markdown della Guida */
@@ -1385,6 +1570,79 @@ input[type='radio'] {
   font-size: 14px;
 }
 
+/* ---------- Magazzino ---------- */
+
+.schede-magazzino {
+  margin: 0 0 16px;
+}
+
+.schede-magazzino .schede-filtro__voce {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.tabella .numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.codice {
+  font-variant-numeric: tabular-nums;
+}
+
+.barra-selezione input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--bordo-campo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--bianco);
+  color: var(--testo);
+  font: inherit;
+  font-size: 16px;
+}
+
+.campo-breve {
+  width: 130px;
+}
+
+.prezzi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.prezzi .campo input {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.prezzi__nota {
+  margin: 8px 0 0;
+}
+
+.riga-aggiunta--inventario {
+  grid-template-columns: 220px minmax(200px, 1fr) auto;
+}
+
+.riga-aggiunta--uscita {
+  grid-template-columns: minmax(160px, 1fr) minmax(200px, 1.5fr) minmax(140px, 1fr) auto;
+}
+
+.campo-con-pulsante {
+  display: flex;
+  gap: 8px;
+}
+
+.campo-con-pulsante input {
+  flex: 1;
+  min-width: 0;
+}
+
 @media (max-width: 960px) {
   .struttura {
     grid-template-columns: minmax(0, 1fr);
@@ -1403,6 +1661,18 @@ input[type='radio'] {
 
   .menu__interruttore {
     display: inline-flex;
+  }
+
+  .menu__riduci {
+    display: none;
+  }
+
+  .menu__piede {
+    margin-top: auto;
+  }
+
+  .controlli-elenco {
+    position: static;
   }
 
   .menu__navigazione {
@@ -1438,6 +1708,10 @@ input[type='radio'] {
     padding: 20px 18px;
   }
 
+  .documento [id] {
+    scroll-margin-top: 80px;
+  }
+
   .elenco-valori > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
@@ -1460,4 +1734,88 @@ input[type='radio'] {
   .solo-schermo-largo {
     display: none;
   }
+
+  .prezzi {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Etichette (Dymo LabelWriter 550, rotolo 99012 da 89 x 36 mm) ---------- */
+
+.etichette-stampa {
+  display: none;
+}
+
+@media print {
+  body.stampa-etichette > :not(.etichette-stampa) {
+    display: none !important;
+  }
+
+  body.stampa-etichette {
+    background: #fff;
+  }
+
+  body.stampa-etichette .etichette-stampa {
+    display: block;
+  }
+}
+
+.adesivo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 89mm;
+  height: 36mm;
+  padding: 2mm 3mm;
+  overflow: hidden;
+  break-after: page;
+  background: #fff;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.adesivo:last-child {
+  break-after: auto;
+}
+
+.adesivo__codice {
+  font-size: 18pt;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.adesivo__barre {
+  display: block;
+  height: 15mm;
+  fill: #000;
+}
+
+.adesivo__descrizione {
+  width: 100%;
+  max-height: 2.3em;
+  overflow: hidden;
+  font-size: 8pt;
+  line-height: 1.15;
+}
+
+/* Coda da abbinare: pannello sotto la riga aperta */
+.pannello-abbina {
+  display: grid;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.pannello-abbina h3 {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+.elenco-semplice {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
 }

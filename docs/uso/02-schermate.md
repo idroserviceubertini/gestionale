@@ -1,6 +1,8 @@
 # Le schermate e le fasi
 
-Il menu a sinistra (su telefono si apre con il pulsante **Menu** in alto) ha le stesse voci del prototipo approvato da Francesco e Simone. Ogni schermata ha in alto a destra il pulsante **?**, che porta alla pagina di questa guida che la spiega.
+Il menu a sinistra (su telefono si apre con il pulsante **Menu** in alto) ha le stesse voci del prototipo approvato da Francesco e Simone. Sul computer **Riduci il menu**, in fondo al menu, lo stringe alle sole icone per avere più spazio; passando sopra un'icona si legge il nome della voce, e la freccia nello stesso punto lo riallarga. L'app ricorda la scelta. Ogni schermata ha in alto a destra il pulsante **?**, che porta alla pagina di questa guida che la spiega.
+
+Negli elenchi (clienti, lavori, personale, articoli, attrezzature, fornitori, righe da abbinare) la colonna **#** numera le righe come le vedi, con filtri e ordinamento di quel momento. Sul computer, scorrendo un elenco lungo, i controlli restano in cima in versione ridotta: ricerca, numero di righe e azioni sulle righe scelte. Gli altri filtri tornano tornando in cima.
 
 Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mostrano cosa faranno e in quale fase arrivano.
 
@@ -12,15 +14,16 @@ Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mos
 | Clienti | Elenco con ricerca, filtri, controlli dei dati e ordinamento; scheda modificabile; nuovo cliente; archiviazione; import da Excel e CSV con anteprima; export in Excel. Tutto in [Clienti](03-clienti.md) |
 | Cantieri e interventi | Elenco con numero per anno, ricerca, filtri, controlli e ordinamento; scheda con cliente, luogo dei lavori, modalità a consuntivo o a preventivo, riepilogo economico, extra, certificazioni e pratiche con cosa manca per rilasciarle, link a Drive. Tutto in [Cantieri e interventi](04-lavori.md) |
 | Ore e personale | Per ora il personale: elenco con ricerca, filtri e controlli; scheda con i soprannomi scritti sui rapportini; disattivazione. Tutto in [Personale](05-personale.md). Le ore arrivano nella fase 2 |
+| Magazzino | Articoli (materiali e lavorazioni) con codice dell'etichetta, codici dei fornitori, costo netto, ricarico e prezzo di vendita collegati, giacenza e inventario, export e reimport in Excel, bolle e fatture caricate da file, etichette Dymo; attrezzature singole e gruppi di attrezzi con uscite e rientri; fornitori. Tutto in [Magazzino](06-magazzino.md). Il terminale TC22 e la lettura diretta della fattura elettronica arrivano nella fase 3 |
 | Impostazioni | Valori usati nei calcoli, modificabili: tariffa oraria, ricarico predefinito sugli articoli, anticipo degli avvisi di scadenza, da dove si prendono i materiali da fatturare. Campi personalizzati di lavori e clienti. Da qui si cambia anche la password |
-| Guida | Questa guida |
+| Guida | Questa guida, con la ricerca: scrivi una funzione, un pulsante o un argomento nella casella in alto e compaiono solo le sezioni che ne parlano, con un pezzo del testo per capire se è quella giusta. Un clic apre la sezione; Invio apre la prima, Esc torna alla pagina |
 
 ## Le Impostazioni
 
 | Valore | Cosa fa |
 | --- | --- |
 | Tariffa oraria | Euro più IVA per ora di ogni operaio. Si copia su ogni riga di ore quando la si registra: se la cambi, le ore già registrate restano con la tariffa di allora |
-| Ricarico predefinito | Percentuale applicata al costo degli articoli che non hanno un ricarico proprio. Lascialo vuoto finché non è deciso: nell'app risulta "Da decidere" |
+| Ricarico predefinito | Percentuale applicata al costo netto degli articoli che non hanno un ricarico proprio, fino a 4 decimali. Lascialo vuoto finché non è deciso: quegli articoli restano senza prezzo di vendita e compaiono nel controllo "Senza prezzo di vendita" |
 | Anticipo degli avvisi | Quanti giorni prima di una scadenza arriva l'avviso, se la scadenza non ne ha uno suo |
 | Materiali da fatturare | "Materiali del rapportino" finché il terminale TC22 non è in uso; "Magazzino" dalla fase 3, quando fanno fede uscite, rientri e bolle |
 
@@ -37,7 +40,7 @@ Nome e voci dell'elenco si cambiano in qualunque momento; il tipo no. Un campo c
 | Schermata | Cosa farà | Fase |
 | --- | --- | --- |
 | Ore (in Ore e personale) | Ore per operaio e giornata, dai rapportini, con l'export mensile per il consulente paghe | 2 |
-| Magazzino | Articoli con il codice delle etichette, costo medio tra i fornitori, ricarico e prezzo di vendita. Poi uscite e rientri dal terminale TC22, bolle dei fornitori e attrezzature | Articoli nella 1, movimenti nella 3 |
+| Terminale di magazzino | Uscite e rientri di materiali e attrezzature dal TC22, bolle e fatture dei fornitori che aggiornano costi e giacenze | 3 |
 | Rapportini | Foto del rapportino, lettura con l'IA e verifica con foto e dati affiancati. Alla conferma le ore vanno al registro presenze e materiali ed extra al cantiere | 2 |
 | Da fatturare | Per ogni cantiere e intervento: ore per la tariffa oraria, materiali, extra, già fatturato e residuo. Per i lavori a preventivo, il preventivo più gli extra | 2 |
 | Certificazioni | Dichiarazioni di conformità, libretti di impianto, iscrizioni al CURMIT, F-gas ed estensioni della garanzia ancora aperte, con cosa manca per rilasciarle, anche sui cantieri già incassati. Intanto si gestiscono nella scheda di ogni lavoro | 2 |
@@ -48,8 +51,8 @@ Nome e voci dell'elenco si cambiano in qualunque momento; il tipo no. Un campo c
 | Fase | Cosa contiene | Stato |
 | --- | --- | --- |
 | 0: preparazione | Account, hosting, struttura del database | Completata |
-| 1: fondamenta | Accesso, clienti, cantieri e interventi, personale, articoli | In corso |
+| 1: fondamenta | Accesso, clienti, cantieri e interventi, personale, magazzino | Completata |
 | 2: rapportini e ore | Lettura con IA, ore, consuntivo, da fatturare, fatture | Da iniziare |
-| 3: magazzino | Terminale TC22, bolle dei fornitori, attrezzature | Da iniziare |
+| 3: magazzino | Terminale TC22, uscite e rientri, bolle e fatture dei fornitori | Da iniziare |
 | 4: scadenze e personale | Avvisi, calendario Google, database del personale | Da iniziare |
 | 5: integrazione e avvio | Import dei dati reali, inventario, prova con la carta | Da iniziare |

@@ -116,7 +116,8 @@ function decodifica(buffer: ArrayBuffer): string {
   }
 }
 
-export async function leggiFile(file: File): Promise<FileLetto> {
+/** Legge un file Excel o CSV. Con `foglio` si legge il foglio con quel nome, se c'è; altrimenti il primo con dati. */
+export async function leggiFile(file: File, foglio?: string): Promise<FileLetto> {
   const nome = file.name
   const estensione = nome.toLowerCase().split('.').pop() ?? ''
   let righe: string[][]
@@ -127,8 +128,12 @@ export async function leggiFile(file: File): Promise<FileLetto> {
     const { default: leggiExcel } = await import('read-excel-file/universal')
     // parseNumber lascia i numeri come testo: telefoni e codici non diventano numeri.
     const fogli = await leggiExcel(file, { parseNumber: (testo: string) => testo })
-    const foglio = fogli.find((f) => f.data.some((riga) => riga.some((c) => testoCella(c) !== ''))) ?? fogli[0]
-    righe = (foglio?.data ?? []).map((riga) => riga.map(testoCella))
+    const conDati = (f: (typeof fogli)[number]) => f.data.some((riga) => riga.some((c) => testoCella(c) !== ''))
+    const scelto =
+      (foglio ? fogli.find((f) => f.sheet.trim().toLowerCase() === foglio.toLowerCase() && conDati(f)) : undefined) ??
+      fogli.find(conDati) ??
+      fogli[0]
+    righe = (scelto?.data ?? []).map((riga) => riga.map(testoCella))
   } else if (estensione === 'csv' || estensione === 'txt') {
     const { default: Papa } = await import('papaparse')
     const risultato = Papa.parse<string[]>(decodifica(await file.arrayBuffer()), { skipEmptyLines: 'greedy' })

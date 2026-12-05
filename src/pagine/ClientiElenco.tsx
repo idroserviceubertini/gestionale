@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { ControlliElenco } from '../componenti/ControlliElenco'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import {
@@ -224,47 +225,107 @@ export function ClientiElenco() {
       </IntestazionePagina>
 
       <section className="scheda">
-        <div className="filtri">
-          <label className="campo filtri__ricerca">
-            <span>Cerca</span>
-            <input
-              type="search"
-              placeholder="Nome, comune, P.IVA, codice fiscale, telefono"
-              value={ricerca}
-              onChange={(e) => cambiaParametro('q', e.target.value)}
-            />
-          </label>
-          <label className="campo">
-            <span>Categoria</span>
-            <select value={categoria} onChange={(e) => cambiaParametro('categoria', e.target.value)}>
-              <option value="">Tutte</option>
-              {CATEGORIE.map((c) => (
-                <option key={c.valore} value={c.valore}>
-                  {c.etichetta}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="campo">
-            <span>Controlli</span>
-            <select value={controllo} onChange={(e) => cambiaParametro('controllo', e.target.value)}>
-              <option value="">Nessuno</option>
-              {Object.entries(CONTROLLI).map(([valore, etichetta]) => (
-                <option key={valore} value={valore}>
-                  {etichetta}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="spunta filtri__spunta">
-            <input
-              type="checkbox"
-              checked={archiviati}
-              onChange={(e) => cambiaParametro('archiviati', e.target.checked ? '1' : '')}
-            />
-            Mostra archiviati
-          </label>
-        </div>
+        <ControlliElenco>
+          <div className="filtri">
+            <label className="campo filtri__ricerca">
+              <span>Cerca</span>
+              <input
+                type="search"
+                placeholder="Nome, comune, P.IVA, codice fiscale, telefono"
+                value={ricerca}
+                onChange={(e) => cambiaParametro('q', e.target.value)}
+              />
+            </label>
+            <label className="campo">
+              <span>Categoria</span>
+              <select value={categoria} onChange={(e) => cambiaParametro('categoria', e.target.value)}>
+                <option value="">Tutte</option>
+                {CATEGORIE.map((c) => (
+                  <option key={c.valore} value={c.valore}>
+                    {c.etichetta}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="campo">
+              <span>Controlli</span>
+              <select value={controllo} onChange={(e) => cambiaParametro('controllo', e.target.value)}>
+                <option value="">Nessuno</option>
+                {Object.entries(CONTROLLI).map(([valore, etichetta]) => (
+                  <option key={valore} value={valore}>
+                    {etichetta}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="spunta filtri__spunta">
+              <input
+                type="checkbox"
+                checked={archiviati}
+                onChange={(e) => cambiaParametro('archiviati', e.target.checked ? '1' : '')}
+              />
+              Mostra archiviati
+            </label>
+          </div>
+          {lettura.stato === 'pronto' && clienti.length > 0 && (
+            <>
+              <div className="riepilogo">
+                <p>
+                  <strong>{visibili.length}</strong> {visibili.length === 1 ? 'cliente' : 'clienti'}
+                  {archiviatiNascosti > 0 && <span className="testo-tenue"> · {archiviatiNascosti} archiviati nascosti</span>}
+                </p>
+                {filtriAttivi && (
+                  <button type="button" className="collegamento" onClick={() => setParametri({}, { replace: true })}>
+                    Togli i filtri
+                  </button>
+                )}
+              </div>
+
+              {idSelezionati.length > 0 && (
+                <div className="barra-selezione" role="region" aria-label="Azioni sui clienti selezionati">
+                  <strong>{idSelezionati.length} selezionati</strong>
+                  <label className="barra-selezione__gruppo">
+                    <span className="nascosto">Nuova categoria</span>
+                    <select value={nuovaCategoria} onChange={(e) => setNuovaCategoria(e.target.value)} disabled={inCorso}>
+                      <option value="">Cambia categoria in...</option>
+                      {CATEGORIE.map((c) => (
+                        <option key={c.valore} value={c.valore}>
+                          {c.etichetta}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    className="pulsante pulsante--primario"
+                    disabled={!nuovaCategoria || inCorso}
+                    onClick={() => void applica({ categoria: nuovaCategoria }, `Categoria cambiata in ${etichettaCategoria(nuovaCategoria)}`)}
+                  >
+                    Applica
+                  </button>
+                  <button
+                    type="button"
+                    className="pulsante pulsante--secondario"
+                    disabled={inCorso}
+                    onClick={() => void applica({ archiviato: true }, 'Archiviati')}
+                  >
+                    Archivia
+                  </button>
+                  {archiviati && (
+                    <button
+                      type="button"
+                      className="pulsante pulsante--secondario"
+                      disabled={inCorso}
+                      onClick={() => void applica({ archiviato: false }, 'Ripristinati')}
+                    >
+                      Ripristina
+                    </button>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </ControlliElenco>
 
         {esito && (
           <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
@@ -287,61 +348,6 @@ export function ClientiElenco() {
 
         {lettura.stato === 'pronto' && clienti.length > 0 && (
           <>
-            <div className="riepilogo">
-              <p>
-                <strong>{visibili.length}</strong> {visibili.length === 1 ? 'cliente' : 'clienti'}
-                {archiviatiNascosti > 0 && <span className="testo-tenue"> · {archiviatiNascosti} archiviati nascosti</span>}
-              </p>
-              {filtriAttivi && (
-                <button type="button" className="collegamento" onClick={() => setParametri({}, { replace: true })}>
-                  Togli i filtri
-                </button>
-              )}
-            </div>
-
-            {idSelezionati.length > 0 && (
-              <div className="barra-selezione" role="region" aria-label="Azioni sui clienti selezionati">
-                <strong>{idSelezionati.length} selezionati</strong>
-                <label className="barra-selezione__gruppo">
-                  <span className="nascosto">Nuova categoria</span>
-                  <select value={nuovaCategoria} onChange={(e) => setNuovaCategoria(e.target.value)} disabled={inCorso}>
-                    <option value="">Cambia categoria in...</option>
-                    {CATEGORIE.map((c) => (
-                      <option key={c.valore} value={c.valore}>
-                        {c.etichetta}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  className="pulsante pulsante--primario"
-                  disabled={!nuovaCategoria || inCorso}
-                  onClick={() => void applica({ categoria: nuovaCategoria }, `Categoria cambiata in ${etichettaCategoria(nuovaCategoria)}`)}
-                >
-                  Applica
-                </button>
-                <button
-                  type="button"
-                  className="pulsante pulsante--secondario"
-                  disabled={inCorso}
-                  onClick={() => void applica({ archiviato: true }, 'Archiviati')}
-                >
-                  Archivia
-                </button>
-                {archiviati && (
-                  <button
-                    type="button"
-                    className="pulsante pulsante--secondario"
-                    disabled={inCorso}
-                    onClick={() => void applica({ archiviato: false }, 'Ripristinati')}
-                  >
-                    Ripristina
-                  </button>
-                )}
-              </div>
-            )}
-
             {visibili.length === 0 ? (
               <p className="testo-tenue">Nessun cliente corrisponde ai filtri.</p>
             ) : (
@@ -357,6 +363,7 @@ export function ClientiElenco() {
                           onChange={selezionaTutti}
                         />
                       </th>
+                      <th className="numero colonna-posizione">#</th>
                       {COLONNE.map((colonna) => {
                         const attiva = ordine === colonna.chiave
                         return (
@@ -377,7 +384,7 @@ export function ClientiElenco() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visibili.map((c) => (
+                    {visibili.map((c, i) => (
                       <tr
                         key={c.id}
                         className={c.archiviato ? 'riga--archiviata' : undefined}
@@ -391,6 +398,7 @@ export function ClientiElenco() {
                             onChange={() => selezionaUno(c.id)}
                           />
                         </td>
+                        <td className="numero colonna-posizione">{i + 1}</td>
                         <td>
                           <Link to={`/clienti/${c.id}`} className="collegamento-riga" onClick={(e) => e.stopPropagation()}>
                             {c.denominazione}

@@ -54,7 +54,7 @@ Il database è uno solo per produzione e anteprime: una migrazione vale subito p
 
 ## Lavorare con Claude
 
-`CLAUDE.md` nella radice del repository contiene le regole che Claude legge all'inizio di ogni sessione. Le decisioni di progetto, le fasi e il registro delle modifiche stanno nel documento mastro descritto nel [Passaggio di consegne](../consegne/01-passaggio-di-consegne.md).
+`CLAUDE.md` nella radice del repository contiene le regole che Claude legge all'inizio di ogni sessione. Le decisioni di progetto, i requisiti, le fasi e il registro delle modifiche stanno nel documento mastro, nella cartella `progetto/` del repository: è fuori da `docs/`, quindi non entra nella Guida dell'app. Claude ne legge all'inizio solo `progetto/README.md` e apre gli altri file quando servono, così ogni sessione costa poco.
 
 ## Aggiornare le dipendenze
 

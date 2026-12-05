@@ -32,7 +32,7 @@ src/
   App.tsx              quale schermata per quale indirizzo e per quale utente
   config.ts            indirizzo Supabase, chiave pubblica, nome e versione dell'app
   styles.css           tutto lo stile, con i colori del prototipo
-  componenti/          pezzi riusati: menu (Layout), intestazione, icone, marchio, campi dei moduli, scelta del cliente, campi personalizzati
+  componenti/          pezzi riusati: menu (Layout, riducibile alle icone, scelta salvata in localStorage), controlli degli elenchi fissi in cima (ControlliElenco), intestazione, icone, marchio, campi dei moduli, scelta del cliente, campi personalizzati
   pagine/              un file per schermata
   lib/                 collegamento a Supabase, gestione dell'accesso, tipi del database, formati
 supabase/migrations/   modifiche al database, in ordine di applicazione
@@ -79,7 +79,13 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/lavori/nuovo` e `/lavori/<id>` | Scheda del lavoro, nuovo o esistente; `?cliente=<id>` e `?tipo=intervento` precompilano il nuovo lavoro | `src/pagine/LavoroScheda.tsx`, con riepilogo economico, extra, certificazioni e pratiche, link a Drive in `src/pagine/LavoroAllegati.tsx` |
 | `/personale` | Elenco del personale | `src/pagine/PersonaleElenco.tsx` |
 | `/personale/nuovo` e `/personale/<id>` | Scheda della persona, nuova o esistente, con i soprannomi | `src/pagine/PersonaScheda.tsx` |
-| `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze`, `/magazzino` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
+| `/magazzino` | Elenco degli articoli, con le schede Articoli, Attrezzature, Fornitori in cima (`src/componenti/SchedeMagazzino.tsx`) | `src/pagine/ArticoliElenco.tsx` |
+| `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, giacenza, inventario e movimenti | `src/pagine/ArticoloScheda.tsx` |
+| `/magazzino/importa` | Import degli articoli da Excel o CSV | `src/pagine/ArticoliImporta.tsx` |
+| `/magazzino/carichi` | Carico di bolle e fatture dal foglio Carichi: articoli nuovi, codici fornitore, costi, destinazione delle bolle | `src/pagine/CarichiImporta.tsx` |
+| `/magazzino/attrezzature`, `/magazzino/attrezzature/nuova` e `/magazzino/attrezzature/<id>` | Elenco e scheda delle attrezzature, con contenuto dei gruppi e uscite e rientri | `src/pagine/AttrezzatureElenco.tsx`, `src/pagine/AttrezzaturaScheda.tsx` |
+| `/magazzino/fornitori`, `/magazzino/fornitori/nuovo` e `/magazzino/fornitori/<id>` | Elenco e scheda dei fornitori | `src/pagine/FornitoriElenco.tsx`, `src/pagine/FornitoreScheda.tsx` |
+| `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
 | `/impostazioni` | Impostazioni, con i campi personalizzati in `src/pagine/ImpostazioniCampi.tsx` | `src/pagine/Impostazioni.tsx` |
 | `/guida` e `/guida/<pagina>` | Guida | `src/pagine/Guida.tsx` |
 | `/accesso` | Accesso e password dimenticata | `src/pagine/Accesso.tsx` |
@@ -126,6 +132,31 @@ Scelte da conoscere:
 - Le persone non si eliminano: `ore.personale_id` le richiama. Si disattivano con `personale.attivo`.
 - Il terminale di magazzino legge solo il personale interno e attivo (regola `magazzino_legge`).
 
+## Magazzino
+
+La logica sta in `src/lib/`:
+
+- `articoli.ts`: tipi (materiale, lavorazione), unità di misura e loro sinonimi (NR e PZ diventano pz), lettura dei numeri all'italiana, calcolo di prezzo di vendita e ricarico, controlli, lettura di articoli e movimenti, inventario, controllo dei codici già usati;
+- `importArticoli.ts` ed `esportaArticoli.ts`: import con il codice come chiave e anteprima dei cambiamenti, export con le stesse intestazioni più una colonna di codici per fornitore e il foglio vuoto "Carichi";
+- `codiciFornitore.ts`: codici dei fornitori per articolo, confronto senza spazi e maiuscole, più codici in una cella separati da " / ";
+- `importCarichi.ts`: lettura del foglio Carichi, abbinamento delle righe (codice articolo, poi codice fornitore, altrimenti articolo nuovo), bolle, costi e scrittura;
+- `codice128.ts` e il componente `Etichette.tsx`: codice a barre Code 128 (set C per le cifre in numero pari, B per il resto) e stampa delle etichette Dymo 89 x 36 mm con la stampa del browser;
+- `attrezzature.ts`: attrezzature, contenuto dei gruppi, uscite e rientri;
+- `fornitori.ts`: fornitori con il numero di articoli e confronto dei nomi.
+
+Scelte da conoscere:
+
+- Il prezzo di vendita non si salva: la vista `v_articoli` lo calcola come costo netto per (1 + ricarico / 100), arrotondato al centesimo, con il ricarico proprio dell'articolo o quello predefinito. L'app rifà lo stesso calcolo mentre si scrive (`prezzoDaRicarico`) con interi, così il browser e il database danno lo stesso centesimo. Scrivendo il prezzo, `ricaricoDaPrezzo` trova il ricarico a 4 decimali che lo ridà esatto.
+- Fa fede il costo netto dell'articolo (`articoli.costo_acquisto`), l'ultimo pagato: non più la media tra i fornitori prevista all'inizio. Lo aggiornano la scheda, l'import e il carico delle bolle; la data dell'ultimo cambio (`costo_aggiornato_il`) la scrive un trigger, salvo quando arriva con il costo (il carico delle bolle scrive la data del documento).
+- Carico delle bolle (`importCarichi.ts`): per ogni articolo vale il documento più recente e, nello stesso documento, il prezzo più alto; un costo più recente già in magazzino non cambia. Ogni bolla (fornitore, numero, data) si scrive una volta sola, lo garantisce anche il vincolo unico di `bolle`; se c'è già, dal file si prendono solo i costi. Con righe in errore non si scrive niente. Se le righe di una bolla non si salvano, la bolla appena creata si cancella, così si può ricaricare.
+- Stampa delle etichette: `useStampaEtichette` mette le etichette in un elemento figlio di `body` e aggiunge la classe `stampa-etichette`, che in stampa nasconde il resto dell'app; il formato della pagina (`@page` 89 x 36 mm) sta in un `<style>` che esiste solo durante la stampa, così le altre stampe non cambiano. Le classi delle etichette stampate sono `adesivo`, perché `etichetta` è già quella dei badge.
+- La CSP permette `worker-src 'self' blob:`: le librerie dei file Excel comprimono e scompattano i file sopra i 160 kB in un worker creato da un blob.
+- La giacenza si calcola nella vista da movimenti e bolle verso il magazzino. L'inventario non la scrive: registra un movimento di tipo `rettifica` per la differenza tra quantità contata e giacenza, dalla scheda o dall'import (colonna "Giacenza contata").
+- I codici sono unici tra articoli e attrezzature, senza distinguere maiuscole e minuscole: lo garantisce il database (indici su `lower(codice)` e trigger `codice_magazzino_unico`); l'app controlla prima di salvare per dare un messaggio chiaro.
+- L'import riconosce l'esportazione degli articoli di Levante salvata come .xlsx: la colonna "Codice" lì contiene dei "+" e i codici stanno nella colonna dopo, senza intestazione, e `abbinaColonneArticoli` sposta l'abbinamento. "Giacenza", listini e sconti non si importano.
+- Nell'import le celle vuote non cancellano; il prezzo di vendita del file serve solo a ricavare il ricarico se il ricarico non è cambiato; i numeri dei CSV si leggono con le migliaia col punto, quelli degli .xlsx no (arrivano già con il punto decimale).
+- Elenco e anteprima caricano tutti gli articoli nel browser, come i clienti: con qualche migliaio di righe resta immediato. L'anteprima dell'import mostra 200 righe per volta.
+
 ## Campi personalizzati
 
 Le definizioni stanno nella tabella `campi_personalizzati` (scheda, chiave, etichetta, tipo, voci, ordine, attivo), i valori nella colonna `campi_extra` di `lavori` e `clienti`, come oggetto JSON con le chiavi dei campi. `src/lib/campiPersonalizzati.ts` converte tra i valori salvati e il testo dei moduli e genera la chiave dal nome. Al salvataggio si riscrivono solo le chiavi dei campi attivi: i valori dei campi disattivati restano. Il tipo di un campo non si cambia dopo la creazione, perché i valori già salvati non tornerebbero.
@@ -137,5 +168,9 @@ Le definizioni stanno nella tabella `campi_personalizzati` (scheda, chiave, etic
 - la sezione dipende dalla cartella: `uso`, `tecnica`, `consegne`;
 - il titolo è la prima riga che inizia con `# `;
 - l'ordine è quello alfabetico del nome del file, per questo i file hanno un numero davanti.
+
+Ogni titolo di livello 2, 3 e 4 ha un'ancora calcolata come su GitHub (minuscole, spazi in trattini, senza punteggiatura: "Con l'IA" diventa `#con-lia`), quindi un link come `06-magazzino.md#da-abbinare` funziona sia su GitHub sia nell'app, che scorre fino al titolo e lo evidenzia. Cambiando un titolo cambia la sua ancora: cerca i link che la usano. I titoli di una stessa pagina devono essere diversi tra loro.
+
+**Ricerca.** La casella in cima alla Guida cerca in tutte le pagine, divise in sezioni (una per titolo) da `src/lib/ricercaGuida.ts`. Una sezione compare se contiene tutte le parole cercate, anche a metà, senza badare ad accenti e maiuscole; le parole comuni (di, la, in...) si ignorano. L'ordine: parola nel titolo della sezione, poi nel titolo della pagina, poi nel testo; le pagine di `uso` vengono prima di quelle tecniche e delle consegne. La ricerca sta nell'indirizzo (`/guida?cerca=...`), così il tasto Indietro riporta ai risultati. Cerca le parole, non il significato: se serve far trovare una sezione con un'altra parola (per esempio "DDT" per "bolla"), la si scrive nel testo della sezione.
 
 I link tra file `.md` funzionano sia su GitHub sia nell'app. La Guida si scarica solo quando la si apre, per non rallentare l'avvio. Il pulsante **?** di ogni schermata punta a una pagina della guida tramite la proprietà `guida` del componente `IntestazionePagina`.

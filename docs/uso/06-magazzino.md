@@ -1,0 +1,224 @@
+# Magazzino
+
+La schermata **Magazzino** ha quattro parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori** e **Da abbinare**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto, con il loro numero accanto al nome.
+
+Uscite e rientri dal terminale Zebra TC22 e la lettura diretta della fattura elettronica arrivano nella fase 3. Già adesso si possono preparare articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, caricare bolle e fatture da un file Excel e stampare le etichette.
+
+## Il codice
+
+Ogni articolo e ogni attrezzatura ha un codice: quello stampato sull'etichetta interna e nel codice a barre che il TC22 leggerà. Per gli articoli che arrivano da Levante è il codice in grassetto dell'etichetta, per esempio 12591109.
+
+- Il codice è unico: lo stesso codice non può stare su due articoli, e nemmeno su un articolo e un'attrezzatura, altrimenti il terminale non saprebbe cosa ha letto. Maiuscole e minuscole non contano.
+- Un articolo nuovo senza codice prende il numero di 8 cifre che segue quelli di Levante, dal 12973698 in poi; i numeri già usati si saltano. Finché si creano articoli anche in Levante i due programmi possono dare lo stesso numero a cose diverse: l'app non accetta due codici uguali, ma conviene creare gli articoli in un posto solo.
+- Negli import fa fede il codice: se in un file un articolo ha un nome diverso ma lo stesso codice, è lo stesso articolo e l'anteprima segnala il cambio di nome.
+
+## Gli articoli
+
+### L'elenco
+
+- **Cerca**: per codice, descrizione, marca, fornitore, ubicazione, note e codici dei fornitori (con o senza spazi). Più parole restringono la ricerca.
+- **Tipo**: solo i materiali o solo le lavorazioni.
+- **Fornitore**: gli articoli di un fornitore abituale, oppure quelli senza fornitore.
+- **Controlli**: gli articoli con qualcosa da guardare (vedi sotto).
+- **Mostra non attivi**: fa vedere anche gli articoli disattivati.
+
+Un clic sull'intestazione di una colonna ordina l'elenco, un secondo clic inverte l'ordine. La colonna **#** numera le righe come le vedi in quel momento, con filtri e ordinamento. Accanto alla descrizione compare **Lavorazione** in blu per le lavorazioni e **Da controllare** in arancione se un controllo segnala qualcosa: passando sopra con il mouse si legge cosa.
+
+### Più articoli insieme
+
+Con le caselle a sinistra si scelgono più articoli (quella nell'intestazione li sceglie tutti quelli visibili). Compare una barra con:
+
+- **Applica il ricarico**: dà a tutti la stessa percentuale, per esempio a tutta la raccorderia cercata per descrizione;
+- **Usa il predefinito**: toglie il ricarico proprio, così vale quello delle Impostazioni;
+- **Cambia fornitore in**: assegna il fornitore abituale;
+- **Disattiva**, oppure **Riattiva** quando si guardano i non attivi;
+- **Stampa etichette**: un'etichetta per ogni articolo scelto (vedi Etichette, più sotto).
+
+### La scheda
+
+| Campo | Cosa scrivere |
+| --- | --- |
+| Codice | Quello dell'etichetta. In un articolo nuovo si può lasciare vuoto: lo assegna l'app |
+| Tipo | Materiale, oppure lavorazione (per esempio un carotaggio): si fattura ma non ha giacenza |
+| Descrizione | Obbligatoria |
+| Marca | Facoltativa, aiuta a riconoscere i materiali scritti sui rapportini |
+| Unità di misura | pz, m, conf, coppia, kg. NR e PZ di Levante diventano pz, MT diventa m |
+| Fornitore abituale | Da chi si compra di solito |
+| Costo netto d'acquisto | Quanto lo paghiamo al fornitore, IVA esclusa |
+| Ricarico | Percentuale sul costo. Vuoto: vale il ricarico predefinito delle Impostazioni |
+| Prezzo di vendita | Costo più ricarico |
+| Ubicazione e scorta minima | Solo per i materiali: dove sta e sotto quale quantità va riordinato |
+| Note | Quello che serve ricordare |
+
+### Costo, ricarico e prezzo di vendita
+
+I tre valori sono collegati e si aggiornano a vicenda mentre scrivi:
+
+| Cosa cambi | Cosa succede |
+| --- | --- |
+| Costo netto | Il ricarico resta, il prezzo di vendita si ricalcola |
+| Ricarico | Il prezzo di vendita si ricalcola |
+| Prezzo di vendita | Si ricalcola il ricarico che dà esattamente quel prezzo |
+
+Si salvano il costo e il ricarico, non il prezzo: quando il costo cambia (a mano, da Excel o, dalla fase 3, dalle bolle) il prezzo di vendita segue con lo stesso ricarico. Il ricarico si tiene con 4 decimali, così un prezzo scritto a mano, per esempio 1.200,00 euro, resta tale al centesimo. Il pulsante **Predefinito** accanto al ricarico torna al ricarico delle Impostazioni. Un prezzo di vendita più basso del costo non si salva.
+
+Il prezzo copiato su rapportini e uscite di magazzino è quello del momento in cui si registrano: se domani cambia, i lavori già registrati restano come sono.
+
+### I codici dei fornitori
+
+Lo stesso materiale si compra da più fornitori e ognuno lo chiama con il suo codice. L'articolo resta uno, con il codice interno dell'etichetta, e nella sezione **Codici fornitore** della scheda si aggiungono i codici di ogni fornitore, anche più di uno per fornitore. Con questi l'app riconosce l'articolo nelle bolle e nelle fatture.
+
+- Per EDIF il codice comprende la marca, come nella fattura: per esempio HIS 1234567. Lo stesso numero può esistere per marche diverse.
+- Spazi e maiuscole non contano: "his 123 45" e "HIS12345" sono lo stesso codice.
+- Per ogni fornitore un codice porta a un solo articolo. Se lo aggiungi a un secondo articolo, l'app dice a quale è già assegnato.
+- I codici si aggiungono anche con l'import (colonne "Codici EDIF", "Codici AEF"…) e si imparano abbinando le righe di bolle e fatture: vedi sotto.
+
+### Giacenza e inventario
+
+Per i materiali, sotto la scheda ci sono la giacenza, la scorta minima, il valore al costo e lo storico dei movimenti.
+
+- La giacenza non si scrive a mano: si calcola da inventari, uscite e rientri del terminale e carichi da bolla.
+- Per l'inventario si scrive la **Quantità contata** e si preme **Registra inventario**: l'app registra la differenza con la giacenza calcolata come movimento d'inventario, con la nota scritta.
+- Per l'inventario di tutto il magazzino si usa l'export: vedi sotto.
+
+### I controlli
+
+| Controllo | Quando compare |
+| --- | --- |
+| Senza costo | Manca il costo netto, o è zero: senza costo non c'è prezzo di vendita |
+| Senza prezzo di vendita | C'è il costo ma manca il ricarico, e il ricarico predefinito non è ancora deciso |
+| Costo fermo da più di un anno | Il costo non cambia da oltre dodici mesi: da controllare |
+| Sotto la scorta minima | La giacenza è sotto la scorta minima |
+| Giacenza negativa | Sono uscite più quantità di quelle caricate: va corretta con l'inventario |
+| Senza fornitore | Un materiale senza fornitore abituale |
+
+I controlli segnalano e non bloccano niente.
+
+## Export e import in Excel
+
+**Esporta** scarica in Excel gli articoli che vedi nell'elenco, con i filtri applicati, e a fine scaricamento lo conferma con un messaggio. Il file ha due fogli: **Articoli**, con una colonna di codici per ogni fornitore ("Codici EDIF", "Codici AEF"…, più codici separati da " / "), e **Carichi**, vuoto, per caricare bolle e fatture (vedi Bolle e fatture da file, più sotto). Il foglio Articoli si modifica in Excel e si reimporta con **Importa**:
+
+1. **File**: un .xlsx o un CSV con una riga di intestazioni. L'esportazione degli articoli di Levante va prima aperta in Excel e salvata come .xlsx.
+2. **Colonne**: le colonne riconosciute sono già abbinate; controlla e cambia se serve. Serve almeno il codice.
+3. **Anteprima**: per ogni riga cosa cambia. Niente viene scritto finché non premi **Importa**.
+4. **Fatto**: quanti articoli nuovi, aggiornati e inventari registrati, e le righe non importate con il motivo.
+
+Regole dell'import:
+
+- Fa fede il codice. Un codice nuovo crea un articolo (serve anche la descrizione), un codice presente aggiorna quell'articolo.
+- Le celle vuote non cancellano i dati già presenti.
+- Per aggiornare i prezzi basta cambiare il **Costo netto**: il prezzo di vendita segue con lo stesso ricarico. Se cambi il **Ricarico %** vale quello; se cambi solo il **Prezzo di vendita**, l'import ricava il ricarico che lo dà.
+- Nella colonna **Giacenza contata** si scrivono le quantità dell'inventario: per ogni riga l'import registra la differenza con la giacenza. La colonna **Giacenza** è solo da leggere e non si importa.
+- Un fornitore scritto nel file che non c'è ancora viene creato.
+- Nelle colonne dei codici fornitore i codici nuovi si aggiungono e una cella vuota non toglie niente (un codice si toglie dalla scheda). Un codice che oggi è di un altro articolo passa a questo ed è segnalato come cambiamento importante.
+- Listini e sconti di altri programmi non si importano: conta il costo netto.
+
+Nell'anteprima i **Cambiamenti importanti** sono quelli da guardare prima di confermare: descrizione, tipo, unità di misura o stato cambiati, costo o prezzo di vendita che variano più del 20%. Il filtro con lo stesso nome li mostra tutti insieme; ogni riga si può escludere togliendo la spunta.
+
+## Bolle e fatture da file
+
+La regola è semplice: **la bolla carica le quantità, la fattura aggiorna i costi**, e l'una non tocca mai il lavoro dell'altra. La bolla arriva per prima con la merce; la fattura arriva dopo e serve solo a tenere aggiornati i costi d'acquisto, e quindi i prezzi di vendita.
+
+**Carica bolle e fatture**, in alto nell'elenco degli articoli, carica il foglio **Carichi** del file che scarichi con **Esporta**, compilato a mano o con l'IA. Prima di scegliere il file si dice cosa contiene:
+
+- **Bolle**: ogni riga è una riga di bolla. Si caricano le quantità, in magazzino o sul cantiere. Il costo degli articoli non cambia.
+- **Fattura**: ogni riga è una riga di fattura. Si aggiorna solo il costo degli articoli; le quantità non cambiano.
+
+| Colonna | Bolle | Fattura |
+| --- | --- | --- |
+| Fornitore | Obbligatorio, come nell'elenco dei fornitori | Obbligatorio |
+| Documento | Facoltativo: finisce nelle note della bolla | Obbligatorio: il numero della fattura, per esempio "EDIF 956010" |
+| Bolla n. | Obbligatorio: il numero del DDT | Non serve |
+| Data bolla | Obbligatoria: la data del DDT | Obbligatoria: la data del DDT o della fattura. Decide quale costo è il più recente |
+| Cantiere | Facoltativo: il numero del lavoro (2026/007) o il nome del cantiere, se la merce è stata consegnata lì | Non serve |
+| Codice articolo | Il codice interno, quando si sa | Come per le bolle |
+| Codice fornitore | Il codice del fornitore, per EDIF con la marca | Come per le bolle |
+| Descrizione e Unità di misura | Servono per abbinare le righe non riconosciute | Come per le bolle |
+| Quantità | Obbligatoria. Negativa è un reso: la riga si salta | Facoltativa, solo informativa |
+| Costo unitario | Facoltativo: di solito la bolla non ce l'ha. Resta sulla riga e non cambia il costo dell'articolo | Obbligatorio: il prezzo netto della riga, IVA esclusa |
+
+Regole:
+
+- L'articolo si trova dal **Codice articolo**, altrimenti dal **Codice fornitore**. Se l'app non lo riconosce **non crea niente**: la riga va in **Da abbinare** (vedi sotto).
+- Un codice fornitore scritto accanto a un codice articolo si aggiunge ai codici di quell'articolo.
+- Ogni bolla (fornitore, numero, data) si carica una volta sola: se c'è già, la si salta.
+- Nell'anteprima si sceglie la destinazione di ogni bolla: **Magazzino** o un lavoro. Decide dove è stata consegnata la merce: il materiale ordinato per un cantiere ma consegnato in magazzino si carica in magazzino ed esce poi con il TC22, così resta tracciato. L'app propone la destinazione dalla colonna Cantiere; se non riconosce il cantiere chiede di sceglierla.
+- Il materiale consegnato in cantiere va sul lavoro con il prezzo di vendita calcolato sull'ultimo costo noto dell'articolo.
+- Costi (solo fattura): per ogni articolo vale il documento più recente e, nello stesso documento, il prezzo più alto. Se in magazzino c'è un costo con una data più recente, non cambia. Le righe a costo zero (omaggi) e quelle negative (resi, note di credito) si saltano.
+- Finché ci sono righe con errori non si carica niente. Il carico si registra tutto insieme: se qualcosa va storto non resta scritto niente, così nessuna bolla resta a metà.
+
+### Da abbinare
+
+Qui finiscono le righe che l'app non ha riconosciuto. Righe uguali (stesso fornitore e stesso codice) stanno insieme e si abbinano in una volta. Con **Abbina** si apre la riga e si sceglie:
+
+- **È questo**, accanto a uno degli articoli proposti o a uno trovato con la ricerca. L'app propone gli articoli che hanno lo stesso codice presso un altro fornitore, la stessa descrizione, il codice del fornitore scritto nella descrizione (va controllato: a volte sbaglia) o una descrizione simile. Nessuna proposta si abbina da sola.
+- **Crea articolo nuovo**, se l'articolo non c'è: crea l'articolo con il codice automatico e il fornitore della riga, e gli collega il codice del fornitore, così la prossima volta la riga si riconosce da sola. Conviene una descrizione generica, che vada bene anche per lo stesso materiale di altre marche, per esempio "Interruttore bipolare 16A". Poi si apre la scheda e si stampa l'etichetta.
+- **Non è materiale: scarta**, per righe come trasporto e imballo: non entrano in magazzino e non cambiano costi.
+
+Quando la riga ha una proposta forte (stesso codice presso un altro fornitore, stessa descrizione o codice scritto nella descrizione), la proposta compare già nell'elenco, sotto la descrizione: va controllata prima di creare un articolo, per non fare doppioni.
+
+**Più righe insieme (in blocco).** Con le caselle a sinistra si scelgono più righe; la casella nell'intestazione sceglie tutte quelle **senza** una proposta forte, che sono quasi sempre articoli davvero nuovi. Compare una barra con due azioni, e ognuna chiede conferma prima di fare qualcosa:
+
+- **Crea N articoli nuovi**: un articolo per riga, con codice automatico, descrizione e unità di misura scritte dal fornitore. Le descrizioni si correggono dopo dalla scheda. Alla fine il messaggio offre **Stampa le etichette** degli articoli appena creati.
+- **Non sono materiale: scarta**: per trasporto, imballo e simili.
+
+Se qualcosa va storto non viene creato niente.
+
+Abbinando, l'app ricorda il codice del fornitore, così la volta dopo la riga si riconosce da sola. Le righe di bolla entrano in quel momento in giacenza o sul cantiere; quelle di fattura aggiornano il costo con la stessa regola di sopra.
+
+Le prime settimane quasi tutte le righe saranno da abbinare. Per far imparare i codici più in fretta si possono caricare come **Fattura** le fatture degli ultimi mesi dei fornitori principali e abbinarne le righe: non toccano le quantità.
+
+### Con l'IA
+
+**Bolla.** Si dà all'IA la foto o il PDF della bolla e il file esportato, e le si chiede di compilare il foglio Carichi:
+
+- una riga del foglio per ogni riga della bolla, senza sommare le righe dello stesso articolo;
+- Fornitore, Bolla n. e Data bolla dall'intestazione del DDT; Cantiere dal riferimento d'ordine o dall'indirizzo di consegna, se nomina un cantiere;
+- saltare righe di trasporto, imballo e spese, e le righe da consegnare in seguito; per le consegne parziali scrivere solo la quantità consegnata;
+- se una quantità è corretta a penna, scrivere quella corretta e segnalarlo;
+- Codice fornitore e Descrizione come scritti sulla bolla, per EDIF con la marca, per esempio HIS 1234567;
+- Codice articolo solo se è sicuro, cercando il codice fornitore nelle colonne "Codici …" del foglio Articoli; altrimenti vuoto.
+
+**Fattura.** Si dà all'IA il file XML della fattura elettronica (quello senza `_MT_` nel nome; il PDF non serve) e il file esportato:
+
+- una riga del foglio per ogni riga della fattura;
+- saltare spese di trasporto e d'incasso, RAEE e CONAI;
+- Documento: il numero della fattura; Data bolla: la data del DDT della riga o, se manca, quella della fattura;
+- Costo unitario: il prezzo unitario della riga, che è già netto;
+- Codice fornitore: per EDIF la marca (i primi 6 caratteri della descrizione) e il codice (i 16 caratteri dopo), per esempio HIS 1234567;
+- Codice articolo solo se è sicuro, come per le bolle.
+
+Poi si carica il file con **Carica bolle e fatture**, scegliendo Bolle o Fattura, e si controlla l'anteprima.
+
+## Etichette
+
+Le etichette si stampano con la Dymo LabelWriter 550 sul rotolo 99012 (89 x 36 mm): codice in grassetto, codice a barre (Code 128, quello che legge il TC22) e descrizione. **Stampa etichetta** è nella scheda dell'articolo e dell'attrezzatura; dall'elenco degli articoli **Stampa etichette** ne stampa una per ogni articolo scelto.
+
+Si apre la stampa del browser. La prima volta, in Chrome:
+
+1. **Destinazione**: la Dymo LabelWriter 550 (sul computer deve esserci il programma DYMO Connect, che installa la stampante).
+2. **Altre impostazioni**: formato carta 99012 Large Address, margini Nessuno, scala Predefinita, senza intestazioni e piè di pagina.
+3. Stampa. Chrome ricorda le scelte per le volte dopo.
+
+Prima di etichettare il magazzino conviene stamparne una di prova e controllare che il lettore la legga.
+
+## Le attrezzature
+
+Sono gli attrezzi che si prendono in magazzino e si riportano: pressatrici, avvitatori, cassette di attrezzi. Non hanno costo e non vanno in fattura: servono a sapere chi le ha prese, quando e per quale lavoro.
+
+- **Attrezzo singolo**: un attrezzo con il suo codice, per esempio una pressatrice, con il numero di serie se c'è.
+- **Gruppo di attrezzi**: più attrezzi che escono sempre insieme con un solo codice. Invece di leggere dieci etichette se ne legge una. Nella scheda si scrive cosa contiene, un attrezzo per riga; per più pezzi uguali si mette la quantità con una x davanti, per esempio "2 x chiave a pappagallo". Al rientro serve a controllare che torni tutto.
+- **Codice**: se lo lasci vuoto lo assegna l'app (ATT0001, ATT0002...). È quello da stampare sull'etichetta.
+
+L'elenco dice per ognuna se è **In magazzino** o **Fuori**, con chi l'ha presa, per quale lavoro e da quando. Il filtro **Dove si trova** mostra solo quelle fuori.
+
+Nella scheda, **Uscite e rientri** ha lo storico. Finché il terminale non è in uso l'ufficio registra a mano l'uscita (chi la prende, per quale lavoro, una nota) e poi il rientro. Un'attrezzatura fuori non può uscire una seconda volta prima del rientro. Le attrezzature non si eliminano: si disattivano e lo storico resta.
+
+## I fornitori
+
+L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale; il numero porta agli articoli. La scheda ha nome, partita IVA, telefono, email e note. Due fornitori con lo stesso nome non si possono creare: maiuscole, punti e forma societaria non contano, quindi "Cambielli" e "CAMBIELLI S.p.A." sono lo stesso. I fornitori non si eliminano: si disattivano, e articoli e bolle restano collegati.
+
+## Cosa arriva dopo
+
+- Foto o PDF della bolla letti dall'IA direttamente nell'app, insieme alla lettura dei rapportini.
+- Fase 3: uscite e rientri di materiali e attrezzature dal terminale TC22; il file XML della fattura elettronica caricato direttamente nell'app, senza passare dal foglio Carichi; scarichi con il solo nome che Martina assegna al lavoro.
