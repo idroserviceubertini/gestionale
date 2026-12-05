@@ -12,13 +12,13 @@ Il riferimento unico del progetto: decisioni, requisiti, fasi, idee scartate, do
 
 ## Stato (5 dicembre 2026)
 
-Requisiti raccolti, stack e struttura del database decisi, account creati, fase 0 completata. La fase 1 è finita nel codice: clienti (0.2.0), cantieri e interventi (0.3.0), personale (0.4.0) sono online; il magazzino (0.5.0: articoli, prezzi, inventario, export e import, codici fornitore, carico bolle da file, codice automatico, etichette Dymo, attrezzature, fornitori) è nella pull request #8, aperta. Il 5 dicembre è stato corretto il carico di bolle e fatture: la bolla carica le quantità, la fattura i costi, e le righe non riconosciute vanno nella coda Da abbinare invece di creare articoli (progetto in [bolle-e-fatture.md](bolle-e-fatture.md)); dopo la prima prova di Manu, creazione in blocco in Da abbinare, colonna # negli elenchi, controlli degli elenchi fissi in cima, menu laterale riducibile e ricerca nella Guida. Resta da provare l'anteprima e unire la pull request #8.
+Requisiti raccolti, stack e struttura del database decisi, account creati, fase 0 completata. La fase 1 è finita nel codice: clienti (0.2.0), cantieri e interventi (0.3.0), personale (0.4.0) sono online; il magazzino (0.5.0: articoli, prezzi, inventario, export e import, codici fornitore, carico bolle da file, codice automatico, etichette Dymo, attrezzature, fornitori) è online dal 5 dicembre (pull request #8 unita). Il 5 dicembre è stato corretto il carico di bolle e fatture: la bolla carica le quantità, la fattura i costi, e le righe non riconosciute vanno nella coda Da abbinare invece di creare articoli (progetto in [bolle-e-fatture.md](bolle-e-fatture.md)); dopo la prima prova di Manu, creazione in blocco in Da abbinare, colonna # negli elenchi, controlli degli elenchi fissi in cima, menu laterale riducibile e ricerca nella Guida. Resta la prova con una bolla e una fattura vere.
 
 Dal 4 dicembre 2026 lo sviluppo si fa con l'account Claude di Idroservice. Le attività da fare e il registro del lavoro stanno nel Notion di Idroservice (collegamenti in fondo); Asana non si usa più per il gestionale.
 
 ## Prossimo passo
 
-Provare l'anteprima della pull request #8 (carico di bolle e fatture e coda Da abbinare) e unirla. Poi la fase 2: rapportini letti con l'IA e ore, insieme alla lettura delle bolle da foto; prima o dopo, i pezzi che mancano all'anagrafica articoli (fattore di conversione, codici produttore, unisci articoli).
+Simone prova nell'app il carico di una bolla e di una fattura vere. Poi la fase 2: rapportini letti con l'IA e ore, insieme alla lettura delle bolle da foto; prima o dopo, i pezzi che mancano all'anagrafica articoli (fattore di conversione, codici produttore, unisci articoli).
 
 ## I file
 

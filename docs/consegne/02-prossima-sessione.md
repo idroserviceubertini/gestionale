@@ -1,8 +1,8 @@
-# Prossima sessione: provare e unire la pull request #8, poi la fase 2
+# Prossima sessione: la fase 2
 
 Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di sviluppo.
 
-Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il 5 dicembre, prima sessione lì, è stato corretto il carico di bolle e fatture sul ramo `fase-1-articoli` (pull request #8, non ancora unita): ora va provata l'anteprima e unita. Il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md).
+Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il 5 dicembre, prima sessione lì, è stato corretto il carico di bolle e fatture sul ramo `fase-1-articoli`. La pull request #8 (magazzino, versione 0.5.0) è stata unita in `main` il 5 dicembre insieme alla #9 (procedura per compilare il foglio Carichi con l'IA, in [progetto/procedura-carichi-ia.md](../../progetto/procedura-carichi-ia.md)): il magazzino è online. Il ramo `fase-1-articoli` non serve più. Il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md).
 
 ## Fatto il 5 dicembre 2026
 
@@ -62,7 +62,7 @@ Ordine di abbinamento proposto: fornitore + codice fornitore già noto (automati
 ## Come si riparte
 
 1. Collegare alla sessione il repository GitHub `idroserviceubertini/gestionale` e leggere `CLAUDE.md`, questa guida e `progetto/README.md`.
-2. Provare l'anteprima della pull request #8 (ramo `fase-1-articoli`): caricare una bolla vera e la sua fattura, abbinare le righe, controllare giacenza e costi. Poi unire. Dopo l'unione, un ramo nuovo per la fase 2, per esempio `fase-2-rapportini`.
+2. Un ramo nuovo da `main` per la fase 2, per esempio `fase-2-rapportini`. Intanto Simone prova il carico di una bolla vera e della sua fattura direttamente nell'app (attività su Notion): eventuali problemi arrivano nelle Segnalazioni.
 3. Il database si raggiunge con il connettore Supabase (progetto `sdclptqtaxwvmwtcmutn`), la pubblicazione è automatica dopo il merge.
 4. Serve la carta aziendale per il credito dell'API di Anthropic (lettura dei rapportini con l'IA) e l'account della Console Anthropic con l'email di Idroservice.
 
@@ -91,7 +91,7 @@ Emerso dagli 8 rapportini del cantiere Tesori e dall'intervento Sestilli:
 - Bolle e fatture (vedi [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md)): da chiedere a Simone se i fornitori principali mandano il DDT in PDF, dopo quanto rientrano le bolle dal cantiere e da quale programma di contabilità si scaricano gli XML. Da fare: fattore di conversione per le confezioni, scarico dei resi al fornitore, elenco "DDT in fattura che non trovo tra le bolle" se servirà.
 - Etichette: va fatta una stampa di prova sulla Dymo (impostazioni nella [Guida](../uso/06-magazzino.md)) e controllato che il TC22 la legga.
 - File Excel prodotto da Manu con lo script `abbina2.py` (articoli di Levante abbinati alle fatture EDIF in un'altra chat): se serve importarlo, va guardato il file e adattato al foglio Carichi.
-- Fase 3: lettura diretta del file XML della fattura nell'app, con le regole già viste nello script di Manu: marca di 6 caratteri e codice tra 13 e 17, caratteri ½ ¼ ° scritti male (codifica CP437), prefisso numerico come "186 HIS", righe da escludere (spese, RAEE, CONAI), resi e omaggi (Natura N1).
+- Fase 3 (confermato da Manu il 5 dicembre: non si anticipa): lettura diretta del file XML della fattura nell'app, con le regole già viste nello script di Manu: marca di 6 caratteri e codice tra 13 e 17, caratteri ½ ¼ ° scritti male (codifica CP437), prefisso numerico come "186 HIS", righe da escludere (spese, RAEE, CONAI), resi e omaggi (Natura N1).
 - Fase 3: `movimenti_magazzino` oggi chiede un lavoro su ogni uscita; va ammesso lo scarico con il solo nome, da assegnare. Le uscite dal terminale copiano il prezzo di vendita da `v_articoli`: per questo il ruolo magazzino ora legge le impostazioni.
 - Dati di prova da verificare, segnati nelle note: opzione scelta nell'offerta 189/2026 del cantiere Tesori (importo del preventivo vuoto), comune di via Appennini 3 (Sestilli), categorie di EDILDUE snc ed EDIL NO PROBLEM, soprannome di Cristiano Lillini, articoli senza unità di misura.
 - Idea da valutare: poter segnare a mano un dato come incerto o da verificare (clienti, lavori, personale, articoli), con un controllo che li elenca.

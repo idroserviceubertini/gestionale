@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 05/12/2026 | Unite le pull request #9 e #8: magazzino 0.5.0 online; aggiornati stato e prossimo passo. |
 | 05/12/2026 | Dopo la prima prova di Manu sulla pull request #8: 2 decisioni nuove (creazione in blocco in Da abbinare, colonna # e controlli fissi negli elenchi, menu riducibile), ricerca nella Guida; aggiornati stato e consegna. |
 | 05/12/2026 | Nuovo file procedura-carichi-ia.md: regole operative per la chat che compila il foglio Carichi da bolle e fatture |
 | 05/12/2026 | Carico di bolle e fatture corretto nella pull request #8: nuovo file bolle-e-fatture.md con flusso, casistiche e ordine di lavoro; 5 decisioni nuove, sostituita quella del 04/12/2026 sulle quantità caricate dalla fattura; collegamenti al Notion di Idroservice nella tabella Collegamenti; aggiornati stato e prossimo passo. |
