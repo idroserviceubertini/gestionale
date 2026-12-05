@@ -16,7 +16,7 @@ Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mos
 | Ore e personale | Per ora il personale: elenco con ricerca, filtri e controlli; scheda con i soprannomi scritti sui rapportini; disattivazione. Tutto in [Personale](05-personale.md). Le ore arrivano nella fase 2 |
 | Magazzino | Articoli (materiali e lavorazioni) con codice dell'etichetta, codici dei fornitori, costo netto, ricarico e prezzo di vendita collegati, giacenza e inventario, export e reimport in Excel, bolle e fatture caricate da file, etichette Dymo; attrezzature singole e gruppi di attrezzi con uscite e rientri; fornitori. Tutto in [Magazzino](06-magazzino.md). Il terminale TC22 e la lettura diretta della fattura elettronica arrivano nella fase 3 |
 | Impostazioni | Valori usati nei calcoli, modificabili: tariffa oraria, ricarico predefinito sugli articoli, anticipo degli avvisi di scadenza, da dove si prendono i materiali da fatturare. Campi personalizzati di lavori e clienti. Da qui si cambia anche la password |
-| Guida | Questa guida |
+| Guida | Questa guida, con la ricerca: scrivi una funzione, un pulsante o un argomento nella casella in alto e compaiono solo le sezioni che ne parlano, con un pezzo del testo per capire se è quella giusta. Un clic apre la sezione; Invio apre la prima, Esc torna alla pagina |
 
 ## Le Impostazioni
 

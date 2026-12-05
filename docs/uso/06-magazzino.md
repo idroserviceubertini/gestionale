@@ -157,7 +157,7 @@ Qui finiscono le righe che l'app non ha riconosciuto. Righe uguali (stesso forni
 
 Quando la riga ha una proposta forte (stesso codice presso un altro fornitore, stessa descrizione o codice scritto nella descrizione), la proposta compare già nell'elenco, sotto la descrizione: va controllata prima di creare un articolo, per non fare doppioni.
 
-**Più righe insieme.** Con le caselle a sinistra si scelgono più righe; la casella nell'intestazione sceglie tutte quelle **senza** una proposta forte, che sono quasi sempre articoli davvero nuovi. Compare una barra con due azioni, e ognuna chiede conferma prima di fare qualcosa:
+**Più righe insieme (in blocco).** Con le caselle a sinistra si scelgono più righe; la casella nell'intestazione sceglie tutte quelle **senza** una proposta forte, che sono quasi sempre articoli davvero nuovi. Compare una barra con due azioni, e ognuna chiede conferma prima di fare qualcosa:
 
 - **Crea N articoli nuovi**: un articolo per riga, con codice automatico, descrizione e unità di misura scritte dal fornitore. Le descrizioni si correggono dopo dalla scheda. Alla fine il messaggio offre **Stampa le etichette** degli articoli appena creati.
 - **Non sono materiale: scarta**: per trasporto, imballo e simili.

@@ -2,7 +2,7 @@
 
 Questa guida spiega come si usa e come è fatto il gestionale di Idroservice s.r.l. È scritta per chi lo usa in ufficio, per chi lo sviluppa oggi e per chi dovrà svilupparlo domani, anche senza aver seguito il progetto dall'inizio.
 
-La stessa guida si legge in due posti: nell'app, dalla voce **Guida** del menu o dal pulsante **?** in alto a destra di ogni schermata, e nel repository GitHub, nella cartella `docs/`. Il testo è uno solo: chi modifica l'app aggiorna la guida nella stessa sessione di lavoro, così le due versioni non si separano mai.
+La stessa guida si legge in due posti: nell'app, dalla voce **Guida** del menu o dal pulsante **?** in alto a destra di ogni schermata, e nel repository GitHub, nella cartella `docs/`. Nell'app la casella **Cerca nella guida**, in alto, trova le sezioni che parlano di quello che scrivi. Il testo è uno solo: chi modifica l'app aggiorna la guida nella stessa sessione di lavoro, così le due versioni non si separano mai.
 
 ## Come è organizzata
 

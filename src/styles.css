@@ -1087,6 +1087,10 @@ input[type='radio'] {
   .menu__piede {
     transition: none;
   }
+
+  .titolo-trovato {
+    animation: none;
+  }
 }
 
 /* ---------- Guida ---------- */
@@ -1145,6 +1149,85 @@ input[type='radio'] {
 .guida__documento {
   margin-bottom: 0;
   padding: 28px 32px;
+}
+
+/* Ricerca nella Guida */
+
+.guida__cerca {
+  margin-bottom: 16px;
+}
+
+.guida__cerca input {
+  width: 100%;
+  max-width: 640px;
+}
+
+.documento .risultati-guida {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.documento .risultati-guida li {
+  margin: 0;
+}
+
+.risultato-guida {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--raggio-piccolo);
+  color: var(--testo);
+  text-decoration: none;
+}
+
+.risultato-guida:hover {
+  background: #f0f3f7;
+}
+
+.risultato-guida__percorso {
+  color: var(--testo-tenue);
+  font-size: 12px;
+}
+
+.risultato-guida__titolo {
+  color: var(--blu);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.risultato-guida__estratto {
+  color: var(--testo-tenue);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.risultato-guida mark {
+  border-radius: 2px;
+  background: #fff0b3;
+  color: var(--testo);
+}
+
+/* Titoli raggiungibili con un link diretto: restano visibili sotto la barra del menu su telefono. */
+.documento [id] {
+  scroll-margin-top: 16px;
+}
+
+.titolo-trovato {
+  animation: titolo-trovato 1.8s ease-out;
+}
+
+@keyframes titolo-trovato {
+  from {
+    background: #fff0b3;
+  }
+  to {
+    background: transparent;
+  }
 }
 
 /* Testo Markdown della Guida */
@@ -1623,6 +1706,10 @@ input[type='radio'] {
 
   .guida__documento {
     padding: 20px 18px;
+  }
+
+  .documento [id] {
+    scroll-margin-top: 80px;
   }
 
   .elenco-valori > div {

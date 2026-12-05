@@ -169,4 +169,8 @@ Le definizioni stanno nella tabella `campi_personalizzati` (scheda, chiave, etic
 - il titolo è la prima riga che inizia con `# `;
 - l'ordine è quello alfabetico del nome del file, per questo i file hanno un numero davanti.
 
+Ogni titolo di livello 2, 3 e 4 ha un'ancora calcolata come su GitHub (minuscole, spazi in trattini, senza punteggiatura: "Con l'IA" diventa `#con-lia`), quindi un link come `06-magazzino.md#da-abbinare` funziona sia su GitHub sia nell'app, che scorre fino al titolo e lo evidenzia. Cambiando un titolo cambia la sua ancora: cerca i link che la usano. I titoli di una stessa pagina devono essere diversi tra loro.
+
+**Ricerca.** La casella in cima alla Guida cerca in tutte le pagine, divise in sezioni (una per titolo) da `src/lib/ricercaGuida.ts`. Una sezione compare se contiene tutte le parole cercate, anche a metà, senza badare ad accenti e maiuscole; le parole comuni (di, la, in...) si ignorano. L'ordine: parola nel titolo della sezione, poi nel titolo della pagina, poi nel testo; le pagine di `uso` vengono prima di quelle tecniche e delle consegne. La ricerca sta nell'indirizzo (`/guida?cerca=...`), così il tasto Indietro riporta ai risultati. Cerca le parole, non il significato: se serve far trovare una sezione con un'altra parola (per esempio "DDT" per "bolla"), la si scrive nel testo della sezione.
+
 I link tra file `.md` funzionano sia su GitHub sia nell'app. La Guida si scarica solo quando la si apre, per non rallentare l'avvio. Il pulsante **?** di ogni schermata punta a una pagina della guida tramite la proprietà `guida` del componente `IntestazionePagina`.
