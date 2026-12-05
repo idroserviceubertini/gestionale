@@ -285,7 +285,7 @@ export type Database = {
         Row: {
           articolo_id: string | null
           bolla_id: string
-          costo_unitario: number
+          costo_unitario: number | null
           creato_il: string
           descrizione: string
           id: string
@@ -296,7 +296,7 @@ export type Database = {
         Insert: {
           articolo_id?: string | null
           bolla_id: string
-          costo_unitario: number
+          costo_unitario?: number | null
           creato_il?: string
           descrizione: string
           id?: string
@@ -306,7 +306,7 @@ export type Database = {
         Update: {
           articolo_id?: string | null
           bolla_id?: string
-          costo_unitario?: number
+          costo_unitario?: number | null
           creato_il?: string
           descrizione?: string
           id?: string
@@ -1445,6 +1445,96 @@ export type Database = {
           },
         ]
       }
+      righe_da_abbinare: {
+        Row: {
+          abbinata_il: string | null
+          aggiornato_il: string
+          articolo_id: string | null
+          bolla_riga_id: string | null
+          chiave: string | null
+          codice_fornitore: string | null
+          costo_unitario: number | null
+          creato_il: string
+          data_documento: string
+          descrizione: string
+          documento: string
+          fornitore_id: string
+          id: string
+          origine: string
+          quantita: number | null
+          stato: string
+          unita_misura: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          abbinata_il?: string | null
+          aggiornato_il?: string
+          articolo_id?: string | null
+          bolla_riga_id?: string | null
+          chiave?: never
+          codice_fornitore?: string | null
+          costo_unitario?: number | null
+          creato_il?: string
+          data_documento: string
+          descrizione: string
+          documento: string
+          fornitore_id: string
+          id?: string
+          origine: string
+          quantita?: number | null
+          stato?: string
+          unita_misura?: string | null
+        }
+        Update: {
+          abbinata_il?: string | null
+          aggiornato_il?: string
+          articolo_id?: string | null
+          bolla_riga_id?: string | null
+          chiave?: never
+          codice_fornitore?: string | null
+          costo_unitario?: number | null
+          creato_il?: string
+          data_documento?: string
+          descrizione?: string
+          documento?: string
+          fornitore_id?: string
+          id?: string
+          origine?: string
+          quantita?: number | null
+          stato?: string
+          unita_misura?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "righe_da_abbinare_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "articoli"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "righe_da_abbinare_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "v_articoli"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "righe_da_abbinare_bolla_riga_id_fkey"
+            columns: ["bolla_riga_id"]
+            isOneToOne: true
+            referencedRelation: "bolle_righe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "righe_da_abbinare_fornitore_id_fkey"
+            columns: ["fornitore_id"]
+            isOneToOne: false
+            referencedRelation: "fornitori"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       scadenze: {
         Row: {
           aggiornato_il: string
@@ -1874,7 +1964,15 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      abbina_riga: {
+        Args: { p_articolo: string; p_riga: string }
+        Returns: number
+      }
+      crea_articolo_da_riga: {
+        Args: { p_descrizione: string; p_riga: string; p_unita_misura: string }
+        Returns: Json
+      }
+      registra_carichi: { Args: { dati: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

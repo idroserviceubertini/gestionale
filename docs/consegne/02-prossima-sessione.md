@@ -1,8 +1,16 @@
-# Prossima sessione: correggere il carico bolle, unire la pull request #8, poi la fase 2
+# Prossima sessione: provare e unire la pull request #8, poi la fase 2
 
 Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di sviluppo.
 
-Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice: la prima sessione lì riparte dal ramo `fase-1-articoli` (pull request #8, non ancora unita), corregge il carico bolle come scritto in "Prima di tutto", fa provare l'anteprima e unisce. Il messaggio di fine sessione del 4 dicembre, che Manu vuole leggere nel nuovo account, è in [progetto/nuovo-account-claude.md](../../progetto/nuovo-account-claude.md), sezione 7.
+Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il 5 dicembre, prima sessione lì, è stato corretto il carico di bolle e fatture sul ramo `fase-1-articoli` (pull request #8, non ancora unita): ora va provata l'anteprima e unita. Il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md).
+
+## Fatto il 5 dicembre 2026
+
+- **Bolla e fattura separate.** Carica bolle e fatture chiede prima cosa contiene il file. Bolle: carica solo le quantità, in magazzino o sul cantiere; il costo, di solito assente, resta sulla riga. Fattura: aggiorna solo i costi (documento più recente, prezzo più alto), non crea bolle e non tocca le quantità.
+- **Niente articoli creati da soli.** Le righe non riconosciute vanno nella coda **Da abbinare** (quarta scheda del Magazzino, con il numero): articoli proposti (stesso codice presso un altro fornitore, stessa descrizione, codice nella descrizione, descrizione simile), ricerca, "Crea e abbina" con codice automatico, "Scarta". Abbinando si impara il codice fornitore, si abbinano anche le righe uguali e le righe di bolla entrano in giacenza o sul lavoro.
+- **Database**: migrazione `carico_bolle_coda` con `righe_da_abbinare`, `bolle_righe.costo_unitario` facoltativo e le funzioni `registra_carichi` (tutto in una transazione: prima le scritture erano separate e un errore a metà lasciava dati parziali), `abbina_riga`, `crea_articolo_da_riga`. Provata sul database con una transazione annullata: carico, coda, abbinamento con costo dalla fattura, creazione, bolla doppia bloccata. Un numero della sequenza dei codici articolo è stato consumato dalla prova (le sequenze non tornano indietro): nessun effetto pratico.
+- Interfaccia provata in un browser con dati simulati (bolle, fattura, coda): mai con dati veri.
+- Guida (pagina Magazzino) aggiornata, con le istruzioni per l'IA per bolle (foto) e fatture (XML).
 
 ## Dove siamo (4 dicembre 2026)
 
@@ -20,7 +28,7 @@ Fase 1 chiusa con la quinta sessione: versione 0.5.0. Oltre ad accesso, Home, Cl
 
 Dati di prova dall'esportazione di Levante del 4 dicembre 2026. Già nel database: 9 fornitori (EDIF, con partita IVA e telefono dalla fattura 956010; AEF, Cardinale, Unicom, Imeter, Arbo, Cambielli, Pesaresi, CM Clima) e 2 attrezzature (pressatrice Pressgun e Powerclear, che in Levante erano articoli a costo zero). Gli articoli di Levante sono stati importati da Manu con l'import dell'app: 1.064 (non "RL", senza descrizione), con 2 lavorazioni (i carotaggi) e 27 senza unità di misura messi a pz con una nota; il ricarico predefinito è al 35% ed è stato applicato a quasi tutti. Il fornitore abituale è assegnato dal prefisso del codice solo dove è certo: AEF, EDI (EDIF), CAR (Cardinale), PES (Pesaresi), ARB (Arbo), CMC (CM Clima). La giacenza di Levante non si importa: 217 articoli erano in negativo, si parte dall'inventario fisico. I costi sono quelli di Levante, alcuni fermi al 2020-2023: si aggiornano alla configurazione finale.
 
-## Decisioni prese in questa sessione
+## Decisioni della sessione del 4 dicembre
 
 - Idroservice parte dal costo netto pagato al fornitore e applica un ricarico; lo sconto sul listino non si usa. Fa fede il costo netto dell'articolo, l'ultimo pagato, non la media tra i fornitori prevista nel documento mastro.
 - Costo, ricarico e prezzo di vendita si aggiornano a vicenda: cambiando il prezzo si ricalcola il ricarico, cambiando il ricarico il prezzo, cambiando il costo il prezzo segue con lo stesso ricarico. Il ricarico si decide per singolo articolo.
@@ -30,19 +38,19 @@ Dati di prova dall'esportazione di Levante del 4 dicembre 2026. Già nel databas
 - Un codice indica una sola cosa tra articoli e attrezzature.
 - Un articolo ha un solo codice interno e uno o più codici fornitore: lo stesso materiale comprato da più fornitori resta un articolo.
 - Gli articoli nuovi che arrivano da una fattura prendono il codice dall'app, con il numero di 8 cifre che segue quelli di Levante.
-- Quantità: le carica la fattura, una volta sola per ogni DDT; se un DDT è già stato inserito a mano, dalla fattura si prende solo il costo.
+- Quantità: le carica la fattura, una volta sola per ogni DDT. Sostituita il 5 dicembre: la bolla è l'unica fonte delle quantità, la fattura dei costi.
 - Costo d'acquisto: se nello stesso documento lo stesso articolo ha prezzi diversi, vale il più alto.
 - Etichette: Dymo LabelWriter 550, rotolo 36 x 89 mm. Numero piccolo sulle etichette e fornitore dei codici di 8 cifre non interessano; niente regole fisse di ricarico per ora.
 - La lettura diretta del file XML nell'app resta alla fase 3; intanto si usa il foglio Carichi, anche con l'IA.
 - Fase 3: i costi si aggiornano caricando il file XML della fattura elettronica del fornitore (non il file dei metadati `_MT_` e non il PDF). Provato su una fattura EDIF di ottobre 2026 (186 righe): prezzi netti già scontati; niente campo CodiceArticolo, il codice sta nella descrizione a colonne fisse (6 caratteri di marca, 16 di codice, poi la descrizione); righe di trasporto, spese d'incasso e RAEE da saltare; resi con prezzo negativo; lo stesso articolo a prezzi diversi nello stesso mese (vale il più alto); 39 bolle, quasi tutte con un riferimento d'ordine che spesso è il cantiere ("CANTIERE MATELICA", "VIA ZARA"); il fornitore si riconosce dalla partita IVA. Solo 2 codici su 145 coincidono con quelli delle etichette: serve una tabella dei codici dei fornitori per articolo, che l'ufficio abbina una volta e l'app ricorda.
 
-## Prima di tutto: anagrafica articoli e import delle fatture
+## Anagrafica articoli: cosa resta
 
-Decisioni prese da Manu il 4 dicembre 2026 in una chat parallela ("Abbinamento fattura XML e articoli"), dopo aver provato l'abbinamento di 4 fatture EDIF con i 1.065 articoli di Levante: pochissimi articoli riconosciuti, perché ogni fornitore chiama lo stesso materiale con codici e descrizioni diversi. Il carico bolle della pull request #8 ne rispetta solo una parte e va corretto prima di usarlo con dati veri.
+Decisioni prese da Manu il 4 dicembre 2026 in una chat parallela ("Abbinamento fattura XML e articoli"), dopo aver provato l'abbinamento di 4 fatture EDIF con i 1.065 articoli di Levante: pochissimi articoli riconosciuti, perché ogni fornitore chiama lo stesso materiale con codici e descrizioni diversi. Il punto 3 è fatto dal 5 dicembre; gli altri restano da fare dopo l'unione della pull request #8.
 
 1. **Un articolo interno, tanti codici fornitore.** Fatto con `articoli_codici_fornitore`. Mancano, previsti nella proposta: descrizione del fornitore, unità di misura del fornitore e fattore di conversione, ultimo prezzo e data dell'ultimo acquisto.
 2. **Il codice produttore fa da ponte tra fornitori.** Per ogni articolo una o più coppie marca + codice produttore (per esempio Gewiss 20503), uguali da qualsiasi distributore: servono a riconoscere l'articolo anche nella prima fattura di un fornitore nuovo. Da fare: tabella `codici_produttore`.
-3. **L'import non crea mai articoli da solo.** Le righe non riconosciute vanno in una coda "da abbinare": l'app propone i candidati e chi carica sceglie "è questo articolo" oppure "crea nuovo" (con il codice automatico). La scelta si salva nei codici fornitore e la volta dopo l'abbinamento è automatico. Oggi **Carica bolle crea l'articolo nuovo in automatico**: va sostituito con la coda (tabella `righe_da_abbinare` nella proposta).
+3. **L'import non crea mai articoli da solo.** Le righe non riconosciute vanno in una coda "da abbinare": l'app propone i candidati e chi carica sceglie "è questo articolo" oppure "crea nuovo" (con il codice automatico). La scelta si salva nei codici fornitore e la volta dopo l'abbinamento è automatico. **Fatto il 5 dicembre** (tabella `righe_da_abbinare`, schermata Da abbinare).
 4. **Funzione "unisci articoli".** Un doppione si unisce all'articolo giusto: movimenti, bolle, codici fornitore e codici produttore passano sull'articolo che resta.
 5. **Articoli generici** ("Interruttore bipolare 16A", "Cavo FS17 1,5 blu"), così marche diverse dello stesso materiale stanno sullo stesso articolo. Un materiale con nome proprio (un modello di caldaia o di climatizzatore) si valuta caso per caso, ma resta un articolo generico con il modello nel nome. Marca e codice produttore stanno nelle tabelle dei codici, non sull'articolo (oggi `articoli.marca` esiste: da rivedere).
 
@@ -51,7 +59,7 @@ Ordine di abbinamento proposto: fornitore + codice fornitore già noto (automati
 ## Come si riparte
 
 1. Collegare alla sessione il repository GitHub `idroserviceubertini/gestionale` e leggere `CLAUDE.md`, questa guida e `progetto/README.md`.
-2. La correzione del carico bolle si fa sul ramo `fase-1-articoli`, così entra nella pull request #8. Dopo l'unione, un ramo nuovo per la fase 2, per esempio `fase-2-rapportini`.
+2. Provare l'anteprima della pull request #8 (ramo `fase-1-articoli`): caricare una bolla vera e la sua fattura, abbinare le righe, controllare giacenza e costi. Poi unire. Dopo l'unione, un ramo nuovo per la fase 2, per esempio `fase-2-rapportini`.
 3. Il database si raggiunge con il connettore Supabase (progetto `sdclptqtaxwvmwtcmutn`), la pubblicazione è automatica dopo il merge.
 4. Serve la carta aziendale per il credito dell'API di Anthropic (lettura dei rapportini con l'IA) e l'account della Console Anthropic con l'email di Idroservice.
 
@@ -77,6 +85,7 @@ Emerso dagli 8 rapportini del cantiere Tesori e dall'intervento Sestilli:
 
 ## Lasciato aperto
 
+- Bolle e fatture (vedi [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md)): da chiedere a Simone se i fornitori principali mandano il DDT in PDF, dopo quanto rientrano le bolle dal cantiere e da quale programma di contabilità si scaricano gli XML. Da fare: fattore di conversione per le confezioni, scarico dei resi al fornitore, elenco "DDT in fattura che non trovo tra le bolle" se servirà.
 - Etichette: va fatta una stampa di prova sulla Dymo (impostazioni nella [Guida](../uso/06-magazzino.md)) e controllato che il TC22 la legga.
 - File Excel prodotto da Manu con lo script `abbina2.py` (articoli di Levante abbinati alle fatture EDIF in un'altra chat): se serve importarlo, va guardato il file e adattato al foglio Carichi.
 - Fase 3: lettura diretta del file XML della fattura nell'app, con le regole già viste nello script di Manu: marca di 6 caratteri e codice tra 13 e 17, caratteri ½ ¼ ° scritti male (codifica CP437), prefisso numerico come "186 HIS", righe da escludere (spese, RAEE, CONAI), resi e omaggi (Natura N1).

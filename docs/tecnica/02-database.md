@@ -20,6 +20,7 @@ Ogni modifica alla struttura è un file SQL in `supabase/migrations/`, applicato
 | 20261203180542 | lavori_certificazioni_e_link | Toglie `lavori.cliente_finale_id` (il cliente è chi paga) e `lavori.cartella_drive_url` (i link passano a `documenti_lavoro`, nuovo tipo `cartella`); aggiunge a `certificazioni` il tipo `estensione_garanzia` e le colonne `variante` e `requisiti` |
 | 20261204100335 | articoli_magazzino | Articoli: `tipo` (materiale o lavorazione), `marca`, `fornitore_id`, `ubicazione`, `scorta_minima`, `costo_aggiornato_il` con il trigger `articoli_data_costo`; ricarico (`articoli.ricarico_percentuale`, `impostazioni.ricarico_predefinito`) a 4 decimali; `v_articoli` ricreata con il prezzo dal costo netto, non più dalla media tra i fornitori; `fornitori.attivo` e nome unico; attrezzature singole o gruppi (`attrezzature.tipo`, `ubicazione`, tabella `attrezzature_contenuto`) con codice automatico ATT0001; codici unici tra articoli e attrezzature senza distinguere maiuscole e minuscole (trigger `codice_magazzino_unico`); il ruolo magazzino legge le impostazioni |
 | 20261204114553 | codici_fornitore | Tabella `articoli_codici_fornitore` (i codici con cui i fornitori chiamano un articolo, unici per fornitore); codice interno automatico degli articoli dal 12973698 (trigger `articoli_codice_automatico`, sequenza `private.codici_articoli`); il ruolo magazzino legge `bolle` e `bolle_righe`, che entrano nella giacenza di `v_articoli` |
+| 20261205114033 | carico_bolle_coda | `bolle_righe.costo_unitario` facoltativo (le bolle di solito non hanno prezzi); tabella `righe_da_abbinare` (coda delle righe di bolle e fatture non riconosciute); funzioni `registra_carichi` (carico del foglio Carichi in una sola transazione), `abbina_riga` e `crea_articolo_da_riga` |
 
 Una migrazione già applicata non si modifica mai: si scrive una migrazione nuova. La procedura è in [Sviluppo](04-sviluppo.md).
 
@@ -44,6 +45,18 @@ Articoli e attrezzature hanno un codice, quello dell'etichetta letto dal termina
 
 I codici dei fornitori stanno in `articoli_codici_fornitore`: un articolo ne ha quanti servono, anche più di uno per fornitore. La colonna calcolata `chiave` è il codice senza spazi e in maiuscolo, e il vincolo `articoli_codici_fornitore_unico` su (`fornitore_id`, `chiave`) fa sì che per ogni fornitore un codice porti a un solo articolo. Per EDIF il codice comprende la marca (per esempio HIS 1234567), come nella fattura.
 
+## Bolle, fatture e coda da abbinare
+
+Decisione del 5 dicembre 2026: la bolla è l'unica fonte delle quantità, la fattura l'unica fonte dei costi. L'import non crea mai articoli da solo.
+
+- **Bolle**: ogni bolla va in `bolle` con le sue righe in `bolle_righe`. Una riga riconosciuta ha `articolo_id` ed entra subito in giacenza (destinazione magazzino) o sul lavoro, con `prezzo_vendita_unitario` copiato da `v_articoli`. Una riga non riconosciuta nasce senza `articolo_id`, quindi fuori da giacenza e consuntivo, e ha una riga collegata in `righe_da_abbinare` (`bolla_riga_id`, unica, con cancellazione a cascata). `costo_unitario` è facoltativo e solo informativo.
+- **Fatture**: non scrivono in `bolle`. Aggiornano `articoli.costo_acquisto` e `costo_aggiornato_il` solo se la data del documento non è più vecchia di quella già registrata; le righe non riconosciute vanno in `righe_da_abbinare` con `origine = 'fattura'` e il costo, una sola volta per fornitore, documento, codice e descrizione.
+- **`registra_carichi(dati jsonb)`** riceve dall'app codici fornitore da imparare, bolle con righe, costi e righe di fattura da abbinare, e scrive tutto in una sola transazione: se una bolla è già caricata (vincolo unico su fornitore, numero, data) o qualcosa fallisce, non resta scritto niente.
+- **`abbina_riga(p_riga, p_articolo)`** abbina la riga e tutte quelle ancora in coda dello stesso fornitore con la stessa `chiave` (o, senza codice, con la stessa descrizione); aggiunge il codice a `articoli_codici_fornitore`; aggiorna il costo dalle righe di fattura (documento più recente, prezzo più alto); scrive `articolo_id` e, per i lavori, il prezzo di vendita sulle righe di bolla collegate. Rifiuta le lavorazioni. Restituisce quante righe ha abbinato.
+- **`crea_articolo_da_riga(p_riga, p_descrizione, p_unita_misura)`** crea il materiale con il codice automatico e il fornitore della riga, poi chiama `abbina_riga`. Restituisce id, codice e righe abbinate.
+- Le tre funzioni sono `security invoker` con `search_path` vuoto: valgono le regole di accesso di chi le chiama, quindi scrive solo l'ufficio. `execute` è dato a `authenticated` e `service_role`, tolto a `anon`.
+- `righe_da_abbinare.stato`: `da_abbinare`, `abbinata` (con `articolo_id` e `abbinata_il`), `scartata` (trasporto, imballo e simili: la riga di bolla resta senza articolo).
+
 Il trigger `articoli_data_costo` scrive in `articoli.costo_aggiornato_il` la data di oggi quando il costo cambia, salvo quando la data arriva insieme al costo (per esempio dall'import iniziale da Levante).
 
 ## Numero dei lavori
@@ -66,7 +79,7 @@ Ogni lavoro ha `anno` e `progressivo`, e la colonna calcolata `codice` li mostra
 | Fatture e incassi | `fatture`, `fatture_lavori`. Solo il registro: le fatture si emettono con il programma di fatturazione |
 | Rapportini e ore | `rapportini`, `ore`, `rapportini_materiali`, `voci_extra` |
 | Articoli e fornitori | `fornitori`, `articoli` (materiali e lavorazioni, con costo netto e ricarico proprio), `articoli_codici_fornitore` (codici dei fornitori per articolo) |
-| Magazzino | `bolle`, `bolle_righe`, `movimenti_magazzino` |
+| Magazzino | `bolle`, `bolle_righe`, `righe_da_abbinare` (coda delle righe non riconosciute), `movimenti_magazzino` |
 | Attrezzature e mezzi | `attrezzature` (singole o gruppi), `attrezzature_contenuto` (cosa contiene un gruppo), `prestiti_attrezzature`, `mezzi` |
 | Certificazioni e scadenze | `certificazioni` (anche pratiche come l'estensione della garanzia; `variante` è il tipo di impianto, il generatore o il prodotto, `requisiti` le spunte di cosa c'è per rilasciarla), `documenti_lavoro` (link a Drive con titolo), `scadenze` |
 
@@ -111,7 +124,7 @@ La Row Level Security è attiva su tutte le tabelle. Il progetto ha anche l'opzi
 
 | Regola | Dove | Chi | Cosa permette |
 | --- | --- | --- | --- |
-| `ufficio_tutto` | Tutte le tabelle | Ufficio | Tutto |
+| `ufficio_tutto` | Tutte le tabelle | Ufficio | Tutto (`righe_da_abbinare` ha solo questa: il magazzino non la vede) |
 | `profilo_proprio` | `profili` | Chiunque sia collegato | Leggere il proprio profilo |
 | `magazzino_legge` | `articoli` attivi, `articoli_codici_fornitore`, `bolle`, `bolle_righe`, `lavori` accettati o in corso, `personale` attivo e interno, `personale_alias`, `attrezzature` attive, `attrezzature_contenuto`, `prestiti_attrezzature`, `impostazioni` | Magazzino | Leggere |
 | `magazzino_registra` | `movimenti_magazzino` | Magazzino | Inserire uscite e rientri |
@@ -140,4 +153,4 @@ npx supabase gen types typescript --project-id sdclptqtaxwvmwtcmutn > src/lib/da
 
 ## Controlli
 
-Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 4 dicembre 2026, dopo `codici_fornitore`: invariato rispetto alle migrazioni precedenti, un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.
+Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 5 dicembre 2026, dopo `carico_bolle_coda`: invariato rispetto alle migrazioni precedenti, un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.

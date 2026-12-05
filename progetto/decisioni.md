@@ -6,6 +6,11 @@ Le prime decisioni sono del 2 dicembre 2026, prese in tre giri di domande e risp
 
 | Data | Area | Decisione |
 | --- | --- | --- |
+| 05/12/2026 | Magazzino | La bolla è l'unica fonte delle quantità, la fattura l'unica fonte dei costi, e non si toccano mai: la fattura non guarda le bolle registrate, non confronta quantità e non carica niente in magazzino. Sostituisce la decisione del 04/12/2026 per cui le quantità le carica la fattura. Il controllo "DDT in fattura che non trovo tra le bolle" si potrà aggiungere come semplice elenco. |
+| 05/12/2026 | Magazzino | Caricare la bolla e caricare la fattura sono due funzioni con lo stesso motore di abbinamento: stessi codici fornitore e stessa coda da abbinare. L'unica cosa che l'app impara è quale articolo corrisponde a un codice del fornitore. |
+| 05/12/2026 | Magazzino | Le bolle di solito non hanno prezzi: la riga di bolla nasce senza costo. Il materiale consegnato in cantiere prende il prezzo di vendita dall'ultimo costo noto dell'articolo. |
+| 05/12/2026 | Magazzino | La destinazione di una bolla la decide il luogo di consegna: il materiale ordinato per un cantiere ma consegnato in magazzino si carica in magazzino ed esce con il TC22, per la tracciabilità. |
+| 05/12/2026 | Magazzino | Flusso delle bolle: foto o PDF della bolla letti dall'IA (dal telefono di chi riceve o da una scansione della pila in ufficio), abbinamento automatico per codice fornitore, verifica solo delle righe dubbie, conferma. Finché la lettura nell'app non c'è, l'IA fuori dall'app compila il foglio Carichi. Dettagli in [bolle-e-fatture.md](bolle-e-fatture.md). |
 | 04/12/2026 | Progetto | Lo sviluppo del gestionale passa all'account Claude di Idroservice. Manu resta un consulente esterno: marketing e sviluppo sono competenze sue, e il marketing resta sul suo account. |
 | 04/12/2026 | Progetto | Il documento mastro sta nel repository, in `progetto/`, diviso in file brevi da leggere solo quando servono. Sostituisce la decisione del 02/12/2026 sul documento mastro come Doc Claude collegato a Notion e Asana. |
 | 04/12/2026 | Progetto | Attività da fare e registro del lavoro vanno nel Notion di Idroservice, da aprire e configurare con l'account Claude di Idroservice. Asana non si collega a quell'account. |

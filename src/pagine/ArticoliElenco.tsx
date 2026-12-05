@@ -214,7 +214,7 @@ export function ArticoliElenco() {
     <>
       <IntestazionePagina titolo="Magazzino" guida="uso/06-magazzino">
         <Link to="/magazzino/carichi" className="pulsante pulsante--secondario">
-          Carica bolle
+          Carica bolle e fatture
         </Link>
         <Link to="/magazzino/importa" className="pulsante pulsante--secondario">
           Importa

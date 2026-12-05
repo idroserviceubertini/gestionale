@@ -1602,3 +1602,23 @@ input[type='radio'] {
   font-size: 8pt;
   line-height: 1.15;
 }
+
+/* Coda da abbinare: pannello sotto la riga aperta */
+.pannello-abbina {
+  display: grid;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.pannello-abbina h3 {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+.elenco-semplice {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}

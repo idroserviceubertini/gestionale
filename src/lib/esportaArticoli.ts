@@ -52,7 +52,7 @@ interface DatiCodici {
 /**
  * Scarica gli articoli indicati in un file Excel, nell'ordine in cui arrivano. Dopo "Fornitore" c'è una colonna di codici
  * per ogni fornitore, più codici separati da " / ". Il secondo foglio, "Carichi", è vuoto: si compila con le righe di bolle
- * e fatture (anche con l'IA) e si carica da Magazzino, Carica bolle.
+ * e fatture (anche con l'IA) e si carica da Magazzino, Carica bolle e fatture.
  */
 export async function esportaArticoli(articoli: Articolo[], nomeFile: string, { fornitori, codici }: DatiCodici): Promise<void> {
   const { default: writeXlsxFile } = await import('write-excel-file/universal')

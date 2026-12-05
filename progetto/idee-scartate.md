@@ -6,6 +6,8 @@ Queste idee sono state valutate e scartate il 2 dicembre 2026; si riaprono solo 
 
 | Data | Idea | Motivo |
 | --- | --- | --- |
+| 05/12/2026 | Caricare il magazzino solo dalle fatture XML, senza bolle | Zero lavoro a mano, ma giacenza e materiali sui cantieri in ritardo fino a un mese: contro l'obiettivo di fatturare presto |
+| 05/12/2026 | Una sola funzione per bolle e fatture, con confronto riga per riga tra bolla e fattura | Troppe regole da insegnare e troppi casi in cui si inceppa: la bolla carica le quantità, la fattura i costi, e non si toccano |
 | 03/12/2026 | Spostare il DNS di idroserviceubertini.it su Cloudflare per un sottodominio dell'app | Un dominio dedicato non tocca sito e posta, nasce intestato a Idroservice e non dipende dall'hosting di Manu |
 | 03/12/2026 | Sottodominio con CNAME da SiteGround verso Cloudflare, lasciando là il DNS | Funziona solo con Cloudflare Pages: Workers vuole il dominio su Cloudflare e la delega del solo sottodominio è riservata al piano Enterprise. Cloudflare consiglia Workers per i progetti nuovi e lì concentra le novità; in più il DNS resterebbe sull'hosting di Manu |
 | 03/12/2026 | Organizzazioni con Manu come membro o amministratore | Non servono: Manu ha tutti gli accessi agli account Idroservice e così si evita ogni dubbio sui costi per membro |

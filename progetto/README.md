@@ -10,15 +10,15 @@ Il riferimento unico del progetto: decisioni, requisiti, fasi, idee scartate, do
 - Le domande aperte si chiudono spuntandole in [domande-aperte.md](domande-aperte.md) e scrivendo la risposta in [decisioni.md](decisioni.md).
 - A fine sessione: si aggiorna **Stato** qui sotto e si aggiunge una riga in cima a [registro-modifiche.md](registro-modifiche.md).
 
-## Stato (4 dicembre 2026)
+## Stato (5 dicembre 2026)
 
-Requisiti raccolti, stack e struttura del database decisi, account creati, fase 0 completata. La fase 1 è finita nel codice: clienti (0.2.0), cantieri e interventi (0.3.0), personale (0.4.0) sono online; il magazzino (0.5.0: articoli, prezzi, inventario, export e import, codici fornitore, carico bolle da file, codice automatico, etichette Dymo, attrezzature, fornitori) è nella pull request #8, aperta. Prima di unirla va corretto il carico bolle, che oggi crea da solo gli articoli non riconosciuti: vedi "Prima di tutto" in `docs/consegne/02-prossima-sessione.md`.
+Requisiti raccolti, stack e struttura del database decisi, account creati, fase 0 completata. La fase 1 è finita nel codice: clienti (0.2.0), cantieri e interventi (0.3.0), personale (0.4.0) sono online; il magazzino (0.5.0: articoli, prezzi, inventario, export e import, codici fornitore, carico bolle da file, codice automatico, etichette Dymo, attrezzature, fornitori) è nella pull request #8, aperta. Il 5 dicembre è stato corretto il carico di bolle e fatture: la bolla carica le quantità, la fattura i costi, e le righe non riconosciute vanno nella coda Da abbinare invece di creare articoli (progetto in [bolle-e-fatture.md](bolle-e-fatture.md)). Resta da provare l'anteprima e unire la pull request #8.
 
-Dal 4 dicembre 2026 lo sviluppo si fa con l'account Claude di Idroservice. Le attività da fare e il registro del lavoro andranno nel Notion di Idroservice, da configurare; Asana non si usa più per il gestionale.
+Dal 4 dicembre 2026 lo sviluppo si fa con l'account Claude di Idroservice. Le attività da fare e il registro del lavoro stanno nel Notion di Idroservice (collegamenti in fondo); Asana non si usa più per il gestionale.
 
 ## Prossimo passo
 
-Correggere il carico bolle con la coda da abbinare e le altre decisioni del 4 dicembre sull'anagrafica articoli, provare l'anteprima e unire la pull request #8. Poi la fase 2: rapportini letti con l'IA e ore.
+Provare l'anteprima della pull request #8 (carico di bolle e fatture e coda Da abbinare) e unirla. Poi la fase 2: rapportini letti con l'IA e ore, insieme alla lettura delle bolle da foto; prima o dopo, i pezzi che mancano all'anagrafica articoli (fattore di conversione, codici produttore, unisci articoli).
 
 ## I file
 
@@ -26,6 +26,7 @@ Correggere il carico bolle con la coda da abbinare e le altre decisioni del 4 di
 | --- | --- |
 | [decisioni.md](decisioni.md) | Tutte le decisioni con data e area, le più recenti in cima |
 | [requisiti.md](requisiti.md) | Cosa deve fare l'app, modulo per modulo |
+| [bolle-e-fatture.md](bolle-e-fatture.md) | Il flusso di bolle e fatture, le casistiche e l'ordine di lavoro |
 | [rapportini.md](rapportini.md) | Il modello cartaceo nuovo e l'analisi dei 5 rapportini reali |
 | [stack-e-database.md](stack-e-database.md) | Stack, account, costi e disegno iniziale del database |
 | [fasi.md](fasi.md) | Le 7 fasi di sviluppo e il loro stato |
@@ -66,6 +67,11 @@ La web app sostituisce Levante come gestionale di Idroservice e serve ad arrivar
 | Repository | https://github.com/idroserviceubertini/gestionale |
 | Database | Supabase, progetto `sdclptqtaxwvmwtcmutn` |
 | Account, indirizzi, passaggio di consegne | [docs/consegne/01-passaggio-di-consegne.md](../docs/consegne/01-passaggio-di-consegne.md) |
-| Attività e registro del lavoro | Notion di Idroservice, da configurare: il collegamento va scritto qui |
+| Notion: pagina principale | https://app.notion.com/p/42c0337444848156a29cef9125fa24b8 |
+| Notion: Azienda | https://app.notion.com/p/42c03374448481de890ff5d704b65150 |
+| Notion: Gestionale | https://app.notion.com/p/42c0337444848102bc02d9b5d346d93c |
+| Notion: Attività (database) | https://app.notion.com/p/42c03374448481d59284f068e3f1fec4 (collection://42c03374-4484-8161-b7de-000b2e4b7055) |
+| Notion: Registro (database) | https://app.notion.com/p/42c03374448481ceafe1d97e145a8825 (collection://42c03374-4484-81e5-a658-000be88b1f13) |
+| Notion: Segnalazioni gestionale (database) | https://app.notion.com/p/42c03374448481408b90f4172e7a8dff (collection://42c03374-4484-8160-892c-000b82c580d0) |
 
 Il prototipo visivo delle schermate del 2 dicembre 2026 è rimasto nell'account Claude di Manu: è superato dall'app.

@@ -1,6 +1,6 @@
 # Magazzino
 
-La schermata **Magazzino** ha tre parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature** e **Fornitori**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra.
+La schermata **Magazzino** ha quattro parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori** e **Da abbinare**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto, con il loro numero accanto al nome.
 
 Uscite e rientri dal terminale Zebra TC22 e la lettura diretta della fattura elettronica arrivano nella fase 3. Già adesso si possono preparare articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, caricare bolle e fatture da un file Excel e stampare le etichette.
 
@@ -71,7 +71,7 @@ Lo stesso materiale si compra da più fornitori e ognuno lo chiama con il suo co
 - Per EDIF il codice comprende la marca, come nella fattura: per esempio HIS 1234567. Lo stesso numero può esistere per marche diverse.
 - Spazi e maiuscole non contano: "his 123 45" e "HIS12345" sono lo stesso codice.
 - Per ogni fornitore un codice porta a un solo articolo. Se lo aggiungi a un secondo articolo, l'app dice a quale è già assegnato.
-- I codici si aggiungono anche con l'import (colonne "Codici EDIF", "Codici AEF"…) e si imparano da soli caricando le bolle: vedi sotto.
+- I codici si aggiungono anche con l'import (colonne "Codici EDIF", "Codici AEF"…) e si imparano abbinando le righe di bolle e fatture: vedi sotto.
 
 ### Giacenza e inventario
 
@@ -117,41 +117,69 @@ Nell'anteprima i **Cambiamenti importanti** sono quelli da guardare prima di con
 
 ## Bolle e fatture da file
 
-**Carica bolle**, in alto nell'elenco degli articoli, carica un foglio con le righe delle bolle: aggiorna le giacenze (o carica il materiale sul cantiere), i costi d'acquisto e i codici dei fornitori, e crea gli articoli nuovi. Il foglio è **Carichi**, nel file che scarichi con **Esporta**; si compila a mano o con l'IA partendo dalla fattura elettronica.
+La regola è semplice: **la bolla carica le quantità, la fattura aggiorna i costi**, e l'una non tocca mai il lavoro dell'altra. La bolla arriva per prima con la merce; la fattura arriva dopo e serve solo a tenere aggiornati i costi d'acquisto, e quindi i prezzi di vendita.
 
-| Colonna | Cosa scrivere |
-| --- | --- |
-| Fornitore | Obbligatorio, come nell'elenco dei fornitori |
-| Documento | Facoltativo, per esempio "Fattura EDIF 956010 del 31/10/2026": finisce nelle note della bolla |
-| Bolla n. e Data bolla | Obbligatori: numero e data del DDT |
-| Cantiere | Facoltativo: il numero del lavoro (2026/007) o il nome del cantiere, se la merce è andata lì |
-| Codice articolo | Il codice interno, quando si sa |
-| Codice fornitore | Il codice del fornitore, per EDIF con la marca |
-| Descrizione e Unità di misura | Servono per gli articoli nuovi |
-| Quantità | Obbligatoria. Una quantità negativa è un reso: la riga si salta |
-| Costo unitario | Obbligatorio: il prezzo netto della riga, IVA esclusa |
+**Carica bolle e fatture**, in alto nell'elenco degli articoli, carica il foglio **Carichi** del file che scarichi con **Esporta**, compilato a mano o con l'IA. Prima di scegliere il file si dice cosa contiene:
+
+- **Bolle**: ogni riga è una riga di bolla. Si caricano le quantità, in magazzino o sul cantiere. Il costo degli articoli non cambia.
+- **Fattura**: ogni riga è una riga di fattura. Si aggiorna solo il costo degli articoli; le quantità non cambiano.
+
+| Colonna | Bolle | Fattura |
+| --- | --- | --- |
+| Fornitore | Obbligatorio, come nell'elenco dei fornitori | Obbligatorio |
+| Documento | Facoltativo: finisce nelle note della bolla | Obbligatorio: il numero della fattura, per esempio "EDIF 956010" |
+| Bolla n. | Obbligatorio: il numero del DDT | Non serve |
+| Data bolla | Obbligatoria: la data del DDT | Obbligatoria: la data del DDT o della fattura. Decide quale costo è il più recente |
+| Cantiere | Facoltativo: il numero del lavoro (2026/007) o il nome del cantiere, se la merce è stata consegnata lì | Non serve |
+| Codice articolo | Il codice interno, quando si sa | Come per le bolle |
+| Codice fornitore | Il codice del fornitore, per EDIF con la marca | Come per le bolle |
+| Descrizione e Unità di misura | Servono per abbinare le righe non riconosciute | Come per le bolle |
+| Quantità | Obbligatoria. Negativa è un reso: la riga si salta | Facoltativa, solo informativa |
+| Costo unitario | Facoltativo: di solito la bolla non ce l'ha. Resta sulla riga e non cambia il costo dell'articolo | Obbligatorio: il prezzo netto della riga, IVA esclusa |
 
 Regole:
 
-- L'articolo si trova dal **Codice articolo**, altrimenti dal **Codice fornitore**. Se mancano tutti e due, o il codice fornitore è nuovo e il codice articolo è vuoto, si crea un articolo nuovo con il codice automatico; la pagina finale elenca i codici nuovi da etichettare.
+- L'articolo si trova dal **Codice articolo**, altrimenti dal **Codice fornitore**. Se l'app non lo riconosce **non crea niente**: la riga va in **Da abbinare** (vedi sotto).
 - Un codice fornitore scritto accanto a un codice articolo si aggiunge ai codici di quell'articolo.
-- Ogni bolla (fornitore, numero, data) si carica una volta sola. Se c'è già, per esempio perché è stata inserita a mano, dal file si prendono solo i costi.
-- Nell'anteprima si sceglie la destinazione di ogni bolla: **Magazzino** o un lavoro. L'app la propone dalla colonna Cantiere; se non riconosce il cantiere chiede di sceglierla.
-- Costi: per ogni articolo vale il documento più recente e, nello stesso documento, il prezzo più alto. Se in magazzino c'è un costo con una data più recente, non cambia. Le righe a costo zero (omaggi) caricano la quantità ma non toccano il costo.
-- Finché ci sono righe con errori non si carica niente: si corregge il file e si ricarica, così nessuna bolla resta a metà.
+- Ogni bolla (fornitore, numero, data) si carica una volta sola: se c'è già, la si salta.
+- Nell'anteprima si sceglie la destinazione di ogni bolla: **Magazzino** o un lavoro. Decide dove è stata consegnata la merce: il materiale ordinato per un cantiere ma consegnato in magazzino si carica in magazzino ed esce poi con il TC22, così resta tracciato. L'app propone la destinazione dalla colonna Cantiere; se non riconosce il cantiere chiede di sceglierla.
+- Il materiale consegnato in cantiere va sul lavoro con il prezzo di vendita calcolato sull'ultimo costo noto dell'articolo.
+- Costi (solo fattura): per ogni articolo vale il documento più recente e, nello stesso documento, il prezzo più alto. Se in magazzino c'è un costo con una data più recente, non cambia. Le righe a costo zero (omaggi) e quelle negative (resi, note di credito) si saltano.
+- Finché ci sono righe con errori non si carica niente. Il carico si registra tutto insieme: se qualcosa va storto non resta scritto niente, così nessuna bolla resta a metà.
+
+### Da abbinare
+
+Qui finiscono le righe che l'app non ha riconosciuto. Righe uguali (stesso fornitore e stesso codice) stanno insieme e si abbinano in una volta. Con **Abbina** si apre la riga e si sceglie:
+
+- **È questo**, accanto a uno degli articoli proposti o a uno trovato con la ricerca. L'app propone gli articoli che hanno lo stesso codice presso un altro fornitore, la stessa descrizione, il codice del fornitore scritto nella descrizione (va controllato: a volte sbaglia) o una descrizione simile. Nessuna proposta si abbina da sola.
+- **Crea e abbina**, se l'articolo non c'è: prende il codice automatico e il fornitore della riga. Conviene una descrizione generica, che vada bene anche per lo stesso materiale di altre marche, per esempio "Interruttore bipolare 16A". Poi si apre la scheda e si stampa l'etichetta.
+- **Non è materiale: scarta**, per righe come trasporto e imballo: non entrano in magazzino e non cambiano costi.
+
+Abbinando, l'app ricorda il codice del fornitore, così la volta dopo la riga si riconosce da sola. Le righe di bolla entrano in quel momento in giacenza o sul cantiere; quelle di fattura aggiornano il costo con la stessa regola di sopra.
+
+Le prime settimane quasi tutte le righe saranno da abbinare. Per far imparare i codici più in fretta si possono caricare come **Fattura** le fatture degli ultimi mesi dei fornitori principali e abbinarne le righe: non toccano le quantità.
 
 ### Con l'IA
 
-Si dà all'IA il file esportato e il file XML della fattura elettronica (quello senza `_MT_` nel nome; il PDF non serve) e le si chiede di compilare il foglio Carichi. Le istruzioni da darle:
+**Bolla.** Si dà all'IA la foto o il PDF della bolla e il file esportato, e le si chiede di compilare il foglio Carichi:
 
-- una riga del foglio per ogni riga della fattura, senza sommare le righe dello stesso articolo;
+- una riga del foglio per ogni riga della bolla, senza sommare le righe dello stesso articolo;
+- Fornitore, Bolla n. e Data bolla dall'intestazione del DDT; Cantiere dal riferimento d'ordine o dall'indirizzo di consegna, se nomina un cantiere;
+- saltare righe di trasporto, imballo e spese, e le righe da consegnare in seguito; per le consegne parziali scrivere solo la quantità consegnata;
+- se una quantità è corretta a penna, scrivere quella corretta e segnalarlo;
+- Codice fornitore e Descrizione come scritti sulla bolla, per EDIF con la marca, per esempio HIS 1234567;
+- Codice articolo solo se è sicuro, cercando il codice fornitore nelle colonne "Codici …" del foglio Articoli; altrimenti vuoto.
+
+**Fattura.** Si dà all'IA il file XML della fattura elettronica (quello senza `_MT_` nel nome; il PDF non serve) e il file esportato:
+
+- una riga del foglio per ogni riga della fattura;
 - saltare spese di trasporto e d'incasso, RAEE e CONAI;
-- Bolla n. e Data bolla dai DDT della fattura; Cantiere dal riferimento d'ordine, se nomina un cantiere;
+- Documento: il numero della fattura; Data bolla: la data del DDT della riga o, se manca, quella della fattura;
 - Costo unitario: il prezzo unitario della riga, che è già netto;
 - Codice fornitore: per EDIF la marca (i primi 6 caratteri della descrizione) e il codice (i 16 caratteri dopo), per esempio HIS 1234567;
-- Codice articolo solo se è sicuro, cercando il codice fornitore nelle colonne "Codici …" del foglio Articoli; se non è sicuro va lasciato vuoto, insieme alla descrizione della fattura.
+- Codice articolo solo se è sicuro, come per le bolle.
 
-Poi si carica il file con **Carica bolle** e si controlla l'anteprima.
+Poi si carica il file con **Carica bolle e fatture**, scegliendo Bolle o Fattura, e si controlla l'anteprima.
 
 ## Etichette
 
@@ -183,4 +211,5 @@ L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale
 
 ## Cosa arriva dopo
 
-- Fase 3: uscite e rientri di materiali e attrezzature dal terminale TC22; il file XML della fattura elettronica caricato direttamente nell'app, con l'anteprima delle righe abbinate, da abbinare ed escluse; scarichi con il solo nome che Martina assegna al lavoro.
+- Foto o PDF della bolla letti dall'IA direttamente nell'app, insieme alla lettura dei rapportini.
+- Fase 3: uscite e rientri di materiali e attrezzature dal terminale TC22; il file XML della fattura elettronica caricato direttamente nell'app, senza passare dal foglio Carichi; scarichi con il solo nome che Martina assegna al lavoro.

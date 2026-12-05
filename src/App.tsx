@@ -6,6 +6,7 @@ import { FornitoreAccesso, useAccesso } from './lib/auth'
 import { Accesso } from './pagine/Accesso'
 import { ClienteScheda } from './pagine/ClienteScheda'
 import { ClientiElenco } from './pagine/ClientiElenco'
+import { DaAbbinare } from './pagine/DaAbbinare'
 import { ArticoliElenco } from './pagine/ArticoliElenco'
 import { ArticoloScheda } from './pagine/ArticoloScheda'
 import { AttrezzatureElenco } from './pagine/AttrezzatureElenco'
@@ -121,6 +122,7 @@ function Instradamento() {
             </Suspense>
           }
         />
+        <Route path="magazzino/da-abbinare" element={<DaAbbinare />} />
         <Route path="magazzino/articoli/nuovo" element={<ArticoloScheda />} />
         <Route path="magazzino/articoli/:id" element={<ArticoloScheda />} />
         <Route path="magazzino/attrezzature" element={<AttrezzatureElenco />} />
