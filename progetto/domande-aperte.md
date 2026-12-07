@@ -26,5 +26,5 @@ Nessuna blocca l'inizio dello sviluppo: la carta serve all'avvio, le altre si ch
 - [x] Formato delle etichette Dymo LabelWriter (codice del rotolo o misure) e modello della stampante, per stampare dall'app le etichette con il codice a barre.
 - [ ] Domande a Martina sull'Excel delle ore (straordinari, buoni pasto, cosa vuol dire "NO", a chi va il file): elenco in [ore.md](ore.md).
 - [ ] Parere di Francesco sul modulo rapportino nuovo ([modulo-rapportino.html](modulo-rapportino.html)).
-- [ ] Il modulo ha 18 righe di materiali sul retro, ma l'intervento Sestilli ne aveva 22: quando non bastano si usa un secondo modulo?
+- [x] Il modulo ha 18 righe di materiali sul retro, ma l'intervento Sestilli ne aveva 22: quando non bastano si usa un secondo modulo? Sì (Manu, 07/12/2026): stessa data e stesso cliente, nell'app diventano un solo rapportino.
 - [ ] Quale programma di fatturazione usa Idroservice per le fatture elettroniche, e se ha delle API (serve anche alle richieste per le fasi successive in [requisiti.md](requisiti.md)).

@@ -16,7 +16,7 @@ Il rapportino resta di carta, stampato vuoto e compilato a penna dai tecnici; lo
 | P.IVA/CF e telefono | Presenti, sempre vuoti | Tolti, li ha il CRM |
 | Tipo di intervento | Testo libero | Lavoro svolto, 6 righe |
 | Alle ore | Un solo intervallo, scritto in modi diversi | Sostituito dagli orari per operaio |
-| Materiali impiegati e importo | Presenti | Solo sul retro: descrizione, quantità, unità, 18 righe; niente codice né importo |
+| Materiali impiegati e importo | Presenti | Solo sul retro: descrizione, quantità, unità, 18 righe (se non bastano, secondo modulo con stessa data e cliente); niente codice né importo |
 | Extra fuori preventivo | Scritti a margine | Davanti descritti a parole; sul retro tabella con materiale, quantità, unità, ore e numero di operai, 10 righe |
 | Esito | Assente | Stato del lavoro: sopralluogo, preventivo da fare, in corso, sospeso, chiuso |
 | Materiale da ordinare | Assente | Non previsto |
