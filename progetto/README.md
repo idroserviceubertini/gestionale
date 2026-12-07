@@ -10,15 +10,17 @@ Il riferimento unico del progetto: decisioni, requisiti, fasi, idee scartate, do
 - Le domande aperte si chiudono spuntandole in [domande-aperte.md](domande-aperte.md) e scrivendo la risposta in [decisioni.md](decisioni.md).
 - A fine sessione: si aggiorna **Stato** qui sotto e si aggiunge una riga in cima a [registro-modifiche.md](registro-modifiche.md).
 
-## Stato (5 dicembre 2026)
+## Stato (7 dicembre 2026)
 
-Requisiti raccolti, stack e struttura del database decisi, account creati, fase 0 completata. La fase 1 è finita nel codice: clienti (0.2.0), cantieri e interventi (0.3.0), personale (0.4.0) sono online; il magazzino (0.5.0: articoli, prezzi, inventario, export e import, codici fornitore, carico bolle da file, codice automatico, etichette Dymo, attrezzature, fornitori) è online dal 5 dicembre (pull request #8 unita). Il 5 dicembre è stato corretto il carico di bolle e fatture: la bolla carica le quantità, la fattura i costi, e le righe non riconosciute vanno nella coda Da abbinare invece di creare articoli (progetto in [bolle-e-fatture.md](bolle-e-fatture.md)); dopo la prima prova di Manu, creazione in blocco in Da abbinare, colonna # negli elenchi, controlli degli elenchi fissi in cima, menu laterale riducibile e ricerca nella Guida. Resta la prova con una bolla e una fattura vere.
+Requisiti raccolti, stack e struttura del database decisi, account creati, fasi 0 e 1 completate. Sono online clienti (0.2.0), cantieri e interventi (0.3.0), personale (0.4.0) e il magazzino (0.5.0, dal 5 dicembre: articoli, prezzi, inventario, export e import, codici fornitore, carico di bolle e fatture con la coda Da abbinare, etichette Dymo, attrezzature, fornitori; progetto in [bolle-e-fatture.md](bolle-e-fatture.md)). Il 7 dicembre il magazzino è stato ripulito dai dati delle prove e Simone ha rifatto la prova con una bolla vera.
+
+La fase 2 è preparata ma senza codice: il modulo cartaceo nuovo del rapportino è approvato da Manu e Simone ([rapportini.md](rapportini.md), manca il parere di Francesco), l'Excel delle ore di Martina è descritto in [ore.md](ore.md), la Console Anthropic per la lettura con l'IA è in creazione. Le richieste per dopo (etichette stampate, cruscotto dei fornitori, fatture in ingresso) sono in fondo a [requisiti.md](requisiti.md).
 
 Dal 4 dicembre 2026 lo sviluppo si fa con l'account Claude di Idroservice. Le attività da fare e il registro del lavoro stanno nel Notion di Idroservice (collegamenti in fondo); Asana non si usa più per il gestionale.
 
 ## Prossimo passo
 
-Simone prova nell'app il carico di una bolla e di una fattura vere. Poi la fase 2: rapportini letti con l'IA e ore, insieme alla lettura delle bolle da foto; prima o dopo, i pezzi che mancano all'anagrafica articoli (fattore di conversione, codici produttore, unisci articoli).
+Fase 2, primo blocco: rapportino inserito a mano con squadra e orari, ore alle persone e conti del lavoro; poi foto e lettura con l'IA (anche delle bolle), ore interne con l'export mensile, da fatturare. Dettagli in [docs/consegne/02-prossima-sessione.md](../docs/consegne/02-prossima-sessione.md). Restano da fare per il magazzino: fattore di conversione, codici produttore, unisci articoli.
 
 ## I file
 
@@ -28,7 +30,9 @@ Simone prova nell'app il carico di una bolla e di una fattura vere. Poi la fase 
 | [requisiti.md](requisiti.md) | Cosa deve fare l'app, modulo per modulo |
 | [bolle-e-fatture.md](bolle-e-fatture.md) | Il flusso di bolle e fatture, le casistiche e l'ordine di lavoro |
 | [procedura-carichi-ia.md](procedura-carichi-ia.md) | Le regole per far compilare all'IA il foglio Carichi da una bolla o da una fattura |
-| [rapportini.md](rapportini.md) | Il modello cartaceo nuovo e l'analisi dei 5 rapportini reali |
+| [rapportini.md](rapportini.md) | Il modulo cartaceo nuovo e l'analisi dei 5 rapportini reali |
+| [modulo-rapportino.html](modulo-rapportino.html) | Il modulo del rapportino approvato, da aprire nel browser e stampare in A4 fronte e retro |
+| [ore.md](ore.md) | L'Excel delle ore di Martina e cosa ne viene per l'export mensile |
 | [stack-e-database.md](stack-e-database.md) | Stack, account, costi e disegno iniziale del database |
 | [fasi.md](fasi.md) | Le 7 fasi di sviluppo e il loro stato |
 | [idee-scartate.md](idee-scartate.md) | Idee valutate e scartate, con il motivo |

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modulo rapportino bozza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a draft form laid on the review table
+   IDEA the printed A4 rapportino itself, with red-pen review notes beside it
+   PICTURE the two sheets, front and back, at true A4 proportions
+   COLOUR deep petrol table, white paper, black ink, red pen for the notes
+   TYPE IBM Plex Sans around the sheets; Arial or Liberation Sans on the form, for clean reading
+   LAYOUT laptop: sheets left, notes right and sticky; phone: title, sheets, notes */
+:root{color-scheme:dark;--bg:#12343f;--ink:#eef4f5;--soft:#bcd0d5;--pen:#ff8a73;--panel:#0c2730}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(32px,4.5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:700;text-wrap:balance}
+.intro{color:var(--soft);margin:0 0 28px;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(20px,3vw,40px);align-items:start}
+.fogli{display:grid;gap:28px}
+figure{margin:0}
+.cap{font-size:14px;color:var(--soft);margin:0 0 8px}
+.fit{position:relative;width:100%;max-width:794px;overflow:hidden}
+aside{position:sticky;top:20px;background:var(--panel);border-radius:10px;padding:22px 22px 6px}
+aside h2{font-size:20px;line-height:1.2;margin:0 0 10px;color:var(--pen)}
+aside ul{padding-left:18px;margin:0 0 22px}
+aside li{margin:0 0 9px}
+aside b{color:#fff}
+aside p{font-size:14px;color:var(--soft);margin:0 0 18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+
+.sheet{width:210mm;height:297mm;background:#fff;color:#000;padding:9mm 9mm 7mm;font:9pt/1.2 Arial,"Liberation Sans",Helvetica,sans-serif;display:flex;flex-direction:column;gap:1.8mm;transform-origin:0 0;box-shadow:0 12px 32px rgba(0,0,0,.4);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;border-bottom:.6mm solid #000;padding-bottom:1.8mm}
+.brand b{display:block;font-size:10pt}
+.brand .t{display:block;font-size:19pt;font-weight:700;line-height:1.1}
+.brand .sub{display:block;font-size:9pt;color:#000;margin-top:.8mm}
+.data{display:flex;align-items:center;gap:.8mm;flex:none}
+.data .l{font-size:8pt;font-weight:700;margin-right:1.2mm}
+.data .sl{font-size:14pt;margin:0 .4mm}
+.cif{display:inline-block;width:6.5mm;height:8.5mm;border:.3mm solid #000}
+.cif.pre{text-align:center;line-height:8mm;font-size:12pt;font-weight:700;background:#ececec}
+.row{display:flex;gap:2mm}
+.f{border:.35mm solid #000;height:12mm;padding:.7mm 1.6mm}
+.f i{font-style:normal;font-size:8.5pt;font-weight:700;color:#000;display:block}
+.stato{display:flex;flex-wrap:wrap;align-items:center;column-gap:6mm;height:13mm}
+.stato i,.tipo i{width:100%;margin-bottom:.8mm}
+.tipo{display:flex;flex-wrap:wrap;align-items:center;column-gap:5mm}
+.tipo span{font-size:10pt;display:inline-flex;align-items:center;gap:1.6mm}
+.stato span{font-size:10pt;display:inline-flex;align-items:center;gap:1.6mm}
+.tit{display:flex;align-items:center;gap:3mm;height:5.5mm;font-size:11pt}
+.tit span{font-size:8.5pt;color:#000}
+.tit .dx{margin-left:auto;font-size:8pt;color:#000;display:inline-flex;align-items:center;gap:1.2mm}
+.ck{display:inline-block;width:4.2mm;height:4.2mm;border:.3mm solid #000;flex:none}
+table{border-collapse:collapse;width:100%;table-layout:fixed;border:.4mm solid #000}
+th{font-size:8.5pt;font-weight:700;text-align:left;padding:0 1.4mm;height:6.5mm;border:.25mm solid #000;background:#ececec;white-space:nowrap;overflow:hidden}
+td{border:.25mm solid #000;height:7.5mm;padding:0}
+td.ora{position:relative}
+td.ora::after{content:":";position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);color:#9a9a9a;font-size:11pt;font-weight:700}
+.box{border:.3mm solid #000;padding:.8mm 1.4mm 0}
+.ln{height:7.5mm;border-bottom:.2mm solid #666}
+.ln.s{height:6.5mm}
+.ln:last-child{border-bottom:0}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:7.5pt;color:#333}
+
+@page{size:A4;margin:0}
+@media print{
+body{background:#fff}
+.wrap{padding:0;max-width:none}
+h1,.intro,aside,.cap{display:none}
+.grid,.fogli{display:block}
+.fit{height:auto!important;max-width:none;overflow:visible}
+.sheet{transform:none!important;box-shadow:none}
+figure{break-after:page}
+figure:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Modulo rapportino, bozza</h1>
+  <p class="intro">Fronte e retro in A4, in bianco e nero. Per stampare usa il PDF: è identico a questa pagina.</p>
+  <div class="grid">
+    <div class="fogli">
+      <figure><p class="cap">Fronte</p><div class="fit">
+<div class="sheet">
+  <header class="hd">
+    <div class="brand"><b>IDROSERVICE s.r.l.</b><span class="t">Rapportino di lavoro</span><span class="sub">Uno per squadra, per cliente e per giornata. I materiali vanno sul retro.</span></div>
+    <div class="data"><span class="l">Data</span><span class="cif"></span><span class="cif"></span><span class="sl">/</span><span class="cif"></span><span class="cif"></span><span class="sl">/</span><span class="cif pre">2</span><span class="cif pre">0</span><span class="cif"></span><span class="cif"></span></div>
+  </header>
+  <div class="row">
+    <div class="f" style="flex:1.25"><i>Cliente (cognome o ditta)</i></div>
+    <div class="f tipo" style="flex:1"><i>Tipo</i><span><span class="ck"></span> Privato</span><span><span class="ck"></span> Azienda</span><span><span class="ck"></span> Magazzino</span></div>
+  </div>
+  <div class="row">
+    <div class="f" style="flex:1.6"><i>Via e numero civico</i></div>
+    <div class="f" style="flex:1"><i>Comune</i></div>
+  </div>
+  <section>
+    <div class="tit"><b>Squadra e orari</b><span>Ore con i minuti: 8:00, 12:30. Senza pausa lascia vuote le due caselle.</span></div>
+    <table><thead><tr><th style="width:40%">Operaio</th><th style="width:15%">Entrata</th><th style="width:15%">Inizio pausa</th><th style="width:15%">Fine pausa</th><th style="width:15%">Uscita</th></tr></thead><tbody><tr><td></td><td class="ora"></td><td class="ora"></td><td class="ora"></td><td class="ora"></td></tr><tr><td></td><td class="ora"></td><td class="ora"></td><td class="ora"></td><td class="ora"></td></tr><tr><td></td><td class="ora"></td><td class="ora"></td><td class="ora"></td><td class="ora"></td></tr><tr><td></td><td class="ora"></td><td class="ora"></td><td class="ora"></td><td class="ora"></td></tr><tr><td></td><td class="ora"></td><td class="ora"></td><td class="ora"></td><td class="ora"></td></tr><tr><td></td><td class="ora"></td><td class="ora"></td><td class="ora"></td><td class="ora"></td></tr></tbody></table>
+  </section>
+  <div class="box"><div class="tit"><b>Lavoro svolto</b></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="box"><div class="tit"><b>Extra fuori preventivo</b><span>descrivi a parole il lavoro extra; ore e materiali extra nella tabella sul retro</span></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="f stato"><i>Stato del lavoro dopo oggi</i><span><span class="ck"></span> Sopralluogo</span><span><span class="ck"></span> Preventivo da fare</span><span><span class="ck"></span> In corso</span><span><span class="ck"></span> Sospeso</span><span><span class="ck"></span> Chiuso</span></div>
+  <div class="box"><div class="tit"><b>Note</b><span>cosa manca, cosa serve, problemi</span></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <footer class="ft"><span>Idroservice s.r.l., modulo rapportino. Bozza 4 del 7 dicembre 2026.</span><span>Fronte: i materiali sono sul retro</span></footer>
+</div></div></figure>
+      <figure><p class="cap">Retro</p><div class="fit">
+<div class="sheet">
+  <header class="hd">
+    <div class="brand"><b>IDROSERVICE s.r.l.</b><span class="t">Rapportino di lavoro, retro</span><span class="sub">Ripeti data e cliente: servono se il retro si fotografa da solo.</span></div>
+    <div class="data"><span class="l">Data</span><span class="cif"></span><span class="cif"></span><span class="sl">/</span><span class="cif"></span><span class="cif"></span><span class="sl">/</span><span class="cif pre">2</span><span class="cif pre">0</span><span class="cif"></span><span class="cif"></span></div>
+  </header>
+  <div class="row">
+    <div class="f" style="flex:1.25"><i>Cliente (cognome o ditta)</i></div>
+    <div class="f" style="flex:1"><i>Via e comune</i></div>
+  </div>
+  <section>
+    <div class="tit"><b>Materiali usati</b><span>una riga per materiale, con la quantità nella sua colonna</span></div>
+    <table><thead><tr><th style="width:auto">Descrizione: materiale, marca, misura</th><th style="width:22mm">Quantità</th><th style="width:32mm">Unità (pz, m, conf)</th></tr></thead><tbody><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></tbody></table>
+  </section>
+  <section>
+    <div class="tit"><b>Extra fuori preventivo: ore e materiali</b><span>solo quello che non era previsto</span></div>
+    <table><thead><tr><th style="width:auto">Materiale</th><th style="width:20mm">Quantità</th><th style="width:20mm">Unità</th><th style="width:18mm">Ore</th><th style="width:26mm">Nr. di operai</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>
+  </section>
+  <footer class="ft"><span>Idroservice s.r.l., modulo rapportino. Bozza 4 del 7 dicembre 2026.</span><span>Retro</span></footer>
+</div></div></figure>
+    </div>
+    <aside>
+      <h2>Bozza 4, con le correzioni di Simone</h2>
+      <ul>
+        <li><b>Squadra</b>: sei righe, per tre squadre da due.</li>
+        <li><b>Tipo</b> al posto del riferimento: privato, azienda o magazzino. Con "Magazzino" le ore vanno al magazzino e non a un cliente.</li>
+        <li><b>Extra fuori preventivo</b>: davanti a parole; sul retro una tabella di 10 righe con materiale, quantità, unità, ore e numero di operai.</li>
+        <li><b>Materiali</b> solo sul retro, 18 righe, con la descrizione per prima e senza la colonna del codice.</li>
+        <li><b>Stato del lavoro</b> al posto dell'esito, con gli stati del cantiere nell'app.</li>
+        <li><b>Tolti</b> materiale da ordinare, altre ore della giornata, matricola e firma.</li>
+        <li><b>Titoli e scritte</b> più grandi e più neri.</li>
+      </ul>
+      <h2>Prossimo passo</h2>
+      <ul>
+        <li>Farlo vedere a Francesco. Gli stati restano quelli che il tecnico può sapere: Accettato, Fatturato e Incassato li segna l'ufficio nell'app.</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+<script>
+{
+const fits=[...document.querySelectorAll('.fit')];
+const size=()=>{for(const f of fits){const s=f.firstElementChild;const k=Math.min(1,f.clientWidth/s.offsetWidth);s.style.transform=k<1?'scale('+k+')':'';f.style.height=(s.offsetHeight*k)+'px'}};
+const ro=new ResizeObserver(size);
+fits.forEach(f=>ro.observe(f));
+size();
+}
+</script>
+</body>
+</html>

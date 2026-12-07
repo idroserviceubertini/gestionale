@@ -2,7 +2,17 @@
 
 Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di sviluppo.
 
-Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il 5 dicembre, prima sessione lì, è stato corretto il carico di bolle e fatture sul ramo `fase-1-articoli`. La pull request #8 (magazzino, versione 0.5.0) è stata unita in `main` il 5 dicembre insieme alla #9 (procedura per compilare il foglio Carichi con l'IA, in [progetto/procedura-carichi-ia.md](../../progetto/procedura-carichi-ia.md)): il magazzino è online. Il ramo `fase-1-articoli` non serve più. Il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md).
+Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino (versione 0.5.0, pull request #8 e #9) è online dal 5 dicembre; il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md). Dal 5 al 7 dicembre si è preparata la fase 2 senza scrivere codice: la prossima sessione parte da qui.
+
+## Preparato dal 5 al 7 dicembre 2026 (senza codice)
+
+- **Piano della fase 2** in quattro blocchi: 1) rapportino inserito a mano con squadra e orari, ore alle persone e conti del lavoro, che funziona anche senza IA; 2) foto e lettura con l'IA, poi con lo stesso sistema le foto delle bolle verso Da abbinare; 3) attività interne ed export mensile delle ore; 4) da fatturare, registro di fatture emesse e incassi, certificazioni. Le tabelle `rapportini`, `ore`, `rapportini_materiali`, `voci_extra` e `fatture` ci sono già dallo schema iniziale.
+- **Modulo cartaceo nuovo** approvato da Manu e Simone il 7 dicembre (manca il parere di Francesco): campi in [progetto/rapportini.md](../../progetto/rapportini.md), sorgente in [progetto/modulo-rapportino.html](../../progetto/modulo-rapportino.html). La schermata di inserimento e la lettura con l'IA devono seguire esattamente questi campi. Il modulo andrà anche reso stampabile dall'app.
+- **Ore di magazzino**: i tecnici scrivono un rapportino con cliente "Magazzino" (casella Tipo); l'app le registra come attività interna, non fatturabile. Le ore d'ufficio si decidono nel blocco 3.
+- **Excel delle ore di Martina** descritto in [progetto/ore.md](../../progetto/ore.md), con le domande per lei: l'export mensile deve rifare la stessa griglia con straordinari e buoni pasto calcolati.
+- **API di Claude**: si paga a parte rispetto all'abbonamento. Manu sta creando la Console come organizzazione Idroservice s.r.l.; si comprano pochi crediti prepagati. La chiave andrà nei segreti delle Edge Functions di Supabase.
+- **Database ripulito il 7 dicembre** per rifare le prove: cancellati bolle, righe, Da abbinare, movimenti, codici fornitore e i 31 articoli creati nelle prove (copia nello schema `backup_prove`, eliminabile a prove finite). I nuovi articoli partono da 12973731. I costi di 3 articoli di Levante cambiati dalla fattura di prova sono rimasti. Le query che cancellano dati, lanciate dal connettore Supabase, chiedono una conferma che non arriva: si danno a Manu da incollare nello SQL Editor.
+- **Richieste per dopo** in fondo a [progetto/requisiti.md](../../progetto/requisiti.md): etichette stampate, cruscotto dei fornitori, fatture in ingresso con pagamenti e previsione di spesa.
 
 ## Fatto il 5 dicembre 2026
 
@@ -62,9 +72,9 @@ Ordine di abbinamento proposto: fornitore + codice fornitore già noto (automati
 ## Come si riparte
 
 1. Collegare alla sessione il repository GitHub `idroserviceubertini/gestionale` e leggere `CLAUDE.md`, questa guida e `progetto/README.md`.
-2. Un ramo nuovo da `main` per la fase 2, per esempio `fase-2-rapportini`. Intanto Simone prova il carico di una bolla vera e della sua fattura direttamente nell'app (attività su Notion): eventuali problemi arrivano nelle Segnalazioni.
+2. Un ramo nuovo da `main`. Primo blocco della fase 2: rapportino inserito a mano con i campi del modulo nuovo, ore alle persone (Tipo magazzino = attività interna), materiali ed extra sul lavoro, conti del lavoro. Prima di scrivere le migrazioni, controllare in `docs/tecnica/02-database.md` le tabelle già pronte dallo schema iniziale.
 3. Il database si raggiunge con il connettore Supabase (progetto `sdclptqtaxwvmwtcmutn`), la pubblicazione è automatica dopo il merge.
-4. Serve la carta aziendale per il credito dell'API di Anthropic (lettura dei rapportini con l'IA) e l'account della Console Anthropic con l'email di Idroservice.
+4. Per la lettura con l'IA (secondo blocco) servono l'account della Console Anthropic e i crediti.
 
 ## Obiettivo della fase 2
 
@@ -81,7 +91,7 @@ Emerso dagli 8 rapportini del cantiere Tesori e dall'intervento Sestilli:
 - Extra scritti in tre modi (nelle note, cerchiati a margine, evidenziati sotto il riquadro) e a volte parziali, per esempio "4 ore per 2 operai" su 8,5 ore a testa.
 - Nella verifica del rapportino serve poter indicare o correggere se il lavoro è a preventivo o a consuntivo. A preventivo il rapportino arriva spesso senza materiali (sparati con la pistola) e ogni riga di ore o materiali si può segnare come extra; a consuntivo ore e materiali si fatturano voce per voce.
 - Dal rapportino nasce il lavoro se non esiste: cantiere "in corso", intervento "chiuso".
-- I materiali possono superare il riquadro del modulo (22 righe sull'intervento Sestilli): il modulo nuovo ha bisogno di più righe o del retro.
+- I materiali possono essere molti (22 righe sull'intervento Sestilli): il modulo nuovo ne ha 18 sul retro; se non bastano si usa un secondo modulo con stessa data e stesso cliente (deciso il 07/12). Nell'app i due fogli sono un solo rapportino: l'inserimento a mano deve permettere di aggiungere righe a un rapportino già salvato e la lettura con l'IA deve accettare più foto per lo stesso rapportino.
 - Le ore vanno a una persona del personale: la lettura cerca il nome scritto tra i soprannomi (`personale_alias`), poi tra nomi e cognomi. Se non trova nessuno o trova più persone, propone e chiede conferma; quando l'ufficio abbina un nome nuovo, l'app propone di aggiungerlo ai soprannomi di quella persona.
 - Le ore di Martina, quando si registreranno, sono di ufficio e non vanno sui cantieri.
 - Materiali dei rapportini: la lettura cerca l'articolo per codice, poi per descrizione e marca ("5 valvole RBM 3/8"); se non lo trova propone una voce libera con prezzo a mano, che l'ufficio può trasformare in articolo. Il prezzo di vendita si copia sulla riga al momento della conferma.
