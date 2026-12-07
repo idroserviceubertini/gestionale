@@ -530,10 +530,10 @@ function OreUfficio({
 
   return (
     <section className="scheda">
-      <h2>Ore d'ufficio</h2>
+      <h2>Inserisci ore d'ufficio</h2>
       <p className="testo-tenue">
-        Le ore passate in ufficio non sono sui rapportini: si scrivono qui per persona e giorno, come quantità (per esempio 3,5).
-        Non si fatturano e non vanno sui lavori.
+        Le ore passate in ufficio non sono sui rapportini: scegli la persona e il giorno, scrivi quante ore (per esempio 3,5) e premi
+        Aggiungi le ore. Non si fatturano e non vanno sui lavori.
       </p>
       <form className="riga-aggiunta riga-aggiunta--ore" onSubmit={(e) => void aggiungi(e)} noValidate>
         <label className="campo">
@@ -559,8 +559,8 @@ function OreUfficio({
           <span>Cosa, facoltativo</span>
           <input value={descrizione} placeholder="Preventivi, fatture, telefonate" onChange={(e) => setDescrizione(e.target.value)} />
         </label>
-        <button type="submit" className="pulsante pulsante--secondario" disabled={inCorso}>
-          Aggiungi
+        <button type="submit" className="pulsante pulsante--primario" disabled={inCorso}>
+          Aggiungi le ore
         </button>
       </form>
       {esito && (
@@ -569,6 +569,10 @@ function OreUfficio({
         </p>
       )}
 
+      <h3 className="titolo-elenco">
+        Ore d'ufficio inserite {persona ? `di ${nome(persona)} ` : ''}
+        {mese ? `a ${MESI[mese - 1].toLowerCase()} ${anno}` : `nel ${anno}`}
+      </h3>
       {righe === null && <Caricamento />}
       {righe && visibili.length === 0 && (
         <p className="testo-tenue">

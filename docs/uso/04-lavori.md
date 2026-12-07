@@ -62,7 +62,7 @@ Se l'importo del preventivo non è ancora noto, il lavoro si salva lo stesso e r
 
 ### L'indirizzo dei lavori
 
-L'indirizzo dei lavori si scrive sempre, anche quando è uguale a quello del cliente. Su un lavoro nuovo, se manca, il primo **Salva** lo chiede; premendo di nuovo **Salva** il lavoro si salva comunque e resta tra i controlli finché non lo completi.
+L'indirizzo dei lavori si scrive sempre, anche quando è uguale a quello del cliente. Il comune è obbligatorio per ogni cantiere e intervento: senza, il lavoro non si salva (anche quando si crea dalla scheda di un rapportino). Se manca la via, su un lavoro nuovo il primo **Salva** la chiede; premendo di nuovo **Salva** il lavoro si salva comunque e resta tra i controlli finché non la completi. I lavori creati prima di questa regola e ancora senza comune compaiono nel controllo "Senza comune dei lavori" e lo chiedono alla prossima modifica.
 
 ### Come scrivono questo lavoro gli operai
 

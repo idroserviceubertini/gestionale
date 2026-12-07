@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { CampoArticolo, type ArticoloScelto } from '../componenti/CampoArticolo'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
@@ -319,7 +319,7 @@ type Lettura =
   | { stato: 'pronto'; rapportino: RapportinoCompleto | null }
   | { stato: 'errore'; messaggio: string }
 
-type Esito = { tipo: 'ok' | 'errore'; testo: string } | null
+type Esito = { tipo: 'ok' | 'errore'; testo: string; righe?: string[]; link?: string } | null
 
 // ---------------------------------------------------------------------------
 // La schermata
@@ -331,7 +331,9 @@ export function RapportinoScheda() {
   const [parametri] = useSearchParams()
   const naviga = useNavigate()
   const posizione = useLocation()
-  const appenaSalvato = (posizione.state as { salvato?: boolean } | null)?.salvato === true
+  // Dopo un salvataggio la pagina riceve l'esito da mostrare (rapportino salvato, ed eventualmente cosa manca).
+  const statoArrivato = posizione.state as { salvato?: boolean; esito?: Esito } | null
+  const esitoArrivato: Esito = statoArrivato?.esito ?? (statoArrivato?.salvato ? { tipo: 'ok', testo: 'Rapportino salvato.' } : null)
   const lavoroIniziale = parametri.get('lavoro')
   const dataIniziale = parametri.get('data') ?? ''
 
@@ -350,7 +352,7 @@ export function RapportinoScheda() {
   const [creaLavoro, setCreaLavoro] = useState(false)
   const [doppioni, setDoppioni] = useState<{ id: string; numero: number }[]>([])
   const [inCorso, setInCorso] = useState(false)
-  const [esito, setEsito] = useState<Esito>(appenaSalvato ? { tipo: 'ok', testo: 'Rapportino salvato.' } : null)
+  const [esito, setEsito] = useState<Esito>(esitoArrivato)
 
   useEffect(() => {
     caricaPersonale().then(setPersone, (e: Error) => setEsito({ tipo: 'errore', testo: `Impossibile leggere il personale: ${e.message}` }))
@@ -364,7 +366,7 @@ export function RapportinoScheda() {
     setAggiornaStato(true)
     setCercaLavoro('')
     setCreaLavoro(false)
-    setEsito(appenaSalvato ? { tipo: 'ok', testo: 'Rapportino salvato.' } : null)
+    setEsito(esitoArrivato)
     if (nuovo) {
       setLettura({ stato: 'pronto', rapportino: null })
       const vuoto = moduloNuovo(dataIniziale || oggiInItalia(), null)
@@ -388,7 +390,8 @@ export function RapportinoScheda() {
     return () => {
       attivo = false
     }
-  }, [id, nuovo, dataIniziale, appenaSalvato])
+    // posizione.key cambia a ogni navigazione, anche verso lo stesso indirizzo (Salva e inserisci il prossimo).
+  }, [id, nuovo, dataIniziale, posizione.key])
 
   // Dalla scheda di un lavoro: il rapportino nuovo parte con quel lavoro già scelto.
   useEffect(() => {
@@ -472,7 +475,7 @@ export function RapportinoScheda() {
   async function salva(evento: FormEvent<HTMLFormElement>, poiNuovo = false) {
     evento.preventDefault()
     const { dati, errori } = prepara(modulo, id ?? null, { ricordaNome, aggiornaStato })
-    if (!dati) return setEsito({ tipo: 'errore', testo: errori.join(' ') })
+    if (!dati) return setEsito({ tipo: 'errore', testo: 'Il rapportino non è salvato. Da sistemare:', righe: errori })
     setInCorso(true)
     setEsito(null)
     try {
@@ -487,12 +490,26 @@ export function RapportinoScheda() {
         setAggiornaStato(true)
         setCercaLavoro('')
         setCreaLavoro(false)
-        naviga(`/rapportini/nuovo?data=${modulo.data}`, { replace: true, state: { salvato: true } })
-        setEsito({ tipo: 'ok', testo: 'Rapportino salvato. Ora puoi inserire il prossimo.' })
+        // Cosa manca nel rapportino appena salvato: il modulo ora è vuoto e non lo mostrerebbe più.
+        const mancanze: string[] = []
+        const senzaPrezzoSalvati = modulo.tipo === 'magazzino' ? 0 : modulo.materiali.filter((r) => !materialeVuoto(r) && !r.prezzo.trim()).length
+        if (senzaPrezzoSalvati > 0) {
+          mancanze.push(`${senzaPrezzoSalvati === 1 ? 'Un materiale è' : `${senzaPrezzoSalvati} materiali sono`} senza prezzo.`)
+        }
+        if (modulo.tipo !== 'magazzino' && !modulo.descrizione.trim()) mancanze.push('Manca il lavoro svolto.')
+        const esitoSalvato: Esito = {
+          tipo: 'ok',
+          testo: mancanze.length > 0 ? 'Rapportino salvato, ma da completare:' : 'Rapportino salvato. Ora puoi inserire il prossimo.',
+          righe: mancanze,
+          link: mancanze.length > 0 ? `/rapportini/${salvatoId}` : undefined,
+        }
+        setEsito(esitoSalvato)
+        naviga(`/rapportini/nuovo?data=${modulo.data}`, { replace: true, state: { esito: esitoSalvato } })
         window.scrollTo(0, 0)
         return
       }
       if (nuovo) {
+        window.scrollTo(0, 0)
         naviga(`/rapportini/${salvatoId}`, { replace: true, state: { salvato: true } })
         return
       }
@@ -504,6 +521,7 @@ export function RapportinoScheda() {
         setIniziale(m)
       }
       setEsito({ tipo: 'ok', testo: 'Modifiche salvate.' })
+      window.scrollTo(0, 0)
     } catch (e) {
       setEsito({ tipo: 'errore', testo: `Salvataggio non riuscito: ${(e as Error).message}` })
     } finally {
@@ -562,6 +580,41 @@ export function RapportinoScheda() {
   const valoreExtra = magazzino ? 0 : modulo.extra.reduce((s, r) => s + (extraVuoto(r) ? 0 : importoExtra(r, tariffa)), 0)
   const nelFuturo = modulo.data > oggiInItalia()
 
+  // Cose da controllare: si vedono in cima e accanto ai pulsanti, così dopo il salvataggio si sa subito cosa manca.
+  const avvisi: { chiave: string; testo: ReactNode }[] = []
+  if (nelFuturo) avvisi.push({ chiave: 'futuro', testo: 'La data è nel futuro: controlla che sia giusta.' })
+  if (doppioni.length > 0) {
+    avvisi.push({
+      chiave: 'doppioni',
+      testo: (
+        <>
+          Per questo lavoro e questo giorno c'è già{' '}
+          {doppioni.map((d, i) => (
+            <span key={d.id}>
+              {i > 0 && ', '}
+              <Link to={`/rapportini/${d.id}`}>il rapportino n. {d.numero}</Link>
+            </span>
+          ))}
+          . Se questo è il secondo foglio dei materiali, aggiungi le righe a quello invece di salvarne uno nuovo.
+        </>
+      ),
+    })
+  }
+  if (senzaPrezzo > 0) {
+    avvisi.push({
+      chiave: 'prezzo',
+      testo: `${senzaPrezzo === 1 ? 'Un materiale è' : `${senzaPrezzo} materiali sono`} senza prezzo: si può salvare, ma ${senzaPrezzo === 1 ? 'resta' : 'restano'} fuori dai conti finché non lo scrivi.`,
+    })
+  }
+  if (!nuovo && !magazzino && !modulo.descrizione.trim()) avvisi.push({ chiave: 'descrizione', testo: 'Manca il lavoro svolto.' })
+  const riquadroAvvisi = avvisi.length > 0 && (
+    <div className="messaggio messaggio--avviso avvisi">
+      {avvisi.map((a) => (
+        <p key={a.chiave}>{a.testo}</p>
+      ))}
+    </div>
+  )
+
   const personeScelte = (persone ?? []).filter((p) => p.attivo || modulo.squadra.some((r) => r.personale_id === p.id))
 
   return (
@@ -581,29 +634,27 @@ export function RapportinoScheda() {
         )}
       </IntestazionePagina>
 
-      {(nelFuturo || doppioni.length > 0 || senzaPrezzo > 0) && (
-        <div className="messaggio messaggio--avviso avvisi">
-          {nelFuturo && <p>La data è nel futuro: controlla che sia giusta.</p>}
-          {doppioni.length > 0 && (
-            <p>
-              Per questo lavoro e questo giorno c'è già{' '}
-              {doppioni.map((d, i) => (
-                <span key={d.id}>
-                  {i > 0 && ', '}
-                  <Link to={`/rapportini/${d.id}`}>il rapportino n. {d.numero}</Link>
-                </span>
+      {esito?.tipo === 'ok' &&
+        (esito.righe && esito.righe.length > 0 ? (
+          <div className="messaggio messaggio--avviso" role="status">
+            <p>{esito.testo}</p>
+            <ul>
+              {esito.righe.map((r) => (
+                <li key={r}>{r}</li>
               ))}
-              . Se questo è il secondo foglio dei materiali, aggiungi le righe a quello invece di salvarne uno nuovo.
-            </p>
-          )}
-          {senzaPrezzo > 0 && (
-            <p>
-              {senzaPrezzo === 1 ? 'Un materiale è' : `${senzaPrezzo} materiali sono`} senza prezzo: si può salvare, ma{' '}
-              {senzaPrezzo === 1 ? 'resta' : 'restano'} fuori dai conti finché non lo scrivi.
-            </p>
-          )}
-        </div>
-      )}
+            </ul>
+            {esito.link && (
+              <p>
+                <Link to={esito.link}>Apri il rapportino salvato</Link> per completarlo, oppure inserisci il prossimo.
+              </p>
+            )}
+          </div>
+        ) : (
+          <p className="messaggio messaggio--ok" role="status">
+            {esito.testo} {avvisi.length === 0 ? 'Non manca niente.' : 'Controlla qui sotto cosa manca.'}
+          </p>
+        ))}
+      {riquadroAvvisi}
 
       <form className="scheda modulo-cliente" onSubmit={(e) => void salva(e)} noValidate>
         <h2 className="titolo-facciata">Fronte</h2>
@@ -815,9 +866,17 @@ export function RapportinoScheda() {
           </label>
           {!magazzino && (
             <label className="campo campo--largo">
-              <span>Extra fuori preventivo, come scritti davanti</span>
-              <textarea rows={2} value={modulo.extraScritti} onChange={(e) => cambia('extraScritti', e.target.value)} />
-              <small className="campo__aiuto">Quantità, ore e importi degli extra vanno nella tabella degli extra, sul retro.</small>
+              <span>Extra: solo la descrizione</span>
+              <textarea
+                rows={2}
+                value={modulo.extraScritti}
+                onChange={(e) => cambia('extraScritti', e.target.value)}
+                placeholder="Per esempio: spostato il radiatore del bagno"
+              />
+              <small className="campo__aiuto">
+                Qui va solo cosa è stato fatto in più, a parole, come sul fronte del foglio. Quantità, ore, operai e prezzi si scrivono
+                nella tabella Extra, sul retro: è quella che entra nei conti.
+              </small>
             </label>
           )}
         </Gruppo>
@@ -1104,11 +1163,23 @@ export function RapportinoScheda() {
           )}
         </section>
 
-        {esito && (
-          <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
-            {esito.testo}
-          </p>
+        {esito?.tipo === 'errore' && (
+          <div className="messaggio messaggio--errore" role="alert">
+            {esito.righe && esito.righe.length > 0 ? (
+              <>
+                <p>{esito.testo}</p>
+                <ul>
+                  {esito.righe.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              esito.testo
+            )}
+          </div>
         )}
+        {riquadroAvvisi}
 
         <div className="modulo-cliente__azioni">
           <button type="submit" className="pulsante pulsante--primario" disabled={inCorso || (!nuovo && !modificato)}>
@@ -1200,6 +1271,7 @@ function NuovoLavoro({
     const nome = pulisciTesto(titolo)
     if (!clienteId) return setErrore('Scegli il cliente, cioè chi paga il lavoro.')
     if (!nome) return setErrore('Scrivi un titolo, per esempio "Sostituzione caldaia".')
+    if (!normalizzaComune(comune)) return setErrore('Scrivi il comune dei lavori: è obbligatorio per ogni cantiere e intervento.')
     setInCorso(true)
     setErrore('')
     const chiuso = ['chiuso', 'fatturato', 'incassato'].includes(stato)
@@ -1257,8 +1329,10 @@ function NuovoLavoro({
           <input value={via} onChange={(e) => setVia(e.target.value)} />
         </label>
         <label className="campo">
-          <span>Comune</span>
-          <input value={comune} onChange={(e) => setComune(e.target.value)} />
+          <span>
+            Comune<span className="obbligatorio"> (obbligatorio)</span>
+          </span>
+          <input value={comune} required onChange={(e) => setComune(e.target.value)} />
         </label>
       </div>
       <small className="campo__aiuto">

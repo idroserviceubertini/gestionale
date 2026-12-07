@@ -240,6 +240,7 @@ export function LavoroScheda() {
     const errori: string[] = []
     if (!dati.titolo) errori.push('Scrivi un titolo, per esempio "Sostituzione caldaia" o "Ristrutturazione bagni".')
     if (!dati.cliente_id) errori.push('Scegli il cliente, cioè chi paga il lavoro.')
+    if (!dati.comune) errori.push('Scrivi il comune dei lavori: è obbligatorio per ogni cantiere e intervento. Se è quello del cliente, usa Uguale al cliente.')
     if (modulo.modalita === 'a_corpo' && modulo.importo.trim() && !Number.isFinite(leggiImporto(modulo.importo))) {
       errori.push("L'importo del preventivo deve essere un numero, per esempio 4.500,00.")
     } else if (dati.importo_preventivo !== null && dati.importo_preventivo < 0) {
@@ -256,7 +257,7 @@ export function LavoroScheda() {
     }
 
     // L'indirizzo dei lavori si scrive sempre: su un lavoro nuovo il primo Salva lo chiede, il secondo salva comunque.
-    if (nuovo && primoTentativo && (!dati.indirizzo || !dati.comune)) {
+    if (nuovo && primoTentativo && !dati.indirizzo) {
       setEsito({
         tipo: 'errore',
         testo: "Manca l'indirizzo dei lavori: scrivilo o usa il pulsante Uguale a. Se ora non lo sai, premi di nuovo Salva: il lavoro resterà tra i controlli finché non lo completi.",
@@ -410,7 +411,7 @@ export function LavoroScheda() {
 
         <Gruppo titolo="Luogo dei lavori">
           <Campo etichetta="Via e numero civico" valore={modulo.indirizzo} onChange={(v) => cambia('indirizzo', v)} largo />
-          <Campo etichetta="Comune" valore={modulo.comune} onChange={(v) => cambia('comune', v)} />
+          <Campo etichetta="Comune" valore={modulo.comune} onChange={(v) => cambia('comune', v)} obbligatorio="obbligatorio" />
           <Campo etichetta="Provincia" valore={modulo.provincia} onChange={(v) => cambia('provincia', v)} />
           {cliente && (
             <div className="campo campo--largo">

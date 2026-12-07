@@ -11,6 +11,8 @@ La schermata **Rapportini** raccoglie i rapportini dei tecnici. Oggi si inserisc
 
 L'elenco parte dal più recente. Per ogni rapportino si vedono data e numero, lavoro e cliente (tra parentesi il nome scritto sul foglio, se è diverso), squadra, ore e importo: ore per la tariffa, materiali ed extra, IVA esclusa. In cima c'è il totale di ore e importi dei rapportini mostrati.
 
+La casella a sinistra di ogni riga seleziona il rapportino; quella in testa alla tabella seleziona tutti quelli mostrati con i filtri attuali. Con almeno un rapportino selezionato compare la barra con **Elimina**: dopo una conferma cancella i rapportini scelti con le loro ore, i materiali e gli extra. I rapportini già fatturati non si eliminano e l'app dice quali sono rimasti.
+
 ## Inserire un rapportino
 
 Si apre con **Nuovo rapportino** dall'elenco, oppure dalla scheda di un lavoro, che lo apre con quel lavoro già scelto.
@@ -24,7 +26,7 @@ Si apre con **Nuovo rapportino** dall'elenco, oppure dalla scheda di un lavoro, 
 | Via e comune | Come scritti sul foglio |
 | Squadra | Una riga per operaio con entrata, inizio pausa, fine pausa e uscita. Le ore si calcolano da sole |
 | Lavoro svolto | Il testo del foglio |
-| Extra fuori preventivo | Come scritti davanti, a parole. Quantità, ore e importi vanno nella tabella degli extra, sul retro |
+| Extra: solo la descrizione | Cosa è stato fatto in più, a parole, come sul fronte del foglio. Quantità, ore, operai e prezzi si scrivono nella tabella Extra del retro, che è quella che entra nei conti |
 | Stato del lavoro dopo oggi | Sopralluogo, preventivo da fare, in corso, sospeso, chiuso |
 | Note | Il testo del foglio |
 
@@ -39,6 +41,8 @@ In fondo, **Conti del rapportino** mostra ore, materiali, extra e totale. Se il 
 
 **Salva il rapportino** registra tutto in un colpo solo: se qualcosa non va non resta salvato niente a metà. **Salva e inserisci il prossimo** salva e riapre un rapportino vuoto con la stessa data, per chi inserisce una pila di fogli.
 
+Dopo il salvataggio la pagina torna in cima e dice subito com'è andata: "Non manca niente" oppure, in un riquadro arancione, cosa resta da completare (materiali senza prezzo, lavoro svolto vuoto, data nel futuro, un altro rapportino dello stesso giorno per lo stesso lavoro). Gli stessi avvisi compaiono anche accanto ai pulsanti in fondo, così si vedono prima di salvare. Con **Salva e inserisci il prossimo** il riquadro elenca cosa manca nel rapportino appena salvato, con il link per riaprirlo. Se il salvataggio si ferma, accanto ai pulsanti compare l'elenco delle cose da sistemare.
+
 ### La squadra
 
 L'operaio si sceglie dal personale: nell'elenco compare con i soprannomi che scrive sui rapportini, per esempio "Ste (Stefano Gobbi)". **Aggiungi operaio** aggiunge una riga con gli stessi orari di quella sopra, perché di solito la squadra entra ed esce insieme. La pausa è facoltativa. Una persona compare una sola volta: chi ha fatto due turni nella stessa giornata li scrive con la pausa.
@@ -47,7 +51,7 @@ Il salvataggio si ferma solo se mancano la data, il lavoro o almeno un operaio c
 
 ### Il cantiere o intervento
 
-Ogni rapportino, salvo quelli di magazzino, appartiene a un cantiere o a un intervento. Scrivendo cliente e via del foglio, l'app propone i lavori che somigliano: cerca il cliente nel nome del cliente, nel titolo e nei nomi già usati sui rapportini, la via e il comune nel luogo dei lavori, e mette prima i lavori aperti. Se la proposta non è giusta, **Cerca un lavoro** trova per numero, titolo, cliente, via o comune.
+Ogni rapportino, salvo quelli di magazzino, appartiene a un cantiere o a un intervento. Il comune del rapportino è facoltativo, perché serve solo a riconoscere il lavoro; quando si crea un lavoro nuovo dalla scheda, invece, il comune dei lavori è obbligatorio. Scrivendo cliente e via del foglio, l'app propone i lavori che somigliano: cerca il cliente nel nome del cliente, nel titolo e nei nomi già usati sui rapportini, la via e il comune nel luogo dei lavori, e mette prima i lavori aperti. Se la proposta non è giusta, **Cerca un lavoro** trova per numero, titolo, cliente, via o comune.
 
 Se il nome scritto sul foglio non è ancora tra quelli del lavoro, compare la casella **Ricorda tra i nomi di questo lavoro**: salvando, il nome si aggiunge ai nomi del lavoro scritti sui rapportini, così la volta dopo la proposta arriva da sola.
 
@@ -67,7 +71,7 @@ Con il tipo **Magazzino** (il cliente scritto dai tecnici è "Magazzino") le ore
 
 Un rapportino salvato si riapre dall'elenco o dalla scheda del lavoro e si modifica come si è inserito: **Salva le modifiche** riscrive squadra, materiali ed extra. Le ore e i materiali già salvati tengono la tariffa e i prezzi di quando sono stati registrati; le righe nuove prendono quelli di oggi.
 
-**Elimina** in alto cancella il rapportino con le sue ore, i materiali e gli extra, dopo una conferma.
+**Elimina** in alto cancella il rapportino con le sue ore, i materiali e gli extra, dopo una conferma. Più rapportini insieme si eliminano dall'elenco, selezionandoli.
 
 ## Dove finiscono i dati
 

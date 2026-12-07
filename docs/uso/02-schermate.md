@@ -19,6 +19,8 @@ Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mos
 | Impostazioni | Valori usati nei calcoli, modificabili: tariffa oraria, ricarico predefinito sugli articoli, anticipo degli avvisi di scadenza, da dove si prendono i materiali da fatturare. Campi personalizzati di lavori e clienti. Da qui si cambia anche la password |
 | Guida | Questa guida, con la ricerca: scrivi una funzione, un pulsante o un argomento nella casella in alto e compaiono solo le sezioni che ne parlano, con un pezzo del testo per capire se è quella giusta. Un clic apre la sezione; Invio apre la prima, Esc torna alla pagina |
 
+Nelle pagine lunghe, scorrendo verso il basso compare in basso a destra un pulsante rotondo con la freccia: riporta in cima alla pagina.
+
 ## Le Impostazioni
 
 | Valore | Cosa fa |

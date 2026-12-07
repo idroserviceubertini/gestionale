@@ -49,7 +49,7 @@ La scheda **Ore** (in alto, accanto a Personale, oppure con il pulsante **Ore** 
 | Magazzino | Dai rapportini con tipo Magazzino: attività interna, non si fatturano |
 | Ufficio | Scritte a mano in questa scheda, come quantità: non si fatturano |
 
-**Ore d'ufficio.** Le ore passate in ufficio non sono sui rapportini: si scrivono qui con persona, giorno, numero di ore (per esempio 3,5 oppure 3:30) e, se serve, cosa si è fatto. **Aggiungi** le salva; se quella persona ha già ore d'ufficio nello stesso giorno, l'app chiede conferma prima di aggiungerne altre. Sotto c'è l'elenco del periodo scelto, con **Modifica** ed **Elimina** su ogni riga e il totale.
+**Inserisci ore d'ufficio.** Le ore passate in ufficio non sono sui rapportini: si scrivono qui con persona, giorno, numero di ore (per esempio 3,5 oppure 3:30) e, se serve, cosa si è fatto. **Aggiungi le ore** le salva; se quella persona ha già ore d'ufficio nello stesso giorno, l'app chiede conferma prima di aggiungerne altre. Sotto, in **Ore d'ufficio inserite**, c'è l'elenco del periodo scelto, con **Modifica** ed **Elimina** su ogni riga e il totale.
 
 **Riepilogo.** Per ogni persona le ore del periodo divise tra lavori, magazzino e ufficio, con il totale. Un clic sul nome mostra solo quella persona.
 

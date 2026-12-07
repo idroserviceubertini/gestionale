@@ -6,6 +6,7 @@ Le prime decisioni sono del 2 dicembre 2026, prese in tre giri di domande e risp
 
 | Data | Area | Decisione |
 | --- | --- | --- |
+| 07/12/2026 | Lavori | Il comune dei lavori è obbligatorio per ogni cantiere e intervento, anche quando si crea dalla scheda del rapportino. Sul rapportino il comune scritto resta facoltativo: serve solo a riconoscere il lavoro. La via resta consigliata ma non obbligatoria. |
 | 07/12/2026 | Ore | Le ore d'ufficio si registrano nell'app per persona e giorno come quantità di ore (per esempio 3,5), senza orari, e si possono aggiungere, modificare ed eliminare. Servono a sapere a fine anno quante ore è costato l'ufficio: la scheda Ore mostra il riepilogo dell'anno e l'ufficio mese per mese. Completa la decisione del 07/12/2026 sulle ore d'ufficio da decidere nel blocco ore. |
 | 07/12/2026 | Rapportini | Il rapportino inserito a mano dall'ufficio nasce registrato: l'inserimento è la verifica. Lo stato "da verificare" resta per la lettura con l'IA. Un rapportino ha sempre un lavoro, salvo il tipo magazzino; se il lavoro non esiste si crea dalla scheda del rapportino. |
 | 07/12/2026 | Rapportini | Lo stato scritto dal tecnico si propone come stato del lavoro con una casella già spuntata, che l'ufficio può togliere prima di salvare; un lavoro fatturato o incassato non cambia stato da un rapportino. Il nome del cliente scritto sul foglio, se nuovo, si propone allo stesso modo tra i nomi del lavoro sui rapportini. |

@@ -5,7 +5,7 @@ import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { formattaData, formattaEuro } from '../lib/formato'
 import { caricaPersonale, type PersonaConSoprannomi } from '../lib/personale'
-import { caricaRapportini, contiRapportino, nomiSquadra, testoOre, type RapportinoElenco } from '../lib/rapportini'
+import { caricaRapportini, contiRapportino, eliminaRapportino, nomiSquadra, testoOre, type RapportinoElenco } from '../lib/rapportini'
 
 type Stato =
   | { stato: 'caricamento' }
@@ -35,6 +35,10 @@ export function RapportiniElenco() {
   const [lettura, setLettura] = useState<Stato>({ stato: 'caricamento' })
   const [parametri, setParametri] = useSearchParams()
   const naviga = useNavigate()
+  const [versione, setVersione] = useState(0)
+  const [selezionati, setSelezionati] = useState<Set<string>>(new Set())
+  const [inCorso, setInCorso] = useState(false)
+  const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
 
   const ricerca = parametri.get('q') ?? ''
   const tipo = parametri.get('tipo') ?? ''
@@ -46,7 +50,7 @@ export function RapportiniElenco() {
       ([rapportini, persone]) => setLettura({ stato: 'pronto', rapportini, persone: new Map(persone.map((p) => [p.id, p])) }),
       (errore: Error) => setLettura({ stato: 'errore', messaggio: errore.message }),
     )
-  }, [])
+  }, [versione])
 
   function cambiaParametro(nome: string, valore: string) {
     setParametri(
@@ -84,6 +88,55 @@ export function RapportiniElenco() {
     { ore: 0, importo: 0 },
   )
   const filtriAttivi = Boolean(ricerca || tipo || mese || controllo)
+
+  // Selezione per eliminare uno o più rapportini dall'elenco. Si contano solo quelli visibili con i filtri attuali.
+  const scelti = visibili.filter(({ r }) => selezionati.has(r.id)).map(({ r }) => r)
+  const tuttiScelti = visibili.length > 0 && scelti.length === visibili.length
+
+  function selezionaUno(id: string) {
+    setSelezionati((attuali) => {
+      const nuovi = new Set(attuali)
+      if (nuovi.has(id)) nuovi.delete(id)
+      else nuovi.add(id)
+      return nuovi
+    })
+    setEsito(null)
+  }
+
+  function selezionaTutti() {
+    setSelezionati(tuttiScelti ? new Set() : new Set(visibili.map(({ r }) => r.id)))
+    setEsito(null)
+  }
+
+  async function eliminaScelti() {
+    if (scelti.length === 0) return
+    const quanti = scelti.length === 1 ? `il rapportino n. ${scelti[0].numero}` : `${scelti.length} rapportini`
+    const conferma = window.confirm(
+      `Eliminare ${quanti}? Si eliminano anche ore, materiali ed extra. L'operazione non si annulla.`,
+    )
+    if (!conferma) return
+    setInCorso(true)
+    setEsito(null)
+    const nonEliminati: string[] = []
+    let eliminati = 0
+    for (const r of scelti) {
+      try {
+        await eliminaRapportino(r.id)
+        eliminati += 1
+      } catch (e) {
+        nonEliminati.push(`n. ${r.numero}: ${(e as Error).message}`)
+      }
+    }
+    setInCorso(false)
+    setSelezionati(new Set())
+    setVersione((v) => v + 1)
+    const fatti = eliminati === 1 ? '1 rapportino eliminato' : `${eliminati} rapportini eliminati`
+    setEsito(
+      nonEliminati.length === 0
+        ? { tipo: 'ok', testo: `${fatti}.` }
+        : { tipo: 'errore', testo: `${fatti}. Non eliminati: ${nonEliminati.join('; ')}.` },
+    )
+  }
 
   return (
     <>
@@ -141,7 +194,24 @@ export function RapportiniElenco() {
               )}
             </div>
           )}
+          {scelti.length > 0 && (
+            <div className="barra-selezione" role="region" aria-label="Azioni sui rapportini selezionati">
+              <strong>{scelti.length === 1 ? '1 selezionato' : `${scelti.length} selezionati`}</strong>
+              <button type="button" className="pulsante pulsante--secondario" disabled={inCorso} onClick={() => void eliminaScelti()}>
+                {inCorso ? 'Eliminazione in corso' : 'Elimina'}
+              </button>
+              <button type="button" className="collegamento" disabled={inCorso} onClick={() => setSelezionati(new Set())}>
+                Annulla la selezione
+              </button>
+            </div>
+          )}
         </ControlliElenco>
+
+        {esito && (
+          <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
+            {esito.testo}
+          </p>
+        )}
 
         {lettura.stato === 'caricamento' && <Caricamento />}
         {lettura.stato === 'errore' && (
@@ -165,6 +235,14 @@ export function RapportiniElenco() {
             <table className="tabella tabella--elenco">
               <thead>
                 <tr>
+                  <th className="colonna-spunta">
+                    <input
+                      type="checkbox"
+                      aria-label="Seleziona tutti i rapportini dell'elenco"
+                      checked={tuttiScelti}
+                      onChange={selezionaTutti}
+                    />
+                  </th>
                   <th className="numero colonna-posizione">#</th>
                   <th>Data</th>
                   <th>Lavoro</th>
@@ -175,7 +253,19 @@ export function RapportiniElenco() {
               </thead>
               <tbody>
                 {visibili.map(({ r, squadra, conti }, i) => (
-                  <tr key={r.id} onClick={() => naviga(`/rapportini/${r.id}`)}>
+                  <tr
+                    key={r.id}
+                    className={selezionati.has(r.id) ? 'riga--selezionata' : undefined}
+                    onClick={() => naviga(`/rapportini/${r.id}`)}
+                  >
+                    <td className="colonna-spunta" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        aria-label={`Seleziona il rapportino n. ${r.numero}`}
+                        checked={selezionati.has(r.id)}
+                        onChange={() => selezionaUno(r.id)}
+                      />
+                    </td>
                     <td className="numero colonna-posizione">{i + 1}</td>
                     <td className="non-a-capo">
                       <Link to={`/rapportini/${r.id}`} className="collegamento-riga" onClick={(e) => e.stopPropagation()}>
