@@ -31,7 +31,7 @@ Lo stato di partenza dipende da come nasce il lavoro:
 | Come nasce | Cantiere | Intervento |
 | --- | --- | --- |
 | Creato a mano dall'ufficio | Sopralluogo | In corso |
-| Dal caricamento di un rapportino (fase 2) | In corso | Chiuso |
+| Creato da un rapportino | In corso | Chiuso |
 
 ## La scheda del lavoro
 
@@ -66,7 +66,7 @@ L'indirizzo dei lavori si scrive sempre, anche quando è uguale a quello del cli
 
 ### Come scrivono questo lavoro gli operai
 
-Sui rapportini gli operai non sempre scrivono il cliente come è registrato nell'app: sullo stesso cantiere si sono trovati "Serena Tesori", "Serena (Edil 2)" e "Serena / Edildue". Qui si scrivono questi nomi, uno per riga: quando arriverà un rapportino con uno di questi nomi (fase 2), l'app capirà che appartiene a questo lavoro. L'obiettivo resta che gli operai compilino il rapportino al meglio; questo campo serve per i casi in cui non succede.
+Sui rapportini gli operai non sempre scrivono il cliente come è registrato nell'app: sullo stesso cantiere si sono trovati "Serena Tesori", "Serena (Edil 2)" e "Serena / Edildue". Qui si scrivono questi nomi, uno per riga: quando si inserisce un rapportino con uno di questi nomi, l'app propone questo lavoro. Il rapportino stesso può aggiungere qui il nome scritto sul foglio (vedi [Rapportini](07-rapportini.md)). L'obiettivo resta che gli operai compilino il rapportino al meglio; questo campo serve per i casi in cui non succede.
 
 ## Riepilogo economico
 
@@ -82,13 +82,17 @@ In cima alla scheda di un lavoro salvato c'è quanto vale il lavoro, IVA esclusa
 | Fatturato, incassato | Dal registro delle fatture |
 | Resta da fatturare, da incassare | Le differenze |
 
-Per i lavori a preventivo, quando ci sono ore e materiali, sotto compare quanto valgono davvero e di quanto sono sopra o sotto il preventivo. Ore, materiali e fatture si riempiono dalla fase 2; finché il lavoro è in sopralluogo o preventivo gli importi sono indicativi.
+Per i lavori a preventivo, quando ci sono ore e materiali, sotto compare quanto valgono davvero e di quanto sono sopra o sotto il preventivo. Ore e materiali arrivano dai rapportini, le fatture dal loro registro (più avanti); finché il lavoro è in sopralluogo o preventivo gli importi sono indicativi.
 
 Anche la scheda del cliente ha il suo **Riepilogo economico**: la somma dei suoi lavori accettati (totale, fatturato, incassato, resta da fatturare, da incassare) e, nell'elenco dei suoi lavori, quanto resta da fatturare per ognuno.
 
+## Rapportini
+
+Sotto la scheda, la sezione **Rapportini** elenca i rapportini del lavoro dal più recente, con data e numero, squadra, ore, valore delle ore, materiali ed extra, e il totale. Un clic apre il rapportino. **Nuovo rapportino** ne apre uno nuovo con questo lavoro già scelto. Se un rapportino ha materiali senza prezzo, compare un avviso sotto la squadra. Come si inseriscono è spiegato in [Rapportini](07-rapportini.md).
+
 ## Extra
 
-Gli extra sono importi in più rispetto a ore, materiali o preventivo: per esempio "Radiatori al primo piano, 5 pezzi, 400,00". Ogni extra ha data, descrizione e importo IVA esclusa. In fondo c'è il totale. Dalla fase 2 gli extra arriveranno anche dai rapportini e si riconosceranno dalla scritta "Dal rapportino": quelli non si eliminano da qui.
+Gli extra sono importi in più rispetto a ore, materiali o preventivo: per esempio "Radiatori al primo piano, 5 pezzi, 400,00". Ogni extra ha data, descrizione e importo IVA esclusa. In fondo c'è il totale. Gli extra scritti sui rapportini compaiono con la scritta "Dal rapportino" (un link al rapportino) e, se ci sono, ore e operai o quantità: quelli si modificano o si eliminano dal rapportino, non da qui.
 
 ## Certificazioni e pratiche
 

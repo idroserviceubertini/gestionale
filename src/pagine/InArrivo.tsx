@@ -9,12 +9,6 @@ interface SchermataInArrivo {
 
 // Cosa farà ogni schermata e in quale fase arriva (documento mastro, sezione Fasi di sviluppo).
 export const SCHERMATE_IN_ARRIVO = {
-  rapportini: {
-    titolo: 'Rapportini',
-    fase: 'Fase 2',
-    testo:
-      "Foto del rapportino, lettura con l'IA e verifica con foto e dati affiancati. Alla conferma le ore vanno al registro presenze e materiali ed extra al cantiere.",
-  },
   'da-fatturare': {
     titolo: 'Da fatturare',
     fase: 'Fase 2',

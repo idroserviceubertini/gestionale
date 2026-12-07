@@ -2,7 +2,7 @@
 
 Il menu a sinistra (su telefono si apre con il pulsante **Menu** in alto) ha le stesse voci del prototipo approvato da Francesco e Simone. Sul computer **Riduci il menu**, in fondo al menu, lo stringe alle sole icone per avere più spazio; passando sopra un'icona si legge il nome della voce, e la freccia nello stesso punto lo riallarga. L'app ricorda la scelta. Ogni schermata ha in alto a destra il pulsante **?**, che porta alla pagina di questa guida che la spiega.
 
-Negli elenchi (clienti, lavori, personale, articoli, attrezzature, fornitori, righe da abbinare) la colonna **#** numera le righe come le vedi, con filtri e ordinamento di quel momento. Sul computer, scorrendo un elenco lungo, i controlli restano in cima in versione ridotta: ricerca, numero di righe e azioni sulle righe scelte. Gli altri filtri tornano tornando in cima.
+Negli elenchi (clienti, lavori, rapportini, personale, articoli, attrezzature, fornitori, righe da abbinare) la colonna **#** numera le righe come le vedi, con filtri e ordinamento di quel momento. Sul computer, scorrendo un elenco lungo, i controlli restano in cima in versione ridotta: ricerca, numero di righe e azioni sulle righe scelte. Gli altri filtri tornano tornando in cima.
 
 Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mostrano cosa faranno e in quale fase arrivano.
 
@@ -12,8 +12,9 @@ Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mos
 | --- | --- |
 | Home | Saluto con la data, stato del collegamento al database con la tariffa oraria in uso, prossima sessione di sviluppo e avanzamento delle fasi |
 | Clienti | Elenco con ricerca, filtri, controlli dei dati e ordinamento; scheda modificabile; nuovo cliente; archiviazione; import da Excel e CSV con anteprima; export in Excel. Tutto in [Clienti](03-clienti.md) |
-| Cantieri e interventi | Elenco con numero per anno, ricerca, filtri, controlli e ordinamento; scheda con cliente, luogo dei lavori, modalità a consuntivo o a preventivo, riepilogo economico, extra, certificazioni e pratiche con cosa manca per rilasciarle, link a Drive. Tutto in [Cantieri e interventi](04-lavori.md) |
-| Ore e personale | Per ora il personale: elenco con ricerca, filtri e controlli; scheda con i soprannomi scritti sui rapportini; disattivazione. Tutto in [Personale](05-personale.md). Le ore arrivano nella fase 2 |
+| Cantieri e interventi | Elenco con numero per anno, ricerca, filtri, controlli e ordinamento; scheda con cliente, luogo dei lavori, modalità a consuntivo o a preventivo, riepilogo economico, rapportini, extra, certificazioni e pratiche con cosa manca per rilasciarle, link a Drive. Tutto in [Cantieri e interventi](04-lavori.md) |
+| Rapportini | Elenco con ricerca e filtri; inserimento a mano con gli stessi campi del modulo di carta: squadra con gli orari, lavoro svolto, stato del lavoro, materiali dal magazzino o voci libere, extra con ore e operai, conti del rapportino. Tutto in [Rapportini](07-rapportini.md). La lettura della foto con l'IA arriva più avanti |
+| Ore e personale | Personale: elenco con ricerca, filtri e controlli; scheda con i soprannomi scritti sui rapportini; disattivazione. Ore: ore di ogni persona dai rapportini e d'ufficio, riepilogo dell'anno, ufficio mese per mese, giorno per giorno. Tutto in [Personale](05-personale.md). L'export mensile arriva più avanti |
 | Magazzino | Articoli (materiali e lavorazioni) con codice dell'etichetta, codici dei fornitori, costo netto, ricarico e prezzo di vendita collegati, giacenza e inventario, export e reimport in Excel, bolle e fatture caricate da file, etichette Dymo; attrezzature singole e gruppi di attrezzi con uscite e rientri; fornitori. Tutto in [Magazzino](06-magazzino.md). Il terminale TC22 e la lettura diretta della fattura elettronica arrivano nella fase 3 |
 | Impostazioni | Valori usati nei calcoli, modificabili: tariffa oraria, ricarico predefinito sugli articoli, anticipo degli avvisi di scadenza, da dove si prendono i materiali da fatturare. Campi personalizzati di lavori e clienti. Da qui si cambia anche la password |
 | Guida | Questa guida, con la ricerca: scrivi una funzione, un pulsante o un argomento nella casella in alto e compaiono solo le sezioni che ne parlano, con un pezzo del testo per capire se è quella giusta. Un clic apre la sezione; Invio apre la prima, Esc torna alla pagina |
@@ -39,9 +40,9 @@ Nome e voci dell'elenco si cambiano in qualunque momento; il tipo no. Un campo c
 
 | Schermata | Cosa farà | Fase |
 | --- | --- | --- |
-| Ore (in Ore e personale) | Ore per operaio e giornata, dai rapportini, con l'export mensile per il consulente paghe | 2 |
+| Export mensile delle ore (in Ore e personale) | La griglia del mese per il consulente paghe, con straordinari e buoni pasto | 2 |
 | Terminale di magazzino | Uscite e rientri di materiali e attrezzature dal TC22, bolle e fatture dei fornitori che aggiornano costi e giacenze | 3 |
-| Rapportini | Foto del rapportino, lettura con l'IA e verifica con foto e dati affiancati. Alla conferma le ore vanno al registro presenze e materiali ed extra al cantiere | 2 |
+| Lettura dei rapportini (in Rapportini) | Foto del rapportino, lettura con l'IA e verifica con foto e dati affiancati, nella stessa scheda dell'inserimento a mano | 2 |
 | Da fatturare | Per ogni cantiere e intervento: ore per la tariffa oraria, materiali, extra, già fatturato e residuo. Per i lavori a preventivo, il preventivo più gli extra | 2 |
 | Certificazioni | Dichiarazioni di conformità, libretti di impianto, iscrizioni al CURMIT, F-gas ed estensioni della garanzia ancora aperte, con cosa manca per rilasciarle, anche sui cantieri già incassati. Intanto si gestiscono nella scheda di ogni lavoro | 2 |
 | Scadenze | Manutenzioni dei clienti, controlli F-gas, contratti di manutenzione, furgoni, tarature, garanzie e scadenze del personale, con avvisi via email e calendario Google | 4 |
@@ -52,7 +53,7 @@ Nome e voci dell'elenco si cambiano in qualunque momento; il tipo no. Un campo c
 | --- | --- | --- |
 | 0: preparazione | Account, hosting, struttura del database | Completata |
 | 1: fondamenta | Accesso, clienti, cantieri e interventi, personale, magazzino | Completata |
-| 2: rapportini e ore | Lettura con IA, ore, consuntivo, da fatturare, fatture | Da iniziare |
+| 2: rapportini e ore | Rapportini, ore, conti del lavoro, lettura con IA, da fatturare, fatture | In corso |
 | 3: magazzino | Terminale TC22, uscite e rientri, bolle e fatture dei fornitori | Da iniziare |
 | 4: scadenze e personale | Avvisi, calendario Google, database del personale | Da iniziare |
 | 5: integrazione e avvio | Import dei dati reali, inventario, prova con la carta | Da iniziare |

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ControlliElenco } from '../componenti/ControlliElenco'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
+import { SchedePersonale } from '../componenti/SchedePersonale'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { avvisiPersona, caricaPersonale, mostraSoprannome, nomeCompleto, type PersonaConSoprannomi } from '../lib/personale'
 
@@ -81,6 +82,7 @@ export function PersonaleElenco() {
           Nuova persona
         </Link>
       </IntestazionePagina>
+      <SchedePersonale />
 
       <section className="scheda">
         <ControlliElenco>
@@ -208,7 +210,8 @@ export function PersonaleElenco() {
               </div>
             )}
             <p className="testo-tenue">
-              Le ore per persona e giornata arrivano dai rapportini nella fase 2, con l'export mensile per il consulente paghe.
+              Le ore di ogni persona, dai rapportini e d'ufficio, sono nella scheda <Link to="/personale/ore">Ore</Link>. L'export
+              mensile per il consulente paghe arriva più avanti.
             </p>
           </>
         )}

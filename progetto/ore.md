@@ -17,6 +17,10 @@ Parte del documento mastro (vedi [README](README.md)). Com'è fatto il file "ORA
 - Export mensile con la stessa griglia: giorni per righe, persone per colonne, ufficio separato dove serve, e sotto straordinari e buoni pasto calcolati.
 - Squadre fino a sei persone sullo stesso lavoro: per questo il modulo del rapportino ha sei righe.
 
+## Ore d'ufficio (7 dicembre 2026)
+
+Le ore d'ufficio non passano dal rapportino: si scrivono nella scheda Ore di Ore e personale, per persona e giorno, come quantità (3,5), con una descrizione facoltativa, e si modificano o eliminano da lì. A fine anno la stessa scheda dice quante ore è costato l'ufficio, persona per persona e mese per mese. Le ore di magazzino arrivano dai rapportini con tipo Magazzino. Il costo in euro dell'ufficio richiederebbe un costo orario per persona, che oggi l'app non ha: se servirà, va deciso.
+
 ## Da chiedere a Martina
 
 - Gli straordinari sono sempre le ore oltre le 8 di ogni giorno, anche il sabato? In alcuni mesi una persona non ha la riga ex pur avendo giornate da 10 ore.

@@ -5,7 +5,7 @@ import { useImpostazioni } from '../lib/useImpostazioni'
 
 const FASI = [
   { nome: 'Fase 1: fondamenta', cosa: 'Accesso, clienti, cantieri e interventi, personale, magazzino', stato: 'Completata' },
-  { nome: 'Fase 2: rapportini e ore', cosa: 'Lettura con IA, ore, consuntivo, da fatturare, fatture', stato: 'Da iniziare' },
+  { nome: 'Fase 2: rapportini e ore', cosa: 'Rapportini, ore, conti del lavoro, lettura con IA, da fatturare, fatture', stato: 'In corso' },
   { nome: 'Fase 3: magazzino', cosa: 'Terminale TC22, uscite e rientri, bolle e fatture dei fornitori', stato: 'Da iniziare' },
   { nome: 'Fase 4: scadenze e personale', cosa: 'Avvisi, calendario Google, database del personale', stato: 'Da iniziare' },
   { nome: 'Fase 5: integrazione e avvio', cosa: 'Import dei dati reali, inventario, prova con la carta', stato: 'Da iniziare' },
@@ -24,7 +24,8 @@ export function Home() {
           <h2>Cosa è pronto</h2>
           <p>
             Clienti con elenco, scheda, import ed export in Excel; cantieri e interventi con numerazione per anno,
-            controlli, extra, certificazioni e documenti; personale con i soprannomi dei rapportini; magazzino con
+            controlli, extra, certificazioni, documenti e conti; rapportini inseriti a mano con squadra, materiali ed extra;
+            ore per persona, anche d'ufficio, con il riepilogo dell'anno; personale con i soprannomi dei rapportini; magazzino con
             articoli, prezzi, inventario, attrezzature e fornitori; campi personalizzati e Impostazioni. Le altre
             schermate arrivano fase dopo fase: ogni voce del menu dice cosa farà e quando arriva.
           </p>
@@ -55,7 +56,7 @@ export function Home() {
 
         <section className="scheda">
           <h2>Prossima sessione</h2>
-          <p>Fase 2: rapportini letti con l'IA, ore e consuntivo dei lavori.</p>
+          <p>Fase 2: foto dei rapportini e lettura con l'IA, poi export mensile delle ore e da fatturare.</p>
         </section>
       </div>
 

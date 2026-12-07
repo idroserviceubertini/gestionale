@@ -28,6 +28,10 @@ const Guida = lazy(() => import('./pagine/Guida').then((modulo) => ({ default: m
 // Anche l'import porta con sé le librerie per leggere Excel e CSV.
 const ClientiImporta = lazy(() => import('./pagine/ClientiImporta').then((modulo) => ({ default: modulo.ClientiImporta })))
 const ArticoliImporta = lazy(() => import('./pagine/ArticoliImporta').then((modulo) => ({ default: modulo.ArticoliImporta })))
+// Rapportini e ore si scaricano quando si aprono, per non appesantire il pacchetto principale.
+const RapportiniElenco = lazy(() => import('./pagine/RapportiniElenco').then((modulo) => ({ default: modulo.RapportiniElenco })))
+const RapportinoScheda = lazy(() => import('./pagine/RapportinoScheda').then((modulo) => ({ default: modulo.RapportinoScheda })))
+const OreElenco = lazy(() => import('./pagine/OreElenco').then((modulo) => ({ default: modulo.OreElenco })))
 const CarichiImporta = lazy(() => import('./pagine/CarichiImporta').then((modulo) => ({ default: modulo.CarichiImporta })))
 
 export default function App() {
@@ -98,11 +102,42 @@ function Instradamento() {
         <Route path="lavori" element={<LavoriElenco />} />
         <Route path="lavori/nuovo" element={<LavoroScheda />} />
         <Route path="lavori/:id" element={<LavoroScheda />} />
-        <Route path="rapportini" element={<InArrivo schermata="rapportini" />} />
+        <Route
+          path="rapportini"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <RapportiniElenco />
+            </Suspense>
+          }
+        />
+        <Route
+          path="rapportini/nuovo"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <RapportinoScheda />
+            </Suspense>
+          }
+        />
+        <Route
+          path="rapportini/:id"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <RapportinoScheda />
+            </Suspense>
+          }
+        />
         <Route path="da-fatturare" element={<InArrivo schermata="da-fatturare" />} />
         <Route path="certificazioni" element={<InArrivo schermata="certificazioni" />} />
         <Route path="scadenze" element={<InArrivo schermata="scadenze" />} />
         <Route path="personale" element={<PersonaleElenco />} />
+        <Route
+          path="personale/ore"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <OreElenco />
+            </Suspense>
+          }
+        />
         <Route path="personale/nuovo" element={<PersonaScheda />} />
         <Route path="personale/:id" element={<PersonaScheda />} />
         <Route path="magazzino" element={<ArticoliElenco />} />

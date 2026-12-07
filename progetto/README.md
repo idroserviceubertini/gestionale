@@ -14,13 +14,13 @@ Il riferimento unico del progetto: decisioni, requisiti, fasi, idee scartate, do
 
 Requisiti raccolti, stack e struttura del database decisi, account creati, fasi 0 e 1 completate. Sono online clienti (0.2.0), cantieri e interventi (0.3.0), personale (0.4.0) e il magazzino (0.5.0, dal 5 dicembre: articoli, prezzi, inventario, export e import, codici fornitore, carico di bolle e fatture con la coda Da abbinare, etichette Dymo, attrezzature, fornitori; progetto in [bolle-e-fatture.md](bolle-e-fatture.md)). Il 7 dicembre il magazzino è stato ripulito dai dati delle prove e Simone ha rifatto la prova con una bolla vera.
 
-La fase 2 è preparata ma senza codice: il modulo cartaceo nuovo del rapportino è approvato da Manu e Simone ([rapportini.md](rapportini.md), manca il parere di Francesco), l'Excel delle ore di Martina è descritto in [ore.md](ore.md), la Console Anthropic per la lettura con l'IA è in creazione. Le richieste per dopo (etichette stampate, cruscotto dei fornitori, fatture in ingresso) sono in fondo a [requisiti.md](requisiti.md).
+La fase 2 è iniziata il 7 dicembre con il primo blocco, versione 0.6.0 in pull request: rapportino inserito a mano con i campi del modulo approvato ([rapportini.md](rapportini.md)), ore alle persone con le ore d'ufficio a quantità e il riepilogo dell'anno, rapportini e conti nella scheda del lavoro. L'Excel delle ore di Martina è descritto in [ore.md](ore.md), la Console Anthropic per la lettura con l'IA è in creazione. Le richieste per dopo (etichette stampate, cruscotto dei fornitori, fatture in ingresso) sono in fondo a [requisiti.md](requisiti.md).
 
 Dal 4 dicembre 2026 lo sviluppo si fa con l'account Claude di Idroservice. Le attività da fare e il registro del lavoro stanno nel Notion di Idroservice (collegamenti in fondo); Asana non si usa più per il gestionale.
 
 ## Prossimo passo
 
-Fase 2, primo blocco: rapportino inserito a mano con squadra e orari, ore alle persone e conti del lavoro; poi foto e lettura con l'IA (anche delle bolle), ore interne con l'export mensile, da fatturare. Dettagli in [docs/consegne/02-prossima-sessione.md](../docs/consegne/02-prossima-sessione.md). Restano da fare per il magazzino: fattore di conversione, codici produttore, unisci articoli.
+Prova del primo blocco della fase 2 nell'anteprima con Simone e Martina, poi unione. Poi foto e lettura con l'IA dei rapportini (anche delle bolle), export mensile delle ore, da fatturare. Dettagli in [docs/consegne/02-prossima-sessione.md](../docs/consegne/02-prossima-sessione.md). Restano da fare per il magazzino: fattore di conversione, codici produttore, unisci articoli.
 
 ## I file
 
