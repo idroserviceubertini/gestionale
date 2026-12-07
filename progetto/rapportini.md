@@ -4,34 +4,34 @@ Parte del documento mastro (vedi [README](README.md)). Il modello cartaceo nuovo
 
 ## Il rapportino cartaceo
 
-Il rapportino resta di carta, stampato vuoto e compilato a penna dai tecnici; lo si migliora aggiungendo i campi che mancano, così l'IA trova tutto in un posto fisso. Il modello nuovo si prepara nella fase 2.
+Il rapportino resta di carta, stampato vuoto e compilato a penna dai tecnici; lo si migliora aggiungendo i campi che mancano, così l'IA trova tutto in un posto fisso. Il modulo nuovo è stato approvato da Manu e Simone il 7 dicembre 2026 (bozza 4, manca il parere di Francesco): il sorgente stampabile in A4, fronte e retro, è [modulo-rapportino.html](modulo-rapportino.html). Non ha firma.
 
-| Campo | Modello attuale | Modello nuovo |
+| Campo | Modulo attuale | Modulo nuovo |
 | --- | --- | --- |
-| Ordine di lavoro N° | Presente, quasi sempre vuoto | Proposta: togliere dal modello |
-| Data | Presente | Uguale |
-| Operaio/i | Una riga, soprannomi | Una riga per operaio (fino a 3) con entrata, inizio pausa, fine pausa, uscita |
-| Cliente | Solo cognome | Uguale |
-| Via | Solo via | Proposta: via, civico e comune |
-| P.IVA/CF e telefono | Presenti, sempre vuoti | Proposta: togliere dal modello, li ha il CRM |
-| Tipo di intervento | Testo libero | Uguale |
+| Ordine di lavoro N° | Presente, quasi sempre vuoto | Tolto |
+| Data | Presente | Con il "20" dell'anno già stampato, per non avere date incomplete |
+| Operaio/i | Una riga, soprannomi | Squadra: 6 righe (fino a tre squadre da due) con entrata, inizio pausa, fine pausa, uscita |
+| Cliente | Solo cognome | Cliente più Tipo: privato, azienda o magazzino |
+| Via | Solo via | Via e numero civico, comune |
+| P.IVA/CF e telefono | Presenti, sempre vuoti | Tolti, li ha il CRM |
+| Tipo di intervento | Testo libero | Lavoro svolto, 6 righe |
 | Alle ore | Un solo intervallo, scritto in modi diversi | Sostituito dagli orari per operaio |
-| Materiali impiegati e importo | Presenti | Uguale, con colonna quantità separata |
-| Extra fuori preventivo | Scritti a margine | Riquadro dedicato |
-| Esito | Assente | Caselle: concluso, da ripassare |
-| Materiale da ordinare | Assente | Riquadro dedicato |
-| Matricola dell'impianto | Assente | Campo dedicato |
-| Altre ore della giornata (magazzino, ufficio) | Scritte a margine o nelle note | Riquadro dedicato con orari |
-| Consuntivo ore e totale € | Presenti, calcolati a mano | Da togliere: li calcola l'app |
-| Note operaio | Presenti | Uguali |
+| Materiali impiegati e importo | Presenti | Solo sul retro: descrizione, quantità, unità, 18 righe; niente codice né importo |
+| Extra fuori preventivo | Scritti a margine | Davanti descritti a parole; sul retro tabella con materiale, quantità, unità, ore e numero di operai, 10 righe |
+| Esito | Assente | Stato del lavoro: sopralluogo, preventivo da fare, in corso, sospeso, chiuso |
+| Materiale da ordinare | Assente | Non previsto |
+| Matricola dell'impianto | Assente | Non prevista |
+| Altre ore della giornata (magazzino, ufficio) | Scritte a margine o nelle note | Non previste: il magazzino è un rapportino con Tipo magazzino, l'ufficio si gestisce nelle ore |
+| Consuntivo ore e totale € | Presenti, calcolati a mano | Tolti: li calcola l'app |
+| Note operaio | Presenti | Note, 5 righe |
 
 **Flusso di caricamento**
 
 1. Il tecnico compila il modulo vuoto e lo consegna in amministrazione.
 2. Martina lo fotografa o lo scansiona e lo carica nell'app.
-3. L'IA legge data, operai (riconosciuti dagli alias), orari, descrizione, materiali, importi, extra, esito, materiale da ordinare, matricola e note, e propone cliente e cantiere in base a cognome e via.
+3. L'IA legge data, operai (riconosciuti dagli alias), orari, cliente e tipo, via e comune, lavoro svolto, materiali, extra, stato del lavoro e note, e propone cliente e cantiere in base a cognome e via. Con tipo magazzino le ore diventano attività interna.
 4. Nella schermata di verifica Martina vede la foto accanto ai dati, con i campi incerti evidenziati e i materiali abbinati agli articoli del magazzino; corregge e conferma cantiere o intervento.
-5. Alla conferma le ore entrano nel registro presenze, materiali ed extra vanno sul cantiere, il consuntivo si aggiorna e l'intervento compare tra quelli da fatturare. Con esito "da ripassare" parte un promemoria.
+5. Alla conferma le ore entrano nel registro presenze, materiali ed extra vanno sul cantiere, il consuntivo si aggiorna e l'intervento compare tra quelli da fatturare. Lo stato scritto dal tecnico si propone come nuovo stato del lavoro, con la conferma dell'ufficio.
 6. La foto originale resta allegata al rapportino.
 
 Se l'IA non è disponibile, lo stesso modulo si compila a mano nella stessa schermata.

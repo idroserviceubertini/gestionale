@@ -27,15 +27,14 @@ La web app ha 13 moduli. Al centro c'è il cantiere: clienti, rapportini, ore, m
 - Vista "da fatturare": interventi e cantieri con ore e materiali non ancora fatturati. I conti finali li fa l'amministrazione quando crea la fattura.
 - Campi personalizzati creati dall'amministrazione dentro l'app.
 - Segnalazione delle certificazioni necessarie e collegamento alla cartella Drive del cantiere.
-- Elenco del materiale da ordinare per il cantiere, ripreso dai rapportini.
 
 ### 4. Rapportini
 
 - Caricamento della foto, lettura con IA, schermata di verifica con foto e dati affiancati (flusso nella sezione sul rapportino cartaceo).
 - Un rapportino per squadra e per intervento, con uno o più operai.
-- Dati: data, squadra con orari, descrizione del lavoro, materiali con quantità e importo, extra, esito, materiale da ordinare, matricola, note.
+- Dati (modulo approvato il 7 dicembre 2026, vedi [rapportini.md](rapportini.md)): data, cliente e tipo (privato, azienda, magazzino), indirizzo, squadra con orari, lavoro svolto, materiali con quantità e unità, extra a parole e in tabella (materiale, quantità, unità, ore, numero di operai), stato del lavoro, note.
 - Stato del rapportino: da verificare, registrato, fatturato. Nessun rapportino può restare senza cantiere o intervento.
-- Esito "da ripassare": promemoria per l'amministrazione.
+- Lo stato del lavoro scritto dal tecnico (sopralluogo, preventivo da fare, in corso, sospeso, chiuso) aggiorna il lavoro dopo la conferma dell'ufficio.
 
 ### 5. Ore e attività interne
 
@@ -90,3 +89,11 @@ La web app ha 13 moduli. Al centro c'è il cantiere: clienti, rapportini, ore, m
 - Import ed export Excel e Google Sheets per clienti, articoli, personale e cantieri.
 - Lettura dei rapportini con l'API di Claude a consumo.
 - Collegamenti con Make e Zapier e, più avanti, con Claude per fare domande sui dati.
+
+## Richieste per le fasi successive
+
+Raccolte il 7 dicembre 2026 da Manu e Simone; sono anche nel Notion di Idroservice come attività "Idea per dopo". Non hanno ancora una fase.
+
+- **Etichette stampate.** Un controllo che dice quali articoli hanno già l'etichetta e quali ne hanno bisogno, poi un modo rapido per verificare in magazzino quelle già attaccate.
+- **Cruscotto dei fornitori.** Solo i fornitori di materiale e attrezzature (non energia, marketing e simili): dalle fatture in ingresso, costi di trasporto, aumenti di prezzo, ricarico che si stringe, tutto ciò che accende un campanello su un fornitore.
+- **Fatture in ingresso, pagamenti e previsione di spesa.** Ricevere nell'app tutte le fatture elettroniche passive, segnare i pagamenti e vedere la spesa prevista mese per mese. Da capire quale programma di fatturazione usa Idroservice e se ha delle API: per un'altra azienda di Simone il programma è Sportello Cloud di Sistemi, con API REST a token ([documentazione](https://supporto.sistemi.com/?man=7823&sch=917179&codlinea=SPORTELLOC)).

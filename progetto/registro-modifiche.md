@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 07/12/2026 | Modulo rapportino nuovo approvato da Manu e Simone: nuovo file modulo-rapportino.html, rapportini.md e requisiti.md aggiornati; nuovo file ore.md con l'Excel delle ore di Martina; 4 decisioni nuove (modulo, stato del lavoro, ore di magazzino, API pagata a parte); richieste per le fasi successive in requisiti.md; domande aperte aggiornate; fase 1 segnata come completata. |
 | 05/12/2026 | Unite le pull request #9 e #8: magazzino 0.5.0 online; aggiornati stato e prossimo passo. |
 | 05/12/2026 | Dopo la prima prova di Manu sulla pull request #8: 2 decisioni nuove (creazione in blocco in Da abbinare, colonna # e controlli fissi negli elenchi, menu riducibile), ricerca nella Guida; aggiornati stato e consegna. |
 | 05/12/2026 | Nuovo file procedura-carichi-ia.md: regole operative per la chat che compila il foglio Carichi da bolle e fatture |
