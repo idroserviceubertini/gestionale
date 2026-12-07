@@ -2,7 +2,7 @@
 
 Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di sviluppo.
 
-Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino (versione 0.5.0, pull request #8 e #9) è online dal 5 dicembre; il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md). Il 7 dicembre è stato fatto il primo blocco della fase 2 (versione 0.6.0, ramo `claude/project-thread-zctgrj`, pull request verso `main`): rapportino inserito a mano, ore alle persone con quelle d'ufficio, conti del lavoro.
+Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino (versione 0.5.0, pull request #8 e #9) è online dal 5 dicembre; il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md). Il 7 dicembre è stato fatto il primo blocco della fase 2 (versione 0.6.0, pull request #12, provata da Manu e unita in `main` lo stesso giorno, quindi online): rapportino inserito a mano, ore alle persone con quelle d'ufficio, conti del lavoro.
 
 ## Fatto il 7 dicembre 2026: fase 2, primo blocco
 
@@ -12,7 +12,7 @@ Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino 
 - **Database**: migrazione `rapportini_ore` (vedi [Database](../tecnica/02-database.md)), applicata da Manu nello SQL Editor perché il connettore Supabase chiedeva una conferma che non arrivava. Funzione `salva_rapportino` provata sul database con una transazione annullata: ore con pausa e tariffa, materiale senza prezzo, extra a ore e a quantità, nome e stato del lavoro, modifica che rimpiazza le righe, magazzino senza lavoro, ore d'ufficio, vincolo orari o quantità, eliminazione.
 - Interfaccia provata in un browser con dati simulati (elenco, scheda esistente e nuova, ricerca articoli, proposte del lavoro, ore, scheda del lavoro, telefono): mai con dati veri.
 - **Correzioni dopo la prima prova di Manu** (stesso giorno, stessa pull request): dopo il salvataggio del rapportino la pagina torna in cima con l'esito e cosa manca, avvisi ripetuti accanto ai pulsanti ed errori in elenco; comune obbligatorio per i lavori (non sul rapportino); pulsante flottante per tornare in cima in tutte le pagine; selezione ed eliminazione di uno o più rapportini dall'elenco; "Inserisci ore d'ufficio" e "Ore d'ufficio inserite" al posto del titolo unico; campo degli extra sul fronte chiarito (solo descrizione).
-- **Da provare con Simone e Martina** nell'anteprima: inserire qualche rapportino vero, anche di magazzino, e qualche ora d'ufficio, e controllare i conti nella scheda del lavoro.
+- **Da provare con Simone e Martina** nell'app: inserire qualche rapportino vero, anche di magazzino, e qualche ora d'ufficio, e controllare i conti nella scheda del lavoro.
 - **Lasciato fuori**: costo in euro dell'ufficio (servirebbe un costo orario per persona, da decidere); stampa del modulo dall'app; export mensile delle ore (blocco 3); lettura con l'IA (blocco 2).
 
 ## Preparato dal 5 al 7 dicembre 2026 (senza codice)
@@ -83,7 +83,7 @@ Ordine di abbinamento proposto: fornitore + codice fornitore già noto (automati
 ## Come si riparte
 
 1. Collegare alla sessione il repository GitHub `idroserviceubertini/gestionale` e leggere `CLAUDE.md`, questa guida e `progetto/README.md`.
-2. Se la pull request del primo blocco della fase 2 non è ancora unita, si parte da lì: correzioni dalle prove di Simone e Martina, poi unione. Dopo, un ramo nuovo da `main` per il secondo blocco: foto del rapportino e lettura con l'IA nella stessa scheda dell'inserimento a mano (i campi sono quelli di `DatiRapportino` in `src/lib/rapportini.ts`, il rapportino letto nasce `da_verificare`), poi le foto delle bolle verso Da abbinare.
+2. Prima le correzioni dalle prove di Simone e Martina, se ce ne sono (segnalazioni nel Notion). Poi un ramo nuovo da `main` per il secondo blocco: foto del rapportino e lettura con l'IA nella stessa scheda dell'inserimento a mano (i campi sono quelli di `DatiRapportino` in `src/lib/rapportini.ts`, il rapportino letto nasce `da_verificare`), poi le foto delle bolle verso Da abbinare.
 3. Il database si raggiunge con il connettore Supabase (progetto `sdclptqtaxwvmwtcmutn`), la pubblicazione è automatica dopo il merge. Se il connettore chiede una conferma che non arriva (succede con le migrazioni che tolgono vincoli e con le cancellazioni), si prepara uno script con begin, la migrazione, l'inserimento in `supabase_migrations.schema_migrations` e commit, da incollare nello SQL Editor.
 4. Per la lettura con l'IA (secondo blocco) servono l'account della Console Anthropic e i crediti.
 
