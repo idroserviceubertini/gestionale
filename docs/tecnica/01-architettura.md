@@ -76,8 +76,11 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/clienti/nuovo` e `/clienti/<id>` | Scheda del cliente, nuovo o esistente | `src/pagine/ClienteScheda.tsx` |
 | `/clienti/importa` | Import da Excel o CSV | `src/pagine/ClientiImporta.tsx` |
 | `/lavori` | Elenco di cantieri e interventi | `src/pagine/LavoriElenco.tsx` |
-| `/lavori/nuovo` e `/lavori/<id>` | Scheda del lavoro, nuovo o esistente; `?cliente=<id>` e `?tipo=intervento` precompilano il nuovo lavoro | `src/pagine/LavoroScheda.tsx`, con riepilogo economico, extra, certificazioni e pratiche, link a Drive in `src/pagine/LavoroAllegati.tsx` |
-| `/personale` | Elenco del personale | `src/pagine/PersonaleElenco.tsx` |
+| `/lavori/nuovo` e `/lavori/<id>` | Scheda del lavoro, nuovo o esistente; `?cliente=<id>` e `?tipo=intervento` precompilano il nuovo lavoro | `src/pagine/LavoroScheda.tsx`, con riepilogo economico, rapportini, extra, certificazioni e pratiche, link a Drive in `src/pagine/LavoroAllegati.tsx` |
+| `/rapportini` | Elenco dei rapportini | `src/pagine/RapportiniElenco.tsx` |
+| `/rapportini/nuovo` e `/rapportini/<id>` | Scheda del rapportino con i campi del modulo di carta; `?lavoro=<id>` e `?data=<aaaa-mm-gg>` precompilano il nuovo | `src/pagine/RapportinoScheda.tsx`, con la ricerca degli articoli in `src/componenti/CampoArticolo.tsx` |
+| `/personale` | Elenco del personale, con le schede Personale e Ore in cima (`src/componenti/SchedePersonale.tsx`) | `src/pagine/PersonaleElenco.tsx` |
+| `/personale/ore` | Ore per persona: ore d'ufficio, riepilogo, ufficio mese per mese, giorno per giorno; `?anno=`, `?mese=` e `?persona=` scelgono il periodo e la persona | `src/pagine/OreElenco.tsx` |
 | `/personale/nuovo` e `/personale/<id>` | Scheda della persona, nuova o esistente, con i soprannomi | `src/pagine/PersonaScheda.tsx` |
 | `/magazzino` | Elenco degli articoli, con le schede Articoli, Attrezzature, Fornitori in cima (`src/componenti/SchedeMagazzino.tsx`) | `src/pagine/ArticoliElenco.tsx` |
 | `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, giacenza, inventario e movimenti | `src/pagine/ArticoloScheda.tsx` |
@@ -85,7 +88,7 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/magazzino/carichi` | Carico di bolle e fatture dal foglio Carichi: articoli nuovi, codici fornitore, costi, destinazione delle bolle | `src/pagine/CarichiImporta.tsx` |
 | `/magazzino/attrezzature`, `/magazzino/attrezzature/nuova` e `/magazzino/attrezzature/<id>` | Elenco e scheda delle attrezzature, con contenuto dei gruppi e uscite e rientri | `src/pagine/AttrezzatureElenco.tsx`, `src/pagine/AttrezzaturaScheda.tsx` |
 | `/magazzino/fornitori`, `/magazzino/fornitori/nuovo` e `/magazzino/fornitori/<id>` | Elenco e scheda dei fornitori | `src/pagine/FornitoriElenco.tsx`, `src/pagine/FornitoreScheda.tsx` |
-| `/rapportini`, `/da-fatturare`, `/certificazioni`, `/scadenze` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
+| `/da-fatturare`, `/certificazioni`, `/scadenze` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
 | `/impostazioni` | Impostazioni, con i campi personalizzati in `src/pagine/ImpostazioniCampi.tsx` | `src/pagine/Impostazioni.tsx` |
 | `/guida` e `/guida/<pagina>` | Guida | `src/pagine/Guida.tsx` |
 | `/accesso` | Accesso e password dimenticata | `src/pagine/Accesso.tsx` |
@@ -126,11 +129,25 @@ La logica sta in `src/lib/personale.ts`: lettura di tutto il personale con i sop
 
 Scelte da conoscere:
 
-- I soprannomi stanno in `personale_alias`, una riga per soprannome, con il soprannome come chiave primaria e in minuscolo (lo impone un `check`). Così un soprannome indica una sola persona: la lettura dei rapportini della fase 2 lo trasforma in `personale_id` senza ambiguità. L'app li mostra con l'iniziale maiuscola.
+- I soprannomi stanno in `personale_alias`, una riga per soprannome, con il soprannome come chiave primaria e in minuscolo (lo impone un `check`). Così un soprannome indica una sola persona: la scheda del rapportino lo mostra accanto al nome e la lettura con l'IA lo trasformerà in `personale_id` senza ambiguità. L'app li mostra con l'iniziale maiuscola.
 - Prima di salvare la scheda l'app controlla se un soprannome è già di un'altra persona e lo dice con il nome; non si affida all'errore del database.
 - Al salvataggio la scheda aggiorna `personale` e poi allinea `personale_alias`: cancella i soprannomi tolti e inserisce i nuovi, senza toccare gli altri.
 - Le persone non si eliminano: `ore.personale_id` le richiama. Si disattivano con `personale.attivo`.
 - Il terminale di magazzino legge solo il personale interno e attivo (regola `magazzino_legge`).
+
+## Rapportini e ore
+
+La logica sta in `src/lib/rapportini.ts`: tipi e stati del modulo, calcolo delle ore dagli orari (`oreDaOrari`, come la colonna generata `ore.ore`), lettura del rapportino completo e dell'elenco, conti di un rapportino, nomi della squadra, salvataggio ed eliminazione con le funzioni del database, proposta del lavoro dal cliente e dalla via scritti (`proponiLavori`) e ricerca libera tra i lavori.
+
+Scelte da conoscere:
+
+- Il salvataggio passa sempre da `salva_rapportino(p jsonb)`: rapportino, ore, materiali ed extra in una transazione. Su un rapportino esistente la funzione cancella e riscrive ore, materiali ed extra: l'app manda tutte le righe, con la tariffa e i prezzi già registrati, così restano quelli di allora; le righe nuove arrivano con la tariffa vuota e prendono quella delle impostazioni.
+- L'eliminazione passa da `elimina_rapportino(p_id)`, perché `voci_extra.rapportino_id` ha "on delete set null" e gli extra resterebbero sul lavoro.
+- Il rapportino inserito a mano nasce già `registrato`: l'inserimento dell'ufficio è la verifica. Lo stato `da_verificare` resta per la lettura con l'IA.
+- Con tipo magazzino la funzione ignora il lavoro e rifiuta materiali ed extra; le ore diventano `tipo = 'magazzino'` senza tariffa.
+- `rapportini` ha due legami con `lavori` per PostgREST (diretto e attraverso `ore` o `voci_extra`): nelle select va il nome del vincolo, `lavori!rapportini_lavoro_id_fkey`.
+- Le ore d'ufficio si scrivono direttamente in `ore` con `tipo = 'ufficio'` e `ore_indicate`, senza orari. Il riepilogo dell'anno legge la vista `v_ore_mensili`, così non serve scaricare tutte le righe.
+- Elenco dei rapportini, scheda e ore sono pagine caricate solo quando si aprono (`lazy` in `App.tsx`), per non far crescere il pacchetto principale.
 
 ## Magazzino
 

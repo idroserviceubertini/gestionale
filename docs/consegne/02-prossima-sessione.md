@@ -2,7 +2,18 @@
 
 Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di sviluppo.
 
-Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino (versione 0.5.0, pull request #8 e #9) è online dal 5 dicembre; il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md). Dal 5 al 7 dicembre si è preparata la fase 2 senza scrivere codice: la prossima sessione parte da qui.
+Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino (versione 0.5.0, pull request #8 e #9) è online dal 5 dicembre; il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md). Il 7 dicembre è stato fatto il primo blocco della fase 2 (versione 0.6.0, pull request #12, provata da Manu e unita in `main` lo stesso giorno, quindi online): rapportino inserito a mano, ore alle persone con quelle d'ufficio, conti del lavoro.
+
+## Fatto il 7 dicembre 2026: fase 2, primo blocco
+
+- **Rapportini** (nuova schermata, [Rapportini](../uso/07-rapportini.md)): elenco con ricerca, tipo, mese e controllo dei materiali senza prezzo; scheda con i campi del modulo approvato, fronte e retro. Squadra con entrata, pausa e uscita e ore calcolate; lavoro proposto dal cliente e dalla via scritti (anche dai nomi già usati sui rapportini) o cercato, oppure creato dalla scheda; nome scritto sul foglio da ricordare tra i nomi del lavoro; stato scritto dal tecnico proposto come stato del lavoro; materiali cercati tra gli articoli con il prezzo di vendita, o voci libere; extra con quantità, prezzo, ore e operai; conti del rapportino; avviso se c'è già un rapportino dello stesso giorno per lo stesso lavoro (secondo foglio); "Salva e inserisci il prossimo". Tipo magazzino: ore interne senza lavoro, materiali ed extra.
+- **Ore** (nuova scheda in Ore e personale, [Personale](../uso/05-personale.md)): ore d'ufficio per persona e giorno come quantità, con modifica ed eliminazione (richiesta di Manu: sapere a fine anno quante ore costa l'ufficio); riepilogo del periodo per persona (lavori, magazzino, ufficio); ufficio mese per mese; giorno per giorno di una persona con i link ai rapportini. Pulsante Ore nella scheda della persona.
+- **Scheda del lavoro**: sezione Rapportini con squadra, ore, valore delle ore, materiali ed extra e Nuovo rapportino; gli extra dei rapportini hanno il link al rapportino.
+- **Database**: migrazione `rapportini_ore` (vedi [Database](../tecnica/02-database.md)), applicata da Manu nello SQL Editor perché il connettore Supabase chiedeva una conferma che non arrivava. Funzione `salva_rapportino` provata sul database con una transazione annullata: ore con pausa e tariffa, materiale senza prezzo, extra a ore e a quantità, nome e stato del lavoro, modifica che rimpiazza le righe, magazzino senza lavoro, ore d'ufficio, vincolo orari o quantità, eliminazione.
+- Interfaccia provata in un browser con dati simulati (elenco, scheda esistente e nuova, ricerca articoli, proposte del lavoro, ore, scheda del lavoro, telefono): mai con dati veri.
+- **Correzioni dopo la prima prova di Manu** (stesso giorno, stessa pull request): dopo il salvataggio del rapportino la pagina torna in cima con l'esito e cosa manca, avvisi ripetuti accanto ai pulsanti ed errori in elenco; comune obbligatorio per i lavori (non sul rapportino); pulsante flottante per tornare in cima in tutte le pagine; selezione ed eliminazione di uno o più rapportini dall'elenco; "Inserisci ore d'ufficio" e "Ore d'ufficio inserite" al posto del titolo unico; campo degli extra sul fronte chiarito (solo descrizione).
+- **Da provare con Simone e Martina** nell'app: inserire qualche rapportino vero, anche di magazzino, e qualche ora d'ufficio, e controllare i conti nella scheda del lavoro.
+- **Lasciato fuori**: costo in euro dell'ufficio (servirebbe un costo orario per persona, da decidere); stampa del modulo dall'app; export mensile delle ore (blocco 3); lettura con l'IA (blocco 2).
 
 ## Preparato dal 5 al 7 dicembre 2026 (senza codice)
 
@@ -72,8 +83,8 @@ Ordine di abbinamento proposto: fornitore + codice fornitore già noto (automati
 ## Come si riparte
 
 1. Collegare alla sessione il repository GitHub `idroserviceubertini/gestionale` e leggere `CLAUDE.md`, questa guida e `progetto/README.md`.
-2. Un ramo nuovo da `main`. Primo blocco della fase 2: rapportino inserito a mano con i campi del modulo nuovo, ore alle persone (Tipo magazzino = attività interna), materiali ed extra sul lavoro, conti del lavoro. Prima di scrivere le migrazioni, controllare in `docs/tecnica/02-database.md` le tabelle già pronte dallo schema iniziale.
-3. Il database si raggiunge con il connettore Supabase (progetto `sdclptqtaxwvmwtcmutn`), la pubblicazione è automatica dopo il merge.
+2. Prima le correzioni dalle prove di Simone e Martina, se ce ne sono (segnalazioni nel Notion). Poi un ramo nuovo da `main` per il secondo blocco: foto del rapportino e lettura con l'IA nella stessa scheda dell'inserimento a mano (i campi sono quelli di `DatiRapportino` in `src/lib/rapportini.ts`, il rapportino letto nasce `da_verificare`), poi le foto delle bolle verso Da abbinare.
+3. Il database si raggiunge con il connettore Supabase (progetto `sdclptqtaxwvmwtcmutn`), la pubblicazione è automatica dopo il merge. Se il connettore chiede una conferma che non arriva (succede con le migrazioni che tolgono vincoli e con le cancellazioni), si prepara uno script con begin, la migrazione, l'inserimento in `supabase_migrations.schema_migrations` e commit, da incollare nello SQL Editor.
 4. Per la lettura con l'IA (secondo blocco) servono l'account della Console Anthropic e i crediti.
 
 ## Obiettivo della fase 2

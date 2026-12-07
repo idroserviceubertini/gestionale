@@ -19,6 +19,7 @@ const ICONE = {
   menu: 'M3 6h18M3 12h18M3 18h18',
   riduci: 'M11 17l-5-5 5-5M18 17l-5-5 5-5',
   espandi: 'M13 17l5-5-5-5M6 17l5-5-5-5',
+  su: 'M12 19V5M5 12l7-7 7 7',
   goccia: 'M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3z',
 } as const
 

@@ -1,6 +1,6 @@
 # Personale
 
-La schermata **Ore e personale** raccoglie le persone di Idroservice: tecnici, titolari e ufficio. Per ognuna l'app tiene i dati principali e i soprannomi con cui firma i rapportini, che dalla fase 2 servono alla lettura dei rapportini per sapere di chi sono le ore. Le ore per persona e giornata, con l'export mensile per il consulente paghe, arrivano nella fase 2.
+La schermata **Ore e personale** ha due schede, in alto: **Personale** raccoglie le persone di Idroservice (tecnici, titolari e ufficio) con i dati principali e i soprannomi con cui firmano i rapportini; **Ore** mostra le ore di ogni persona, dai rapportini e d'ufficio, con il riepilogo dell'anno. L'export mensile per il consulente paghe arriva più avanti.
 
 ## L'elenco
 
@@ -38,6 +38,26 @@ Una persona senza soprannomi si salva lo stesso: la lettura dei rapportini la po
 ## Disattivare una persona
 
 Chi non lavora più con Idroservice non si elimina, perché le sue ore devono restare nello storico: si disattiva con **Disattiva** in alto nella scheda. Una persona non attiva non compare nell'elenco (salvo con **Mostra non attivi**) e il terminale di magazzino non la vede più. **Riattiva** la rimette com'era.
+
+## Le ore
+
+La scheda **Ore** (in alto, accanto a Personale, oppure con il pulsante **Ore** nella scheda di una persona) mostra le ore dell'anno scelto, di un mese o di tutto l'anno, di tutti o di una persona.
+
+| Ore | Da dove arrivano |
+| --- | --- |
+| Lavori | Dai rapportini di cantieri e interventi: si fatturano alla tariffa oraria |
+| Magazzino | Dai rapportini con tipo Magazzino: attività interna, non si fatturano |
+| Ufficio | Scritte a mano in questa scheda, come quantità: non si fatturano |
+
+**Inserisci ore d'ufficio.** Le ore passate in ufficio non sono sui rapportini: si scrivono qui con persona, giorno, numero di ore (per esempio 3,5 oppure 3:30) e, se serve, cosa si è fatto. **Aggiungi le ore** le salva; se quella persona ha già ore d'ufficio nello stesso giorno, l'app chiede conferma prima di aggiungerne altre. Sotto, in **Ore d'ufficio inserite**, c'è l'elenco del periodo scelto, con **Modifica** ed **Elimina** su ogni riga e il totale.
+
+**Riepilogo.** Per ogni persona le ore del periodo divise tra lavori, magazzino e ufficio, con il totale. Un clic sul nome mostra solo quella persona.
+
+**Ufficio mese per mese.** Le ore d'ufficio di ogni persona per ogni mese dell'anno, con il totale: a fine anno dice quante ore è costato l'ufficio.
+
+**Giorno per giorno.** Scegliendo una persona e un mese compaiono tutte le sue ore, giorno per giorno: tipo, lavoro e rapportino da cui arrivano (con il link), orari e ore, con il totale del mese.
+
+Le ore dei rapportini si cambiano dal rapportino, non da qui: vedi [Rapportini](07-rapportini.md).
 
 ## I controlli
 

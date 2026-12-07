@@ -22,6 +22,7 @@ Ogni modifica alla struttura è un file SQL in `supabase/migrations/`, applicato
 | 20261204114553 | codici_fornitore | Tabella `articoli_codici_fornitore` (i codici con cui i fornitori chiamano un articolo, unici per fornitore); codice interno automatico degli articoli dal 12973698 (trigger `articoli_codice_automatico`, sequenza `private.codici_articoli`); il ruolo magazzino legge `bolle` e `bolle_righe`, che entrano nella giacenza di `v_articoli` |
 | 20261205114033 | carico_bolle_coda | `bolle_righe.costo_unitario` facoltativo (le bolle di solito non hanno prezzi); tabella `righe_da_abbinare` (coda delle righe di bolle e fatture non riconosciute); funzioni `registra_carichi` (carico del foglio Carichi in una sola transazione), `abbina_riga` e `crea_articolo_da_riga` |
 | 20261205140506 | crea_articoli_da_righe | Funzione `crea_articoli_da_righe(p_righe)`: crea in blocco un articolo per ogni riga da abbinare scelta, in una sola transazione |
+| 20261207122000 | rapportini_ore | Rapportini con i campi del modulo nuovo (`tipo` privato, azienda o magazzino, `comune_scritto`, `extra_scritti`, `stato_lavoro`); il tipo magazzino si registra senza lavoro; ore anche come quantità senza orari (`ore.ore_indicate`, per l'ufficio) e `ore.riga`; `rapportini_materiali.unita_misura`, `riga` e prezzo facoltativo; `voci_extra` con articolo, quantità, unità, prezzo, ore, operai, tariffa e riga; vista `v_ore_mensili`; funzioni `salva_rapportino` ed `elimina_rapportino`. Applicata dallo SQL Editor (il connettore chiedeva una conferma che non arrivava), con la registrazione in `supabase_migrations.schema_migrations` nello stesso script |
 
 Una migrazione già applicata non si modifica mai: si scrive una migrazione nuova. La procedura è in [Sviluppo](04-sviluppo.md).
 
@@ -61,6 +62,18 @@ Decisione del 5 dicembre 2026: la bolla è l'unica fonte delle quantità, la fat
 
 Il trigger `articoli_data_costo` scrive in `articoli.costo_aggiornato_il` la data di oggi quando il costo cambia, salvo quando la data arriva insieme al costo (per esempio dall'import iniziale da Levante).
 
+## Rapportini e ore
+
+Decisioni del 7 dicembre 2026: il rapportino segue il modulo cartaceo nuovo; le ore di magazzino sono un rapportino con tipo magazzino; le ore d'ufficio si scrivono come quantità per persona e giorno.
+
+- **`salva_rapportino(p jsonb)`** scrive rapportino, ore della squadra, materiali ed extra in una transazione e restituisce l'id. Con `p.id` vuoto crea il rapportino già `registrato`; con un id esistente lo aggiorna, cancella ore, materiali ed extra di quel rapportino e li riscrive da `p`. Rifiuta un rapportino senza data, senza lavoro (salvo il tipo magazzino) o già fatturato. Le ore hanno `tipo = 'lavoro'` con la tariffa ricevuta o, se vuota, quella di `impostazioni`; con tipo magazzino sono `tipo = 'magazzino'`, senza lavoro né tariffa, e materiali ed extra sono rifiutati. L'importo di ogni extra è `quantità × prezzo + ore × operai × tariffa`, arrotondato al centesimo. Con `ricorda_nome` aggiunge il nome scritto sul foglio a `lavori.nomi_rapportini` (se non c'è già, senza badare alle maiuscole); con `aggiorna_stato_lavoro` porta il lavoro allo `stato_lavoro` scritto dal tecnico.
+- **`elimina_rapportino(p_id)`** cancella gli extra del rapportino e poi il rapportino (ore e materiali vanno a cascata). Rifiuta i rapportini fatturati.
+- Le due funzioni sono `security invoker` con `search_path` vuoto: valgono le regole di accesso di chi le chiama, quindi scrive solo l'ufficio. `execute` è dato a `authenticated` e `service_role`, tolto a `anon`.
+- **`ore`**: una riga ha gli orari (`entrata` e `uscita`, pausa facoltativa) oppure solo la quantità `ore_indicate`, mai tutte e due (vincolo `ore_orari_o_quantita`). La colonna generata `ore` vale `ore_indicate` se c'è, altrimenti uscita meno entrata meno la pausa. Le ore d'ufficio sono righe con `tipo = 'ufficio'`, `ore_indicate` e una descrizione facoltativa, scritte direttamente dall'app.
+- **`rapportini`**: un rapportino registrato ha la data e il lavoro, salvo il tipo magazzino, che non può avere un lavoro (vincoli `rapportini_registrato_completo` e `rapportini_magazzino_senza_lavoro`). `stato_lavoro` è lo stato scritto dal tecnico: sopralluogo, preventivo (da fare), in corso, sospeso, chiuso.
+- **`rapportini_materiali.prezzo_unitario`** può mancare: la riga ha allora `importo` vuoto, resta fuori da `v_materiali_lavoro` e l'app la segnala.
+- La colonna `riga` di ore, materiali ed extra tiene l'ordine del foglio: le righe salvate nella stessa transazione hanno lo stesso `creato_il`.
+
 ## Numero dei lavori
 
 Ogni lavoro ha `anno` e `progressivo`, e la colonna calcolata `codice` li mostra come 2026/014 (almeno 3 cifre, di più se servono). Cantieri e interventi condividono il contatore, che riparte ogni anno.
@@ -96,6 +109,7 @@ In tutto 28 tabelle. Commenti su tabelle e colonne principali sono nel file dell
 | `v_lavori_consuntivo` | Consuntivo di ogni lavoro: la base del "da fatturare" |
 | `v_da_fatturare` | Lavori con un residuo da fatturare, esclusi sopralluoghi e preventivi |
 | `v_ore_giornaliere` | Ore per operaio e giornata, base dell'export mensile per il consulente paghe |
+| `v_ore_mensili` | Ore di ogni persona per anno e mese, divise tra lavori, magazzino, ufficio e altro, con i giorni lavorati: base del riepilogo dell'anno nella scheda Ore |
 | `v_certificazioni_da_fare` | Certificazioni non ancora consegnate, con i dati del lavoro |
 | `v_da_ripassare` | Rapportini con esito "da ripassare" non ancora ripassati |
 | `v_calendario_scadenze` | Scadenze aperte e scadenze dei documenti del personale, con la data dell'avviso |
@@ -155,4 +169,4 @@ npx supabase gen types typescript --project-id sdclptqtaxwvmwtcmutn > src/lib/da
 
 ## Controlli
 
-Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 5 dicembre 2026, dopo `carico_bolle_coda`: invariato rispetto alle migrazioni precedenti, un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.
+Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 7 dicembre 2026, dopo `rapportini_ore`: nessun avviso nuovo. Tra le informazioni compaiono le tabelle di copia dello schema `backup_prove` (RLS attivo senza regole e senza chiave primaria, di proposito: non le legge nessuno). Resta un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.

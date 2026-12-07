@@ -1076,6 +1076,46 @@ input[type='radio'] {
   }
 }
 
+/* Titolo di un elenco sotto a un modulo nella stessa scheda. */
+.titolo-elenco {
+  margin-top: 28px;
+}
+
+/* Pulsante per tornare in cima, in basso a destra, sopra al contenuto ma lontano dai pulsanti dei moduli. */
+.torna-su {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--bordo-campo);
+  border-radius: 50%;
+  background: var(--bianco);
+  color: var(--testo);
+  box-shadow: 0 4px 14px rgb(19 34 56 / 0.18);
+  cursor: pointer;
+  opacity: 0.9;
+}
+
+.torna-su:hover {
+  background: #f0f3f7;
+  opacity: 1;
+}
+
+.torna-su:focus-visible {
+  outline: 3px solid var(--azzurro);
+  outline-offset: 2px;
+}
+
+@media print {
+  .torna-su {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .caricamento__punto {
     animation: none;
@@ -1572,11 +1612,13 @@ input[type='radio'] {
 
 /* ---------- Magazzino ---------- */
 
-.schede-magazzino {
+.schede-magazzino,
+.schede-sezione {
   margin: 0 0 16px;
 }
 
-.schede-magazzino .schede-filtro__voce {
+.schede-magazzino .schede-filtro__voce,
+.schede-sezione .schede-filtro__voce {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1818,4 +1860,133 @@ input[type='radio'] {
   padding: 0;
   display: grid;
   gap: 6px;
+}
+
+/* ---------- Rapportino e ore: tabelle con i campi dentro le righe ---------- */
+
+.titolo-facciata {
+  margin: 8px 0 -4px;
+  color: var(--testo-tenue);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tabella-modulo td {
+  padding: 6px;
+}
+
+.tabella-modulo input,
+.tabella-modulo select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--bordo-campo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--bianco);
+  color: var(--testo);
+  font: inherit;
+  font-size: 15px;
+}
+
+.tabella-modulo input:focus,
+.tabella-modulo select:focus {
+  border-color: var(--blu);
+  outline: 3px solid rgba(29, 95, 209, 0.2);
+  outline-offset: 0;
+}
+
+.tabella-modulo tr:has(input, select) td.numero,
+.tabella-modulo tr:has(input, select) td:last-child {
+  padding-top: 16px;
+}
+
+.tabella-modulo .colonna-persona {
+  min-width: 220px;
+}
+
+.tabella-modulo .colonna-descrizione {
+  min-width: 260px;
+}
+
+.tabella-modulo .colonna-ora {
+  width: 116px;
+  min-width: 104px;
+}
+
+.tabella-modulo .colonna-data {
+  width: 160px;
+}
+
+.tabella-modulo .colonna-numero {
+  width: 104px;
+  min-width: 84px;
+}
+
+.tabella-modulo .colonna-unita {
+  width: 80px;
+  min-width: 64px;
+}
+
+.campo-articolo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.campo-articolo__risultati {
+  max-width: 520px;
+}
+
+.campo-articolo__risultati button {
+  min-height: 40px;
+  padding: 6px 10px;
+}
+
+.scelta-in-linea {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.scelta-in-linea legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.scelta-in-linea > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+.campo--doppio {
+  grid-column: span 2;
+}
+
+.filtri--ore {
+  grid-template-columns: repeat(3, minmax(160px, 240px));
+}
+
+.pannello-nuovo-lavoro {
+  padding: 14px;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--sfondo);
+}
+
+.riga-aggiunta--ore {
+  grid-template-columns: minmax(180px, 1.2fr) 170px 100px minmax(180px, 2fr) auto;
+}
+
+@media (max-width: 960px) {
+  .riga-aggiunta--ore,
+  .filtri--ore {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .campo--doppio {
+    grid-column: auto;
+  }
 }

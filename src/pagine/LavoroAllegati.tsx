@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { formattaData, formattaEuro } from '../lib/formato'
 import {
@@ -15,6 +16,8 @@ import {
   VARIANTI,
   type Lavoro,
 } from '../lib/lavori'
+import { caricaPersonale, type PersonaConSoprannomi } from '../lib/personale'
+import { caricaRapportini, contiRapportino, nomiSquadra, testoOre, type RapportinoElenco } from '../lib/rapportini'
 import { supabase, type Riga, type RigaVista } from '../lib/supabase'
 
 type Esito = { tipo: 'ok' | 'errore'; testo: string } | null
@@ -33,10 +36,11 @@ function Messaggio({ esito }: { esito: Esito }) {
   )
 }
 
-/** Sezioni sotto la scheda di un lavoro già salvato: extra, certificazioni e pratiche, link a Drive. */
+/** Sezioni sotto la scheda di un lavoro già salvato: rapportini, extra, certificazioni e pratiche, link a Drive. */
 export function LavoroAllegati({ lavoro, onCambioImporti }: { lavoro: Lavoro; onCambioImporti: () => void }) {
   return (
     <>
+      <RapportiniLavoro lavoro={lavoro} />
       <VociExtra lavoro={lavoro} onCambio={onCambioImporti} />
       <Certificazioni lavoroId={lavoro.id} />
       <LinkDrive lavoroId={lavoro.id} />
@@ -135,9 +139,114 @@ export function RiepilogoEconomico({ lavoroId, versione }: { lavoroId: string; v
         </p>
       )}
       <p className="testo-tenue">
-        Importi IVA esclusa. Ore e materiali arrivano dai rapportini (fase 2), fatture e incassi dal loro registro.
+        Importi IVA esclusa. Ore e materiali arrivano dai rapportini, fatture e incassi dal loro registro (più avanti).
         {nonAccettato && ' Il lavoro non è ancora accettato: gli importi sono indicativi.'}
       </p>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Rapportini del lavoro
+// ---------------------------------------------------------------------------
+
+function RapportiniLavoro({ lavoro }: { lavoro: Lavoro }) {
+  const [righe, setRighe] = useState<RapportinoElenco[] | null>(null)
+  const [persone, setPersone] = useState<Map<string, PersonaConSoprannomi>>(new Map())
+  const [errore, setErrore] = useState('')
+  const naviga = useNavigate()
+
+  useEffect(() => {
+    let attivo = true
+    Promise.all([caricaRapportini(lavoro.id), caricaPersonale()]).then(
+      ([r, p]) => {
+        if (!attivo) return
+        setRighe(r)
+        setPersone(new Map(p.map((x) => [x.id, x])))
+      },
+      (e: Error) => attivo && setErrore(e.message),
+    )
+    return () => {
+      attivo = false
+    }
+  }, [lavoro.id])
+
+  const conti = (righe ?? []).map((r) => contiRapportino(r))
+  const somma = (chiave: 'ore' | 'valoreOre' | 'materiali' | 'extra' | 'totale') => conti.reduce((s, c) => s + c[chiave], 0)
+
+  return (
+    <section className="scheda">
+      <div className="scheda__testa">
+        <h2>Rapportini</h2>
+        <Link to={`/rapportini/nuovo?lavoro=${lavoro.id}`} className="pulsante pulsante--secondario">
+          Nuovo rapportino
+        </Link>
+      </div>
+      {errore && (
+        <p className="messaggio messaggio--errore" role="alert">
+          Impossibile leggere i rapportini: {errore}
+        </p>
+      )}
+      {righe === null && !errore && <Caricamento />}
+      {righe && righe.length === 0 && <p className="testo-tenue">Nessun rapportino per questo lavoro.</p>}
+      {righe && righe.length > 0 && (
+        <div className="tabella-scorrevole">
+          <table className="tabella tabella--compatta tabella--elenco">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Squadra</th>
+                <th className="numero">Ore</th>
+                <th className="numero">Valore ore</th>
+                <th className="numero">Materiali</th>
+                <th className="numero">Extra</th>
+              </tr>
+            </thead>
+            <tbody>
+              {righe.map((r, i) => (
+                <tr key={r.id} onClick={() => naviga(`/rapportini/${r.id}`)}>
+                  <td className="non-a-capo">
+                    <Link to={`/rapportini/${r.id}`} className="collegamento-riga" onClick={(e) => e.stopPropagation()}>
+                      {r.data ? formattaData(r.data) : 'Senza data'}
+                    </Link>
+                    <span className="sotto">n. {r.numero}</span>
+                  </td>
+                  <td>
+                    {nomiSquadra(r.ore, persone)}
+                    {conti[i].senzaPrezzo > 0 && (
+                      <span className="sotto sotto--avviso">
+                        {conti[i].senzaPrezzo === 1 ? '1 materiale senza prezzo' : `${conti[i].senzaPrezzo} materiali senza prezzo`}
+                      </span>
+                    )}
+                  </td>
+                  <td className="numero">{testoOre(conti[i].ore)}</td>
+                  <td className="numero non-a-capo">{formattaEuro(conti[i].valoreOre)}</td>
+                  <td className="numero non-a-capo">{formattaEuro(conti[i].materiali)}</td>
+                  <td className="numero non-a-capo">{formattaEuro(conti[i].extra)}</td>
+                </tr>
+              ))}
+            </tbody>
+            {righe.length > 1 && (
+              <tfoot>
+                <tr>
+                  <td colSpan={2} className="forte">
+                    Totale
+                  </td>
+                  <td className="numero forte">{testoOre(somma('ore'))}</td>
+                  <td className="numero forte non-a-capo">{formattaEuro(somma('valoreOre'))}</td>
+                  <td className="numero forte non-a-capo">{formattaEuro(somma('materiali'))}</td>
+                  <td className="numero forte non-a-capo">{formattaEuro(somma('extra'))}</td>
+                </tr>
+              </tfoot>
+            )}
+          </table>
+        </div>
+      )}
+      {lavoro.modalita === 'a_corpo' && righe && righe.length > 0 && (
+        <p className="testo-tenue">
+          Lavoro a preventivo: ore e materiali servono al confronto con il preventivo, si fatturano solo gli extra.
+        </p>
+      )}
     </section>
   )
 }
@@ -211,7 +320,7 @@ function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void 
         {aPreventivo
           ? 'Lavori e materiali fuori dal preventivo: si fatturano in più rispetto al preventivo.'
           : 'Importi a parte, oltre a ore e materiali dei rapportini.'}{' '}
-        Dalla fase 2 arrivano anche dai rapportini.
+        Quelli scritti sui rapportini si modificano dal rapportino.
       </p>
       {voci === null && !esito && <Caricamento />}
       {voci && voci.length > 0 && (
@@ -233,7 +342,13 @@ function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void 
                   <td className="non-a-capo">{formattaData(v.data)}</td>
                   <td>
                     {v.descrizione}
-                    {v.rapportino_id && <span className="sotto">Dal rapportino</span>}
+                    {v.rapportino_id && (
+                      <span className="sotto">
+                        <Link to={`/rapportini/${v.rapportino_id}`}>Dal rapportino</Link>
+                        {v.ore !== null && ` · ${testoOre(v.ore)} ore${v.operai && v.operai > 1 ? ` per ${v.operai} operai` : ''}`}
+                        {v.quantita !== null && ` · ${testoOre(v.quantita)} ${v.unita_misura ?? ''}`}
+                      </span>
+                    )}
                   </td>
                   <td className="numero non-a-capo">{formattaEuro(v.importo)}</td>
                   <td>

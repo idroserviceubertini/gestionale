@@ -213,6 +213,14 @@ export function PersonaScheda() {
         guida="uso/05-personale"
       >
         {persona && (
+          <Link
+            to={`/personale/ore?persona=${persona.id}&mese=${new Date().getMonth() + 1}`}
+            className="pulsante pulsante--secondario"
+          >
+            Ore
+          </Link>
+        )}
+        {persona && (
           <button
             type="button"
             className="pulsante pulsante--secondario"
@@ -307,8 +315,8 @@ export function PersonaScheda() {
         </div>
         {persona && (
           <p className="testo-tenue">
-            Creata il {formattaDataOra(persona.creato_il)}, ultima modifica il {formattaDataOra(persona.aggiornato_il)}. Ore,
-            documenti e DPI arrivano nelle fasi 2 e 4.
+            Creata il {formattaDataOra(persona.creato_il)}, ultima modifica il {formattaDataOra(persona.aggiornato_il)}. Le ore
+            sono nella scheda Ore; documenti e DPI arrivano nella fase 4.
           </p>
         )}
       </form>

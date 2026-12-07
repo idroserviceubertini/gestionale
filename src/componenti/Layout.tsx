@@ -4,6 +4,7 @@ import { VERSIONE_APP } from '../config'
 import { useAccesso } from '../lib/auth'
 import { Icona, type NomeIcona } from './Icona'
 import { Marchio } from './Marchio'
+import { TornaSu } from './TornaSu'
 
 interface Voce {
   a: string
@@ -144,6 +145,7 @@ export function Layout() {
         <div className="contenuto__interno">
           <Outlet />
         </div>
+        <TornaSu />
       </main>
     </div>
   )

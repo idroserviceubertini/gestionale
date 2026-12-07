@@ -978,17 +978,19 @@ export type Database = {
           creato_il: string
           data: string
           descrizione: string | null
-          entrata: string
+          entrata: string | null
           fine_pausa: string | null
           id: string
           inizio_pausa: string | null
           lavoro_id: string | null
           ore: number | null
+          ore_indicate: number | null
           personale_id: string
           rapportino_id: string | null
+          riga: number | null
           tariffa_oraria: number | null
           tipo: string
-          uscita: string
+          uscita: string | null
         }
         ComputedFields: never
         Insert: {
@@ -996,34 +998,38 @@ export type Database = {
           creato_il?: string
           data: string
           descrizione?: string | null
-          entrata: string
+          entrata?: string | null
           fine_pausa?: string | null
           id?: string
           inizio_pausa?: string | null
           lavoro_id?: string | null
           ore?: never
+          ore_indicate?: number | null
           personale_id: string
           rapportino_id?: string | null
+          riga?: number | null
           tariffa_oraria?: number | null
           tipo: string
-          uscita: string
+          uscita?: string | null
         }
         Update: {
           aggiornato_il?: string
           creato_il?: string
           data?: string
           descrizione?: string | null
-          entrata?: string
+          entrata?: string | null
           fine_pausa?: string | null
           id?: string
           inizio_pausa?: string | null
           lavoro_id?: string | null
           ore?: never
+          ore_indicate?: number | null
           personale_id?: string
           rapportino_id?: string | null
+          riga?: number | null
           tariffa_oraria?: number | null
           tipo?: string
-          uscita?: string
+          uscita?: string | null
         }
         Relationships: [
           {
@@ -1287,10 +1293,12 @@ export type Database = {
         Row: {
           aggiornato_il: string
           cliente_scritto: string | null
+          comune_scritto: string | null
           creato_il: string
           data: string | null
           descrizione: string | null
           esito: string | null
+          extra_scritti: string | null
           fattura_id: string | null
           foto_path: string | null
           id: string
@@ -1303,16 +1311,20 @@ export type Database = {
           numero: number
           ripasso_fatto: boolean
           stato: string
+          stato_lavoro: string | null
+          tipo: string
           verificato_il: string | null
         }
         ComputedFields: never
         Insert: {
           aggiornato_il?: string
           cliente_scritto?: string | null
+          comune_scritto?: string | null
           creato_il?: string
           data?: string | null
           descrizione?: string | null
           esito?: string | null
+          extra_scritti?: string | null
           fattura_id?: string | null
           foto_path?: string | null
           id?: string
@@ -1325,15 +1337,19 @@ export type Database = {
           numero?: never
           ripasso_fatto?: boolean
           stato?: string
+          stato_lavoro?: string | null
+          tipo?: string
           verificato_il?: string | null
         }
         Update: {
           aggiornato_il?: string
           cliente_scritto?: string | null
+          comune_scritto?: string | null
           creato_il?: string
           data?: string | null
           descrizione?: string | null
           esito?: string | null
+          extra_scritti?: string | null
           fattura_id?: string | null
           foto_path?: string | null
           id?: string
@@ -1346,6 +1362,8 @@ export type Database = {
           numero?: never
           ripasso_fatto?: boolean
           stato?: string
+          stato_lavoro?: string | null
+          tipo?: string
           verificato_il?: string | null
         }
         Relationships: [
@@ -1387,9 +1405,11 @@ export type Database = {
           id: string
           importo: number | null
           importo_scritto: number | null
-          prezzo_unitario: number
+          prezzo_unitario: number | null
           quantita: number
           rapportino_id: string
+          riga: number | null
+          unita_misura: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1399,9 +1419,11 @@ export type Database = {
           id?: string
           importo?: never
           importo_scritto?: number | null
-          prezzo_unitario: number
+          prezzo_unitario?: number | null
           quantita: number
           rapportino_id: string
+          riga?: number | null
+          unita_misura?: string | null
         }
         Update: {
           articolo_id?: string | null
@@ -1410,9 +1432,11 @@ export type Database = {
           id?: string
           importo?: never
           importo_scritto?: number | null
-          prezzo_unitario?: number
+          prezzo_unitario?: number | null
           quantita?: number
           rapportino_id?: string
+          riga?: number | null
+          unita_misura?: string | null
         }
         Relationships: [
           {
@@ -1639,36 +1663,74 @@ export type Database = {
       voci_extra: {
         Row: {
           aggiornato_il: string
+          articolo_id: string | null
           creato_il: string
           data: string
           descrizione: string
           id: string
           importo: number
           lavoro_id: string
+          operai: number | null
+          ore: number | null
+          prezzo_unitario: number | null
+          quantita: number | null
           rapportino_id: string | null
+          riga: number | null
+          tariffa_oraria: number | null
+          unita_misura: string | null
         }
         ComputedFields: never
         Insert: {
           aggiornato_il?: string
+          articolo_id?: string | null
           creato_il?: string
           data?: string
           descrizione: string
           id?: string
           importo: number
           lavoro_id: string
+          operai?: number | null
+          ore?: number | null
+          prezzo_unitario?: number | null
+          quantita?: number | null
           rapportino_id?: string | null
+          riga?: number | null
+          tariffa_oraria?: number | null
+          unita_misura?: string | null
         }
         Update: {
           aggiornato_il?: string
+          articolo_id?: string | null
           creato_il?: string
           data?: string
           descrizione?: string
           id?: string
           importo?: number
           lavoro_id?: string
+          operai?: number | null
+          ore?: number | null
+          prezzo_unitario?: number | null
+          quantita?: number | null
           rapportino_id?: string | null
+          riga?: number | null
+          tariffa_oraria?: number | null
+          unita_misura?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "voci_extra_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "articoli"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "voci_extra_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "v_articoli"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "voci_extra_lavoro_id_fkey"
             columns: ["lavoro_id"]
@@ -1962,6 +2024,31 @@ export type Database = {
           },
         ]
       }
+      v_ore_mensili: {
+        Row: {
+          anno: number | null
+          cognome: string | null
+          giorni: number | null
+          mese: number | null
+          nome: string | null
+          ore_altro: number | null
+          ore_lavori: number | null
+          ore_magazzino: number | null
+          ore_totali: number | null
+          ore_ufficio: number | null
+          personale_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "ore_personale_id_fkey"
+            columns: ["personale_id"]
+            isOneToOne: false
+            referencedRelation: "personale"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       abbina_riga: {
@@ -1973,7 +2060,9 @@ export type Database = {
         Args: { p_descrizione: string; p_riga: string; p_unita_misura: string }
         Returns: Json
       }
+      elimina_rapportino: { Args: { p_id: string }; Returns: undefined }
       registra_carichi: { Args: { dati: Json }; Returns: Json }
+      salva_rapportino: { Args: { p: Json }; Returns: string }
     }
     Enums: {
       [_ in never]: never
