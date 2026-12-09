@@ -1484,6 +1484,49 @@ input[type='radio'] {
   align-self: flex-start;
 }
 
+.etichetta--ia {
+  background: var(--blu-tenue);
+  color: var(--blu-scuro);
+  vertical-align: middle;
+}
+
+.scelte-carico {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scelta-carico {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--bianco);
+  color: var(--testo);
+  text-decoration: none;
+}
+
+a.scelta-carico:hover,
+a.scelta-carico:focus-visible {
+  border-color: var(--blu);
+  background: var(--blu-tenue);
+}
+
+.scelta-carico__titolo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.scelta-carico--spenta {
+  background: var(--grigio-sfondo);
+  color: var(--testo-tenue);
+}
+
 .scelta-cliente__vuoto {
   margin: 4px 0 0;
   color: var(--testo-tenue);

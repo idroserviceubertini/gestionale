@@ -234,7 +234,7 @@ export function ArticoliImporta() {
             te lo segnala. Per aggiornare i prezzi basta cambiare il costo netto: il prezzo di vendita segue con lo stesso
             ricarico. Per l'inventario scrivi le quantità nella colonna "Giacenza contata". I codici dei fornitori si aggiungono
             nelle colonne "Codici EDIF", "Codici AEF" e così via, più codici separati da " / ". Per caricare bolle e fatture c'è{' '}
-            <Link to="/magazzino/carichi">Carica bolle e fatture</Link>.
+            <Link to="/magazzino/carica">Carica bolle e fatture</Link>.
           </p>
         </section>
       )}

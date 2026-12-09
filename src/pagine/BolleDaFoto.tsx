@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { EtichettaIa } from '../componenti/EtichettaIa'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { SceltaFoto, useFotoScelte } from '../componenti/SceltaFoto'
 import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
@@ -113,15 +114,17 @@ export function BolleDaFoto() {
   return (
     <>
       <IntestazionePagina titolo="Magazzino" guida="uso/06-magazzino">
-        <Link to="/magazzino/carichi" className="pulsante pulsante--secondario">
-          Carica bolle e fatture da file
+        <Link to="/magazzino/carica" className="pulsante pulsante--secondario">
+          Carica bolle e fatture
         </Link>
       </IntestazionePagina>
 
       <SchedeMagazzino aggiorna={versione} />
 
       <section className="scheda">
-        <h2>Nuova bolla da foto</h2>
+        <h2>
+          Nuova bolla da foto <EtichettaIa conIa />
+        </h2>
         {esito && (
           <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'avviso' ? 'alert' : 'status'}>
             {esito.testo}

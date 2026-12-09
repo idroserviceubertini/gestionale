@@ -6,6 +6,7 @@ import { FornitoreAccesso, useAccesso } from './lib/auth'
 import { Accesso } from './pagine/Accesso'
 import { ClienteScheda } from './pagine/ClienteScheda'
 import { ClientiElenco } from './pagine/ClientiElenco'
+import { CaricaDocumenti } from './pagine/CaricaDocumenti'
 import { DaAbbinare } from './pagine/DaAbbinare'
 import { ArticoliElenco } from './pagine/ArticoliElenco'
 import { ArticoloScheda } from './pagine/ArticoloScheda'
@@ -160,6 +161,7 @@ function Instradamento() {
             </Suspense>
           }
         />
+        <Route path="magazzino/carica" element={<CaricaDocumenti />} />
         <Route
           path="magazzino/carichi"
           element={

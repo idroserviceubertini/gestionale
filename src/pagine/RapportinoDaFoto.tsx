@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { EtichettaIa } from '../componenti/EtichettaIa'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { SceltaFoto, useFotoScelte } from '../componenti/SceltaFoto'
 import { avviaLettura, creaRapportinoDaFoto } from '../lib/letturaRapportino'
@@ -81,7 +82,10 @@ export function RapportinoDaFoto() {
       )}
 
       <section className="scheda">
-        <p>Si carica <strong>un rapportino alla volta</strong>.</p>
+        <p>
+          <EtichettaIa conIa /> Il rapportino lo legge Claude: prima di salvarlo controlli i dati accanto alla foto. Si carica{' '}
+          <strong>un rapportino alla volta</strong>.
+        </p>
         <ol className="passi-foto">
           <li>
             Con <strong>Scatta una foto</strong> fotografa il fronte del foglio, poi di nuovo per il retro. Se c'è un secondo foglio con

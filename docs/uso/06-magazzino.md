@@ -115,6 +115,17 @@ Regole dell'import:
 
 Nell'anteprima i **Cambiamenti importanti** sono quelli da guardare prima di confermare: descrizione, tipo, unità di misura o stato cambiati, costo o prezzo di vendita che variano più del 20%. Il filtro con lo stesso nome li mostra tutti insieme; ogni riga si può escludere togliendo la spunta.
 
+## Carica bolle e fatture
+
+Il pulsante **Carica bolle e fatture**, in alto nel magazzino, apre una pagina dove si sceglie prima il documento e poi come arriva:
+
+- **Bolla, da foto o PDF** (con l'IA): porta a **Bolle da foto**, dove la bolla la legge Claude e tu controlli prima di caricare;
+- **Bolla, da file Excel** (senza IA): porta al foglio **Carichi**, con Bolle già scelto;
+- **Fattura, da file Excel** (senza IA): porta al foglio **Carichi**, con Fattura già scelto;
+- **Fattura, da foto o PDF**: non ancora disponibile. Per ora la fattura si carica dal file Excel.
+
+L'etichetta **Con l'IA** vuol dire che i dati li legge Claude: ogni lettura ha un piccolo costo, che si vede nella scheda, e i dati vanno sempre controllati sulla foto prima di caricare. **Senza IA** vuol dire che l'app usa i dati del file così come sono scritti. La stessa etichetta compare anche nella pagina dei rapportini da foto.
+
 ## Bolle da foto
 
 La bolla si fotografa e la legge Claude: non serve compilare niente a mano. Come per i rapportini si lavora in due momenti.
@@ -149,7 +160,7 @@ Altre cose utili:
 
 La regola è semplice: **la bolla carica le quantità, la fattura aggiorna i costi**, e l'una non tocca mai il lavoro dell'altra. La bolla arriva per prima con la merce; la fattura arriva dopo e serve solo a tenere aggiornati i costi d'acquisto, e quindi i prezzi di vendita.
 
-**Carica bolle e fatture**, in alto nell'elenco degli articoli, carica il foglio **Carichi** del file che scarichi con **Esporta**, compilato a mano o con l'IA. Prima di scegliere il file si dice cosa contiene:
+**Carica bolle e fatture**, scegliendo **Da file Excel** sotto Bolla o sotto Fattura, carica il foglio **Carichi** del file che scarichi con **Esporta**, compilato a mano o preparato con l'IA fuori dall'app. L'app non usa l'IA: legge il foglio così com'è. Prima di scegliere il file si dice cosa contiene (è già scelto da come ci sei arrivato, ma si può cambiare):
 
 - **Bolle**: ogni riga è una riga di bolla. Si caricano le quantità, in magazzino o sul cantiere. Il costo degli articoli non cambia.
 - **Fattura**: ogni riga è una riga di fattura. Si aggiorna solo il costo degli articoli; le quantità non cambiano.
@@ -221,7 +232,7 @@ Le bolle si caricano più comodamente da **Bolle da foto** (vedi sopra). Queste 
 - Codice fornitore: per EDIF la marca (i primi 6 caratteri della descrizione) e il codice (i 16 caratteri dopo), per esempio HIS 1234567;
 - Codice articolo solo se è sicuro, come per le bolle.
 
-Poi si carica il file con **Carica bolle e fatture**, scegliendo Bolle o Fattura, e si controlla l'anteprima.
+Poi si carica il file con **Carica bolle e fatture**, **Da file Excel** sotto Bolla o sotto Fattura, e si controlla l'anteprima.
 
 ## Etichette
 

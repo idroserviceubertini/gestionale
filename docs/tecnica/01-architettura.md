@@ -88,7 +88,9 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/magazzino` | Elenco degli articoli, con le schede Articoli, Attrezzature, Fornitori in cima (`src/componenti/SchedeMagazzino.tsx`) | `src/pagine/ArticoliElenco.tsx` |
 | `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, giacenza, inventario e movimenti | `src/pagine/ArticoloScheda.tsx` |
 | `/magazzino/importa` | Import degli articoli da Excel o CSV | `src/pagine/ArticoliImporta.tsx` |
-| `/magazzino/carichi` | Carico di bolle e fatture dal foglio Carichi: articoli nuovi, codici fornitore, costi, destinazione delle bolle | `src/pagine/CarichiImporta.tsx` |
+| `/magazzino/carica` | Scelta del caricamento: bolla o fattura, da foto o PDF (con l'IA) o da file Excel (senza IA); etichetta in `src/componenti/EtichettaIa.tsx` | `src/pagine/CaricaDocumenti.tsx` |
+| `/magazzino/carichi` | Carico di bolle e fatture dal foglio Carichi: articoli nuovi, codici fornitore, costi, destinazione delle bolle; `?tipo=fattura` sceglie la fattura | `src/pagine/CarichiImporta.tsx` |
+| `/magazzino/bolle` e `/magazzino/bolle/<id>` | Bolle da foto: caricamento e bolle da verificare, verifica accanto alle foto e carico | `src/pagine/BolleDaFoto.tsx`, `src/pagine/BollaScheda.tsx` |
 | `/magazzino/attrezzature`, `/magazzino/attrezzature/nuova` e `/magazzino/attrezzature/<id>` | Elenco e scheda delle attrezzature, con contenuto dei gruppi e uscite e rientri | `src/pagine/AttrezzatureElenco.tsx`, `src/pagine/AttrezzaturaScheda.tsx` |
 | `/magazzino/fornitori`, `/magazzino/fornitori/nuovo` e `/magazzino/fornitori/<id>` | Elenco e scheda dei fornitori | `src/pagine/FornitoriElenco.tsx`, `src/pagine/FornitoreScheda.tsx` |
 | `/da-fatturare`, `/certificazioni`, `/scadenze` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
