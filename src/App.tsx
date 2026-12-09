@@ -6,6 +6,7 @@ import { FornitoreAccesso, useAccesso } from './lib/auth'
 import { Accesso } from './pagine/Accesso'
 import { ClienteScheda } from './pagine/ClienteScheda'
 import { ClientiElenco } from './pagine/ClientiElenco'
+import { CaricaDocumenti } from './pagine/CaricaDocumenti'
 import { DaAbbinare } from './pagine/DaAbbinare'
 import { ArticoliElenco } from './pagine/ArticoliElenco'
 import { ArticoloScheda } from './pagine/ArticoloScheda'
@@ -33,6 +34,8 @@ const RapportiniElenco = lazy(() => import('./pagine/RapportiniElenco').then((mo
 const RapportinoScheda = lazy(() => import('./pagine/RapportinoScheda').then((modulo) => ({ default: modulo.RapportinoScheda })))
 const RapportinoDaFoto = lazy(() => import('./pagine/RapportinoDaFoto').then((modulo) => ({ default: modulo.RapportinoDaFoto })))
 const OreElenco = lazy(() => import('./pagine/OreElenco').then((modulo) => ({ default: modulo.OreElenco })))
+const BolleDaFoto = lazy(() => import('./pagine/BolleDaFoto').then((modulo) => ({ default: modulo.BolleDaFoto })))
+const BollaScheda = lazy(() => import('./pagine/BollaScheda').then((modulo) => ({ default: modulo.BollaScheda })))
 const CarichiImporta = lazy(() => import('./pagine/CarichiImporta').then((modulo) => ({ default: modulo.CarichiImporta })))
 
 export default function App() {
@@ -158,11 +161,28 @@ function Instradamento() {
             </Suspense>
           }
         />
+        <Route path="magazzino/carica" element={<CaricaDocumenti />} />
         <Route
           path="magazzino/carichi"
           element={
             <Suspense fallback={<Caricamento />}>
               <CarichiImporta />
+            </Suspense>
+          }
+        />
+        <Route
+          path="magazzino/bolle"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <BolleDaFoto />
+            </Suspense>
+          }
+        />
+        <Route
+          path="magazzino/bolle/:id"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <BollaScheda />
             </Suspense>
           }
         />

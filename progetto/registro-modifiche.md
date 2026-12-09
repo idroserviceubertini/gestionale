@@ -6,6 +6,10 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 09/12/2026 | Partita IVA di Idroservice mai presa come quella del fornitore: 1 decisione nuova, procedura del foglio Carichi aggiornata. |
+| 09/12/2026 | Pagina di scelta Carica bolle e fatture (bolla o fattura, da foto o da file, con l'IA o senza): stato nella consegna. |
+| 09/12/2026 | Bolle da foto: segnalazione delle scritte sul cantiere con i lavori proposti (1 decisione nuova). |
+| 09/12/2026 | Bolle lette dalle foto (versione 0.8.0, pull request in prova): decisioni, stato, ordine di lavoro delle bolle e procedura del foglio Carichi aggiornati. |
 | 09/12/2026 | Pull request #13 unita, versione 0.7.0 online: stato e consegna aggiornati. |
 | 09/12/2026 | Prova di Manu sul secondo blocco della fase 2 superata: decisione sul modello (Sonnet 5.5 di base, rilettura con Opus o Haiku), stato aggiornato. |
 | 09/12/2026 | Caricamento dei rapportini dalle foto in due fasi (telefono, poi computer): 1 decisione nuova, stato aggiornato. |

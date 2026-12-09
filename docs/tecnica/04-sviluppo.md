@@ -39,7 +39,7 @@ Il database è uno solo per produzione e anteprime: una migrazione vale subito p
 
 Le Edge Functions stanno in `supabase/functions/<nome>/` e non passano da Cloudflare: si pubblicano su Supabase a parte, e la versione pubblicata vale subito per la produzione e per tutte le anteprime.
 
-1. Modifica i file nel repository (per `leggi-rapportino`: `index.ts` e `prompt.ts`).
+1. Modifica i file nel repository (per `leggi-rapportino` e `leggi-bolla`: `index.ts` e `prompt.ts`).
 2. Pubblica con Claude tramite il connettore Supabase (`deploy_edge_function`, con tutti i file della cartella e `verify_jwt` attivo) oppure con la CLI: `supabase functions deploy leggi-rapportino`.
 3. Controlla che la versione pubblicata abbia gli stessi file del repository (connettore `get_edge_function`, oppure dashboard, **Edge Functions**, la funzione, **Code**).
 4. Se la modifica non è compatibile con l'app già online, pubblicala insieme all'unione della pull request, non prima.

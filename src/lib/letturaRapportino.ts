@@ -99,8 +99,8 @@ export function letturaDi(valore: unknown): LetturaIa | null {
  * Avvia la lettura sulla Edge Function, che risponde subito e continua in sottofondo: il risultato arriva sul rapportino
  * (lettura_stato "fatta" o "errore"). Con `modello` si rilegge con un modello diverso da quello delle Impostazioni.
  */
-export async function avviaLettura(id: string, modello?: string): Promise<void> {
-  const { error } = await supabase.functions.invoke<{ stato?: string; errore?: string }>('leggi-rapportino', {
+export async function avviaLettura(id: string, modello?: string, funzione = 'leggi-rapportino'): Promise<void> {
+  const { error } = await supabase.functions.invoke<{ stato?: string; errore?: string }>(funzione, {
     body: { id, modello },
   })
   if (error) {
@@ -123,7 +123,7 @@ const INTERROTTA_DOPO_MS = 5 * 60 * 1000
 
 export type StatoLettura = 'da_leggere' | 'in_corso' | 'fatta' | 'errore' | 'interrotta'
 
-/** Stato della lettura di un rapportino, come lo vede l'ufficio. */
+/** Stato della lettura di un rapportino (o di una bolla), come lo vede l'ufficio. */
 export function statoLettura(r: {
   lettura_stato: string | null
   lettura_iniziata_il: string | null
@@ -134,7 +134,7 @@ export function statoLettura(r: {
     return Date.now() - iniziata > INTERROTTA_DOPO_MS ? 'interrotta' : 'in_corso'
   }
   if (r.lettura_stato === 'errore') return 'errore'
-  if (r.lettura_stato === 'fatta' || letturaDi(r.lettura_ia)) return 'fatta'
+  if (r.lettura_stato === 'fatta' || (r.lettura_ia && typeof r.lettura_ia === 'object')) return 'fatta'
   return 'da_leggere'
 }
 
@@ -144,6 +144,14 @@ export const ETICHETTE_STATO_LETTURA: Record<StatoLettura, string> = {
   fatta: 'Pronto da verificare',
   errore: 'Lettura non riuscita',
   interrotta: 'Lettura interrotta',
+}
+
+export const CLASSE_STATO_LETTURA: Record<StatoLettura, string> = {
+  da_leggere: 'etichetta',
+  in_corso: 'etichetta etichetta--blu',
+  fatta: 'etichetta etichetta--ok',
+  errore: 'etichetta etichetta--errore',
+  interrotta: 'etichetta etichetta--errore',
 }
 
 /** Aspetta la fine di una lettura controllando il rapportino ogni pochi secondi; restituisce lo stato finale. */
@@ -227,7 +235,7 @@ async function pagineDaPdf(file: Blob): Promise<Blob[]> {
   const caricamento = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), useWasm: false })
   const documento = await caricamento.promise
   try {
-    if (documento.numPages > 8) throw new Error('Il PDF ha più di 8 pagine: un rapportino ne ha di solito 2.')
+    if (documento.numPages > 8) throw new Error('Il PDF ha più di 8 pagine: al massimo 8 foto per volta.')
     const pagine: Blob[] = []
     for (let n = 1; n <= documento.numPages; n++) {
       const pagina = await documento.getPage(n)
@@ -253,14 +261,17 @@ export async function fotoDaFile(file: File): Promise<Blob[]> {
   return [await riduciImmagine(file)]
 }
 
-/** Carica le foto nell'archivio sotto la cartella del rapportino e restituisce i percorsi, nell'ordine. */
-export async function caricaFoto(rapportinoId: string, foto: Blob[], primoNumero = 1): Promise<string[]> {
+/** Archivi delle foto: uno per i rapportini, uno per le bolle dei fornitori. */
+export type Archivio = 'rapportini' | 'bolle'
+
+/** Carica le foto nell'archivio sotto la cartella del rapportino (o della bolla) e restituisce i percorsi, nell'ordine. */
+export async function caricaFoto(cartella: string, foto: Blob[], primoNumero = 1, archivio: Archivio = 'rapportini'): Promise<string[]> {
   const percorsi: string[] = []
   for (const [i, f] of foto.entries()) {
-    const percorso = `${rapportinoId}/${primoNumero + i}-${Date.now().toString(36)}.jpg`
-    const { error } = await supabase.storage.from('rapportini').upload(percorso, f, { contentType: 'image/jpeg', upsert: false })
+    const percorso = `${cartella}/${primoNumero + i}-${Date.now().toString(36)}.jpg`
+    const { error } = await supabase.storage.from(archivio).upload(percorso, f, { contentType: 'image/jpeg', upsert: false })
     if (error) {
-      if (percorsi.length > 0) await supabase.storage.from('rapportini').remove(percorsi)
+      if (percorsi.length > 0) await supabase.storage.from(archivio).remove(percorsi)
       throw new Error(`Caricamento della foto ${i + 1} non riuscito: ${error.message}`)
     }
     percorsi.push(percorso)
@@ -287,22 +298,27 @@ export async function creaRapportinoDaFoto(foto: Blob[]): Promise<string> {
 }
 
 /** Indirizzi temporanei (un'ora) per vedere le foto nella pagina. */
-export async function indirizziFoto(percorsi: string[]): Promise<string[]> {
+export async function indirizziFoto(percorsi: string[], archivio: Archivio = 'rapportini'): Promise<string[]> {
   if (percorsi.length === 0) return []
-  const { data, error } = await supabase.storage.from('rapportini').createSignedUrls(percorsi, 3600)
+  const { data, error } = await supabase.storage.from(archivio).createSignedUrls(percorsi, 3600)
   if (error) throw new Error(error.message)
   return data.map((d) => d.signedUrl ?? '')
 }
 
 /** Toglie le foto dall'archivio; un errore qui non blocca niente: al massimo resta un file orfano. */
-export async function eliminaFoto(percorsi: string[]): Promise<void> {
-  if (percorsi.length > 0) await supabase.storage.from('rapportini').remove(percorsi)
+export async function eliminaFoto(percorsi: string[], archivio: Archivio = 'rapportini'): Promise<void> {
+  if (percorsi.length > 0) await supabase.storage.from(archivio).remove(percorsi)
 }
 
-export async function spazioFoto(): Promise<{ file: number; byte: number }> {
-  const { data, error } = await supabase.rpc('spazio_foto_rapportini')
+/** Foto e peso di tutti gli archivi (rapportini e bolle), con il dettaglio per archivio. */
+export async function spazioFoto(): Promise<{ file: number; byte: number; archivi: { archivio: string; file: number; byte: number }[] }> {
+  const { data, error } = await supabase.rpc('spazio_foto')
   if (error) throw new Error(error.message)
-  return data[0] ?? { file: 0, byte: 0 }
+  return {
+    file: data.reduce((s, a) => s + a.file, 0),
+    byte: data.reduce((s, a) => s + a.byte, 0),
+    archivi: data,
+  }
 }
 
 // ---------------------------------------------------------------------------

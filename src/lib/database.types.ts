@@ -281,6 +281,66 @@ export type Database = {
           },
         ]
       }
+      bolle_foto: {
+        Row: {
+          aggiornato_il: string
+          bolla_id: string | null
+          caricata_il: string | null
+          creato_il: string
+          data: string | null
+          fornitore_scritto: string | null
+          foto: string[]
+          id: string
+          lettura_errore: string | null
+          lettura_ia: Json | null
+          lettura_iniziata_il: string | null
+          lettura_stato: string | null
+          numero: string | null
+          stato: string
+        }
+        ComputedFields: never
+        Insert: {
+          aggiornato_il?: string
+          bolla_id?: string | null
+          caricata_il?: string | null
+          creato_il?: string
+          data?: string | null
+          fornitore_scritto?: string | null
+          foto?: string[]
+          id?: string
+          lettura_errore?: string | null
+          lettura_ia?: Json | null
+          lettura_iniziata_il?: string | null
+          lettura_stato?: string | null
+          numero?: string | null
+          stato?: string
+        }
+        Update: {
+          aggiornato_il?: string
+          bolla_id?: string | null
+          caricata_il?: string | null
+          creato_il?: string
+          data?: string | null
+          fornitore_scritto?: string | null
+          foto?: string[]
+          id?: string
+          lettura_errore?: string | null
+          lettura_ia?: Json | null
+          lettura_iniziata_il?: string | null
+          lettura_stato?: string | null
+          numero?: string | null
+          stato?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bolle_foto_bolla_id_fkey"
+            columns: ["bolla_id"]
+            isOneToOne: true
+            referencedRelation: "bolle"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bolle_righe: {
         Row: {
           articolo_id: string | null
@@ -2078,6 +2138,14 @@ export type Database = {
       elimina_rapportino: { Args: { p_id: string }; Returns: undefined }
       registra_carichi: { Args: { dati: Json }; Returns: Json }
       salva_rapportino: { Args: { p: Json }; Returns: string }
+      spazio_foto: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          archivio: string
+          byte: number
+          file: number
+        }[]
+      }
       spazio_foto_rapportini: {
         Args: Record<PropertyKey, never>
         Returns: {

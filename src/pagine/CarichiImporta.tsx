@@ -1,5 +1,6 @@
 import { useMemo, useState, type ChangeEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { EtichettaIa } from '../componenti/EtichettaIa'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { caricaArticoli, euro, numeroInTesto, variazione } from '../lib/articoli'
 import { caricaCodiciFornitore } from '../lib/codiciFornitore'
@@ -30,7 +31,9 @@ const MAGAZZINO = 'magazzino'
 /** Carico di bolle (quantità) o di una fattura (costi) dal foglio "Carichi": anteprima, destinazioni, coda da abbinare. */
 export function CarichiImporta() {
   const [passo, setPasso] = useState<Passo>('file')
-  const [tipo, setTipo] = useState<TipoCarico>('bolle')
+  // Il tipo arriva dalla pagina di scelta (?tipo=fattura); si può cambiare qui.
+  const [parametri] = useSearchParams()
+  const [tipo, setTipo] = useState<TipoCarico>(parametri.get('tipo') === 'fattura' ? 'fattura' : 'bolle')
   const [nomeFile, setNomeFile] = useState('')
   const [anteprima, setAnteprima] = useState<AnteprimaCarichi | null>(null)
   const [lavori, setLavori] = useState<LavoroScelta[]>([])
@@ -131,7 +134,7 @@ export function CarichiImporta() {
   return (
     <>
       <p className="briciole">
-        <Link to="/magazzino">Magazzino</Link>
+        <Link to="/magazzino/carica">Carica bolle e fatture</Link>
       </p>
       <IntestazionePagina titolo="Carica bolle e fatture da file" guida="uso/06-magazzino" />
 
@@ -143,7 +146,15 @@ export function CarichiImporta() {
 
       {passo === 'file' && (
         <section className="scheda scheda--stretta">
-          <h2>Cosa carichi</h2>
+          {tipo === 'bolle' && (
+            <p className="messaggio messaggio--avviso">
+              Hai la foto o il PDF di una bolla? Caricala da <Link to="/magazzino/bolle">Bolle da foto</Link>: la legge Claude e
+              non serve compilare il foglio.
+            </p>
+          )}
+          <h2>
+            Cosa carichi <EtichettaIa conIa={false} />
+          </h2>
           <label className="spunta">
             <input type="radio" name="tipo" checked={tipo === 'bolle'} onChange={() => setTipo('bolle')} />
             <span>
@@ -159,7 +170,7 @@ export function CarichiImporta() {
           <h2>Scegli il file</h2>
           <p>
             Il file è quello che scarichi con <strong>Esporta</strong> dall'elenco degli articoli: nel foglio "Carichi" ogni riga è
-            una riga di bolla o di fattura, compilata a mano o dall'IA. Colonne:{' '}
+            una riga di bolla o di fattura, compilata a mano o preparata fuori dall'app. Colonne:{' '}
             {COLONNE_CARICHI.map((c) => c.intestazione).join(', ')}.
           </p>
           <label className="pulsante pulsante--primario scegli-file">

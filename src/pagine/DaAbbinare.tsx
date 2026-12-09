@@ -107,7 +107,7 @@ export function DaAbbinare() {
   return (
     <>
       <IntestazionePagina titolo="Magazzino" guida="uso/06-magazzino">
-        <Link to="/magazzino/carichi" className="pulsante pulsante--secondario">
+        <Link to="/magazzino/carica" className="pulsante pulsante--secondario">
           Carica bolle e fatture
         </Link>
       </IntestazionePagina>

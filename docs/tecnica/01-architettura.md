@@ -36,7 +36,7 @@ src/
   pagine/              un file per schermata
   lib/                 collegamento a Supabase, gestione dell'accesso, tipi del database, formati
 supabase/migrations/   modifiche al database, in ordine di applicazione
-supabase/functions/    Edge Functions di Supabase: leggi-rapportino (lettura delle foto con Claude)
+supabase/functions/    Edge Functions di Supabase: leggi-rapportino e leggi-bolla (lettura delle foto con Claude)
 index.html             pagina di partenza
 wrangler.jsonc         configurazione di Cloudflare
 CLAUDE.md              regole per le sessioni di sviluppo con Claude
@@ -88,7 +88,9 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/magazzino` | Elenco degli articoli, con le schede Articoli, Attrezzature, Fornitori in cima (`src/componenti/SchedeMagazzino.tsx`) | `src/pagine/ArticoliElenco.tsx` |
 | `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, giacenza, inventario e movimenti | `src/pagine/ArticoloScheda.tsx` |
 | `/magazzino/importa` | Import degli articoli da Excel o CSV | `src/pagine/ArticoliImporta.tsx` |
-| `/magazzino/carichi` | Carico di bolle e fatture dal foglio Carichi: articoli nuovi, codici fornitore, costi, destinazione delle bolle | `src/pagine/CarichiImporta.tsx` |
+| `/magazzino/carica` | Scelta del caricamento: bolla o fattura, da foto o PDF (con l'IA) o da file Excel (senza IA); etichetta in `src/componenti/EtichettaIa.tsx` | `src/pagine/CaricaDocumenti.tsx` |
+| `/magazzino/carichi` | Carico di bolle e fatture dal foglio Carichi: articoli nuovi, codici fornitore, costi, destinazione delle bolle; `?tipo=fattura` sceglie la fattura | `src/pagine/CarichiImporta.tsx` |
+| `/magazzino/bolle` e `/magazzino/bolle/<id>` | Bolle da foto: caricamento e bolle da verificare, verifica accanto alle foto e carico | `src/pagine/BolleDaFoto.tsx`, `src/pagine/BollaScheda.tsx` |
 | `/magazzino/attrezzature`, `/magazzino/attrezzature/nuova` e `/magazzino/attrezzature/<id>` | Elenco e scheda delle attrezzature, con contenuto dei gruppi e uscite e rientri | `src/pagine/AttrezzatureElenco.tsx`, `src/pagine/AttrezzaturaScheda.tsx` |
 | `/magazzino/fornitori`, `/magazzino/fornitori/nuovo` e `/magazzino/fornitori/<id>` | Elenco e scheda dei fornitori | `src/pagine/FornitoriElenco.tsx`, `src/pagine/FornitoreScheda.tsx` |
 | `/da-fatturare`, `/certificazioni`, `/scadenze` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
@@ -163,6 +165,17 @@ Il percorso è: foto nel browser, archivio di Supabase, Edge Function, Claude, s
 5. `src/pagine/RapportinoScheda.tsx` riconosce un rapportino da verificare senza righe salvate e compila il modulo da `lettura_ia.dati` (`daLettura`): operai dai soprannomi e dai nomi (`personaDaNome`, una sola persona o nessuna), orari normalizzati (`orarioLetto`), articoli proposti per somiglianza di parole e abbreviazioni (`proponiArticoli`, l'ufficio sceglie), fornitore della freccia sulla riga. I dubbi di Claude e i controlli dell'app diventano l'elenco "Da controllare sulla foto" con chiavi per evidenziare i campi; modificare un campo toglie la sua segnalazione. Il salvataggio passa da `salva_rapportino` come per l'inserimento a mano, che porta il rapportino a `registrato`.
 
 Il prompt segue i campi del modulo (`progetto/modulo-rapportino.html`): se il modulo cambia si aggiornano insieme `prompt.ts`, i tipi `DatiLetti` e `daLettura`. Il modello predefinito è `impostazioni.modello_lettura`; la rilettura dalla scheda può sceglierne un altro. La chiave dell'API sta solo nel segreto `ANTHROPIC_API_KEY` delle Edge Functions.
+
+Scelta delle foto (scatta, scegli foto o PDF, ordine, anteprime) e pannello delle foto accanto al modulo sono componenti comuni a rapportini e bolle: `src/componenti/SceltaFoto.tsx` (`useFotoScelte` e `SceltaFoto`) e `src/componenti/PannelloFoto.tsx`. `caricaFoto`, `indirizziFoto` ed `eliminaFoto` di `letturaRapportino.ts` prendono l'archivio (`rapportini` o `bolle`).
+
+## Lettura delle bolle dalle foto
+
+Stesso percorso dei rapportini, con la tabella `bolle_foto`, il bucket `bolle` e la Edge Function `leggi-bolla` (`supabase/functions/leggi-bolla/`). Logica in `src/lib/letturaBolla.ts`, pagine `BolleDaFoto.tsx` (caricamento ed elenco delle bolle da verificare, scheda **Bolle da foto** del magazzino) e `BollaScheda.tsx` (verifica).
+
+1. `creaBollaDaFoto` crea la riga `bolle_foto` (`da_verificare`), carica le foto in `bolle/<id>/<n>-<tempo>.jpg` e le scrive in `foto`; `avviaLetturaBolla` chiama `leggi-bolla`, che risponde 202 e legge in sottofondo come `leggi-rapportino`, mandando a Claude anche l'elenco dei fornitori attivi con la partita IVA. Il risultato va in `bolle_foto.lettura_ia` (fornitore come scritto e come nell'elenco, partita IVA, numero, data, destinazione, riferimento, righe con codice, descrizione, unità, quantità e quantità stampata se corretta a penna, righe saltate, dubbi), più `fornitore_scritto`, `numero` e `data` per l'elenco.
+2. `BollaScheda.tsx` compila il modulo dalla lettura: fornitore da `fornitore_in_elenco`, poi dalla partita IVA, poi dal nome (`trovaFornitore`); destinazione dal lavoro aperto nominato senza dubbi in una delle scritte sul cantiere (`trovaLavoro` di `importCarichi.ts`: codice o titolo), altrimenti da scegliere se ci sono scritte, magazzino se non ce ne sono. Le scritte sono `riferimenti_cantiere` della lettura (testo e punto della bolla), più il luogo di consegna se manca; `scritteCantiere` in `letturaBolla.ts` le raccoglie (nelle letture fatte prima del campo usa destinazione e riferimento). `lavoriDaScritte` in `rapportini.ts` propone fino a 5 lavori: codice del lavoro scritto, poi parole in comune con cliente, titolo e nomi dei rapportini, via, comune (peso minore); ogni parola pesa di più se la hanno pochi lavori, gli aperti vengono prima. Nessuna scelta automatica dalle proposte: decide l'ufficio.
+3. L'esito delle righe si calcola a ogni modifica passando la bolla a `preparaCarichi` come un foglio Carichi di una sola bolla (`foglioDaBolla`): stesse regole del carico da file. **Carica la bolla** chiama `eseguiCarichi` (funzione `registra_carichi`), poi `segnaCaricata` porta la riga a `caricata` con `bolla_id`. Se la bolla (fornitore, numero, data) c'è già, la scheda non carica e offre di togliere la riga dalle bolle da verificare.
+4. **Scarta** elimina la riga e le foto. Il prompt segue le regole di `progetto/procedura-carichi-ia.md`; se cambia lo schema si aggiornano insieme `prompt.ts` e i tipi di `letturaBolla.ts`.
 
 ## Magazzino
 
