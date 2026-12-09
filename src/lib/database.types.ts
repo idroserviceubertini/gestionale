@@ -136,6 +136,48 @@ export type Database = {
           },
         ]
       }
+      assenze: {
+        Row: {
+          aggiornato_il: string
+          creato_il: string
+          data: string
+          descrizione: string | null
+          id: string
+          ore: number | null
+          personale_id: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          aggiornato_il?: string
+          creato_il?: string
+          data: string
+          descrizione?: string | null
+          id?: string
+          ore?: number | null
+          personale_id: string
+          tipo: string
+        }
+        Update: {
+          aggiornato_il?: string
+          creato_il?: string
+          data?: string
+          descrizione?: string | null
+          id?: string
+          ore?: number | null
+          personale_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assenze_personale_id_fkey"
+            columns: ["personale_id"]
+            isOneToOne: false
+            referencedRelation: "personale"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attrezzature: {
         Row: {
           aggiornato_il: string
@@ -813,6 +855,8 @@ export type Database = {
           giorni_preavviso_predefiniti: number
           id: boolean
           modello_lettura: string
+          ore_giornata_normale: number
+          ore_minime_buono_pasto: number
           ricarico_predefinito: number | null
           tariffa_oraria: number
         }
@@ -823,6 +867,8 @@ export type Database = {
           giorni_preavviso_predefiniti?: number
           id?: boolean
           modello_lettura?: string
+          ore_giornata_normale?: number
+          ore_minime_buono_pasto?: number
           ricarico_predefinito?: number | null
           tariffa_oraria?: number
         }
@@ -832,6 +878,8 @@ export type Database = {
           giorni_preavviso_predefiniti?: number
           id?: boolean
           modello_lettura?: string
+          ore_giornata_normale?: number
+          ore_minime_buono_pasto?: number
           ricarico_predefinito?: number | null
           tariffa_oraria?: number
         }

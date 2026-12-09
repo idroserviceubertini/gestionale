@@ -21,6 +21,16 @@ Parte del documento mastro (vedi [README](README.md)). Com'è fatto il file "ORA
 
 Le ore d'ufficio non passano dal rapportino: si scrivono nella scheda Ore di Ore e personale, per persona e giorno, come quantità (3,5), con una descrizione facoltativa, e si modificano o eliminano da lì. A fine anno la stessa scheda dice quante ore è costato l'ufficio, persona per persona e mese per mese. Le ore di magazzino arrivano dai rapportini con tipo Magazzino. Il costo in euro dell'ufficio richiederebbe un costo orario per persona, che oggi l'app non ha: se servirà, va deciso.
 
+## Nell'app (9 dicembre 2026)
+
+Le assenze si segnano in Ore e personale, scheda Assenze; la griglia del mese è nella scheda Mese per le paghe, con il file Excel da scaricare (versione 0.9.0). In attesa delle risposte di Martina, le regole sono state ricavate dal suo Excel dal 2024 al 2026, confrontando per ogni persona e mese la riga ex e i buoni pasto con le ore dei giorni:
+
+- **Straordinari (ex)**: dal lunedì al venerdì le ore oltre 8 al giorno, il sabato tutte le ore. Torna in 161 mesi-persona su 190; con le sole ore oltre le 8, anche il sabato, in 137. Le differenze sono quasi sempre di mezz'ora o un'ora. I titolari non hanno la riga ex; un tecnico in alcuni mesi neppure.
+- **Buoni pasto**: i giorni dal lunedì al venerdì con almeno 6 ore circa. Il sabato non dà il buono, e nemmeno i giorni corti (1,5, 4, 5 ore); per chi lavora mezza giornata fissa il buono spetta. Le soglie da 5,5 a 7 ore tornano in circa 3 mesi su 4: va chiesto a Martina.
+- **Festivi**: il 4 maggio, San Ciriaco, è festivo (rosso e vuoto nel 2026).
+- **"NO"**: compare quasi solo nelle colonne dei titolari (oltre 120 volte): forse un giorno non lavorato o non pagato. Nell'app si segna come Altro con la parola NO.
+- Altre parole trovate: PATERNITA', FESTA (l'8 dicembre 2023), CORSO MILANO, FIERA, "8?" e "4?" (ore incerte).
+
 ## Da chiedere a Martina
 
 - Gli straordinari sono sempre le ore oltre le 8 di ogni giorno, anche il sabato? In alcuni mesi una persona non ha la riga ex pur avendo giornate da 10 ore.

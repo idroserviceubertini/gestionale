@@ -1,6 +1,6 @@
 # Personale
 
-La schermata **Ore e personale** ha due schede, in alto: **Personale** raccoglie le persone di Idroservice (tecnici, titolari e ufficio) con i dati principali e i soprannomi con cui firmano i rapportini; **Ore** mostra le ore di ogni persona, dai rapportini e d'ufficio, con il riepilogo dell'anno. L'export mensile per il consulente paghe arriva più avanti.
+La schermata **Ore e personale** ha quattro schede, in alto: **Personale** raccoglie le persone di Idroservice (tecnici, titolari e ufficio) con i dati principali e i soprannomi con cui firmano i rapportini; **Ore** mostra le ore di ogni persona, dai rapportini e d'ufficio, con il riepilogo dell'anno; **Assenze** tiene ferie, permessi, malattia, maternità e paternità, corsi e fiere; **Mese per le paghe** mette tutto insieme nella griglia del mese, con straordinari e buoni pasto, e la scarica in Excel per le buste paga.
 
 ## L'elenco
 
@@ -55,9 +55,50 @@ La scheda **Ore** (in alto, accanto a Personale, oppure con il pulsante **Ore** 
 
 **Ufficio mese per mese.** Le ore d'ufficio di ogni persona per ogni mese dell'anno, con il totale: a fine anno dice quante ore è costato l'ufficio.
 
-**Giorno per giorno.** Scegliendo una persona e un mese compaiono tutte le sue ore, giorno per giorno: tipo, lavoro e rapportino da cui arrivano (con il link), orari e ore, con il totale del mese.
+**Giorno per giorno.** Scegliendo una persona e un mese compaiono tutte le sue ore, giorno per giorno: tipo, lavoro e rapportino da cui arrivano (con il link), orari e ore, con il totale del mese. Sotto ci sono anche le sue assenze del mese, con il link alla scheda Assenze.
 
 Le ore dei rapportini si cambiano dal rapportino, non da qui: vedi [Rapportini](07-rapportini.md).
+
+## Le assenze
+
+La scheda **Assenze** raccoglie le giornate in cui una persona non lavora o non è sui lavori: ferie, permessi, malattia, maternità, paternità, corsi, fiere e altro. Sono le parole che oggi si scrivono nelle celle dell'Excel delle ore. Un'assenza non aggiunge ore lavorate: le ore restano quelle dei rapportini e dell'ufficio.
+
+**Segna un'assenza.** Scegli una o più persone (**Tutti** le sceglie tutte, per esempio per la chiusura di Natale), il tipo e il giorno, poi premi **Segna l'assenza**.
+
+- Per più giorni scrivi anche **Al giorno**: l'app segna un giorno per ogni giornata lavorativa del periodo e salta da sola domeniche e festivi; i sabati solo se spunti **Anche i sabati**. Un giorno solo si segna sempre, anche se è sabato.
+- Di solito un'assenza vale per tutta la giornata. Per mezza giornata di ferie spunta **Solo alcune ore** e scrivi quante. I **permessi** si segnano sempre a ore (per esempio 0,5 oppure 1:30).
+- Le note sono facoltative (per esempio il nome del corso). Con il tipo **Altro** sono obbligatorie: quello che scrivi è la parola che compare nella cella del mese.
+- Se una persona ha già la stessa assenza in quel giorno, l'app non la ripete e lo dice. Se segni un'assenza di giornata intera in un giorno in cui la persona ha già ore registrate, l'app lo segnala: controlla quale delle due è giusta.
+
+**Riepilogo.** Per ogni persona, nel periodo scelto con anno, mese e persona in alto: giorni di ferie, ore di permesso, giorni di malattia e così via. I numeri sono giorni interi; le assenze a ore sono indicate con "h".
+
+**Elenco.** Tutte le assenze del periodo, in ordine di giorno. Si eliminano una per volta con **Elimina** o in blocco: spunta le righe (la casella in alto le sceglie tutte) e premi **Elimina le scelte**. Per correggere un'assenza la si elimina e la si segna di nuovo.
+
+## Il mese per le paghe
+
+La scheda **Mese per le paghe** mostra il mese scelto con la stessa griglia dell'Excel delle ore usato finora: un giorno per riga e una colonna per persona. Si cambia mese con **Mese prima** e **Mese dopo** o con le due tendine.
+
+- **Le colonne.** Ci sono tutte le persone interne attive, più chi ha ore o assenze nel mese anche se non è più attivo. Chi nel mese ha sia ore sui lavori sia ore d'ufficio ha due colonne, **Lavori** e **Ufficio**; chi ha solo ore d'ufficio ne ha una. Il nome in alto apre le ore di quella persona giorno per giorno. Se due persone hanno lo stesso nome compare anche l'iniziale del cognome.
+- **Le celle.** Le ore del giorno (lavori e magazzino nella colonna principale). Nei giorni senza ore compare la parola dell'assenza di giornata intera: FERIE, MALATTIA, MATERNITA', PATERNITA', CORSO, FIERA o quella scritta con Altro. Sabati in grigio, domeniche e festivi in rosa con il nome della festa.
+- **Le note.** L'ultima colonna dice per ogni giorno i permessi, le assenze a ore e quelle con una nota, per esempio "Paolo: permesso 0,5 h".
+- **Sotto la griglia.** Straordinari (la riga "ex"), buoni pasto, totale delle ore e, per ogni tipo di assenza presente nel mese, i giorni (o le ore per i permessi).
+- **Da controllare.** In alto l'app avvisa se ci sono rapportini del mese ancora da verificare (le loro ore non sono ancora contate, con il link per aprirli) e se qualcuno ha un'assenza di giornata intera in un giorno con ore registrate.
+
+**Le regole.** Sono quelle ricavate dall'Excel delle ore degli ultimi anni; le due soglie si cambiano nelle Impostazioni, in **Mese delle ore per le buste paga**, e valgono anche per i mesi passati.
+
+| Cosa | Come si calcola |
+| --- | --- |
+| Straordinari | Dal lunedì al venerdì le ore oltre 8 di ogni giorno; il sabato, la domenica e i festivi tutte le ore |
+| Buoni pasto | I giorni dal lunedì al venerdì, non festivi, con almeno 6 ore lavorate |
+| Totale ore | Tutte le ore del mese: lavori, magazzino e ufficio |
+| Festivi | Capodanno, Epifania, Pasqua e Pasquetta, 25 aprile, 1 maggio, 4 maggio (San Ciriaco, patrono di Ancona), 2 giugno, Ferragosto, Ognissanti, 4 ottobre (San Francesco, dal 2026), Immacolata, Natale, Santo Stefano |
+
+Le ore lavorate contano tutte insieme, lavori e ufficio. Le assenze non cambiano straordinari e buoni pasto.
+
+**Scarica Excel** prepara il file `ore-2026-12.xlsx` (anno e mese scelti) con due fogli:
+
+- il mese, come la griglia sullo schermo: titolo, intestazione con le persone (e Lavori e Ufficio dove servono), una riga per giorno con le parole delle assenze e le note, poi le righe ex, Buoni pasto, Totale ore e le assenze. La riga ex è scritta come somma delle ore in più di ogni giorno (=1,5+0,5+...), come si fa oggi a mano, e il totale è una formula: se si corregge una cella in Excel, il totale si aggiorna. In fondo sono scritte le regole usate.
+- **Dettaglio**: ogni riga di ore (data, persona, tipo, lavoro, numero del rapportino, orari, ore, descrizione) e ogni assenza, per i controlli.
 
 ## I controlli
 

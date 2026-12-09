@@ -34,6 +34,8 @@ const RapportiniElenco = lazy(() => import('./pagine/RapportiniElenco').then((mo
 const RapportinoScheda = lazy(() => import('./pagine/RapportinoScheda').then((modulo) => ({ default: modulo.RapportinoScheda })))
 const RapportinoDaFoto = lazy(() => import('./pagine/RapportinoDaFoto').then((modulo) => ({ default: modulo.RapportinoDaFoto })))
 const OreElenco = lazy(() => import('./pagine/OreElenco').then((modulo) => ({ default: modulo.OreElenco })))
+const AssenzeElenco = lazy(() => import('./pagine/AssenzeElenco').then((modulo) => ({ default: modulo.AssenzeElenco })))
+const OreMese = lazy(() => import('./pagine/OreMese').then((modulo) => ({ default: modulo.OreMese })))
 const BolleDaFoto = lazy(() => import('./pagine/BolleDaFoto').then((modulo) => ({ default: modulo.BolleDaFoto })))
 const BollaScheda = lazy(() => import('./pagine/BollaScheda').then((modulo) => ({ default: modulo.BollaScheda })))
 const CarichiImporta = lazy(() => import('./pagine/CarichiImporta').then((modulo) => ({ default: modulo.CarichiImporta })))
@@ -147,6 +149,22 @@ function Instradamento() {
           element={
             <Suspense fallback={<Caricamento />}>
               <OreElenco />
+            </Suspense>
+          }
+        />
+        <Route
+          path="personale/assenze"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <AssenzeElenco />
+            </Suspense>
+          }
+        />
+        <Route
+          path="personale/mese"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <OreMese />
             </Suspense>
           }
         />

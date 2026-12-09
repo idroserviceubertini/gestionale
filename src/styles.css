@@ -2452,3 +2452,82 @@ tr.da-controllare > td:first-child {
 .extra-stampa__nota {
   margin-top: 12px;
 }
+
+/* ---------- Assenze e mese delle ore per le paghe ---------- */
+
+.scelta-persone {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 16px;
+}
+
+.azioni--strette {
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.azioni--elenco {
+  margin: 0 0 12px;
+}
+
+.scelta-durata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin: 8px 0;
+}
+
+.filtri--mese {
+  grid-template-columns: auto minmax(140px, 200px) minmax(100px, 140px) auto auto;
+  justify-content: start;
+}
+
+.griglia-mese th,
+.griglia-mese td {
+  padding: 4px 8px;
+  border: 1px solid var(--bordo-leggero);
+}
+
+.griglia-mese th.centro,
+.griglia-mese td.centro {
+  text-align: center;
+}
+
+.griglia-mese .sottotitolo {
+  font-weight: 500;
+}
+
+.griglia-mese tr.giorno--festivo td {
+  background: var(--rosso-sfondo);
+}
+
+.griglia-mese tr.giorno--sabato td {
+  background: var(--grigio-sfondo);
+}
+
+.griglia-mese tfoot td {
+  border-top: 2px solid var(--bordo);
+}
+
+.griglia-mese tfoot tr + tr td {
+  border-top-width: 1px;
+}
+
+.parola-assenza {
+  color: var(--arancio);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.nota-giorno {
+  min-width: 220px;
+  color: var(--testo-tenue);
+  font-size: 13px;
+}
+
+@media (max-width: 960px) {
+  .filtri--mese {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

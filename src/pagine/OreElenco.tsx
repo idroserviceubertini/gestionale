@@ -6,6 +6,7 @@ import { SchedePersonale } from '../componenti/SchedePersonale'
 import { oggiInItalia } from '../lib/articoli'
 import { formattaData } from '../lib/formato'
 import { caricaPersonale, nomeCompleto, type PersonaConSoprannomi } from '../lib/personale'
+import { testoAssenza, type Assenza } from '../lib/oreMese'
 import { leggiOre, numeroCampo, testoOre } from '../lib/rapportini'
 import { supabase, type RigaVista } from '../lib/supabase'
 
@@ -78,6 +79,7 @@ export function OreElenco() {
   const [mensili, setMensili] = useState<Mensile[] | null>(null)
   const [ufficio, setUfficio] = useState<OraUfficio[] | null>(null)
   const [dettaglio, setDettaglio] = useState<OraDettaglio[] | null>(null)
+  const [assenzeMese, setAssenzeMese] = useState<Assenza[]>([])
   const [errore, setErrore] = useState('')
   const [versione, setVersione] = useState(0)
 
@@ -118,10 +120,20 @@ export function OreElenco() {
   useEffect(() => {
     if (!persona || !mese) {
       setDettaglio(null)
+      setAssenzeMese([])
       return
     }
     let attivo = true
     setDettaglio(null)
+    setAssenzeMese([])
+    supabase
+      .from('assenze')
+      .select('id, personale_id, data, tipo, ore, descrizione')
+      .eq('personale_id', persona)
+      .gte('data', `${anno}-${String(mese).padStart(2, '0')}-01`)
+      .lte('data', fineMese(anno, mese))
+      .order('data')
+      .then(({ data }) => attivo && setAssenzeMese(data ?? []))
     supabase
       .from('ore')
       .select(
@@ -252,7 +264,8 @@ export function OreElenco() {
       <section className="scheda">
         <h2>Riepilogo {periodo}</h2>
         <p className="testo-tenue">
-          Ore di ogni persona: sui lavori e in magazzino dai rapportini, in ufficio da quelle scritte qui sopra.
+          Ore di ogni persona: sui lavori e in magazzino dai rapportini, in ufficio da quelle scritte qui sopra. Per le buste paga, con
+          straordinari, buoni pasto e assenze, apri <Link to={`/personale/mese?anno=${anno}&mese=${mese || Number(oggiInItalia().slice(5, 7))}`}>Mese per le paghe</Link>.
         </p>
         {mensili === null && !errore && <Caricamento />}
         {mensili && riepilogo.length === 0 && <p className="testo-tenue">Nessuna ora registrata in questo periodo.</p>}
@@ -356,6 +369,12 @@ export function OreElenco() {
           {!mese && <p className="testo-tenue">Scegli un mese per vedere le ore di {nome(persona)} giorno per giorno.</p>}
           {mese > 0 && dettaglio === null && !errore && <Caricamento />}
           {dettaglio && dettaglio.length === 0 && <p className="testo-tenue">Nessuna ora in questo mese.</p>}
+          {mese > 0 && assenzeMese.length > 0 && (
+            <p className="testo-tenue">
+              Assenze del mese: {assenzeMese.map((a) => `${formattaData(a.data)} ${testoAssenza(a, true)}`).join('; ')}.{' '}
+              <Link to={`/personale/assenze?anno=${anno}&mese=${mese}&persona=${persona}`}>Vai alle assenze</Link>
+            </p>
+          )}
           {dettaglio && dettaglio.length > 0 && (
             <div className="tabella-scorrevole">
               <table className="tabella tabella--compatta">
