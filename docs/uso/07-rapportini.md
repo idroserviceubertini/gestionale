@@ -49,9 +49,9 @@ Finché il rapportino è da verificare, il riquadro in alto dice chi l'ha letto,
 
 | Modello | Quando |
 | --- | --- |
-| Haiku 5.5 | Il più economico, meno di mezzo centesimo a rapportino. Da provare sui fogli scritti bene |
-| Sonnet 5.5 | Quello di partenza, circa 3 centesimi a rapportino |
-| Opus 5.5 | Il più preciso, circa 6 centesimi a rapportino, per i fogli difficili |
+| Haiku 5.5 | Il più economico, meno di mezzo centesimo a rapportino. Per rileggere un foglio scritto bene |
+| Sonnet 5.5 | Quello che si usa di solito, circa 3 centesimi a rapportino |
+| Opus 5.5 | Il più preciso, circa 6 centesimi a rapportino: per rileggere un foglio difficile o una lettura venuta male |
 
 I costi sono stime e si pagano con i crediti dell'API di Claude caricati nella Console di Anthropic, a parte rispetto all'abbonamento.
 
