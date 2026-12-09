@@ -3,12 +3,17 @@ import { Link, useLocation } from 'react-router'
 const SCHEDE = [
   { a: '/personale', etichetta: 'Personale' },
   { a: '/personale/ore', etichetta: 'Ore' },
+  { a: '/personale/assenze', etichetta: 'Assenze' },
+  { a: '/personale/mese', etichetta: 'Mese per le paghe' },
 ]
 
-/** Le due parti di Ore e personale: l'anagrafica delle persone e le ore, con quelle d'ufficio e il riepilogo dell'anno. */
+/**
+ * Le parti di Ore e personale: l'anagrafica delle persone, le ore (con quelle d'ufficio e il riepilogo dell'anno),
+ * le assenze (ferie, permessi, malattia…) e il mese per le buste paga, con l'Excel per Martina.
+ */
 export function SchedePersonale() {
   const { pathname } = useLocation()
-  const attiva = pathname.startsWith('/personale/ore') ? '/personale/ore' : '/personale'
+  const attiva = SCHEDE.slice(1).find((s) => pathname.startsWith(s.a))?.a ?? '/personale'
   return (
     <nav className="schede-filtro schede-sezione" aria-label="Parti di ore e personale">
       {SCHEDE.map((s) => (

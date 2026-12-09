@@ -32,6 +32,8 @@ interface Modulo {
   giorni: string
   fonte: Fonte
   modello: Modello
+  oreGiornata: string
+  oreBuono: string
 }
 
 function daImpostazioni(i: DatiImpostazioni): Modulo {
@@ -41,6 +43,8 @@ function daImpostazioni(i: DatiImpostazioni): Modulo {
     giorni: String(i.giorni_preavviso_predefiniti),
     fonte: i.fonte_materiali === 'magazzino' ? 'magazzino' : 'rapportino',
     modello: MODELLI_LETTURA.find((m) => m.valore === i.modello_lettura)?.valore ?? 'claude-sonnet-5-5',
+    oreGiornata: String(i.ore_giornata_normale).replace('.', ','),
+    oreBuono: String(i.ore_minime_buono_pasto).replace('.', ','),
   }
 }
 
@@ -84,6 +88,8 @@ export function Impostazioni() {
     const tariffa = numero(modulo.tariffa)
     const ricarico = modulo.ricarico.trim() === '' ? null : numero(modulo.ricarico)
     const giorni = numero(modulo.giorni)
+    const oreGiornata = numero(modulo.oreGiornata)
+    const oreBuono = numero(modulo.oreBuono)
     if (!Number.isFinite(tariffa) || tariffa <= 0 || tariffa >= 100000000) {
       return setEsito({ tipo: 'errore', testo: 'La tariffa oraria deve essere un importo maggiore di zero, per esempio 40,00.' })
     }
@@ -92,6 +98,12 @@ export function Impostazioni() {
     }
     if (!Number.isInteger(giorni) || giorni < 0 || giorni > 3650) {
       return setEsito({ tipo: 'errore', testo: "L'anticipo degli avvisi deve essere un numero intero di giorni, da 0 a 3650." })
+    }
+    if (!Number.isFinite(oreGiornata) || oreGiornata <= 0 || oreGiornata > 24) {
+      return setEsito({ tipo: 'errore', testo: 'Le ore della giornata normale devono essere un numero da 0,5 a 24, per esempio 8.' })
+    }
+    if (!Number.isFinite(oreBuono) || oreBuono < 0 || oreBuono > 24) {
+      return setEsito({ tipo: 'errore', testo: 'Le ore minime per il buono pasto devono essere un numero da 0 a 24, per esempio 6.' })
     }
     setInCorso(true)
     setEsito(null)
@@ -103,6 +115,8 @@ export function Impostazioni() {
         giorni_preavviso_predefiniti: giorni,
         fonte_materiali: modulo.fonte,
         modello_lettura: modulo.modello,
+        ore_giornata_normale: Math.round(oreGiornata * 100) / 100,
+        ore_minime_buono_pasto: Math.round(oreBuono * 100) / 100,
       })
       .eq('id', true)
       .select('*')
@@ -186,6 +200,26 @@ export function Impostazioni() {
               ))}
               <small className="campo__aiuto">
                 Vale per le letture nuove. Su un rapportino o una bolla da verificare puoi rileggere le foto con un altro modello per confrontarli.
+              </small>
+            </fieldset>
+            <fieldset className="gruppo">
+              <legend>Mese delle ore per le buste paga</legend>
+              <div className="gruppo__campi">
+                <label className="campo">
+                  <span>Ore di una giornata normale</span>
+                  <input inputMode="decimal" value={modulo.oreGiornata} onChange={(e) => cambia('oreGiornata', e.target.value)} />
+                  <small className="campo__aiuto">
+                    Straordinari: dal lunedì al venerdì le ore oltre questa soglia; il sabato, la domenica e i festivi tutte.
+                  </small>
+                </label>
+                <label className="campo">
+                  <span>Ore minime per il buono pasto</span>
+                  <input inputMode="decimal" value={modulo.oreBuono} onChange={(e) => cambia('oreBuono', e.target.value)} />
+                  <small className="campo__aiuto">Il buono spetta nei giorni dal lunedì al venerdì con almeno queste ore lavorate.</small>
+                </label>
+              </div>
+              <small className="campo__aiuto">
+                Valgono per la scheda Mese per le paghe di Ore e personale e per il suo file Excel, anche per i mesi passati.
               </small>
             </fieldset>
             {esito && (

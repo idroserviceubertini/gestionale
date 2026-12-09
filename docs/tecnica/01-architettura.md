@@ -84,6 +84,8 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/rapportini/nuovo` e `/rapportini/<id>` | Scheda del rapportino con i campi del modulo di carta; `?lavoro=<id>` e `?data=<aaaa-mm-gg>` precompilano il nuovo | `src/pagine/RapportinoScheda.tsx`, con la ricerca degli articoli in `src/componenti/CampoArticolo.tsx` |
 | `/personale` | Elenco del personale, con le schede Personale e Ore in cima (`src/componenti/SchedePersonale.tsx`) | `src/pagine/PersonaleElenco.tsx` |
 | `/personale/ore` | Ore per persona: ore d'ufficio, riepilogo, ufficio mese per mese, giorno per giorno; `?anno=`, `?mese=` e `?persona=` scelgono il periodo e la persona | `src/pagine/OreElenco.tsx` |
+| `/personale/assenze` | Assenze: segna ferie, permessi, malattia, corsi e fiere per una o più persone e uno o più giorni, riepilogo ed elenco del periodo; `?anno=`, `?mese=` e `?persona=` | `src/pagine/AssenzeElenco.tsx` |
+| `/personale/mese` | Mese per le paghe: griglia del mese con straordinari, buoni pasto e assenze, avvisi, file Excel; `?anno=` e `?mese=` (di partenza il mese in corso) | `src/pagine/OreMese.tsx`, calcolo in `src/lib/oreMese.ts`, file in `src/lib/esportaOreMese.ts` |
 | `/personale/nuovo` e `/personale/<id>` | Scheda della persona, nuova o esistente, con i soprannomi | `src/pagine/PersonaScheda.tsx` |
 | `/magazzino` | Elenco degli articoli, con le schede Articoli, Attrezzature, Fornitori in cima (`src/componenti/SchedeMagazzino.tsx`) | `src/pagine/ArticoliElenco.tsx` |
 | `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, giacenza, inventario e movimenti | `src/pagine/ArticoloScheda.tsx` |
@@ -153,6 +155,7 @@ Scelte da conoscere:
 - `rapportini` ha due legami con `lavori` per PostgREST (diretto e attraverso `ore` o `voci_extra`): nelle select va il nome del vincolo, `lavori!rapportini_lavoro_id_fkey`.
 - Le ore d'ufficio si scrivono direttamente in `ore` con `tipo = 'ufficio'` e `ore_indicate`, senza orari. Il riepilogo dell'anno legge la vista `v_ore_mensili`, così non serve scaricare tutte le righe.
 - Elenco dei rapportini, scheda e ore sono pagine caricate solo quando si aprono (`lazy` in `App.tsx`), per non far crescere il pacchetto principale.
+- Assenze e mese per le paghe (fase 2, blocco 3): le assenze si scrivono direttamente nella tabella `assenze`; più persone e più giorni partono in una sola richiesta `upsert` che ignora i giorni già segnati, e i giorni del periodo li sceglie `giorniDaSegnare` (salta domeniche, festivi e, se non richiesto, i sabati). Il mese è calcolato nel browser da `calcolaMese` in `src/lib/oreMese.ts`, una funzione senza database: festivi (con Pasqua calcolata e il 4 maggio, patrono di Ancona), colonne Lavori e Ufficio, parole delle assenze, note, straordinari, buoni pasto, avvisi. Il file Excel (`src/lib/esportaOreMese.ts`, con write-excel-file caricata solo quando serve) scrive la riga ex come formula con le ore in più di ogni giorno e il totale come `SUM`, senza "=" davanti come vuole il formato .xlsx. Le regole sono state provate sull'Excel delle ore del 2026: straordinari uguali in 62 casi su 74, buoni pasto in 70 su 84 (le differenze sono correzioni a mano o casi da chiarire con Martina).
 
 ## Lettura dei rapportini dalle foto
 
