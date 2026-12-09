@@ -2,7 +2,7 @@
 
 Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di sviluppo.
 
-Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino (versione 0.5.0, pull request #8 e #9) è online dal 5 dicembre; il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md). Il 7 dicembre è stato fatto il primo blocco della fase 2 (versione 0.6.0, pull request #12, provata da Manu e unita in `main` lo stesso giorno, quindi online): rapportino inserito a mano, ore alle persone con quelle d'ufficio, conti del lavoro. Il 9 dicembre il secondo blocco (versione 0.7.0, pull request nel ramo `claude/project-thread-nj1ea0`): rapportino letto dalle foto con Claude e verificato accanto alla foto.
+Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino (versione 0.5.0, pull request #8 e #9) è online dal 5 dicembre; il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md). Il 7 dicembre è stato fatto il primo blocco della fase 2 (versione 0.6.0, pull request #12, provata da Manu e unita in `main` lo stesso giorno, quindi online): rapportino inserito a mano, ore alle persone con quelle d'ufficio, conti del lavoro. Il 9 dicembre il secondo blocco (versione 0.7.0, pull request #13, provata da Manu e unita in `main` lo stesso giorno, quindi online): rapportino letto dalle foto con Claude, caricato dal telefono e verificato dal computer accanto alla foto.
 
 ## Fatto il 9 dicembre 2026: fase 2, secondo blocco
 
