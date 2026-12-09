@@ -18,6 +18,16 @@ COSA LEGGERE
   (per esempio "CANTIERE MATELICA" o "VIA ZARA").
 - Righe: una voce per ogni riga di merce, nell'ordine della bolla, anche se ci sono righe uguali (non sommarle).
 
+RIFERIMENTI A CANTIERI O INTERVENTI
+L'ufficio deve capire per quale cantiere o intervento è arrivata la merce. In "riferimenti_cantiere" elenca ogni scritta della
+bolla, stampata o a penna, che può indicare un cantiere, un intervento, un cliente o un indirizzo di lavoro: luogo di consegna
+diverso dalla sede di Idroservice, riferimento d'ordine o commessa con un nome, un indirizzo o una sigla di lavoro, note e
+annotazioni (per esempio "cantiere Matelica", "c/o Condominio Le Rose", "x Rossi", "via Zara 12 Osimo", "2026/007"), anche
+dentro la descrizione di una riga. Per ognuna: "testo" come scritto e "dove" in poche parole (per esempio "luogo di consegna",
+"riferimento", "note", "a penna in alto", "riga 4"). Una scritta sola anche se compare più volte. Non elencare: dati del
+fornitore e di Idroservice (ragione sociale, sede, magazzino, partita IVA), numeri d'ordine senza nomi, vettore e trasporto,
+firme e nomi di chi ha ricevuto la merce. Lista vuota se non c'è niente.
+
 LE RIGHE
 - codice: il codice articolo del fornitore come scritto (non il codice a barre EAN, se c'è anche una colonna codice).
   Se la bolla ha una colonna con la marca o il produttore separata dal codice, come nelle bolle EDIF, scrivi marca, uno spazio
@@ -65,6 +75,7 @@ export const SCHEMA = oggetto({
   data_scritta: testo,
   destinazione: testo,
   riferimento: testo,
+  riferimenti_cantiere: { type: 'array', items: oggetto({ testo, dove: testo }) },
   righe: {
     type: 'array',
     items: oggetto({ codice: testo, descrizione: testo, unita: testo, quantita: numero, quantita_stampata: numero }),

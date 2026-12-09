@@ -9,12 +9,10 @@ import { caricaCodiciFornitore, type CodiceFornitore } from '../lib/codiciFornit
 import { formattaDataOra } from '../lib/formato'
 import { caricaFornitori, trovaFornitore, type FornitoreElenco } from '../lib/fornitori'
 import {
-  caricaLavoriScelta,
   eseguiCarichi,
   preparaCarichi,
   trovaColonneCarichi,
   trovaLavoro,
-  type LavoroScelta,
   type RigaCarico,
   type RisultatoCarichi,
 } from '../lib/importCarichi'
@@ -28,6 +26,7 @@ import {
   rigaDelDubbio,
   righeDaLettura,
   scartaBollaFoto,
+  scritteCantiere,
   segnaCaricata,
   statoLetturaBolla,
   type BollaFoto,
@@ -35,7 +34,8 @@ import {
   type RigaBolla,
 } from '../lib/letturaBolla'
 import { etichettaModello, indirizziFoto, MODELLI_LETTURA } from '../lib/letturaRapportino'
-import { STATI_APERTI } from '../lib/lavori'
+import { caricaLavori, etichettaStato, etichettaTipo, STATI_APERTI, type LavoroElenco } from '../lib/lavori'
+import { lavoriDaScritte } from '../lib/rapportini'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 
 const MAGAZZINO = 'magazzino'
@@ -44,7 +44,7 @@ interface Dati {
   articoli: Articolo[]
   fornitori: FornitoreElenco[]
   codici: CodiceFornitore[]
-  lavori: LavoroScelta[]
+  lavori: LavoroElenco[]
 }
 
 interface Modulo {
@@ -82,16 +82,20 @@ function fornitoreLetto(lettura: LetturaBolla, fornitori: FornitoreElenco[]): st
   return trovato ? trovato.id : ''
 }
 
-/** Il modulo compilato dalla lettura di Claude. La destinazione: il lavoro nominato nel riferimento o nella destinazione. */
+/**
+ * Il modulo compilato dalla lettura di Claude. La destinazione: il lavoro aperto nominato senza dubbi (codice o titolo) in una
+ * delle scritte sul cantiere; se ci sono scritte ma nessun lavoro sicuro resta da scegliere; senza scritte, il magazzino.
+ */
 function moduloDaLettura(lettura: LetturaBolla, dati: Dati): Modulo {
   const d = lettura.dati
   const aperti = dati.lavori.filter((l) => STATI_APERTI.includes(l.stato))
-  const lavoro = (d.riferimento && trovaLavoro(aperti, d.riferimento)) || (d.destinazione && trovaLavoro(aperti, d.destinazione)) || undefined
+  const scritte = scritteCantiere(d)
+  const lavoro = scritte.map((s) => trovaLavoro(aperti, s.testo)).find(Boolean)
   return {
     fornitoreId: fornitoreLetto(lettura, dati.fornitori),
     numero: d.numero.trim(),
     data: /^\d{4}-\d{2}-\d{2}$/.test(d.data) ? d.data : '',
-    destinazione: lavoro ? lavoro.id : d.destinazione.trim() ? '' : MAGAZZINO,
+    destinazione: lavoro ? lavoro.id : scritte.length > 0 ? '' : MAGAZZINO,
     righe: righeDaLettura(d),
   }
 }
@@ -119,6 +123,7 @@ export function BollaScheda() {
   const [inCorso, setInCorso] = useState(false)
   const [risultato, setRisultato] = useState<RisultatoCarichi | null>(null)
   const [versione, setVersione] = useState(0)
+  const [ricaricando, setRicaricando] = useState(false)
 
   useAvvisoUscita(modificato && !risultato)
 
@@ -136,7 +141,7 @@ export function BollaScheda() {
 
   useEffect(() => {
     let attivo = true
-    Promise.all([caricaArticoli(), caricaFornitori(), caricaCodiciFornitore(), caricaLavoriScelta()]).then(
+    Promise.all([caricaArticoli(), caricaFornitori(), caricaCodiciFornitore(), caricaLavori()]).then(
       ([articoli, fornitori, codici, lavori]) => attivo && setDati({ articoli, fornitori, codici, lavori }),
       (e: Error) => attivo && setErrore(`Impossibile leggere il magazzino: ${e.message}`),
     )
@@ -229,6 +234,17 @@ export function BollaScheda() {
     )
   }, [dati, fornitore, modulo, giaRegistrata, chiaveBolla])
 
+  // Le scritte della bolla che possono indicare il cantiere e i lavori che ci somigliano.
+  const letturaIa = bolla?.lettura_ia
+  const scritte = useMemo(() => {
+    const l = letturaBollaDi(letturaIa)
+    return l ? scritteCantiere(l.dati) : []
+  }, [letturaIa])
+  const proposte = useMemo(
+    () => (dati && scritte.length > 0 ? lavoriDaScritte(dati.lavori, scritte.map((s) => s.testo)) : []),
+    [dati, scritte],
+  )
+
   const esiti = new Map<string, RigaCarico>()
   if (anteprima) modulo.righe.forEach((r, i) => anteprima.righe[i] && esiti.set(r.chiave, anteprima.righe[i]))
   const conteggi = {
@@ -248,6 +264,18 @@ export function BollaScheda() {
       'righe',
       modulo.righe.map((r) => (r.chiave === chiave ? { ...r, ...modifica } : r)),
     )
+  }
+
+  /** Dopo aver creato un lavoro in un'altra scheda: si rileggono solo i lavori, il modulo resta com'è. */
+  async function ricaricaLavori() {
+    setRicaricando(true)
+    try {
+      const lavori = await caricaLavori()
+      setDati((d) => (d ? { ...d, lavori } : d))
+    } catch (e) {
+      setErrore(`Impossibile leggere i lavori: ${(e as Error).message}`)
+    }
+    setRicaricando(false)
   }
 
   async function rileggi() {
@@ -537,22 +565,73 @@ export function BollaScheda() {
                         </option>
                       ))}
                     </select>
-                    {lettura && (lettura.dati.destinazione || lettura.dati.riferimento) && (
-                      <span className={modulo.destinazione ? 'sotto' : 'sotto sotto--avviso'}>
-                        Sulla bolla:{' '}
-                        {[
-                          lettura.dati.destinazione && `consegna in ${lettura.dati.destinazione}`,
-                          lettura.dati.riferimento && `riferimento ${lettura.dati.riferimento}`,
-                        ]
-                          .filter(Boolean)
-                          .join(', ')}
-                        {!modulo.destinazione && ': lavoro non trovato, scegli la destinazione'}
+                    {scritte.length > 0 && !modulo.destinazione && (
+                      <span className="sotto sotto--avviso">
+                        Sulla bolla ci sono scritte che possono indicare un cantiere: guarda i lavori proposti qui sotto.
                       </span>
                     )}
                     <span className="sotto testo-tenue">
                       Merce per un cantiere ma consegnata in magazzino: scegli Magazzino, esce poi con il terminale.
                     </span>
                   </label>
+                  {scritte.length > 0 && (
+                    <div className="campo campo--largo riferimenti-cantiere">
+                      <span>Sulla bolla, per il cantiere</span>
+                      <ul className="riferimenti-cantiere__scritte">
+                        {scritte.map((s) => (
+                          <li key={`${s.testo}|${s.dove}`}>
+                            <strong>{s.testo}</strong>
+                            {s.dove && <span className="testo-tenue"> ({s.dove})</span>}
+                          </li>
+                        ))}
+                      </ul>
+                      {proposte.length > 0 ? (
+                        <>
+                          <span>Lavori che somigliano: tocca quello giusto per sceglierlo come destinazione</span>
+                          <ul className="scelta-cliente__risultati">
+                            {proposte.map(({ lavoro: l, scritte: da }) => {
+                              const scelto = modulo.destinazione === l.id
+                              return (
+                                <li key={l.id}>
+                                  <button
+                                    type="button"
+                                    className={scelto ? 'scelto' : undefined}
+                                    aria-pressed={scelto}
+                                    onClick={() => cambia('destinazione', l.id)}
+                                  >
+                                    <span className="forte">
+                                      {l.codice} {l.titolo}
+                                      {scelto && ' (scelto)'}
+                                    </span>
+                                    <span className="sotto">
+                                      {l.cliente?.denominazione ?? 'Senza cliente'}
+                                      {(l.indirizzo || l.comune) && `, ${[l.indirizzo, l.comune].filter(Boolean).join(', ')}`}.{' '}
+                                      {etichettaTipo(l.tipo)}, {etichettaStato(l.stato).toLowerCase()}.
+                                      {scritte.length > 1 && ` Somiglia a: ${da.join('; ')}.`}
+                                    </span>
+                                  </button>
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </>
+                      ) : (
+                        <p className="testo-tenue">
+                          Nessun lavoro somiglia a queste scritte: scegli la destinazione dall'elenco, oppure Magazzino.
+                        </p>
+                      )}
+                      <p className="testo-tenue">
+                        Il lavoro non c'è ancora?{' '}
+                        <Link to="/lavori/nuovo" target="_blank" rel="noopener">
+                          Crealo in un'altra scheda
+                        </Link>
+                        , poi aggiorna i lavori: le correzioni fatte qui restano.
+                      </p>
+                      <button type="button" className="pulsante pulsante--secondario" disabled={ricaricando} onClick={() => void ricaricaLavori()}>
+                        {ricaricando ? 'Aggiorno i lavori' : 'Aggiorna i lavori'}
+                      </button>
+                    </div>
+                  )}
                 </Gruppo>
 
                 <Gruppo titolo="Righe">

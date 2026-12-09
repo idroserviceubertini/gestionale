@@ -19,6 +19,11 @@ export interface RigaLetta {
   quantita_stampata: number | null
 }
 
+export interface ScrittaCantiere {
+  testo: string
+  dove: string
+}
+
 /** I campi letti dalle foto, come li restituisce la Edge Function. */
 export interface DatiBolla {
   fornitore: string
@@ -29,6 +34,8 @@ export interface DatiBolla {
   data_scritta: string
   destinazione: string
   riferimento: string
+  /** Scritte che possono indicare un cantiere o un intervento, con il punto della bolla dove sono. Null nelle letture di prima. */
+  riferimenti_cantiere: ScrittaCantiere[] | null
   righe: RigaLetta[]
   saltate: string[]
   dubbi: { campo: string; testo: string }[]
@@ -67,6 +74,11 @@ export function letturaBollaDi(valore: unknown): LetturaBolla | null {
       data_scritta: testo(d.data_scritta),
       destinazione: testo(d.destinazione),
       riferimento: testo(d.riferimento),
+      riferimenti_cantiere: Array.isArray(d.riferimenti_cantiere)
+        ? elenco<Partial<ScrittaCantiere>>(d.riferimenti_cantiere)
+            .map((x) => ({ testo: testo(x?.testo).trim(), dove: testo(x?.dove).trim() }))
+            .filter((x) => x.testo)
+        : null,
       righe: elenco<RigaLetta>(d.righe).map((r) => ({
         codice: testo(r?.codice),
         descrizione: testo(r?.descrizione),
@@ -78,6 +90,22 @@ export function letturaBollaDi(valore: unknown): LetturaBolla | null {
       dubbi: elenco<DatiBolla['dubbi'][number]>(d.dubbi).filter((x) => x && typeof x.testo === 'string'),
     },
   }
+}
+
+/**
+ * Le scritte della bolla che possono indicare il cantiere: quelle trovate da Claude, più il luogo di consegna se non c'è già
+ * (Claude lo lascia vuoto quando è la sede di Idroservice). Il riferimento d'ordine conta solo nelle letture di prima, che
+ * non avevano l'elenco: nelle nuove Claude lo mette nell'elenco solo se nomina un cantiere, non se è un numero d'ordine.
+ */
+export function scritteCantiere(dati: DatiBolla): ScrittaCantiere[] {
+  const scritte = [...(dati.riferimenti_cantiere ?? [])]
+  const normale = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim()
+  const presente = (t: string) => scritte.some((s) => normale(s.testo).includes(normale(t)) || normale(t).includes(normale(s.testo)))
+  if (dati.destinazione.trim() && !presente(dati.destinazione)) scritte.push({ testo: dati.destinazione.trim(), dove: 'luogo di consegna' })
+  if (dati.riferimenti_cantiere === null && dati.riferimento.trim() && !presente(dati.riferimento)) {
+    scritte.push({ testo: dati.riferimento.trim(), dove: 'riferimento' })
+  }
+  return scritte
 }
 
 export function statoLetturaBolla(b: Pick<BollaFoto, 'lettura_stato' | 'lettura_iniziata_il' | 'lettura_ia'>): StatoLettura {

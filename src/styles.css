@@ -1469,6 +1469,21 @@ input[type='radio'] {
   background: var(--blu-tenue);
 }
 
+.scelta-cliente__risultati button.scelto {
+  background: var(--blu-tenue);
+  box-shadow: inset 4px 0 0 var(--blu);
+}
+
+.riferimenti-cantiere__scritte {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+  font-weight: 400;
+}
+
+.riferimenti-cantiere .pulsante {
+  align-self: flex-start;
+}
+
 .scelta-cliente__vuoto {
   margin: 4px 0 0;
   color: var(--testo-tenue);

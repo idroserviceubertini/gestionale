@@ -235,7 +235,7 @@ export async function eliminaRapportino(id: string): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Proposta del lavoro dal cliente e dalla via scritti sul foglio
+// Proposta del lavoro dal cliente e dalla via scritti sul foglio, o dalle scritte di una bolla
 // ---------------------------------------------------------------------------
 
 function parole(testo: string): string[] {
@@ -281,6 +281,70 @@ export function proponiLavori(
     .sort((a, b) => b.p - a.p)
     .slice(0, quanti)
     .map((x) => x.l)
+}
+
+/** Parole che sulle bolle accompagnano il cantiere ma non lo distinguono. */
+const PAROLE_VUOTE_BOLLA = new Set([
+  'cantiere', 'cant', 'rif', 'riferimento', 'ordine', 'consegna', 'consegnare', 'presso', 'destinazione', 'destinatario',
+  'merce', 'sig', 'sigg', 'sigra', 'signor', 'signora', 'per', 'del', 'della', 'dello', 'dei', 'delle', 'con', 'dal', 'alla',
+  'alle', 'vostro', 'vostra', 'nostro', 'nostra', 'cliente', 'lavoro', 'lavori', 'commessa', 'ditta', 'idroservice', 'spett',
+  'att', 'attn',
+])
+
+export interface LavoroProposto {
+  lavoro: LavoroElenco
+  /** Le scritte della bolla che lo fanno proporre. */
+  scritte: string[]
+}
+
+/**
+ * Lavori che somigliano alle scritte di una bolla ("x Rossi", "cantiere via Zara Osimo", "2026/007"), dal più probabile.
+ * Il codice del lavoro scritto pesa più di tutto; poi cliente, titolo e nomi dei rapportini, la via, e meno il comune. Una
+ * parola conta di più se la hanno pochi lavori: "Ancona" o "condominio" da sole non propongono niente. Gli aperti prima.
+ */
+export function lavoriDaScritte(lavori: LavoroElenco[], scritte: string[], quanti = 5): LavoroProposto[] {
+  const n = lavori.length
+  if (n === 0 || scritte.length === 0) return []
+  const schede = lavori.map((l) => ({
+    l,
+    nomi: parole([l.cliente?.denominazione ?? '', l.titolo, ...l.nomi_rapportini].join(' ')),
+    via: parole(l.indirizzo ?? ''),
+    comune: parole(l.comune ?? ''),
+    codice: (l.codice ?? '').toLowerCase().replace(/\s+/g, ''),
+  }))
+  const trovati = new Map<string, { punti: number; scritte: Set<string> }>()
+  const aggiungi = (id: string, punti: number, scritta: string) => {
+    const t = trovati.get(id) ?? { punti: 0, scritte: new Set<string>() }
+    t.punti += punti
+    t.scritte.add(scritta)
+    trovati.set(id, t)
+  }
+  const peso = (lavoriConLaParola: number) => Math.log(1 + n / lavoriConLaParola) / Math.log(1 + n)
+  for (const scritta of scritte) {
+    const compatta = scritta.toLowerCase().replace(/\s+/g, '')
+    for (const s of schede) if (s.codice.length >= 4 && compatta.includes(s.codice)) aggiungi(s.l.id, 3, scritta)
+    const cercate = [...new Set(parole(scritta).filter((p) => !/^\d+$/.test(p) && !PAROLE_VUOTE_BOLLA.has(p)))]
+    for (const c of cercate) {
+      const conLaParola = schede
+        .map((s) => ({
+          s,
+          campo: s.nomi.some((p) => somiglia(c, p)) || s.via.some((p) => somiglia(c, p)) ? 1 : s.comune.some((p) => somiglia(c, p)) ? 0.5 : 0,
+        }))
+        .filter((x) => x.campo > 0)
+      if (conLaParola.length === 0) continue
+      const p = peso(conLaParola.length)
+      for (const x of conLaParola) aggiungi(x.s.l.id, x.campo * p, scritta)
+    }
+  }
+  return schede
+    .flatMap((s) => {
+      const t = trovati.get(s.l.id)
+      if (!t || t.punti < 0.5) return []
+      return [{ s, t, p: t.punti + (STATI_APERTI.includes(s.l.stato) ? 0.3 : 0) }]
+    })
+    .sort((a, b) => b.p - a.p)
+    .slice(0, quanti)
+    .map(({ s, t }) => ({ lavoro: s.l, scritte: [...t.scritte] }))
 }
 
 /** Ricerca libera tra i lavori: codice, titolo, cliente, luogo, nomi dei rapportini. */

@@ -11,6 +11,7 @@ import {
   creaBollaDaFoto,
   letturaBollaDi,
   puntiDaControllareBolla,
+  scritteCantiere,
   statoLetturaBolla,
   type BollaFoto,
 } from '../lib/letturaBolla'
@@ -200,6 +201,9 @@ export function BolleDaFoto() {
                             {b.data ? ` del ${formattaData(b.data)}` : ''}
                             {letta && ` · ${letta.dati.righe.length === 1 ? '1 riga' : `${letta.dati.righe.length} righe`}`}
                           </span>
+                          {letta && scritteCantiere(letta.dati).length > 0 && (
+                            <span className="sotto">Per il cantiere: {scritteCantiere(letta.dati).map((x) => x.testo).join('; ')}</span>
+                          )}
                         </>
                       )}
                     </td>
