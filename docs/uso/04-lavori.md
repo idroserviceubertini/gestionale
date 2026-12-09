@@ -94,6 +94,17 @@ Sotto la scheda, la sezione **Rapportini** elenca i rapportini del lavoro dal pi
 
 Gli extra sono importi in più rispetto a ore, materiali o preventivo: per esempio "Radiatori al primo piano, 5 pezzi, 400,00". Ogni extra ha data, descrizione e importo IVA esclusa. In fondo c'è il totale. Gli extra scritti sui rapportini compaiono con la scritta "Dal rapportino" (un link al rapportino) e, se ci sono, ore e operai o quantità: quelli si modificano o si eliminano dal rapportino, non da qui.
 
+### Riepilogo degli extra per il cliente
+
+Quando il cliente chiede dove sono finiti i soldi in più, **Riepilogo per il cliente** (accanto al titolo Extra) prepara un riepilogo da mandargli.
+
+1. Nella tabella compare una casella su ogni extra, tutte spuntate. Togli la spunta a quelli da non mandare, oppure usa **Dal**, **Al** e **Provenienza** (tutti, solo dai rapportini, solo inseriti a mano): cambiandoli si spuntano in un colpo gli extra che corrispondono, poi puoi correggere a mano.
+2. In **Cosa mostrare** scegli cosa compare oltre a descrizione e importo, che ci sono sempre: data, quantità con ore e operai, prezzi unitari e tariffe orarie, rapportino di riferimento. La casella del preventivo aggiunge in cima l'importo del preventivo e il totale con gli extra; si può usare solo se il lavoro ha un importo di preventivo.
+3. **Anteprima del testo della mail** mostra il testo come lo riceverà il cliente. Gli importi sono IVA esclusa e il riepilogo lo scrive sempre.
+4. **Scrivi la mail in Gmail** apre Gmail in una nuova scheda, con l'account Google già aperto nel browser, e una mail nuova con destinatario, oggetto e testo già scritti. La mail non parte da sola: la controlli e premi Invia. Il destinatario è la mail della scheda del cliente; se manca, l'app lo dice e il destinatario lo scrivi in Gmail. Se gli extra sono tanti e il testo è troppo lungo per passarlo a Gmail, l'app lo copia e tu lo incolli nella mail con Ctrl+V.
+5. **Stampa o salva in PDF** apre la stampa con un foglio A4: intestazione con lavoro, luogo, cliente e data, totali e tabella degli extra con le colonne scelte. Per avere il PDF scegli "Salva come PDF" come stampante; per un foglio pulito togli "Intestazioni e piè di pagina" nelle altre impostazioni di stampa. Gmail non può ricevere allegati dal link, quindi il PDF va allegato a mano.
+6. **Copia il testo** copia il riepilogo per incollarlo dove serve, per esempio in WhatsApp o in un altro programma di posta.
+
 ## Certificazioni e pratiche
 
 È lo specchietto di cosa serve per rilasciare certificazioni e pratiche del lavoro: cosa c'è già e cosa manca. Per ogni voce si spunta solo se l'informazione c'è (per esempio "Matricola"), non il suo valore, che resta nei documenti.

@@ -1990,3 +1990,161 @@ input[type='radio'] {
     grid-column: auto;
   }
 }
+
+/* ---------- Riepilogo degli extra per il cliente (scheda del lavoro) ---------- */
+
+.esporta-extra {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-piccolo);
+  background: #fafbfc;
+}
+
+.esporta-extra h3 {
+  margin: 0 0 4px;
+}
+
+.filtri--extra {
+  grid-template-columns: repeat(3, minmax(150px, 220px));
+}
+
+.scelte-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.anteprima-extra summary {
+  cursor: pointer;
+  color: var(--blu);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.anteprima-extra pre {
+  max-height: 360px;
+  overflow: auto;
+  margin: 8px 0 0;
+  padding: 12px;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--bianco);
+  font-family: var(--carattere);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 720px) {
+  .filtri--extra {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Il foglio da stampare: fuori dalla stampa non si vede. */
+.extra-stampa {
+  display: none;
+}
+
+@media print {
+  body.stampa-extra > :not(.extra-stampa) {
+    display: none !important;
+  }
+
+  body.stampa-extra {
+    background: #fff;
+  }
+
+  body.stampa-extra .extra-stampa {
+    display: block;
+  }
+}
+
+.extra-stampa {
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10.5pt;
+}
+
+.extra-stampa h1 {
+  margin: 0 0 12px;
+  font-size: 17pt;
+}
+
+.extra-stampa__ditta {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.extra-stampa__dati {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 16px;
+  margin: 0 0 16px;
+}
+
+.extra-stampa__dati dt {
+  font-weight: 700;
+}
+
+.extra-stampa__dati dd {
+  margin: 0;
+}
+
+.extra-stampa table {
+  border-collapse: collapse;
+}
+
+.extra-stampa__totali {
+  margin-bottom: 16px;
+}
+
+.extra-stampa__totali th {
+  padding: 2px 24px 2px 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.extra-stampa__totali td {
+  text-align: right;
+}
+
+.extra-stampa__totali .forte th,
+.extra-stampa__totali .forte td {
+  border-top: 1px solid #000;
+  font-weight: 700;
+}
+
+.extra-stampa__voci {
+  width: 100%;
+}
+
+.extra-stampa__voci th,
+.extra-stampa__voci td {
+  padding: 5px 6px;
+  border-bottom: 1px solid #bbb;
+  text-align: left;
+  vertical-align: top;
+}
+
+.extra-stampa__voci thead th {
+  border-bottom: 1.5px solid #000;
+}
+
+.extra-stampa__voci tr {
+  break-inside: avoid;
+}
+
+.extra-stampa__voci .numero {
+  text-align: right;
+}
+
+.extra-stampa__voci tfoot td {
+  border-top: 1.5px solid #000;
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.extra-stampa__nota {
+  margin-top: 12px;
+}

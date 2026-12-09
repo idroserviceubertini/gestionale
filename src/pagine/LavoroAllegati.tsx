@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { EsportaExtra } from '../componenti/EsportaExtra'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { formattaData, formattaEuro } from '../lib/formato'
 import {
@@ -255,8 +256,12 @@ function RapportiniLavoro({ lavoro }: { lavoro: Lavoro }) {
 // Extra
 // ---------------------------------------------------------------------------
 
+type VoceExtra = Riga<'voci_extra'> & { rapportino: { numero: number; data: string | null } | null }
+
 function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void }) {
-  const [voci, setVoci] = useState<Riga<'voci_extra'>[] | null>(null)
+  const [voci, setVoci] = useState<VoceExtra[] | null>(null)
+  const [esporta, setEsporta] = useState(false)
+  const [scelte, setScelte] = useState<Set<string>>(new Set())
   const [data, setData] = useState(oggi())
   const [descrizione, setDescrizione] = useState('')
   const [importo, setImporto] = useState('')
@@ -266,7 +271,7 @@ function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void 
   const carica = useCallback(async () => {
     const { data: righe, error } = await supabase
       .from('voci_extra')
-      .select('*')
+      .select('*, rapportino:rapportini(numero, data)')
       .eq('lavoro_id', lavoro.id)
       .order('data')
       .order('creato_il')
@@ -301,7 +306,19 @@ function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void 
     onCambio()
   }
 
-  async function elimina(voce: Riga<'voci_extra'>) {
+  function apriEsportazione() {
+    setScelte(new Set((voci ?? []).map((v) => v.id)))
+    setEsporta(true)
+  }
+
+  function scegli(id: string) {
+    const nuove = new Set(scelte)
+    if (nuove.has(id)) nuove.delete(id)
+    else nuove.add(id)
+    setScelte(nuove)
+  }
+
+  async function elimina(voce: VoceExtra) {
     if (!window.confirm(`Eliminare l'extra "${voce.descrizione}" di ${formattaEuro(voce.importo)}?`)) return
     const { error } = await supabase.from('voci_extra').delete().eq('id', voce.id)
     if (error) return setEsito({ tipo: 'errore', testo: `Eliminazione non riuscita: ${error.message}` })
@@ -312,10 +329,18 @@ function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void 
 
   const totale = (voci ?? []).reduce((somma, v) => somma + v.importo, 0)
   const aPreventivo = lavoro.modalita === 'a_corpo'
+  const tutteScelte = !!voci && voci.length > 0 && voci.every((v) => scelte.has(v.id))
 
   return (
     <section className="scheda">
-      <h2>Extra</h2>
+      <div className="scheda__testa">
+        <h2>Extra</h2>
+        {voci && voci.length > 0 && !esporta && (
+          <button type="button" className="pulsante pulsante--secondario" onClick={apriEsportazione}>
+            Riepilogo per il cliente
+          </button>
+        )}
+      </div>
       <p className="testo-tenue">
         {aPreventivo
           ? 'Lavori e materiali fuori dal preventivo: si fatturano in più rispetto al preventivo.'
@@ -328,6 +353,16 @@ function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void 
           <table className="tabella tabella--compatta">
             <thead>
               <tr>
+                {esporta && (
+                  <th className="colonna-spunta">
+                    <input
+                      type="checkbox"
+                      aria-label="Spunta tutti gli extra"
+                      checked={tutteScelte}
+                      onChange={() => setScelte(tutteScelte ? new Set() : new Set(voci.map((v) => v.id)))}
+                    />
+                  </th>
+                )}
                 <th>Data</th>
                 <th>Descrizione</th>
                 <th className="numero">Importo</th>
@@ -339,6 +374,16 @@ function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void 
             <tbody>
               {voci.map((v) => (
                 <tr key={v.id}>
+                  {esporta && (
+                    <td className="colonna-spunta">
+                      <input
+                        type="checkbox"
+                        aria-label={`Spunta l'extra ${v.descrizione}`}
+                        checked={scelte.has(v.id)}
+                        onChange={() => scegli(v.id)}
+                      />
+                    </td>
+                  )}
                   <td className="non-a-capo">{formattaData(v.data)}</td>
                   <td>
                     {v.descrizione}
@@ -363,7 +408,7 @@ function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void 
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={2} className="forte">
+                <td colSpan={esporta ? 3 : 2} className="forte">
                   Totale extra
                 </td>
                 <td className="numero non-a-capo forte">{formattaEuro(totale)}</td>
@@ -374,6 +419,9 @@ function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void 
         </div>
       )}
       {voci && voci.length === 0 && <p className="testo-tenue">Nessun extra.</p>}
+      {esporta && voci && voci.length > 0 && (
+        <EsportaExtra lavoro={lavoro} voci={voci} scelte={scelte} onScelte={setScelte} onChiudi={() => setEsporta(false)} />
+      )}
       <form className="riga-aggiunta" onSubmit={(e) => void aggiungi(e)} noValidate>
         <label className="campo">
           <span>Data</span>

@@ -4,6 +4,13 @@ Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di
 
 Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino (versione 0.5.0, pull request #8 e #9) è online dal 5 dicembre; il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md). Il 7 dicembre è stato fatto il primo blocco della fase 2 (versione 0.6.0, pull request #12, provata da Manu e unita in `main` lo stesso giorno, quindi online): rapportino inserito a mano, ore alle persone con quelle d'ufficio, conti del lavoro.
 
+## Fatto il 9 dicembre 2026: riepilogo degli extra per il cliente
+
+- **Scheda del lavoro, sezione Extra**: pulsante **Riepilogo per il cliente** (richiesta di Manu: il cliente chiede dove sono finiti i soldi fuori preventivo). Caselle su ogni extra, periodo e provenienza (rapportini o a mano) che spuntano in un colpo, scelta di cosa mostrare (data, quantità con ore e operai, prezzi e tariffe, rapportino di riferimento, preventivo con totale), anteprima del testo. Tre uscite: Gmail con destinatario (mail della scheda cliente), oggetto e testo già scritti; stampa A4 da salvare in PDF; copia del testo. Importi sempre IVA esclusa, scritto nel riepilogo. Pull request separata da quella della lettura con l'IA. Guida in [Cantieri e interventi](../uso/04-lavori.md).
+- Codice: `src/lib/esportaExtra.ts` (testo, dettaglio, link Gmail) e `src/componenti/EsportaExtra.tsx` (pannello e foglio da stampare). Nessuna migrazione.
+- Limiti: il link di Gmail non porta allegati, quindi il PDF si allega a mano; oltre circa 7.000 caratteri il testo si copia e si incolla. Gmail si apre con l'account Google predefinito del browser.
+- Provato in un browser con dati simulati (pannello, testo, link di Gmail, foglio stampato): mai con dati veri.
+
 ## Fatto il 7 dicembre 2026: fase 2, primo blocco
 
 - **Rapportini** (nuova schermata, [Rapportini](../uso/07-rapportini.md)): elenco con ricerca, tipo, mese e controllo dei materiali senza prezzo; scheda con i campi del modulo approvato, fronte e retro. Squadra con entrata, pausa e uscita e ore calcolate; lavoro proposto dal cliente e dalla via scritti (anche dai nomi già usati sui rapportini) o cercato, oppure creato dalla scheda; nome scritto sul foglio da ricordare tra i nomi del lavoro; stato scritto dal tecnico proposto come stato del lavoro; materiali cercati tra gli articoli con il prezzo di vendita, o voci libere; extra con quantità, prezzo, ore e operai; conti del rapportino; avviso se c'è già un rapportino dello stesso giorno per lo stesso lavoro (secondo foglio); "Salva e inserisci il prossimo". Tipo magazzino: ore interne senza lavoro, materiali ed extra.
