@@ -18,6 +18,7 @@
 | App inserita dentro un altro sito per ingannare chi clicca | `X-Frame-Options: DENY` e `frame-ancestors 'none'` |
 | Script estranei nella pagina | Content Security Policy: script solo dal dominio dell'app, collegamenti solo verso Supabase |
 | Password debole | Almeno 12 caratteri quando la si sceglie dall'app |
+| Lettura dei rapportini usata da estranei o con costi fuori controllo | La Edge Function `leggi-rapportino` accetta solo chi ha fatto l'accesso (controllo del token di Supabase) e legge rapportini e foto con i permessi di chi chiama, quindi solo l'ufficio; legge solo rapportini da verificare, al massimo 8 foto. La spesa si limita con il limite mensile dell'area di lavoro nella Console di Anthropic |
 
 ## Intestazioni di sicurezza
 
@@ -30,7 +31,7 @@ Sono in `public/_headers` e Cloudflare le aggiunge a ogni risposta. La Content S
 | Indirizzo del progetto Supabase | `src/config.ts` | Sì |
 | Publishable key di Supabase | `src/config.ts` | Sì, è protetta dalle regole del database |
 | Secret key e service role di Supabase | Solo nella dashboard Supabase | No, mai nel codice |
-| Chiave dell'API di Claude (fase 2) | Segreti delle Edge Functions di Supabase | No |
+| Chiave dell'API di Claude | Segreto `ANTHROPIC_API_KEY` delle Edge Functions di Supabase (dashboard, Edge Functions, Secrets). La chiave è dell'area di lavoro "Gestionale" della Console di Anthropic, organizzazione Idroservice, senza scadenza: se si teme che sia uscita, si revoca nella Console e se ne incolla una nuova | No, mai in chat, nei file o nei commit |
 | Password degli account | Dashlane | No |
 
 ## Controlli periodici

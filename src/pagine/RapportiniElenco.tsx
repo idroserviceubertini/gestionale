@@ -79,6 +79,7 @@ export function RapportiniElenco() {
       if (tipo === 'magazzino' && r.tipo !== 'magazzino') return false
       if (mese && !(r.data ?? '').startsWith(mese)) return false
       if (controllo === 'senza-prezzo' && conti.senzaPrezzo === 0) return false
+      if (controllo === 'da-verificare' && r.stato !== 'da_verificare') return false
       return parole.every((p) => testo.includes(p))
     })
   }, [righe, ricerca, tipo, mese, controllo])
@@ -141,7 +142,10 @@ export function RapportiniElenco() {
   return (
     <>
       <IntestazionePagina titolo="Rapportini" guida="uso/07-rapportini">
-        <Link to="/rapportini/nuovo" className="pulsante pulsante--primario">
+        <Link to="/rapportini/da-foto" className="pulsante pulsante--primario">
+          Nuovo da foto
+        </Link>
+        <Link to="/rapportini/nuovo" className="pulsante pulsante--secondario">
           Nuovo rapportino
         </Link>
       </IntestazionePagina>
@@ -174,6 +178,7 @@ export function RapportiniElenco() {
               <span>Controlli</span>
               <select value={controllo} onChange={(e) => cambiaParametro('controllo', e.target.value)}>
                 <option value="">Nessuno</option>
+                <option value="da-verificare">Da verificare</option>
                 <option value="senza-prezzo">Materiali senza prezzo</option>
               </select>
             </label>
@@ -222,7 +227,7 @@ export function RapportiniElenco() {
 
         {lettura.stato === 'pronto' && lettura.rapportini.length === 0 && (
           <div className="vuoto">
-            <p>Nessun rapportino ancora. Inseriscili dal foglio con Nuovo rapportino: squadra e orari, materiali ed extra.</p>
+            <p>Nessun rapportino ancora. Con Nuovo da foto carichi le foto del foglio e l'app lo legge; con Nuovo rapportino lo scrivi a mano.</p>
           </div>
         )}
 

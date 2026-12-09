@@ -36,6 +36,7 @@ src/
   pagine/              un file per schermata
   lib/                 collegamento a Supabase, gestione dell'accesso, tipi del database, formati
 supabase/migrations/   modifiche al database, in ordine di applicazione
+supabase/functions/    Edge Functions di Supabase: leggi-rapportino (lettura delle foto con Claude)
 index.html             pagina di partenza
 wrangler.jsonc         configurazione di Cloudflare
 CLAUDE.md              regole per le sessioni di sviluppo con Claude
@@ -56,6 +57,7 @@ CLAUDE.md              regole per le sessioni di sviluppo con Claude
 | TypeScript | 7.0 | Controllo dei tipi |
 | Vite | 8.4 | Sviluppo locale e build |
 | Wrangler | 4.170 | Pubblicazione su Cloudflare |
+| pdfjs-dist | 6.5 | Pagine dei PDF trasformate in foto per la lettura dei rapportini; caricata solo quando si sceglie un PDF |
 
 Le versioni esatte sono in `package.json` e `package-lock.json`.
 
@@ -78,6 +80,7 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/lavori` | Elenco di cantieri e interventi | `src/pagine/LavoriElenco.tsx` |
 | `/lavori/nuovo` e `/lavori/<id>` | Scheda del lavoro, nuovo o esistente; `?cliente=<id>` e `?tipo=intervento` precompilano il nuovo lavoro | `src/pagine/LavoroScheda.tsx`, con riepilogo economico, rapportini, extra, certificazioni e pratiche, link a Drive in `src/pagine/LavoroAllegati.tsx` |
 | `/rapportini` | Elenco dei rapportini | `src/pagine/RapportiniElenco.tsx` |
+| `/rapportini/da-foto` | Caricamento delle foto di un rapportino e lettura con Claude | `src/pagine/RapportinoDaFoto.tsx` |
 | `/rapportini/nuovo` e `/rapportini/<id>` | Scheda del rapportino con i campi del modulo di carta; `?lavoro=<id>` e `?data=<aaaa-mm-gg>` precompilano il nuovo | `src/pagine/RapportinoScheda.tsx`, con la ricerca degli articoli in `src/componenti/CampoArticolo.tsx` |
 | `/personale` | Elenco del personale, con le schede Personale e Ore in cima (`src/componenti/SchedePersonale.tsx`) | `src/pagine/PersonaleElenco.tsx` |
 | `/personale/ore` | Ore per persona: ore d'ufficio, riepilogo, ufficio mese per mese, giorno per giorno; `?anno=`, `?mese=` e `?persona=` scelgono il periodo e la persona | `src/pagine/OreElenco.tsx` |
@@ -148,6 +151,17 @@ Scelte da conoscere:
 - `rapportini` ha due legami con `lavori` per PostgREST (diretto e attraverso `ore` o `voci_extra`): nelle select va il nome del vincolo, `lavori!rapportini_lavoro_id_fkey`.
 - Le ore d'ufficio si scrivono direttamente in `ore` con `tipo = 'ufficio'` e `ore_indicate`, senza orari. Il riepilogo dell'anno legge la vista `v_ore_mensili`, così non serve scaricare tutte le righe.
 - Elenco dei rapportini, scheda e ore sono pagine caricate solo quando si aprono (`lazy` in `App.tsx`), per non far crescere il pacchetto principale.
+
+## Lettura dei rapportini dalle foto
+
+Il percorso è: foto nel browser, archivio di Supabase, Edge Function, Claude, scheda da verificare.
+
+1. `src/pagine/RapportinoDaFoto.tsx` prepara le foto con `src/lib/letturaRapportino.ts`: ogni immagine si riduce a 1600 px sul lato lungo, JPEG qualità 0,8 (circa 250 KB), con l'orientamento della fotocamera; ogni pagina di un PDF si disegna con pdfjs-dist (importato solo in quel momento, worker come file a parte) e diventa una foto uguale. Al massimo 8 foto.
+2. `creaRapportinoDaFoto` crea il rapportino `da_verificare`, carica le foto nel bucket `rapportini` con percorso `<id rapportino>/<n>-<tempo>.jpg` e le scrive in `rapportini.foto`; se qualcosa si ferma, toglie quello che aveva creato.
+3. `leggiRapportino` chiama la Edge Function `leggi-rapportino` (`supabase/functions/leggi-rapportino/`). La funzione usa i permessi di chi chiama (client con il token dell'utente, quindi solo l'ufficio), scarica le foto, le manda a Claude con le istruzioni e lo schema di `prompt.ts` (structured outputs, effort medium; su Sonnet e Opus il fallback lato server) e salva il risultato in `rapportini.lettura_ia` con modello, tempo, token e costo stimato, più data, tipo, cliente, via e comune per l'elenco.
+4. `src/pagine/RapportinoScheda.tsx` riconosce un rapportino da verificare senza righe salvate e compila il modulo da `lettura_ia.dati` (`daLettura`): operai dai soprannomi e dai nomi (`personaDaNome`, una sola persona o nessuna), orari normalizzati (`orarioLetto`), articoli proposti per somiglianza di parole e abbreviazioni (`proponiArticoli`, l'ufficio sceglie), fornitore della freccia sulla riga. I dubbi di Claude e i controlli dell'app diventano l'elenco "Da controllare sulla foto" con chiavi per evidenziare i campi; modificare un campo toglie la sua segnalazione. Il salvataggio passa da `salva_rapportino` come per l'inserimento a mano, che porta il rapportino a `registrato`.
+
+Il prompt segue i campi del modulo (`progetto/modulo-rapportino.html`): se il modulo cambia si aggiornano insieme `prompt.ts`, i tipi `DatiLetti` e `daLettura`. Il modello predefinito è `impostazioni.modello_lettura`; la rilettura dalla scheda può sceglierne un altro. La chiave dell'API sta solo nel segreto `ANTHROPIC_API_KEY` delle Edge Functions.
 
 ## Magazzino
 

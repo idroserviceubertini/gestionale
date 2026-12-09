@@ -2,7 +2,17 @@
 
 Questa pagina dice da dove si riparte. Si aggiorna alla fine di ogni sessione di sviluppo.
 
-Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino (versione 0.5.0, pull request #8 e #9) è online dal 5 dicembre; il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md). Il 7 dicembre è stato fatto il primo blocco della fase 2 (versione 0.6.0, pull request #12, provata da Manu e unita in `main` lo stesso giorno, quindi online): rapportino inserito a mano, ore alle persone con quelle d'ufficio, conti del lavoro.
+Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino (versione 0.5.0, pull request #8 e #9) è online dal 5 dicembre; il progetto di bolle e fatture è in [progetto/bolle-e-fatture.md](../../progetto/bolle-e-fatture.md). Il 7 dicembre è stato fatto il primo blocco della fase 2 (versione 0.6.0, pull request #12, provata da Manu e unita in `main` lo stesso giorno, quindi online): rapportino inserito a mano, ore alle persone con quelle d'ufficio, conti del lavoro. Il 9 dicembre il secondo blocco (versione 0.7.0, pull request nel ramo `claude/project-thread-nj1ea0`): rapportino letto dalle foto con Claude e verificato accanto alla foto.
+
+## Fatto il 9 dicembre 2026: fase 2, secondo blocco
+
+- **Nuovo da foto** ([Rapportini](../uso/07-rapportini.md)): foto o PDF delle facciate di un rapportino, ridotte nel browser (1600 px, circa 250 KB, pagine dei PDF con pdfjs-dist), caricate nel bucket `rapportini` e lette dalla Edge Function `leggi-rapportino` con Claude (structured outputs, campi del modulo approvato). Il rapportino nasce Da verificare; la scheda si compila dalla lettura con le foto accanto (zoom), l'elenco "Da controllare sulla foto" nell'ordine del modulo e i campi evidenziati finché non si correggono. Operai riconosciuti dai soprannomi, con "Ricorda come soprannome" quando l'ufficio sceglie a mano; articoli proposti per somiglianza ("Forse:"); righe con la freccia verso un fornitore segnalate ("Con la bolla di ...", rischio di contare due volte la bolla); avvisi per date di oltre due mesi fa e per materiali sui lavori a preventivo. "Rileggi le foto" con un modello a scelta; filtro Da verificare nell'elenco.
+- **Impostazioni**: modello di lettura (Haiku 5.5, Sonnet 5.5 di partenza, Opus 5.5) e spazio occupato dalle foto rispetto a 1 GB del piano gratuito.
+- **Database**: migrazione `rapportini_foto_lettura` (più foto per rapportino, modello, limiti del bucket, `spazio_foto_rapportini`), applicata dal connettore. Edge Function `leggi-rapportino` pubblicata su Supabase (versione 2, `verify_jwt` attivo): vale già anche per l'app online, che però non la chiama finché la pull request non è unita.
+- **Console Anthropic**: organizzazione Idroservice con crediti, area di lavoro "Gestionale" (regione Stati Uniti, l'unica proposta), chiave senza scadenza salvata da Manu nel segreto `ANTHROPIC_API_KEY` di Supabase il 9 dicembre. Consigliato un limite di spesa mensile sull'area di lavoro.
+- Interfaccia provata in un browser con dati simulati e i PDF di prova veri (elenco, Nuovo da foto, scheda con lettura finta, telefono, Impostazioni): la lettura vera con Claude non si è potuta provare da qui (la sessione non raggiunge Supabase), va provata nell'anteprima.
+- **Da fare subito**: Manu prova la lettura nell'anteprima sui 3 rapportini di prova (`rapportini/prove/` nei file del progetto) e confronta i modelli con "Rileggi le foto"; poi si decide il modello di base. Se la funzione risponde "Invalid JWT", va ripubblicata con `verify_jwt` spento (il controllo resta nelle regole del database).
+- **Lasciato fuori**: foto delle bolle verso Da abbinare (prossima pull request, stessa funzione); colonna `rapportini.foto_path` da togliere; controllo dei doppi scarichi tra rapportino e terminale Zebra nei lavori a preventivo (fase 3).
 
 ## Fatto il 7 dicembre 2026: fase 2, primo blocco
 
@@ -83,9 +93,9 @@ Ordine di abbinamento proposto: fornitore + codice fornitore già noto (automati
 ## Come si riparte
 
 1. Collegare alla sessione il repository GitHub `idroserviceubertini/gestionale` e leggere `CLAUDE.md`, questa guida e `progetto/README.md`.
-2. Prima le correzioni dalle prove di Simone e Martina, se ce ne sono (segnalazioni nel Notion). Poi un ramo nuovo da `main` per il secondo blocco: foto del rapportino e lettura con l'IA nella stessa scheda dell'inserimento a mano (i campi sono quelli di `DatiRapportino` in `src/lib/rapportini.ts`, il rapportino letto nasce `da_verificare`), poi le foto delle bolle verso Da abbinare.
+2. Prima le correzioni dalle prove di Manu, Simone e Martina, se ce ne sono (segnalazioni nel Notion), e l'esito del confronto dei modelli. Poi un ramo nuovo da `main` per le foto delle bolle verso Da abbinare, riusando la lettura con Claude (`supabase/functions/leggi-rapportino` come modello), poi il blocco 3 (attività interne ed export mensile delle ore).
 3. Il database si raggiunge con il connettore Supabase (progetto `sdclptqtaxwvmwtcmutn`), la pubblicazione è automatica dopo il merge. Se il connettore chiede una conferma che non arriva (succede con le migrazioni che tolgono vincoli e con le cancellazioni), si prepara uno script con begin, la migrazione, l'inserimento in `supabase_migrations.schema_migrations` e commit, da incollare nello SQL Editor.
-4. Per la lettura con l'IA (secondo blocco) servono l'account della Console Anthropic e i crediti.
+4. La lettura con l'IA usa i crediti della Console Anthropic (organizzazione Idroservice, area di lavoro Gestionale): se finiscono, la scheda lo dice e si ricaricano dalla Console. Le Edge Functions si pubblicano a parte, vedi [Sviluppo](../tecnica/04-sviluppo.md).
 
 ## Obiettivo della fase 2
 

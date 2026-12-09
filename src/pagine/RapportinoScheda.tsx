@@ -18,7 +18,19 @@ import {
   TIPI,
   type LavoroElenco,
 } from '../lib/lavori'
-import { caricaPersonale, mostraSoprannome, nomeCognome, type PersonaConSoprannomi } from '../lib/personale'
+import {
+  etichettaModello,
+  indicizzaArticoli,
+  indirizziFoto,
+  leggiRapportino,
+  letturaDi,
+  MODELLI_LETTURA,
+  orarioLetto,
+  personaDaNome,
+  proponiArticoli,
+  type LetturaIa,
+} from '../lib/letturaRapportino'
+import { caricaPersonale, mostraSoprannome, nomeCognome, salvaSoprannomi, type PersonaConSoprannomi } from '../lib/personale'
 import {
   caricaRapportino,
   cercaLavori,
@@ -51,6 +63,8 @@ const nuovaChiave = () => `riga-${++contatore}`
 interface RigaSquadra extends Orari {
   chiave: string
   personale_id: string
+  /** Nome scritto sul foglio, quando la riga arriva dalla lettura delle foto: si può ricordare come soprannome. */
+  scritto: string
   /** Tariffa già registrata; vuota sulle righe nuove, che prendono quella delle impostazioni. */
   tariffa: number | null
 }
@@ -62,6 +76,10 @@ interface RigaMateriale {
   quantita: string
   unita: string
   prezzo: string
+  /** Fornitore indicato sul foglio con una freccia: il materiale arriva con una sua bolla. */
+  fornitore: string
+  /** Riga arrivata dalla lettura delle foto: si propongono gli articoli che somigliano. */
+  letta: boolean
 }
 
 interface RigaExtra extends RigaMateriale {
@@ -90,6 +108,7 @@ function rigaSquadra(orari?: Orari): RigaSquadra {
   return {
     chiave: nuovaChiave(),
     personale_id: '',
+    scritto: '',
     entrata: orari?.entrata ?? '',
     inizio_pausa: orari?.inizio_pausa ?? '',
     fine_pausa: orari?.fine_pausa ?? '',
@@ -98,7 +117,16 @@ function rigaSquadra(orari?: Orari): RigaSquadra {
   }
 }
 
-const rigaMateriale = (): RigaMateriale => ({ chiave: nuovaChiave(), articolo: null, descrizione: '', quantita: '', unita: '', prezzo: '' })
+const rigaMateriale = (): RigaMateriale => ({
+  chiave: nuovaChiave(),
+  articolo: null,
+  descrizione: '',
+  quantita: '',
+  unita: '',
+  prezzo: '',
+  fornitore: '',
+  letta: false,
+})
 
 const rigaExtra = (): RigaExtra => ({ ...rigaMateriale(), ore: '', operai: '', tariffa: null })
 
@@ -126,6 +154,7 @@ function daRapportino(r: RapportinoCompleto): Modulo {
   const squadra = r.ore.map((o) => ({
     chiave: nuovaChiave(),
     personale_id: o.personale_id,
+    scritto: '',
     entrata: ora(o.entrata),
     inizio_pausa: ora(o.inizio_pausa),
     fine_pausa: ora(o.fine_pausa),
@@ -151,6 +180,8 @@ function daRapportino(r: RapportinoCompleto): Modulo {
       quantita: numeroCampo(m.quantita),
       unita: m.unita_misura ?? '',
       prezzo: numeroCampo(m.prezzo_unitario, 4),
+      fornitore: '',
+      letta: false,
     })),
     extra: r.extra.map((e) => ({
       chiave: nuovaChiave(),
@@ -159,6 +190,8 @@ function daRapportino(r: RapportinoCompleto): Modulo {
       quantita: numeroCampo(e.quantita),
       unita: e.unita_misura ?? '',
       prezzo: numeroCampo(e.prezzo_unitario, 4),
+      fornitore: '',
+      letta: false,
       ore: numeroCampo(e.ore, 2),
       operai: e.operai ? String(e.operai) : '',
       tariffa: e.tariffa_oraria,
@@ -179,6 +212,184 @@ function daElenco(l: LavoroElenco): LavoroDelRapportino {
     nomi_rapportini: l.nomi_rapportini,
     cliente: l.cliente ? { id: l.cliente.id, denominazione: l.cliente.denominazione } : null,
   }
+}
+
+// ---------------------------------------------------------------------------
+// Dalla lettura delle foto al modulo, con i punti da controllare
+// ---------------------------------------------------------------------------
+
+/**
+ * Un punto da controllare sulla foto. `chiave` dice quale campo evidenziare: il nome del campo del modulo (data, cliente,
+ * descrizione...), oppure "squadra:<riga>", "squadra:<riga>:<campo>", "materiali:<riga>", "extra:<riga>", "foto".
+ */
+interface Segnalazione {
+  chiave: string
+  dove: string
+  testo: string
+}
+
+const CAMPI_ORARIO = ['entrata', 'inizio_pausa', 'fine_pausa', 'uscita'] as const
+const NOMI_CAMPI: Record<string, { chiave: string; dove: string }> = {
+  data: { chiave: 'data', dove: 'Data' },
+  tipo: { chiave: 'tipo', dove: 'Tipo' },
+  cliente: { chiave: 'cliente', dove: 'Cliente' },
+  via: { chiave: 'via', dove: 'Via' },
+  comune: { chiave: 'comune', dove: 'Comune' },
+  lavoro_svolto: { chiave: 'descrizione', dove: 'Lavoro svolto' },
+  extra_scritti: { chiave: 'extraScritti', dove: 'Extra sul fronte' },
+  stato_lavoro: { chiave: 'statoLavoro', dove: 'Stato del lavoro' },
+  note: { chiave: 'note', dove: 'Note' },
+}
+const NOMI_ORARI: Record<string, string> = {
+  operaio: 'operaio',
+  entrata: 'entrata',
+  inizio_pausa: 'inizio pausa',
+  fine_pausa: 'fine pausa',
+  uscita: 'uscita',
+}
+
+function daLettura(r: RapportinoCompleto, lettura: LetturaIa, persone: PersonaConSoprannomi[]): { modulo: Modulo; segnalati: Segnalazione[] } {
+  const d = lettura.dati
+  const segnalati: Segnalazione[] = []
+  const tipoValido = TIPI_RAPPORTINO.some((t) => t.valore === d.tipo)
+  const statoValido = STATI_DAL_MODULO.some((t) => t.valore === d.stato_lavoro)
+
+  const squadra: RigaSquadra[] = d.squadra.map((s, i) => {
+    const persona = personaDaNome(s.operaio, persone)
+    const riga: RigaSquadra = {
+      chiave: nuovaChiave(),
+      personale_id: persona?.id ?? '',
+      scritto: s.operaio.trim(),
+      entrata: orarioLetto(s.entrata),
+      inizio_pausa: orarioLetto(s.inizio_pausa),
+      fine_pausa: orarioLetto(s.fine_pausa),
+      uscita: orarioLetto(s.uscita),
+      tariffa: null,
+    }
+    if (!persona) {
+      segnalati.push({
+        chiave: `squadra:${riga.chiave}:operaio`,
+        dove: `Squadra, riga ${i + 1}`,
+        testo: s.operaio.trim()
+          ? `"${s.operaio.trim()}" non corrisponde a un solo soprannome o nome del personale: scegli la persona.`
+          : 'Operaio non letto: sceglilo guardando la foto.',
+      })
+    }
+    for (const campo of CAMPI_ORARIO) {
+      if (s[campo].trim() && !riga[campo]) {
+        segnalati.push({
+          chiave: `squadra:${riga.chiave}:${campo}`,
+          dove: `Squadra, riga ${i + 1}, ${NOMI_ORARI[campo]}`,
+          testo: `"${s[campo]}" non è un orario: scrivilo guardando la foto.`,
+        })
+      }
+    }
+    return riga
+  })
+
+  const materiali: RigaMateriale[] = d.materiali.map((m, i) => {
+    const riga: RigaMateriale = {
+      ...rigaMateriale(),
+      descrizione: m.descrizione.trim(),
+      quantita: numeroCampo(m.quantita),
+      unita: m.unita.trim(),
+      fornitore: m.fornitore.trim(),
+      letta: true,
+    }
+    if (riga.fornitore) {
+      segnalati.push({
+        chiave: `materiali:${riga.chiave}`,
+        dove: `Materiali, riga ${i + 1}`,
+        testo: `Arriva con la bolla di ${riga.fornitore}: se quella bolla è caricata su questo lavoro, togli la riga per non contarla due volte.`,
+      })
+    }
+    return riga
+  })
+
+  const primaRigaExtra = d.extra_scritti.split('\n')[0]?.trim() ?? ''
+  const extra: RigaExtra[] = d.extra.map((e, i) => {
+    const daFronte = !e.materiale.trim() && d.extra.length === 1 && primaRigaExtra !== ''
+    const riga: RigaExtra = {
+      ...rigaExtra(),
+      descrizione: e.materiale.trim() || (daFronte ? primaRigaExtra : ''),
+      quantita: numeroCampo(e.quantita),
+      unita: e.unita.trim(),
+      ore: numeroCampo(e.ore, 2),
+      operai: e.operai ? String(e.operai) : '',
+      letta: true,
+    }
+    if (daFronte) {
+      segnalati.push({
+        chiave: `extra:${riga.chiave}`,
+        dove: `Extra, riga ${i + 1}`,
+        testo: 'Sul retro manca il materiale: come descrizione ho messo l\'extra scritto sul fronte.',
+      })
+    }
+    return riga
+  })
+
+  // I dubbi di Claude, con il campo a cui si riferiscono.
+  for (const dubbio of d.dubbi) {
+    const parti = dubbio.campo.split('.')
+    const n = Number(parti[1]) - 1
+    let chiave = 'foto'
+    let dove = 'Foto'
+    if (NOMI_CAMPI[parti[0]]) {
+      ;({ chiave, dove } = NOMI_CAMPI[parti[0]])
+    } else if (parti[0] === 'squadra' && squadra[n]) {
+      const campo = parti[2] && NOMI_ORARI[parti[2]] ? parti[2] : ''
+      chiave = campo ? `squadra:${squadra[n].chiave}:${campo}` : `squadra:${squadra[n].chiave}`
+      dove = `Squadra, riga ${n + 1}${campo ? `, ${NOMI_ORARI[campo]}` : ''}`
+    } else if (parti[0] === 'materiali' && materiali[n]) {
+      chiave = `materiali:${materiali[n].chiave}`
+      dove = `Materiali, riga ${n + 1}`
+    } else if (parti[0] === 'extra' && extra[n]) {
+      chiave = `extra:${extra[n].chiave}`
+      dove = `Extra, riga ${n + 1}`
+    } else if (parti[0] === 'foto' && parti[1]) {
+      dove = `Foto ${parti[1]}`
+    }
+    segnalati.push({ chiave, dove, testo: dubbio.testo })
+  }
+
+  const data = /^\d{4}-\d{2}-\d{2}$/.test(d.data) ? d.data : (r.data ?? '')
+  if (!data) segnalati.push({ chiave: 'data', dove: 'Data', testo: `Data non letta${d.data_scritta ? ` (sul foglio: "${d.data_scritta}")` : ''}: scrivila.` })
+
+  // Nell'ordine del modulo, come si controlla il foglio: dall'alto del fronte al fondo del retro.
+  const sezioni = ['data', 'tipo', 'cliente', 'via', 'comune', 'squadra', 'descrizione', 'extraScritti', 'statoLavoro', 'note', 'materiali', 'extra', 'foto']
+  const righe: Record<string, { chiave: string }[]> = { squadra, materiali, extra }
+  const posizione = (x: Segnalazione) => {
+    const [sezione, riga, campo] = x.chiave.split(':')
+    const n = righe[sezione]?.findIndex((y) => y.chiave === riga) ?? 0
+    const c = campo ? (CAMPI_ORARIO as readonly string[]).indexOf(campo) + 2 : 0
+    return sezioni.indexOf(sezione) * 10000 + Math.max(0, n) * 10 + c
+  }
+  segnalati.sort((a, b) => posizione(a) - posizione(b))
+
+  return {
+    segnalati,
+    modulo: {
+      data,
+      tipo: tipoValido ? d.tipo : d.cliente.trim().toLowerCase() === 'magazzino' ? 'magazzino' : r.tipo,
+      cliente: d.cliente.trim(),
+      via: d.via.trim(),
+      comune: d.comune.trim(),
+      descrizione: d.lavoro_svolto.trim(),
+      extraScritti: d.extra_scritti.trim(),
+      statoLavoro: statoValido ? d.stato_lavoro : '',
+      note: d.note.trim(),
+      lavoro: r.lavoro,
+      squadra: squadra.length > 0 ? squadra : [rigaSquadra()],
+      materiali: materiali.length > 0 ? materiali : [rigaMateriale()],
+      extra,
+    },
+  }
+}
+
+/** Il rapportino si compila dalla lettura finché è da verificare e non ha ancora righe salvate. */
+function daCompilareConLettura(r: RapportinoCompleto): LetturaIa | null {
+  if (r.stato !== 'da_verificare' || r.ore.length > 0 || r.materiali.length > 0 || r.extra.length > 0) return null
+  return letturaDi(r.lettura_ia)
 }
 
 const squadraVuota = (r: RigaSquadra) => !r.personale_id && !r.entrata && !r.inizio_pausa && !r.fine_pausa && !r.uscita
@@ -304,6 +515,13 @@ function prepara(
   }
 }
 
+/** La data di `giorni` giorni fa, in Italia, come AAAA-MM-GG. */
+function giorniFa(giorni: number): string {
+  const d = new Date(`${oggiInItalia()}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() - giorni)
+  return d.toISOString().slice(0, 10)
+}
+
 /** Lo stato scritto dal tecnico si propone solo se è diverso e il lavoro non è già fatturato o incassato. */
 function proponiStato(scritto: string, lavoro: LavoroDelRapportino): boolean {
   return Boolean(scritto) && scritto !== lavoro.stato && !['fatturato', 'incassato'].includes(lavoro.stato)
@@ -332,7 +550,7 @@ export function RapportinoScheda() {
   const naviga = useNavigate()
   const posizione = useLocation()
   // Dopo un salvataggio la pagina riceve l'esito da mostrare (rapportino salvato, ed eventualmente cosa manca).
-  const statoArrivato = posizione.state as { salvato?: boolean; esito?: Esito } | null
+  const statoArrivato = posizione.state as { salvato?: boolean; esito?: Esito; erroreLettura?: string } | null
   const esitoArrivato: Esito = statoArrivato?.esito ?? (statoArrivato?.salvato ? { tipo: 'ok', testo: 'Rapportino salvato.' } : null)
   const lavoroIniziale = parametri.get('lavoro')
   const dataIniziale = parametri.get('data') ?? ''
@@ -353,6 +571,29 @@ export function RapportinoScheda() {
   const [doppioni, setDoppioni] = useState<{ id: string; numero: number }[]>([])
   const [inCorso, setInCorso] = useState(false)
   const [esito, setEsito] = useState<Esito>(esitoArrivato)
+  // Foto e lettura con l'IA
+  const [fotoUrl, setFotoUrl] = useState<string[]>([])
+  const [segnalati, setSegnalati] = useState<Segnalazione[]>([])
+  const [nonRicordare, setNonRicordare] = useState<Set<string>>(new Set())
+  const [modelloRilettura, setModelloRilettura] = useState('')
+  const [rileggendo, setRileggendo] = useState(false)
+  const [erroreLettura, setErroreLettura] = useState(statoArrivato?.erroreLettura ?? '')
+
+  /** Mostra un rapportino: dalla lettura delle foto se è da verificare e non ha ancora righe, altrimenti com'è salvato. */
+  async function mostra(r: RapportinoCompleto) {
+    const daLeggere = daCompilareConLettura(r)
+    let m = daRapportino(r)
+    let punti: Segnalazione[] = []
+    if (daLeggere) {
+      const tutte = await caricaPersonale()
+      ;({ modulo: m, segnalati: punti } = daLettura(r, daLeggere, tutte))
+    }
+    setLettura({ stato: 'pronto', rapportino: r })
+    setModulo(m)
+    setIniziale(m)
+    setSegnalati(punti)
+    setNonRicordare(new Set())
+  }
 
   useEffect(() => {
     caricaPersonale().then(setPersone, (e: Error) => setEsito({ tipo: 'errore', testo: `Impossibile leggere il personale: ${e.message}` }))
@@ -367,7 +608,10 @@ export function RapportinoScheda() {
     setCercaLavoro('')
     setCreaLavoro(false)
     setEsito(esitoArrivato)
+    setErroreLettura(statoArrivato?.erroreLettura ?? '')
+    setModelloRilettura('')
     if (nuovo) {
+      setSegnalati([])
       setLettura({ stato: 'pronto', rapportino: null })
       const vuoto = moduloNuovo(dataIniziale || oggiInItalia(), null)
       setModulo(vuoto)
@@ -376,22 +620,36 @@ export function RapportinoScheda() {
     }
     let attivo = true
     setLettura({ stato: 'caricamento' })
-    caricaRapportino(id).then(
-      (r) => {
+    caricaRapportino(id)
+      .then(async (r) => {
         if (!attivo) return
         if (!r) return setLettura({ stato: 'errore', messaggio: 'Rapportino non trovato.' })
-        const m = daRapportino(r)
-        setLettura({ stato: 'pronto', rapportino: r })
-        setModulo(m)
-        setIniziale(m)
-      },
-      (e: Error) => attivo && setLettura({ stato: 'errore', messaggio: e.message }),
-    )
+        await mostra(r)
+      })
+      .catch((e: Error) => attivo && setLettura({ stato: 'errore', messaggio: e.message }))
     return () => {
       attivo = false
     }
     // posizione.key cambia a ogni navigazione, anche verso lo stesso indirizzo (Salva e inserisci il prossimo).
   }, [id, nuovo, dataIniziale, posizione.key])
+
+  // Le foto si vedono con indirizzi temporanei, chiesti all'archivio quando cambia il rapportino.
+  const percorsiFoto = lettura.stato === 'pronto' ? (lettura.rapportino?.foto ?? []) : []
+  const chiaveFoto = percorsiFoto.join('|')
+  useEffect(() => {
+    if (!chiaveFoto) {
+      setFotoUrl([])
+      return
+    }
+    let attivo = true
+    indirizziFoto(chiaveFoto.split('|')).then(
+      (u) => attivo && setFotoUrl(u),
+      () => attivo && setFotoUrl([]),
+    )
+    return () => {
+      attivo = false
+    }
+  }, [chiaveFoto])
 
   // Dalla scheda di un lavoro: il rapportino nuovo parte con quel lavoro già scelto.
   useEffect(() => {
@@ -430,18 +688,91 @@ export function RapportinoScheda() {
   )
   const trovati = useMemo(() => (lavori ? cercaLavori(lavori, cercaLavoro) : []), [lavori, cercaLavoro])
 
+  // Articoli che somigliano ai materiali letti dalle foto, finché non se ne sceglie uno.
+  const indiceArticoli = useMemo(() => (articoli ? indicizzaArticoli(articoli) : null), [articoli])
+  const chiaveProposte = modulo.materiali.map((r) => (r.letta && !r.articolo ? `${r.chiave}=${r.descrizione}` : '')).join('|')
+  const proposteArticoli = useMemo(() => {
+    const mappa = new Map<string, Articolo[]>()
+    if (!indiceArticoli) return mappa
+    for (const parte of chiaveProposte.split('|')) {
+      if (!parte) continue
+      const [chiave, descrizione] = [parte.slice(0, parte.indexOf('=')), parte.slice(parte.indexOf('=') + 1)]
+      const trovati = proponiArticoli(descrizione, indiceArticoli, 3)
+      if (trovati.length > 0) mappa.set(chiave, trovati)
+    }
+    return mappa
+  }, [indiceArticoli, chiaveProposte])
+
+  /** Un campo toccato a mano si considera controllato: la sua segnalazione sparisce. */
+  function controllato(...chiavi: string[]) {
+    setSegnalati((attuali) => (attuali.some((x) => chiavi.includes(x.chiave)) ? attuali.filter((x) => !chiavi.includes(x.chiave)) : attuali))
+  }
+
   function cambia<K extends keyof Modulo>(campo: K, valore: Modulo[K]) {
     setModulo((m) => ({ ...m, [campo]: valore }))
+    controllato(campo)
     setEsito(null)
   }
 
   function cambiaRiga<K extends 'squadra' | 'materiali' | 'extra'>(elenco: K, chiave: string, modifiche: Partial<Modulo[K][number]>) {
     setModulo((m) => ({ ...m, [elenco]: (m[elenco] as Modulo[K][number][]).map((r) => (r.chiave === chiave ? { ...r, ...modifiche } : r)) }))
+    const campi = Object.keys(modifiche).map((k) => `${elenco}:${chiave}:${k === 'personale_id' ? 'operaio' : k}`)
+    controllato(`${elenco}:${chiave}`, ...campi)
     setEsito(null)
   }
 
   function togliRiga(elenco: 'squadra' | 'materiali' | 'extra', chiave: string) {
     setModulo((m) => ({ ...m, [elenco]: (m[elenco] as { chiave: string }[]).filter((r) => r.chiave !== chiave) }))
+    setSegnalati((attuali) => attuali.filter((x) => !x.chiave.startsWith(`${elenco}:${chiave}`)))
+  }
+
+  /** Classe per evidenziare un campo da controllare sulla foto (anche una riga intera, con il prefisso). */
+  function daControllare(chiave: string, ancheDentro = false): string {
+    return segnalati.some((x) => x.chiave === chiave || (ancheDentro && x.chiave.startsWith(`${chiave}:`))) ? ' da-controllare' : ''
+  }
+
+  // Soprannomi da ricordare: il nome letto sul foglio, se l'ufficio ha scelto una persona che non lo ha ancora.
+  function soprannomeNuovo(r: RigaSquadra): { persona: PersonaConSoprannomi; soprannome: string } | null {
+    const soprannome = r.scritto.replace(/\s+/g, ' ').trim().toLowerCase()
+    if (!soprannome || !r.personale_id) return null
+    const persona = (persone ?? []).find((p) => p.id === r.personale_id)
+    // Già riconosciuto dai soprannomi o dal nome: non c'è niente da ricordare.
+    if (!persona || persona.soprannomi.includes(soprannome) || personaDaNome(r.scritto, [persona])) return null
+    return { persona, soprannome }
+  }
+
+  async function ricordaSoprannomi(): Promise<string[]> {
+    const problemi: string[] = []
+    const fatti = new Set<string>()
+    for (const r of modulo.squadra) {
+      const nuovo = soprannomeNuovo(r)
+      if (!nuovo || nonRicordare.has(r.chiave) || fatti.has(nuovo.soprannome)) continue
+      fatti.add(nuovo.soprannome)
+      try {
+        await salvaSoprannomi(nuovo.persona.id, [...nuovo.persona.soprannomi, nuovo.soprannome], nuovo.persona.soprannomi)
+      } catch (e) {
+        problemi.push(`Soprannome "${nuovo.soprannome}" non ricordato: ${(e as Error).message}`)
+      }
+    }
+    if (fatti.size > 0) caricaPersonale().then(setPersone, () => undefined)
+    return problemi
+  }
+
+  async function rileggi(r: RapportinoCompleto) {
+    if (modificato && !window.confirm('Rileggendo le foto si perdono le correzioni non salvate. Continuare?')) return
+    setRileggendo(true)
+    setEsito(null)
+    setErroreLettura('')
+    try {
+      await leggiRapportino(r.id, modelloRilettura || undefined)
+      const aggiornato = await caricaRapportino(r.id)
+      if (aggiornato) await mostra(aggiornato)
+      setEsito({ tipo: 'ok', testo: 'Rapportino riletto dalle foto. Controlla i campi confrontandoli con la foto, poi salvalo.' })
+    } catch (e) {
+      setErroreLettura(`Lettura non riuscita: ${(e as Error).message}`)
+    } finally {
+      setRileggendo(false)
+    }
   }
 
   function aggiungiOperaio() {
@@ -480,6 +811,7 @@ export function RapportinoScheda() {
     setEsito(null)
     try {
       const salvatoId = await salvaRapportino(dati)
+      const problemiSoprannomi = await ricordaSoprannomi()
       setIniziale(modulo)
       if (poiNuovo) {
         // Si riparte vuoti con la stessa data, anche se l'indirizzo della pagina non cambia.
@@ -513,14 +845,14 @@ export function RapportinoScheda() {
         naviga(`/rapportini/${salvatoId}`, { replace: true, state: { salvato: true } })
         return
       }
+      const eraDaVerificare = lettura.stato === 'pronto' && lettura.rapportino?.stato === 'da_verificare'
       const r = await caricaRapportino(salvatoId)
-      if (r) {
-        const m = daRapportino(r)
-        setLettura({ stato: 'pronto', rapportino: r })
-        setModulo(m)
-        setIniziale(m)
-      }
-      setEsito({ tipo: 'ok', testo: 'Modifiche salvate.' })
+      if (r) await mostra(r)
+      setEsito(
+        problemiSoprannomi.length > 0
+          ? { tipo: 'errore', testo: `Rapportino salvato, ma: ${problemiSoprannomi.join(' ')}` }
+          : { tipo: 'ok', testo: eraDaVerificare ? 'Rapportino verificato e salvato.' : 'Modifiche salvate.' },
+      )
       window.scrollTo(0, 0)
     } catch (e) {
       setEsito({ tipo: 'errore', testo: `Salvataggio non riuscito: ${(e as Error).message}` })
@@ -561,6 +893,7 @@ export function RapportinoScheda() {
   }
 
   const rapportino = lettura.rapportino
+  const daVerificare = rapportino?.stato === 'da_verificare'
   const lavoro = magazzino ? null : modulo.lavoro
   const aPreventivo = lavoro?.modalita === 'a_corpo'
 
@@ -607,6 +940,18 @@ export function RapportinoScheda() {
     })
   }
   if (!nuovo && !magazzino && !modulo.descrizione.trim()) avvisi.push({ chiave: 'descrizione', testo: 'Manca il lavoro svolto.' })
+  const letturaSalvata = rapportino ? letturaDi(rapportino.lettura_ia) : null
+  if (letturaSalvata && modulo.data && modulo.data < giorniFa(60)) {
+    avvisi.push({ chiave: 'vecchia', testo: 'La data è di più di due mesi fa: controlla sulla foto che sia giusta.' })
+  }
+  if (aPreventivo && modulo.materiali.some((r) => !materialeVuoto(r))) {
+    avvisi.push({
+      chiave: 'preventivo',
+      testo:
+        'Il lavoro è a preventivo: i materiali restano registrati ma non si fatturano, si fattura il preventivo più gli extra. ' +
+        'Quello che non era previsto va negli Extra.',
+    })
+  }
   const riquadroAvvisi = avvisi.length > 0 && (
     <div className="messaggio messaggio--avviso avvisi">
       {avvisi.map((a) => (
@@ -616,6 +961,61 @@ export function RapportinoScheda() {
   )
 
   const personeScelte = (persone ?? []).filter((p) => p.attivo || modulo.squadra.some((r) => r.personale_id === p.id))
+
+  const riquadroSegnalati = segnalati.length > 0 && (
+    <div className="messaggio messaggio--avviso avvisi" role="status">
+      <p className="forte">
+        Da controllare sulla foto: {segnalati.length === 1 ? '1 punto' : `${segnalati.length} punti`}. I campi sono evidenziati e
+        l'evidenza sparisce quando li correggi.
+      </p>
+      <ul>
+        {segnalati.map((x, i) => (
+          <li key={`${x.chiave}-${i}`}>
+            <strong>{x.dove}</strong>: {x.testo}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+
+  const pannelloLettura = rapportino && rapportino.foto.length > 0 && (
+    <section className="lettura-ia scheda">
+      {letturaSalvata ? (
+        <p>
+          Letto da <strong>{etichettaModello(letturaSalvata.modello)}</strong> il {formattaDataOra(letturaSalvata.letto_il)}:{' '}
+          {letturaSalvata.foto === 1 ? '1 foto' : `${letturaSalvata.foto} foto`}, {letturaSalvata.secondi.toLocaleString('it-IT')}{' '}
+          secondi, costo stimato {letturaSalvata.costo_usd.toLocaleString('it-IT', { maximumFractionDigits: 3 })} dollari.
+        </p>
+      ) : (
+        <p>Le foto non sono ancora state lette: puoi farle leggere a Claude o compilare a mano guardandole.</p>
+      )}
+      {rapportino.stato === 'da_verificare' && (
+        <div className="lettura-ia__azioni">
+          <label className="campo">
+            <span>Modello</span>
+            <select value={modelloRilettura} onChange={(e) => setModelloRilettura(e.target.value)} disabled={rileggendo}>
+              <option value="">Quello delle Impostazioni</option>
+              {MODELLI_LETTURA.map((m) => (
+                <option key={m.valore} value={m.valore}>
+                  {m.etichetta}, {m.nota}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="pulsante pulsante--secondario" disabled={rileggendo || inCorso} onClick={() => void rileggi(rapportino)}>
+            {rileggendo ? 'Lettura in corso' : letturaSalvata ? 'Rileggi le foto' : 'Leggi le foto'}
+          </button>
+        </div>
+      )}
+      {rileggendo && <p className="testo-tenue">Claude sta leggendo il rapportino: di solito servono 20-40 secondi.</p>}
+      {erroreLettura && (
+        <p className="messaggio messaggio--errore" role="alert">
+          {erroreLettura}
+        </p>
+      )}
+    </section>
+  )
+
 
   return (
     <>
@@ -634,6 +1034,10 @@ export function RapportinoScheda() {
         )}
       </IntestazionePagina>
 
+      <div className={fotoUrl.length > 0 ? 'con-foto' : undefined}>
+      {fotoUrl.length > 0 && <PannelloFoto indirizzi={fotoUrl} />}
+      <div className={fotoUrl.length > 0 ? 'con-foto__modulo' : undefined}>
+      {pannelloLettura}
       {esito?.tipo === 'ok' &&
         (esito.righe && esito.righe.length > 0 ? (
           <div className="messaggio messaggio--avviso" role="status">
@@ -654,19 +1058,20 @@ export function RapportinoScheda() {
             {esito.testo} {avvisi.length === 0 ? 'Non manca niente.' : 'Controlla qui sotto cosa manca.'}
           </p>
         ))}
+      {riquadroSegnalati}
       {riquadroAvvisi}
 
       <form className="scheda modulo-cliente" onSubmit={(e) => void salva(e)} noValidate>
         <h2 className="titolo-facciata">Fronte</h2>
 
         <Gruppo titolo="Data e cliente">
-          <label className="campo">
+          <label className={`campo${daControllare('data')}`}>
             <span>
               Data <span className="obbligatorio">(obbligatoria)</span>
             </span>
             <input type="date" value={modulo.data} onChange={(e) => cambia('data', e.target.value)} />
           </label>
-          <fieldset className="campo campo--doppio scelta-in-linea">
+          <fieldset className={`campo campo--doppio scelta-in-linea${daControllare('tipo')}`}>
             <legend>Tipo</legend>
             <div>
               {TIPI_RAPPORTINO.map((t) => (
@@ -677,7 +1082,7 @@ export function RapportinoScheda() {
               ))}
             </div>
           </fieldset>
-          <label className="campo campo--largo">
+          <label className={`campo campo--largo${daControllare('cliente')}`}>
             <span>Cliente, come scritto sul foglio</span>
             <input
               value={modulo.cliente}
@@ -687,11 +1092,11 @@ export function RapportinoScheda() {
           </label>
           {!magazzino && (
             <>
-              <label className="campo">
+              <label className={`campo${daControllare('via')}`}>
                 <span>Via e numero civico</span>
                 <input value={modulo.via} onChange={(e) => cambia('via', e.target.value)} />
               </label>
-              <label className="campo">
+              <label className={`campo${daControllare('comune')}`}>
                 <span>Comune</span>
                 <input value={modulo.comune} onChange={(e) => cambia('comune', e.target.value)} />
               </label>
@@ -796,9 +1201,10 @@ export function RapportinoScheda() {
               <tbody>
                 {modulo.squadra.map((r, i) => {
                   const calcolo = oreRighe[i]
+                  const nuovoSoprannome = soprannomeNuovo(r)
                   return (
-                    <tr key={r.chiave}>
-                      <td className="colonna-persona">
+                    <tr key={r.chiave} className={daControllare(`squadra:${r.chiave}`).trim() || undefined}>
+                      <td className={`colonna-persona${daControllare(`squadra:${r.chiave}:operaio`)}`}>
                         <select
                           aria-label={`Operaio, riga ${i + 1}`}
                           value={r.personale_id}
@@ -811,9 +1217,27 @@ export function RapportinoScheda() {
                             </option>
                           ))}
                         </select>
+                        {r.scritto && <span className="sotto">Sul foglio: {r.scritto}</span>}
+                        {nuovoSoprannome && (
+                          <label className="spunta spunta--piccola">
+                            <input
+                              type="checkbox"
+                              checked={!nonRicordare.has(r.chiave)}
+                              onChange={(e) =>
+                                setNonRicordare((attuali) => {
+                                  const nuovi = new Set(attuali)
+                                  if (e.target.checked) nuovi.delete(r.chiave)
+                                  else nuovi.add(r.chiave)
+                                  return nuovi
+                                })
+                              }
+                            />
+                            Ricorda "{nuovoSoprannome.soprannome}" come soprannome
+                          </label>
+                        )}
                       </td>
                       {(['entrata', 'inizio_pausa', 'fine_pausa', 'uscita'] as const).map((campo) => (
-                        <td key={campo} className="colonna-ora">
+                        <td key={campo} className={`colonna-ora${daControllare(`squadra:${r.chiave}:${campo}`)}`}>
                           <input
                             type="time"
                             aria-label={`${campo.replace('_', ' ')}, riga ${i + 1}`}
@@ -860,12 +1284,12 @@ export function RapportinoScheda() {
         </Gruppo>
 
         <Gruppo titolo="Lavoro svolto">
-          <label className="campo campo--largo">
+          <label className={`campo campo--largo${daControllare('descrizione')}`}>
             <span>Lavoro svolto</span>
             <textarea rows={4} value={modulo.descrizione} onChange={(e) => cambia('descrizione', e.target.value)} />
           </label>
           {!magazzino && (
-            <label className="campo campo--largo">
+            <label className={`campo campo--largo${daControllare('extraScritti')}`}>
               <span>Extra: solo la descrizione</span>
               <textarea
                 rows={2}
@@ -883,7 +1307,7 @@ export function RapportinoScheda() {
 
         {!magazzino && (
           <Gruppo titolo="Stato del lavoro dopo oggi">
-            <fieldset className="campo campo--largo scelta-in-linea">
+            <fieldset className={`campo campo--largo scelta-in-linea${daControllare('statoLavoro')}`}>
               <legend className="nascosto">Stato del lavoro dopo oggi</legend>
               <div>
                 {STATI_DAL_MODULO.map((s) => (
@@ -916,7 +1340,7 @@ export function RapportinoScheda() {
         )}
 
         <Gruppo titolo="Note">
-          <label className="campo campo--largo">
+          <label className={`campo campo--largo${daControllare('note')}`}>
             <span>Note</span>
             <textarea rows={3} value={modulo.note} onChange={(e) => cambia('note', e.target.value)} />
           </label>
@@ -949,8 +1373,9 @@ export function RapportinoScheda() {
                   <tbody>
                     {modulo.materiali.map((r, i) => {
                       const importo = importoMateriale(r)
+                      const proposti = r.articolo ? [] : (proposteArticoli.get(r.chiave) ?? [])
                       return (
-                        <tr key={r.chiave}>
+                        <tr key={r.chiave} className={daControllare(`materiali:${r.chiave}`).trim() || undefined}>
                           <td className="colonna-descrizione">
                             <CampoArticolo
                               etichetta={`Materiale, riga ${i + 1}`}
@@ -960,6 +1385,23 @@ export function RapportinoScheda() {
                               onDescrizione={(v) => cambiaRiga('materiali', r.chiave, { descrizione: v })}
                               onScegli={(a) => scegliArticolo('materiali', r.chiave, a)}
                             />
+                            {r.fornitore && <span className="sotto sotto--avviso">Con la bolla di {r.fornitore}</span>}
+                            {proposti.length > 0 && (
+                              <span className="proposte-articolo">
+                                <span className="sotto">Forse:</span>
+                                {proposti.map((a) => (
+                                  <button
+                                    key={a.id}
+                                    type="button"
+                                    className="proposta-articolo"
+                                    title={`${a.codice}${a.marca ? `, ${a.marca}` : ''}, ${a.unita_misura}`}
+                                    onClick={() => scegliArticolo('materiali', r.chiave, a)}
+                                  >
+                                    {a.descrizione}
+                                  </button>
+                                ))}
+                              </span>
+                            )}
                           </td>
                           <td className="colonna-numero">
                             <input
@@ -1043,7 +1485,7 @@ export function RapportinoScheda() {
                     </thead>
                     <tbody>
                       {modulo.extra.map((r, i) => (
-                        <tr key={r.chiave}>
+                        <tr key={r.chiave} className={daControllare(`extra:${r.chiave}`).trim() || undefined}>
                           <td className="colonna-descrizione">
                             <CampoArticolo
                               etichetta={`Extra, riga ${i + 1}`}
@@ -1182,8 +1624,12 @@ export function RapportinoScheda() {
         {riquadroAvvisi}
 
         <div className="modulo-cliente__azioni">
-          <button type="submit" className="pulsante pulsante--primario" disabled={inCorso || (!nuovo && !modificato)}>
-            {inCorso ? 'Salvataggio in corso' : nuovo ? 'Salva il rapportino' : 'Salva le modifiche'}
+          <button
+            type="submit"
+            className="pulsante pulsante--primario"
+            disabled={inCorso || rileggendo || (!nuovo && !modificato && !daVerificare)}
+          >
+            {inCorso ? 'Salvataggio in corso' : nuovo ? 'Salva il rapportino' : daVerificare ? 'Conferma e salva' : 'Salva le modifiche'}
           </button>
           {nuovo && (
             <button
@@ -1212,7 +1658,41 @@ export function RapportinoScheda() {
           </p>
         )}
       </form>
+      </div>
+      </div>
     </>
+  )
+}
+
+/** Le foto del rapportino accanto al modulo, da ingrandire o aprire a tutto schermo. */
+function PannelloFoto({ indirizzi }: { indirizzi: string[] }) {
+  const [zoom, setZoom] = useState(1)
+  return (
+    <aside className="pannello-foto" aria-label="Foto del rapportino">
+      <div className="pannello-foto__barra">
+        <span className="forte">{indirizzi.length === 1 ? 'Foto' : `${indirizzi.length} foto`}</span>
+        <span>
+          <button type="button" className="collegamento" disabled={zoom <= 1} onClick={() => setZoom((z) => Math.max(1, z - 0.5))}>
+            Riduci
+          </button>{' '}
+          <button type="button" className="collegamento" disabled={zoom >= 3} onClick={() => setZoom((z) => Math.min(3, z + 0.5))}>
+            Ingrandisci
+          </button>
+        </span>
+      </div>
+      <div className="pannello-foto__immagini">
+        {indirizzi.map((u, i) => (
+          <figure key={u}>
+            <img src={u} alt={`Foto ${i + 1} del rapportino`} style={{ width: `${zoom * 100}%` }} />
+            <figcaption>
+              <a href={u} target="_blank" rel="noopener noreferrer">
+                Foto {i + 1}: apri a tutto schermo
+              </a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </aside>
   )
 }
 

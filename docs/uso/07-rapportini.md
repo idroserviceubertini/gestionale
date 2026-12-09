@@ -1,19 +1,53 @@
 # Rapportini
 
-La schermata **Rapportini** raccoglie i rapportini dei tecnici. Oggi si inseriscono a mano, copiando il foglio di carta: la scheda ha gli stessi campi e lo stesso ordine del modulo nuovo approvato il 7 dicembre 2026, fronte e retro. Salvando, le ore vanno alle persone, materiali ed extra vanno sul lavoro e i conti del lavoro si aggiornano da soli. La foto del foglio letta con l'IA arriva più avanti, nella stessa schermata.
+La schermata **Rapportini** raccoglie i rapportini dei tecnici. Si inseriscono in due modi: dalle foto del foglio, che l'app fa leggere a Claude (l'IA) e poi l'ufficio controlla, oppure a mano, copiando il foglio. In tutti e due i casi la scheda ha gli stessi campi e lo stesso ordine del modulo nuovo approvato il 7 dicembre 2026, fronte e retro. Salvando, le ore vanno alle persone, materiali ed extra vanno sul lavoro e i conti del lavoro si aggiornano da soli.
 
 ## L'elenco
 
 - **Cerca**: trova i rapportini per numero, lavoro, cliente (come è registrato e come è scritto sul foglio), via, comune, operai, lavoro svolto e note. Più parole restringono la ricerca.
 - **Tipo**: solo quelli di cantieri e interventi, oppure solo quelli di magazzino.
 - **Mese**: solo i rapportini di quel mese.
-- **Controlli**: i rapportini con materiali senza prezzo.
+- **Controlli**: i rapportini da verificare (letti dalle foto e non ancora confermati) oppure quelli con materiali senza prezzo.
 
 L'elenco parte dal più recente. Per ogni rapportino si vedono data e numero, lavoro e cliente (tra parentesi il nome scritto sul foglio, se è diverso), squadra, ore e importo: ore per la tariffa, materiali ed extra, IVA esclusa. In cima c'è il totale di ore e importi dei rapportini mostrati.
 
 La casella a sinistra di ogni riga seleziona il rapportino; quella in testa alla tabella seleziona tutti quelli mostrati con i filtri attuali. Con almeno un rapportino selezionato compare la barra con **Elimina**: dopo una conferma cancella i rapportini scelti con le loro ore, i materiali e gli extra. I rapportini già fatturati non si eliminano e l'app dice quali sono rimasti.
 
-## Inserire un rapportino
+## Inserire un rapportino dalle foto
+
+**Nuovo da foto** nell'elenco apre la pagina per caricare le facciate di **un solo rapportino**: fronte, retro ed eventuale secondo foglio con gli altri materiali, fino a 8 foto.
+
+- **Scatta una foto** apre la fotocamera del telefono o del tablet; si ripete per ogni facciata.
+- **Scegli foto o PDF** prende foto già fatte o un PDF, per esempio una scansione fatta col telefono: ogni pagina del PDF diventa una foto.
+- Le foto compaiono in ordine con **Prima**, **Dopo** e **Togli**: la prima deve essere il fronte. Prima del caricamento l'app le riduce a circa 250 KB l'una, abbastanza per leggere bene la scrittura.
+
+**Carica e leggi** salva le foto, crea il rapportino **Da verificare** e lo fa leggere: di solito servono 20-40 secondi. Poi si apre la scheda, già compilata con quello che Claude ha letto. Se la lettura non riesce, le foto restano salvate: si riprova dalla scheda o si compila a mano guardandole.
+
+### Controllare e confermare
+
+Nella scheda le foto stanno a sinistra (sul telefono sopra), con **Ingrandisci** e **Riduci**; il link sotto ogni foto la apre a tutto schermo. Il modulo a destra si controlla campo per campo contro il foglio.
+
+- Il riquadro arancione **Da controllare sulla foto** elenca, nell'ordine del modulo, i punti incerti: operai non riconosciuti, orari che non tornano, cifre ripassate, righe con un fornitore. I campi corrispondenti sono evidenziati in arancione e l'evidenza sparisce appena li correggi.
+- **Operai**: l'app cerca il nome scritto tra i soprannomi e i nomi del personale e sceglie la persona solo se ne trova una. Sotto la scelta resta "Sul foglio: ..." con il nome scritto. Se scegli la persona a mano compare la casella **Ricorda "..." come soprannome**: spuntata, salvando il soprannome si aggiunge alla persona e la volta dopo il nome si riconosce da solo.
+- **Materiali**: la descrizione resta quella scritta. Sotto compaiono, se ci sono, gli articoli del magazzino che le somigliano (**Forse:**): un clic e la riga prende articolo, unità e prezzo. Altrimenti si cerca l'articolo come nell'inserimento a mano.
+- **Materiali con la freccia**: sul foglio una freccia con un nome di fornitore (per esempio "→ Adriatica Bagni") vuol dire materiale ordinato a quel fornitore, che arriva con una sua bolla. La riga mostra "Con la bolla di ...": se quella bolla è già caricata su questo lavoro, togli la riga dal rapportino, altrimenti il materiale si conta due volte.
+- Data, lavoro e operai si controllano come nell'inserimento a mano. Un avviso segnala una data di più di due mesi fa (spesso una cifra letta male) e, nei lavori a preventivo, i materiali scritti: restano registrati ma non si fatturano, perché sono già nel preventivo.
+
+**Conferma e salva** registra il rapportino come quelli inseriti a mano e toglie la scritta Da verificare. Le foto restano sul rapportino anche dopo, per riguardarle.
+
+### Rileggere con un altro modello
+
+Finché il rapportino è da verificare, il riquadro in alto dice chi l'ha letto, in quanto tempo e con che costo stimato. **Rileggi le foto** lo fa rileggere, anche con un altro modello scelto lì accanto: la nuova lettura sostituisce quella di prima e le modifiche non salvate si perdono. Il modello usato di solito si sceglie in **Impostazioni**, dove si vede anche lo spazio occupato dalle foto.
+
+| Modello | Quando |
+| --- | --- |
+| Haiku 5.5 | Il più economico, meno di mezzo centesimo a rapportino. Da provare sui fogli scritti bene |
+| Sonnet 5.5 | Quello di partenza, circa 3 centesimi a rapportino |
+| Opus 5.5 | Il più preciso, circa 6 centesimi a rapportino, per i fogli difficili |
+
+I costi sono stime e si pagano con i crediti dell'API di Claude caricati nella Console di Anthropic, a parte rispetto all'abbonamento.
+
+## Inserire un rapportino a mano
 
 Si apre con **Nuovo rapportino** dall'elenco, oppure dalla scheda di un lavoro, che lo apre con quel lavoro già scelto.
 

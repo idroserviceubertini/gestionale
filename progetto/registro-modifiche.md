@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 09/12/2026 | Secondo blocco della fase 2 (rapportino letto dalle foto con Claude, versione 0.7.0): 5 decisioni nuove (modello, foto e spazio, freccia del fornitore, materiali nei lavori a preventivo, Console); stato aggiornato. |
 | 07/12/2026 | Correzioni dopo la prova di Manu sul primo blocco della fase 2: decisione nuova sul comune obbligatorio dei lavori; pull request #12 unita, versione 0.6.0 online. |
 | 07/12/2026 | Primo blocco della fase 2 (rapportino a mano, ore, conti del lavoro, ore d'ufficio): 4 decisioni nuove; stato, prossimo passo e fasi aggiornati; ore.md con le ore d'ufficio. |
 | 07/12/2026 | Modulo rapportino nuovo approvato da Manu e Simone: nuovo file modulo-rapportino.html, rapportini.md e requisiti.md aggiornati; nuovo file ore.md con l'Excel delle ore di Martina; 4 decisioni nuove (modulo, stato del lavoro, ore di magazzino, API pagata a parte); richieste per le fasi successive in requisiti.md; domande aperte aggiornate; fase 1 segnata come completata. |

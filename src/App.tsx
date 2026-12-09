@@ -31,6 +31,7 @@ const ArticoliImporta = lazy(() => import('./pagine/ArticoliImporta').then((modu
 // Rapportini e ore si scaricano quando si aprono, per non appesantire il pacchetto principale.
 const RapportiniElenco = lazy(() => import('./pagine/RapportiniElenco').then((modulo) => ({ default: modulo.RapportiniElenco })))
 const RapportinoScheda = lazy(() => import('./pagine/RapportinoScheda').then((modulo) => ({ default: modulo.RapportinoScheda })))
+const RapportinoDaFoto = lazy(() => import('./pagine/RapportinoDaFoto').then((modulo) => ({ default: modulo.RapportinoDaFoto })))
 const OreElenco = lazy(() => import('./pagine/OreElenco').then((modulo) => ({ default: modulo.OreElenco })))
 const CarichiImporta = lazy(() => import('./pagine/CarichiImporta').then((modulo) => ({ default: modulo.CarichiImporta })))
 
@@ -115,6 +116,14 @@ function Instradamento() {
           element={
             <Suspense fallback={<Caricamento />}>
               <RapportinoScheda />
+            </Suspense>
+          }
+        />
+        <Route
+          path="rapportini/da-foto"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <RapportinoDaFoto />
             </Suspense>
           }
         />

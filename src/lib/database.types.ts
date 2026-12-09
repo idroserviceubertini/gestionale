@@ -752,6 +752,7 @@ export type Database = {
           fonte_materiali: string
           giorni_preavviso_predefiniti: number
           id: boolean
+          modello_lettura: string
           ricarico_predefinito: number | null
           tariffa_oraria: number
         }
@@ -761,6 +762,7 @@ export type Database = {
           fonte_materiali?: string
           giorni_preavviso_predefiniti?: number
           id?: boolean
+          modello_lettura?: string
           ricarico_predefinito?: number | null
           tariffa_oraria?: number
         }
@@ -769,6 +771,7 @@ export type Database = {
           fonte_materiali?: string
           giorni_preavviso_predefiniti?: number
           id?: boolean
+          modello_lettura?: string
           ricarico_predefinito?: number | null
           tariffa_oraria?: number
         }
@@ -1300,6 +1303,7 @@ export type Database = {
           esito: string | null
           extra_scritti: string | null
           fattura_id: string | null
+          foto: string[]
           foto_path: string | null
           id: string
           indirizzo_scritto: string | null
@@ -1326,6 +1330,7 @@ export type Database = {
           esito?: string | null
           extra_scritti?: string | null
           fattura_id?: string | null
+          foto?: string[]
           foto_path?: string | null
           id?: string
           indirizzo_scritto?: string | null
@@ -1351,6 +1356,7 @@ export type Database = {
           esito?: string | null
           extra_scritti?: string | null
           fattura_id?: string | null
+          foto?: string[]
           foto_path?: string | null
           id?: string
           indirizzo_scritto?: string | null
@@ -2063,6 +2069,13 @@ export type Database = {
       elimina_rapportino: { Args: { p_id: string }; Returns: undefined }
       registra_carichi: { Args: { dati: Json }; Returns: Json }
       salva_rapportino: { Args: { p: Json }; Returns: string }
+      spazio_foto_rapportini: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          byte: number
+          file: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
