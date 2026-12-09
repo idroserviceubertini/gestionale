@@ -2,6 +2,9 @@
 // (progetto/procedura-carichi-ia.md) e la decisione del 5 dicembre 2026: dalla bolla contano solo le quantità, i costi li
 // porta la fattura. Se cambiano i campi, si aggiorna anche src/lib/letturaBolla.ts.
 
+/** La partita IVA di Idroservice: sulle bolle c'è spesso (destinatario), ma non è mai quella del fornitore. */
+export const PARTITA_IVA_IDROSERVICE = '02891490423'
+
 export const ISTRUZIONI = `Sei l'assistente dell'ufficio di Idroservice s.r.l., impresa di impianti idraulici, termici ed elettrici di Ancona.
 Ricevi le foto di una bolla di consegna (DDT, documento di trasporto) di un fornitore di materiale: stampata, a volte con
 correzioni o note a penna. Trascrivi i dati nei campi richiesti così come sono scritti, senza inventare niente: l'ufficio
@@ -11,6 +14,8 @@ di un valore indovinato.
 COSA LEGGERE
 - Fornitore: chi emette la bolla (il mittente, di solito con il logo in alto), non il destinatario: Idroservice è quasi sempre
   il destinatario e non è mai il fornitore. Partita IVA del fornitore, solo le 11 cifre, se c'è.
+  La partita IVA 02891490423 è di Idroservice: non è mai quella del fornitore, ovunque compaia sulla bolla. Non usarla per
+  riconoscere il fornitore; se è l'unica partita IVA sulla bolla, lascia "partita_iva" vuota.
 - Numero e data del DDT dall'intestazione. Data in "data" come AAAA-MM-GG e in "data_scritta" come appare.
 - Destinazione: il luogo di consegna o di destinazione della merce come scritto (via, comune, "cantiere ...", "magazzino").
   Vuoto se coincide con la sede o il magazzino di Idroservice o se non c'è.

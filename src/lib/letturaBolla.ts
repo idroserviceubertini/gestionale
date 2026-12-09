@@ -11,6 +11,9 @@ import { supabase, type Riga } from './supabase'
 
 export type BollaFoto = Riga<'bolle_foto'>
 
+/** La partita IVA di Idroservice (come in leggi-bolla/prompt.ts): sulle bolle non è mai quella del fornitore. */
+export const PARTITA_IVA_IDROSERVICE = '02891490423'
+
 export interface RigaLetta {
   codice: string
   descrizione: string
@@ -68,7 +71,7 @@ export function letturaBollaDi(valore: unknown): LetturaBolla | null {
     dati: {
       fornitore: testo(d.fornitore),
       fornitore_in_elenco: testo(d.fornitore_in_elenco),
-      partita_iva: testo(d.partita_iva),
+      partita_iva: testo(d.partita_iva).replace(/\D/g, '') === PARTITA_IVA_IDROSERVICE ? '' : testo(d.partita_iva),
       numero: testo(d.numero),
       data: testo(d.data),
       data_scritta: testo(d.data_scritta),

@@ -10,7 +10,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.18.0'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { encodeBase64 } from 'jsr:@std/encoding@1/base64'
-import { ISTRUZIONI, SCHEMA } from './prompt.ts'
+import { ISTRUZIONI, PARTITA_IVA_IDROSERVICE, SCHEMA } from './prompt.ts'
 
 declare const EdgeRuntime: { waitUntil(promessa: Promise<unknown>): void }
 
@@ -129,7 +129,11 @@ async function leggi(supabase: SupabaseClient, apiKey: string, id: string, foto:
       })
     }
     const oggi = new Date().toLocaleDateString('it-IT', { timeZone: 'Europe/Rome' })
-    const elenco = (fornitori ?? []).map((f) => (f.partita_iva ? `${f.denominazione} (P.IVA ${f.partita_iva})` : f.denominazione)).join('; ')
+    // Una partita IVA uguale a quella di Idroservice nell'anagrafica è un errore: non si passa, per non confondere Claude.
+    const pivaValida = (p: string | null) => Boolean(p && p.replace(/\D/g, '') !== PARTITA_IVA_IDROSERVICE)
+    const elenco = (fornitori ?? [])
+      .map((f) => (pivaValida(f.partita_iva) ? `${f.denominazione} (P.IVA ${f.partita_iva})` : f.denominazione))
+      .join('; ')
     contenuto.push({
       type: 'text',
       text:
@@ -161,6 +165,9 @@ async function leggi(supabase: SupabaseClient, apiKey: string, id: string, foto:
     } catch {
       throw new Errore('Risposta di Claude non leggibile. Riprova.', 502)
     }
+
+    // La partita IVA di Idroservice non è mai quella del fornitore, anche se Claude la riporta.
+    if (typeof dati.partita_iva === 'string' && dati.partita_iva.replace(/\D/g, '') === PARTITA_IVA_IDROSERVICE) dati.partita_iva = ''
 
     const prezzo = MODELLI[messaggio.model] ?? MODELLI[modello]
     const uso = messaggio.usage

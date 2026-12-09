@@ -17,7 +17,7 @@ Parte del documento mastro (vedi [README](README.md)). Regole operative per la c
 ## Regole per tutte e due
 
 - Una riga del foglio per ogni riga del documento, senza sommare righe uguali.
-- **Fornitore**: scritto come nell'elenco dei fornitori dell'app. I nomi si leggono dalle intestazioni "Codici …" del foglio Articoli (per esempio "Codici EDIF" vuol dire EDIF). Se il fornitore non c'è, si scrive il nome della bolla e si avvisa: va aggiunto all'elenco dei fornitori prima di caricare, altrimenti l'app dà errore.
+- **Fornitore**: scritto come nell'elenco dei fornitori dell'app. I nomi si leggono dalle intestazioni "Codici …" del foglio Articoli (per esempio "Codici EDIF" vuol dire EDIF). Se il fornitore non c'è, si scrive il nome della bolla e si avvisa: va aggiunto all'elenco dei fornitori prima di caricare, altrimenti l'app dà errore. La partita IVA 02891490423 è di Idroservice (destinatario): non è mai quella del fornitore e non serve a riconoscerlo.
 - **Data bolla**: nel formato 31/10/2026.
 - **Codice fornitore** e **Descrizione**: come scritti sul documento. Per EDIF il codice fornitore è la marca seguita dal codice, per esempio `HIS 1234567`.
 - **Unità di misura**: pz, m, conf, coppia, kg, l. NR, N e PZ diventano pz; MT e ML diventano m; CF diventa conf.
