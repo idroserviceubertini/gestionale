@@ -375,6 +375,19 @@ export function preparaCarichi(
     }
     if (riga.articolo && riga.articolo.tipo !== 'materiale') return sbaglio(`L'articolo ${riga.articolo.codice} è una lavorazione: non arriva con bolle e fatture.`)
 
+    // Unità del documento diversa da quella dell'articolo (dopo aver tradotto NR in pz, MT in m, CF in conf...): la quantità
+    // e il costo si caricano così come sono, nell'unità dell'articolo, quindi una confezione contata come pezzo va corretta
+    // a mano. Finché non c'è il fattore di conversione sul codice del fornitore, l'app lo segnala.
+    const unitaScritta = normalizzaUnita(testo('unita_misura'))
+    const unitaArticolo = riga.articolo ? normalizzaUnita(riga.articolo.unita_misura) : null
+    if (unitaScritta && unitaArticolo && unitaScritta !== unitaArticolo) {
+      avvisi.push(
+        tipo === 'bolle'
+          ? `Unità diversa: sul documento ${unitaScritta}, l'articolo è in ${unitaArticolo}. Controlla la quantità: scrivila in ${unitaArticolo} e cambia l'unità in ${unitaArticolo}.`
+          : `Unità diversa: sul documento ${unitaScritta}, l'articolo è in ${unitaArticolo}. Controlla che il costo sia per ${unitaArticolo}.`,
+      )
+    }
+
     if (tipo === 'bolle') {
       if ((quantita ?? 0) <= 0) {
         riga.esito = 'saltata'

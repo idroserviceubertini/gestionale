@@ -236,6 +236,7 @@ export function BollaScheda() {
     daAbbinare: anteprima?.righe.filter((r) => r.esito === 'da-abbinare').length ?? 0,
     saltate: anteprima?.righe.filter((r) => r.esito === 'saltata').length ?? 0,
     errori: anteprima?.righe.filter((r) => r.esito === 'errore').length ?? 0,
+    unitaDiverse: anteprima?.righe.filter((r) => r.esito === 'carica' && r.avvisi.some((a) => a.startsWith('Unità diversa'))).length ?? 0,
   }
 
   function cambia<K extends keyof Modulo>(campo: K, valore: Modulo[K]) {
@@ -576,7 +577,8 @@ export function BollaScheda() {
                         {modulo.righe.map((r, i) => {
                           const esito = esiti.get(r.chiave)
                           const dubbiQui = dubbiRiga(r)
-                          const segnalata = dubbiQui.length > 0 || r.stampata !== null || !r.quantita.trim()
+                          const unitaDiversa = esito?.esito === 'carica' && esito.avvisi.some((a) => a.startsWith('Unità diversa'))
+                          const segnalata = dubbiQui.length > 0 || r.stampata !== null || !r.quantita.trim() || unitaDiversa
                           return (
                             <tr key={r.chiave} className={segnalata ? 'da-controllare' : undefined}>
                               <td className="colonna-codice">
@@ -652,7 +654,10 @@ export function BollaScheda() {
                     <strong>{conteggi.carica}</strong> {conteggi.carica === 1 ? 'riga riconosciuta' : 'righe riconosciute'},{' '}
                     <strong>{conteggi.daAbbinare}</strong> da abbinare
                     {conteggi.saltate > 0 && `, ${conteggi.saltate} ${conteggi.saltate === 1 ? 'saltata' : 'saltate'}`}
-                    {conteggi.errori > 0 && `, ${conteggi.errori} con errori`}.
+                    {conteggi.errori > 0 && `, ${conteggi.errori} con errori`}
+                    {conteggi.unitaDiverse > 0 &&
+                      `, ${conteggi.unitaDiverse === 1 ? '1 con l\'unità diversa da quella dell\'articolo' : `${conteggi.unitaDiverse} con l'unità diversa da quella dell'articolo`}`}
+                    .
                   </p>
                 )}
                 {giaCaricataQui && (
@@ -695,14 +700,21 @@ function EsitoRiga({ esito }: { esito: RigaCarico | undefined }) {
   switch (esito.esito) {
     case 'carica':
       return (
-        <span className="sotto">
-          <span className="etichetta etichetta--ok">Si carica</span>{' '}
-          {esito.articolo && (
-            <>
-              <span className="codice">{esito.articolo.codice}</span> {esito.articolo.descrizione}
-            </>
-          )}
-        </span>
+        <>
+          <span className="sotto">
+            <span className="etichetta etichetta--ok">Si carica</span>{' '}
+            {esito.articolo && (
+              <>
+                <span className="codice">{esito.articolo.codice}</span> {esito.articolo.descrizione}
+              </>
+            )}
+          </span>
+          {esito.avvisi.map((a) => (
+            <span key={a} className="sotto sotto--avviso">
+              {a}
+            </span>
+          ))}
+        </>
       )
     case 'da-abbinare':
       return (
