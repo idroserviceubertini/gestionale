@@ -1995,6 +1995,15 @@ input[type='radio'] {
 
 /* ---------- Rapportino da foto: scelta delle foto, foto accanto al modulo, campi da controllare ---------- */
 
+.passi-foto {
+  margin: 0 0 8px;
+  padding-left: 22px;
+}
+
+.passi-foto li + li {
+  margin-top: 4px;
+}
+
 .azioni-foto {
   display: flex;
   flex-wrap: wrap;

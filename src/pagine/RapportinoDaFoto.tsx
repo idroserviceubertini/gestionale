@@ -117,11 +117,20 @@ export function RapportinoDaFoto() {
       <IntestazionePagina titolo="Nuovo rapportino da foto" guida="uso/07-rapportini" />
 
       <section className="scheda">
-        <p>
-          Fotografa o scegli le facciate dello <strong>stesso rapportino</strong>: prima il fronte, poi il retro, poi l'eventuale
-          secondo foglio con gli altri materiali. Vanno bene foto e PDF (per esempio una scansione fatta col telefono). Le foto si
-          riducono prima del caricamento, a circa 250 KB l'una.
-        </p>
+        <p>Si carica <strong>un rapportino alla volta</strong>.</p>
+        <ol className="passi-foto">
+          <li>
+            Con <strong>Scatta una foto</strong> fotografa il fronte del foglio, poi di nuovo per il retro. Se c'è un secondo foglio con
+            altri materiali, fotografa anche quello.
+          </li>
+          <li>
+            Se hai già il rapportino in PDF o in foto (per esempio una scansione), usa <strong>Scegli foto o PDF</strong>.
+          </li>
+          <li>Controlla l'ordine: la prima foto deve essere il fronte. Puoi spostarle con Prima e Dopo.</li>
+          <li>
+            Premi <strong>Carica e leggi</strong>.
+          </li>
+        </ol>
 
         <div className="azioni-foto">
           <label className={`pulsante pulsante--secondario${occupato ? ' pulsante--disattivo' : ''}`}>
