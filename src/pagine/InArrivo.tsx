@@ -9,18 +9,6 @@ interface SchermataInArrivo {
 
 // Cosa farà ogni schermata e in quale fase arriva (documento mastro, sezione Fasi di sviluppo).
 export const SCHERMATE_IN_ARRIVO = {
-  'da-fatturare': {
-    titolo: 'Da fatturare',
-    fase: 'Fase 2',
-    testo:
-      'Per ogni cantiere e intervento: ore per la tariffa oraria, materiali, extra, già fatturato e residuo. Per i lavori a preventivo, il preventivo più gli extra.',
-  },
-  certificazioni: {
-    titolo: 'Certificazioni',
-    fase: 'Fase 2',
-    testo:
-      'Dichiarazioni di conformità, libretti di impianto, iscrizioni al CURMIT, F-gas ed estensioni della garanzia ancora aperte, con cosa manca per rilasciarle, anche sui cantieri già incassati. Intanto si gestiscono nella scheda di ogni lavoro.',
-  },
   scadenze: {
     titolo: 'Scadenze',
     fase: 'Fase 4',

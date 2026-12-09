@@ -78,7 +78,7 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/clienti/nuovo` e `/clienti/<id>` | Scheda del cliente, nuovo o esistente | `src/pagine/ClienteScheda.tsx` |
 | `/clienti/importa` | Import da Excel o CSV | `src/pagine/ClientiImporta.tsx` |
 | `/lavori` | Elenco di cantieri e interventi | `src/pagine/LavoriElenco.tsx` |
-| `/lavori/nuovo` e `/lavori/<id>` | Scheda del lavoro, nuovo o esistente; `?cliente=<id>` e `?tipo=intervento` precompilano il nuovo lavoro | `src/pagine/LavoroScheda.tsx`, con riepilogo economico, rapportini, extra, certificazioni e pratiche, link a Drive in `src/pagine/LavoroAllegati.tsx` |
+| `/lavori/nuovo` e `/lavori/<id>` | Scheda del lavoro, nuovo o esistente; `?cliente=<id>` e `?tipo=intervento` precompilano il nuovo lavoro | `src/pagine/LavoroScheda.tsx`, con riepilogo economico, rapportini, extra, fatture, certificazioni e pratiche, link a Drive in `src/pagine/LavoroAllegati.tsx` |
 | `/rapportini` | Elenco dei rapportini | `src/pagine/RapportiniElenco.tsx` |
 | `/rapportini/da-foto` | Caricamento delle foto di un rapportino e lettura con Claude | `src/pagine/RapportinoDaFoto.tsx` |
 | `/rapportini/nuovo` e `/rapportini/<id>` | Scheda del rapportino con i campi del modulo di carta; `?lavoro=<id>` e `?data=<aaaa-mm-gg>` precompilano il nuovo | `src/pagine/RapportinoScheda.tsx`, con la ricerca degli articoli in `src/componenti/CampoArticolo.tsx` |
@@ -95,7 +95,11 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/magazzino/bolle` e `/magazzino/bolle/<id>` | Bolle da foto: caricamento e bolle da verificare, verifica accanto alle foto e carico | `src/pagine/BolleDaFoto.tsx`, `src/pagine/BollaScheda.tsx` |
 | `/magazzino/attrezzature`, `/magazzino/attrezzature/nuova` e `/magazzino/attrezzature/<id>` | Elenco e scheda delle attrezzature, con contenuto dei gruppi e uscite e rientri | `src/pagine/AttrezzatureElenco.tsx`, `src/pagine/AttrezzaturaScheda.tsx` |
 | `/magazzino/fornitori`, `/magazzino/fornitori/nuovo` e `/magazzino/fornitori/<id>` | Elenco e scheda dei fornitori | `src/pagine/FornitoriElenco.tsx`, `src/pagine/FornitoreScheda.tsx` |
-| `/da-fatturare`, `/certificazioni`, `/scadenze` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
+| `/da-fatturare` | Lavori da fatturare dalla vista `v_lavori_da_fatturare`, con filtri e ordine nell'indirizzo (`?q=`, `?stato=`, `?modalita=`, `?ordine=`) e la scelta di più lavori dello stesso cliente | `src/pagine/DaFatturare.tsx`, logica in `src/lib/fatture.ts`, schede in `src/componenti/SchedeFatturare.tsx` |
+| `/da-fatturare/fatture` | Registro delle fatture emesse con gli incassi; `?anno=` (0 = tutti), `?q=`, `?incasso=`, `?tipo=`; incasso di più fatture con `segna_incasso` | `src/pagine/FattureElenco.tsx` |
+| `/da-fatturare/fatture/nuova` e `/da-fatturare/fatture/<id>` | Registrazione o modifica di una fattura con `salva_fattura`, eliminazione con `elimina_fattura`; `?cliente=<id>` e `?lavori=<id>,<id>` precompilano la nuova | `src/pagine/FatturaScheda.tsx` |
+| `/certificazioni` | Certificazioni e pratiche di tutti i lavori con cosa manca; `?situazione=`, `?tipo=`, `?mancanti=1`, `?q=`; stato cambiato una alla volta o insieme | `src/pagine/CertificazioniElenco.tsx` |
+| `/scadenze` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
 | `/impostazioni` | Impostazioni, con i campi personalizzati in `src/pagine/ImpostazioniCampi.tsx` | `src/pagine/Impostazioni.tsx` |
 | `/guida` e `/guida/<pagina>` | Guida | `src/pagine/Guida.tsx` |
 | `/accesso` | Accesso e password dimenticata | `src/pagine/Accesso.tsx` |

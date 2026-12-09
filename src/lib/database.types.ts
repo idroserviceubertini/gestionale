@@ -321,6 +321,13 @@ export type Database = {
             referencedRelation: "v_lavori_consuntivo"
             referencedColumns: ["lavoro_id"]
           },
+          {
+            foreignKeyName: "bolle_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
+            referencedColumns: ["lavoro_id"]
+          },
         ]
       }
       bolle_foto: {
@@ -542,6 +549,13 @@ export type Database = {
             referencedRelation: "v_lavori_consuntivo"
             referencedColumns: ["lavoro_id"]
           },
+          {
+            foreignKeyName: "certificazioni_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
+            referencedColumns: ["lavoro_id"]
+          },
         ]
       }
       clienti: {
@@ -663,6 +677,13 @@ export type Database = {
             columns: ["lavoro_id"]
             isOneToOne: false
             referencedRelation: "v_lavori_consuntivo"
+            referencedColumns: ["lavoro_id"]
+          },
+          {
+            foreignKeyName: "documenti_lavoro_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
             referencedColumns: ["lavoro_id"]
           },
         ]
@@ -804,6 +825,13 @@ export type Database = {
             columns: ["lavoro_id"]
             isOneToOne: false
             referencedRelation: "v_lavori_consuntivo"
+            referencedColumns: ["lavoro_id"]
+          },
+          {
+            foreignKeyName: "fatture_lavori_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
             referencedColumns: ["lavoro_id"]
           },
         ]
@@ -1075,6 +1103,13 @@ export type Database = {
             referencedColumns: ["lavoro_id"]
           },
           {
+            foreignKeyName: "movimenti_magazzino_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
+            referencedColumns: ["lavoro_id"]
+          },
+          {
             foreignKeyName: "movimenti_magazzino_personale_id_fkey"
             columns: ["personale_id"]
             isOneToOne: false
@@ -1162,6 +1197,13 @@ export type Database = {
             columns: ["lavoro_id"]
             isOneToOne: false
             referencedRelation: "v_lavori_consuntivo"
+            referencedColumns: ["lavoro_id"]
+          },
+          {
+            foreignKeyName: "ore_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
             referencedColumns: ["lavoro_id"]
           },
           {
@@ -1367,6 +1409,13 @@ export type Database = {
             referencedColumns: ["lavoro_id"]
           },
           {
+            foreignKeyName: "prestiti_attrezzature_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
+            referencedColumns: ["lavoro_id"]
+          },
+          {
             foreignKeyName: "prestiti_attrezzature_personale_id_fkey"
             columns: ["personale_id"]
             isOneToOne: false
@@ -1516,6 +1565,13 @@ export type Database = {
             columns: ["lavoro_id"]
             isOneToOne: false
             referencedRelation: "v_lavori_consuntivo"
+            referencedColumns: ["lavoro_id"]
+          },
+          {
+            foreignKeyName: "rapportini_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
             referencedColumns: ["lavoro_id"]
           },
         ]
@@ -1775,6 +1831,13 @@ export type Database = {
             referencedColumns: ["lavoro_id"]
           },
           {
+            foreignKeyName: "scadenze_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
+            referencedColumns: ["lavoro_id"]
+          },
+          {
             foreignKeyName: "scadenze_mezzo_id_fkey"
             columns: ["mezzo_id"]
             isOneToOne: false
@@ -1873,6 +1936,13 @@ export type Database = {
             columns: ["lavoro_id"]
             isOneToOne: false
             referencedRelation: "v_lavori_consuntivo"
+            referencedColumns: ["lavoro_id"]
+          },
+          {
+            foreignKeyName: "voci_extra_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
             referencedColumns: ["lavoro_id"]
           },
           {
@@ -1984,6 +2054,13 @@ export type Database = {
             referencedColumns: ["lavoro_id"]
           },
           {
+            foreignKeyName: "certificazioni_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
+            referencedColumns: ["lavoro_id"]
+          },
+          {
             foreignKeyName: "lavori_cliente_id_fkey"
             columns: ["cliente_id"]
             isOneToOne: false
@@ -2074,6 +2151,13 @@ export type Database = {
             referencedRelation: "v_lavori_consuntivo"
             referencedColumns: ["lavoro_id"]
           },
+          {
+            foreignKeyName: "rapportini_lavoro_id_fkey"
+            columns: ["lavoro_id"]
+            isOneToOne: false
+            referencedRelation: "v_lavori_da_fatturare"
+            referencedColumns: ["lavoro_id"]
+          },
         ]
       }
       v_lavori_consuntivo: {
@@ -2094,6 +2178,45 @@ export type Database = {
           stato: string | null
           tipo: string | null
           titolo: string | null
+          valore_da_fatturare: number | null
+          valore_extra: number | null
+          valore_materiali: number | null
+          valore_ore: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "lavori_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clienti"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_lavori_da_fatturare: {
+        Row: {
+          cliente: string | null
+          cliente_id: string | null
+          codice: string | null
+          comune: string | null
+          data_fine: string | null
+          data_inizio: string | null
+          fatturato: number | null
+          importo_preventivo: number | null
+          incassato: number | null
+          indirizzo: string | null
+          lavoro_id: string | null
+          modalita: string | null
+          ore: number | null
+          primo_non_fatturato: string | null
+          rapportini_da_verificare: number | null
+          rapportini_non_fatturati: number | null
+          residuo_da_fatturare: number | null
+          stato: string | null
+          tipo: string | null
+          titolo: string | null
+          ultimo_rapportino: string | null
           valore_da_fatturare: number | null
           valore_extra: number | null
           valore_materiali: number | null
@@ -2183,9 +2306,19 @@ export type Database = {
         Args: { p_descrizione: string; p_riga: string; p_unita_misura: string }
         Returns: Json
       }
+      elimina_fattura: { Args: { p_id: string }; Returns: number }
       elimina_rapportino: { Args: { p_id: string }; Returns: undefined }
       registra_carichi: { Args: { dati: Json }; Returns: Json }
+      salva_fattura: { Args: { p: Json }; Returns: Json }
       salva_rapportino: { Args: { p: Json }; Returns: string }
+      segna_incasso: {
+        Args: {
+          p_data: string
+          p_fatture: string[]
+          p_lavori_incassati: boolean
+        }
+        Returns: Json
+      }
       spazio_foto: {
         Args: Record<PropertyKey, never>
         Returns: {

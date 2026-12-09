@@ -103,7 +103,9 @@ Se per lo stesso lavoro e lo stesso giorno c'è già un rapportino, compare un a
 
 ### Lo stato del lavoro
 
-Lo stato scritto dal tecnico si propone come stato del lavoro: se è diverso, compare la casella **Salvando, porta il lavoro da ... a ...**, già spuntata. Togliendo la spunta il lavoro resta com'è. Un lavoro già fatturato o incassato non cambia stato da un rapportino. Accettato, fatturato e incassato li segna l'ufficio dalla scheda del lavoro.
+Lo stato scritto dal tecnico si propone come stato del lavoro: se è diverso, compare la casella **Salvando, porta il lavoro da ... a ...**, già spuntata. Togliendo la spunta il lavoro resta com'è. Un lavoro già fatturato o incassato non cambia stato da un rapportino. Accettato, fatturato e incassato li segna l'ufficio dalla scheda del lavoro, oppure registrando fatture e incassi in **Da fatturare**.
+
+Un rapportino diventa **fatturato** quando una fattura registrata lo segna (vedi [Da fatturare, fatture e certificazioni](08-fatture-e-certificazioni.md)): da quel momento non si modifica né si elimina, e la scheda lo dice in cima con il link alla fattura. Per correggerlo si cambia, nella fattura, il giorno fino al quale i rapportini sono segnati fatturati.
 
 ### I rapportini di magazzino
 

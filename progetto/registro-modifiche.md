@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 09/12/2026 | Pull request #18 unita senza prova (0.9.0 online). Fase 2, blocco 4 (da fatturare, fatture e incassi, certificazioni, versione 0.10.0 in pull request #19): 4 decisioni nuove, stato e fasi aggiornati. |
 | 09/12/2026 | Fase 2, blocco 3 (assenze e mese delle ore per le buste paga, versione 0.9.0 in pull request): 3 decisioni nuove, stato, fasi e ore.md aggiornati con le regole ricavate dall'Excel di Martina. |
 | 09/12/2026 | Pull request #16 unita, versione 0.8.0 online: stato e consegna aggiornati. |
 | 09/12/2026 | Partita IVA di Idroservice mai presa come quella del fornitore: 1 decisione nuova, procedura del foglio Carichi aggiornata. |

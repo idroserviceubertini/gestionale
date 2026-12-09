@@ -24,10 +24,11 @@ export function Home() {
           <h2>Cosa è pronto</h2>
           <p>
             Clienti con elenco, scheda, import ed export in Excel; cantieri e interventi con numerazione per anno,
-            controlli, extra, certificazioni, documenti e conti; rapportini inseriti a mano con squadra, materiali ed extra;
-            ore per persona, anche d'ufficio, con il riepilogo dell'anno; personale con i soprannomi dei rapportini; magazzino con
-            articoli, prezzi, inventario, attrezzature e fornitori; campi personalizzati e Impostazioni. Le altre
-            schermate arrivano fase dopo fase: ogni voce del menu dice cosa farà e quando arriva.
+            controlli, extra, certificazioni, documenti e conti; rapportini inseriti a mano o letti dalle foto; ore per persona,
+            anche d'ufficio, assenze e mese per le buste paga; lavori da fatturare, registro di fatture e incassi, certificazioni
+            da fare; personale con i soprannomi dei rapportini; magazzino con articoli, prezzi, inventario, bolle anche dalle
+            foto, attrezzature e fornitori; campi personalizzati e Impostazioni. Le altre schermate arrivano fase dopo fase: ogni
+            voce del menu dice cosa farà e quando arriva.
           </p>
           <Link to="/guida/uso/02-schermate" className="collegamento-forte">
             Schermate e fasi
@@ -56,7 +57,7 @@ export function Home() {
 
         <section className="scheda">
           <h2>Prossima sessione</h2>
-          <p>Fase 2: foto dei rapportini e lettura con l'IA, poi export mensile delle ore e da fatturare.</p>
+          <p>Fase 2: prove con l'ufficio di rapportini, ore, paghe, fatture e certificazioni, e le correzioni che ne escono.</p>
         </section>
       </div>
 
