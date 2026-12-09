@@ -76,7 +76,7 @@ Si apre con **Nuovo rapportino** dall'elenco, oppure dalla scheda di un lavoro, 
 
 | Sul foglio | Nella scheda |
 | --- | --- |
-| Materiali | Materiale, quantità, unità e prezzo unitario. Scrivendo il materiale compaiono gli articoli del magazzino che gli somigliano (per codice, descrizione o marca): scegliendone uno, la riga prende descrizione, unità e prezzo di vendita. Se non c'è, la riga resta una voce libera e il prezzo si scrive a mano |
+| Materiali | Materiale, quantità, unità e prezzo unitario. Scrivendo il materiale compaiono gli articoli del magazzino che gli somigliano (per codice, descrizione o marca): scegliendone uno, la riga prende descrizione, unità e prezzo di vendita. Se non c'è, la riga resta una voce libera e il prezzo si scrive a mano. Per cambiare l'articolo scelto basta riscrivere il materiale: articolo e prezzo si tolgono e la ricerca riparte; **togli** invece stacca l'articolo e lascia descrizione e prezzo |
 | Extra | Materiale o lavoro, quantità, unità, prezzo, ore e numero di operai. L'importo è quantità per prezzo più ore per operai per tariffa: 4 ore per 2 operai sono 8 ore |
 
 In fondo, **Conti del rapportino** mostra ore, materiali, extra e totale. Se il lavoro è a preventivo, il riquadro a destra mostra solo gli extra, perché il resto è già nel preventivo.

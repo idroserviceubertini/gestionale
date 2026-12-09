@@ -6,7 +6,7 @@ import { Gruppo } from '../componenti/Modulo'
 import { SceltaCliente } from '../componenti/SceltaCliente'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { caricaArticoli, leggiNumero, normalizzaUnita, oggiInItalia, type Articolo } from '../lib/articoli'
-import { caricaClienti, normalizzaComune, pulisciTesto, type Cliente } from '../lib/clienti'
+import { normalizzaComune, pulisciTesto } from '../lib/clienti'
 import { formattaData, formattaDataOra, formattaEuro } from '../lib/formato'
 import {
   caricaLavori,
@@ -53,6 +53,7 @@ import {
 } from '../lib/rapportini'
 import { supabase } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
+import { useClienti } from '../lib/useClienti'
 import { useImpostazioni } from '../lib/useImpostazioni'
 
 // ---------------------------------------------------------------------------
@@ -830,6 +831,14 @@ export function RapportinoScheda() {
     setModulo((m) => ({ ...m, squadra: [...m.squadra, rigaSquadra(m.squadra[m.squadra.length - 1])] }))
   }
 
+  /**
+   * Cambiare il testo di una riga legata a un articolo vuol dire cercarne un altro: si tolgono l'articolo e il suo prezzo,
+   * così la ricerca riparte. "togli" invece stacca l'articolo e lascia descrizione e prezzo.
+   */
+  function scriviDescrizione(elenco: 'materiali' | 'extra', r: { chiave: string; articolo: ArticoloScelto | null }, testo: string) {
+    cambiaRiga(elenco, r.chiave, r.articolo ? { descrizione: testo, articolo: null, prezzo: '' } : { descrizione: testo })
+  }
+
   function scegliArticolo(elenco: 'materiali' | 'extra', chiave: string, a: Articolo | null) {
     if (!a) return cambiaRiga(elenco, chiave, { articolo: null })
     cambiaRiga(elenco, chiave, {
@@ -1460,7 +1469,7 @@ export function RapportinoScheda() {
                               articoli={articoli}
                               descrizione={r.descrizione}
                               articolo={r.articolo}
-                              onDescrizione={(v) => cambiaRiga('materiali', r.chiave, { descrizione: v })}
+                              onDescrizione={(v) => scriviDescrizione('materiali', r, v)}
                               onScegli={(a) => scegliArticolo('materiali', r.chiave, a)}
                             />
                             {r.fornitore && <span className="sotto sotto--avviso">Con la bolla di {r.fornitore}</span>}
@@ -1570,7 +1579,7 @@ export function RapportinoScheda() {
                               articoli={articoli}
                               descrizione={r.descrizione}
                               articolo={r.articolo}
-                              onDescrizione={(v) => cambiaRiga('extra', r.chiave, { descrizione: v })}
+                              onDescrizione={(v) => scriviDescrizione('extra', r, v)}
                               onScegli={(a) => scegliArticolo('extra', r.chiave, a)}
                             />
                           </td>
@@ -1809,7 +1818,7 @@ function NuovoLavoro({
   onCreato: (l: LavoroElenco) => void
   onAnnulla: () => void
 }) {
-  const [clienti, setClienti] = useState<Cliente[] | null>(null)
+  const clienti = useClienti()
   const [tipo, setTipo] = useState('intervento')
   const [statoScelto, setStatoScelto] = useState('')
   const [clienteId, setClienteId] = useState<string | null>(null)
@@ -1818,10 +1827,6 @@ function NuovoLavoro({
   const [comune, setComune] = useState(modulo.comune)
   const [inCorso, setInCorso] = useState(false)
   const [errore, setErrore] = useState('')
-
-  useEffect(() => {
-    caricaClienti().then(setClienti, () => setClienti([]))
-  }, [])
 
   const stato = statoScelto || modulo.statoLavoro || statoIniziale(tipo, 'rapportino')
 

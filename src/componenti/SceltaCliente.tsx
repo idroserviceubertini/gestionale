@@ -104,7 +104,7 @@ export function SceltaCliente({ etichetta, clienti, valore, onChange, aiuto, obb
             <Link to="/clienti/nuovo" target="_blank" rel="noopener">
               Crea il cliente
             </Link>{' '}
-            in un'altra scheda, poi cercalo di nuovo qui.
+            in un'altra scheda: quando torni qui lo trovi.
           </p>
         )}
         {risultati.length > 0 && (
