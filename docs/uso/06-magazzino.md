@@ -1,8 +1,8 @@
 # Magazzino
 
-La schermata **Magazzino** ha quattro parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori** e **Da abbinare**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto, con il loro numero accanto al nome.
+La schermata **Magazzino** ha cinque parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori**, **Bolle da foto** e **Da abbinare**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Bolle da foto si caricano le foto delle bolle dei fornitori, che legge Claude, e aspettano quelle da verificare; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto. Accanto a Bolle da foto e Da abbinare c'è quante ne aspettano.
 
-Uscite e rientri dal terminale Zebra TC22 e la lettura diretta della fattura elettronica arrivano nella fase 3. Già adesso si possono preparare articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, caricare bolle e fatture da un file Excel e stampare le etichette.
+Uscite e rientri dal terminale Zebra TC22 e la lettura diretta della fattura elettronica arrivano nella fase 3. Già adesso si possono preparare articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, caricare le bolle dalle foto, caricare bolle e fatture da un file Excel e stampare le etichette.
 
 ## Il codice
 
@@ -115,6 +115,36 @@ Regole dell'import:
 
 Nell'anteprima i **Cambiamenti importanti** sono quelli da guardare prima di confermare: descrizione, tipo, unità di misura o stato cambiati, costo o prezzo di vendita che variano più del 20%. Il filtro con lo stesso nome li mostra tutti insieme; ogni riga si può escludere togliendo la spunta.
 
+## Bolle da foto
+
+La bolla si fotografa e la legge Claude: non serve compilare niente a mano. Come per i rapportini si lavora in due momenti.
+
+**1. Caricare la bolla (anche dal telefono).** In **Bolle da foto**, sotto **Nuova bolla da foto**:
+
+- con **Scatta una foto** si fotografa ogni pagina della bolla, una foto per pagina; se la bolla è già in PDF o in foto (per esempio arrivata per mail o scansionata) si usa **Scegli foto o PDF**;
+- si controlla l'ordine delle pagine (Prima, Dopo, Togli);
+- si preme **Carica**. Le foto vengono ridotte e salvate, e Claude legge la bolla da solo, anche se si chiude l'app. Si può caricare subito la bolla successiva.
+
+Si carica una bolla alla volta, con al massimo 8 pagine.
+
+**2. Verificare e caricare (meglio dal computer).** Sotto, in **Bolle da verificare**, ci sono le bolle caricate, dalla prima, con lo stato della lettura (In lettura, Pronto da verificare, Lettura non riuscita, Lettura interrotta), fornitore, numero e data letti e i punti da controllare. L'elenco si aggiorna da solo mentre Claude legge. Aprendo una bolla, a sinistra c'è la foto (Ingrandisci, o apri a tutto schermo) e a destra quello che Claude ha letto:
+
+- **Fornitore**: scelto dall'elenco dei fornitori. Se Claude non lo riconosce, sotto c'è il nome letto sulla bolla: se il fornitore non è nell'elenco va aggiunto da **Fornitori** e poi si ricarica la pagina.
+- **Numero** e **Data** del DDT. Sotto la data c'è come è scritta sulla bolla.
+- **Destinazione**: **Magazzino** o un lavoro. L'app propone il lavoro se il riferimento d'ordine o il luogo di consegna nominano un cantiere aperto (per esempio "CANTIERE MATELICA" o il numero 2026/007); se la bolla indica una consegna che l'app non riconosce, chiede di scegliere. Il materiale per un cantiere consegnato in magazzino si carica in magazzino ed esce poi con il terminale.
+- **Righe**: codice del fornitore, descrizione, quantità e unità, tutte correggibili, con **Togli** e **Aggiungi una riga**. Sotto ogni descrizione l'app dice cosa succederà: **Si carica** sull'articolo riconosciuto dal codice del fornitore, **Da abbinare** se il codice non è ancora noto, **Non si carica** per resi e quantità zero.
+
+Le righe evidenziate sono da controllare sulla foto: Claude ha un dubbio, oppure la quantità stampata è stata corretta a penna (si carica quella corretta e sotto si vede quella stampata). In cima ci sono i dubbi sul resto della bolla e le righe che Claude non ha trascritto perché non sono merce (trasporto, imballo, RAEE, CONAI e simili). I prezzi della bolla non si leggono: i costi li aggiorna la fattura.
+
+Con **Carica la bolla** la bolla si registra come quelle caricate da file: le righe riconosciute entrano in giacenza o sul lavoro, le altre vanno in **Da abbinare**, dove si sceglie l'articolo una volta e la volta dopo l'app lo riconosce da sola. Ogni bolla (fornitore, numero, data) si carica una volta sola: se c'è già, l'app lo dice e si può togliere dalle bolle da verificare.
+
+Altre cose utili:
+
+- **Rileggi le foto** fa rileggere la bolla, anche con un altro modello (Haiku 5.5 il più economico, Sonnet 5.5 quello di partenza, Opus 5.5 il più preciso; il modello di partenza si sceglie nelle **Impostazioni**, lo stesso dei rapportini). Se la lettura non è riuscita o si è interrotta, il pulsante diventa **Riprova la lettura**.
+- Se la bolla è stata corretta e arriva una lettura nuova, la bolla resta com'è finché non premi **Mostra i dati letti**. **Riparti dalla lettura** toglie le correzioni fatte.
+- **Scarta** elimina la bolla con le sue foto, senza caricare niente: serve per una foto sbagliata o una bolla caricata due volte.
+- Se la foto non si legge si rifà la foto, oppure si scrivono le righe a mano guardando la carta.
+
 ## Bolle e fatture da file
 
 La regola è semplice: **la bolla carica le quantità, la fattura aggiorna i costi**, e l'una non tocca mai il lavoro dell'altra. La bolla arriva per prima con la merce; la fattura arriva dopo e serve solo a tenere aggiornati i costi d'acquisto, e quindi i prezzi di vendita.
@@ -168,7 +198,9 @@ Abbinando, l'app ricorda il codice del fornitore, così la volta dopo la riga si
 
 Le prime settimane quasi tutte le righe saranno da abbinare. Per far imparare i codici più in fretta si possono caricare come **Fattura** le fatture degli ultimi mesi dei fornitori principali e abbinarne le righe: non toccano le quantità.
 
-### Con l'IA
+### Con l'IA fuori dall'app
+
+Le bolle si caricano più comodamente da **Bolle da foto** (vedi sopra). Queste istruzioni restano per quando si preferisce far compilare il foglio a una chat di Claude, e per le fatture.
 
 **Bolla.** Si dà all'IA la foto o il PDF della bolla e il file esportato, e le si chiede di compilare il foglio Carichi:
 
@@ -220,5 +252,4 @@ L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale
 
 ## Cosa arriva dopo
 
-- Foto o PDF della bolla letti dall'IA direttamente nell'app, insieme alla lettura dei rapportini.
 - Fase 3: uscite e rientri di materiali e attrezzature dal terminale TC22; il file XML della fattura elettronica caricato direttamente nell'app, senza passare dal foglio Carichi; scarichi con il solo nome che Martina assegna al lavoro.

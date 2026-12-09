@@ -4,7 +4,7 @@ import { ControlliElenco } from '../componenti/ControlliElenco'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { formattaData, formattaDataOra, formattaEuro } from '../lib/formato'
-import { ETICHETTE_STATO_LETTURA, letturaDi, puntiDaControllare, statoLettura, type StatoLettura } from '../lib/letturaRapportino'
+import { CLASSE_STATO_LETTURA, ETICHETTE_STATO_LETTURA, letturaDi, puntiDaControllare, statoLettura } from '../lib/letturaRapportino'
 import { caricaPersonale, type PersonaConSoprannomi } from '../lib/personale'
 import { caricaRapportini, contiRapportino, eliminaRapportino, nomiSquadra, testoOre, type RapportinoElenco } from '../lib/rapportini'
 import { supabase } from '../lib/supabase'
@@ -14,13 +14,6 @@ type Stato =
   | { stato: 'pronto'; rapportini: RapportinoElenco[]; persone: Map<string, PersonaConSoprannomi> }
   | { stato: 'errore'; messaggio: string }
 
-const CLASSE_STATO_LETTURA: Record<StatoLettura, string> = {
-  da_leggere: 'etichetta',
-  in_corso: 'etichetta etichetta--blu',
-  fatta: 'etichetta etichetta--ok',
-  errore: 'etichetta etichetta--errore',
-  interrotta: 'etichetta etichetta--errore',
-}
 
 /** Rapportini da verificare, dal primo caricato: stato della lettura e punti che la scheda chiederà di controllare. */
 function codaDaVerificare(rapportini: RapportinoElenco[], persone: PersonaConSoprannomi[]) {

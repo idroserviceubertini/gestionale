@@ -55,7 +55,7 @@ export function Impostazioni() {
   const [modulo, setModulo] = useState<Modulo | null>(null)
   const [inCorso, setInCorso] = useState(false)
   const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
-  const [spazio, setSpazio] = useState<{ file: number; byte: number } | string | null>(null)
+  const [spazio, setSpazio] = useState<Awaited<ReturnType<typeof spazioFoto>> | string | null>(null)
 
   useEffect(() => {
     spazioFoto().then(setSpazio, (e: Error) => setSpazio(e.message))
@@ -168,7 +168,7 @@ export function Impostazioni() {
               ))}
             </fieldset>
             <fieldset className="gruppo">
-              <legend>Lettura dei rapportini dalle foto</legend>
+              <legend>Lettura dei rapportini e delle bolle dalle foto</legend>
               {MODELLI_LETTURA.map((m) => (
                 <label key={m.valore} className="spunta spunta--scelta">
                   <input
@@ -185,7 +185,7 @@ export function Impostazioni() {
                 </label>
               ))}
               <small className="campo__aiuto">
-                Vale per le letture nuove. Su un rapportino da verificare puoi rileggere le foto con un altro modello per confrontarli.
+                Vale per le letture nuove. Su un rapportino o una bolla da verificare puoi rileggere le foto con un altro modello per confrontarli.
               </small>
             </fieldset>
             {esito && (
@@ -209,7 +209,7 @@ export function Impostazioni() {
       </section>
 
       <section className="scheda scheda--stretta">
-        <h2>Foto dei rapportini</h2>
+        <h2>Foto di rapportini e bolle</h2>
         {spazio === null && <p className="testo-tenue">Caricamento in corso</p>}
         {typeof spazio === 'string' && (
           <p className="messaggio messaggio--errore" role="alert">
@@ -225,9 +225,11 @@ export function Impostazioni() {
                     spazio.byte > 0 ? 1 : 0,
                     Math.round((spazio.byte / SPAZIO_PIANO) * 100),
                   )}%).`}
+              {spazio.archivi.length > 1 &&
+                ` Rapportini: ${testoPeso(spazio.archivi.find((a) => a.archivio === 'rapportini')?.byte ?? 0)}; bolle: ${testoPeso(spazio.archivi.find((a) => a.archivio === 'bolle')?.byte ?? 0)}.`}
             </p>
             <p className="testo-tenue">
-              Le foto vengono ridotte prima del caricamento, circa mezzo mega a rapportino. Quando lo spazio si avvicina al limite si passa al piano a pagamento o si tolgono le foto più vecchie: i fogli di carta restano in ufficio.
+              Le foto vengono ridotte prima del caricamento, circa mezzo mega a rapportino o a bolla. Quando lo spazio si avvicina al limite si passa al piano a pagamento o si tolgono le foto più vecchie: i fogli di carta restano in ufficio.
             </p>
           </>
         )}

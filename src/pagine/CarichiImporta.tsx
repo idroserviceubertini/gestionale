@@ -143,6 +143,10 @@ export function CarichiImporta() {
 
       {passo === 'file' && (
         <section className="scheda scheda--stretta">
+          <p className="messaggio messaggio--avviso">
+            Hai la foto o il PDF di una bolla? Caricala da <Link to="/magazzino/bolle">Bolle da foto</Link>: la legge Claude e non
+            serve compilare il foglio.
+          </p>
           <h2>Cosa carichi</h2>
           <label className="spunta">
             <input type="radio" name="tipo" checked={tipo === 'bolle'} onChange={() => setTipo('bolle')} />

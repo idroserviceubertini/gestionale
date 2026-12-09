@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { CampoArticolo, type ArticoloScelto } from '../componenti/CampoArticolo'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
+import { PannelloFoto } from '../componenti/PannelloFoto'
 import { Gruppo } from '../componenti/Modulo'
 import { SceltaCliente } from '../componenti/SceltaCliente'
 import { Caricamento } from '../componenti/SchermataSemplice'
@@ -1122,7 +1123,7 @@ export function RapportinoScheda() {
       </IntestazionePagina>
 
       <div className={fotoUrl.length > 0 ? 'con-foto' : undefined}>
-      {fotoUrl.length > 0 && <PannelloFoto indirizzi={fotoUrl} />}
+      {fotoUrl.length > 0 && <PannelloFoto indirizzi={fotoUrl} di="del rapportino" />}
       <div className={fotoUrl.length > 0 ? 'con-foto__modulo' : undefined}>
       {pannelloLettura}
       {esito?.tipo === 'ok' &&
@@ -1748,38 +1749,6 @@ export function RapportinoScheda() {
       </div>
       </div>
     </>
-  )
-}
-
-/** Le foto del rapportino accanto al modulo, da ingrandire o aprire a tutto schermo. */
-function PannelloFoto({ indirizzi }: { indirizzi: string[] }) {
-  const [zoom, setZoom] = useState(1)
-  return (
-    <aside className="pannello-foto" aria-label="Foto del rapportino">
-      <div className="pannello-foto__barra">
-        <span className="forte">{indirizzi.length === 1 ? 'Foto' : `${indirizzi.length} foto`}</span>
-        <span>
-          <button type="button" className="collegamento" disabled={zoom <= 1} onClick={() => setZoom((z) => Math.max(1, z - 0.5))}>
-            Riduci
-          </button>{' '}
-          <button type="button" className="collegamento" disabled={zoom >= 3} onClick={() => setZoom((z) => Math.min(3, z + 0.5))}>
-            Ingrandisci
-          </button>
-        </span>
-      </div>
-      <div className="pannello-foto__immagini">
-        {indirizzi.map((u, i) => (
-          <figure key={u}>
-            <img src={u} alt={`Foto ${i + 1} del rapportino`} style={{ width: `${zoom * 100}%` }} />
-            <figcaption>
-              <a href={u} target="_blank" rel="noopener noreferrer">
-                Foto {i + 1}: apri a tutto schermo
-              </a>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </aside>
   )
 }
 

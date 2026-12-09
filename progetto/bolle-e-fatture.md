@@ -13,7 +13,7 @@ La bolla è la prima cosa che arriva: si fotografa e la legge l'IA. La fattura a
 ## Il flusso
 
 1. **Foto della bolla.** Chi riceve la merce la fotografa col telefono, oppure l'amministrazione scansiona la pila. Vanno bene tutte e due.
-2. **Lettura con l'IA.** Fornitore, numero e data del DDT, riferimento d'ordine o cantiere, e per ogni riga codice fornitore, descrizione, unità e quantità. Finché non è nell'app, l'IA fuori dall'app compila il foglio Carichi (istruzioni nella Guida).
+2. **Lettura con l'IA.** Fornitore, numero e data del DDT, riferimento d'ordine o cantiere, e per ogni riga codice fornitore, descrizione, unità e quantità. Dal 9 dicembre 2026 la fa l'app (Magazzino, Bolle da foto, Edge Function `leggi-bolla`); il foglio Carichi compilato da una chat resta per le fatture e come alternativa.
 3. **Abbinamento automatico.** Codice fornitore già noto: riconosciuta. Altrimenti la riga va in **Da abbinare**, con gli articoli proposti.
 4. **Verifica.** Si guardano solo le righe da abbinare: "è questo articolo", "crea nuovo" (codice automatico, poi etichetta) o "scarta". La scelta si salva nei codici fornitore.
 5. **Fattura.** Aggiorna il costo degli articoli: documento più recente e, nello stesso documento, prezzo più alto. Le righe sconosciute vanno nella stessa coda.
@@ -45,7 +45,7 @@ Le prime settimane quasi tutte le righe saranno da abbinare. Per accelerare, pri
 
 1. Fatto il 5 dicembre 2026, nella pull request #8: coda da abbinare, niente articoli creati da soli, scelta bolle o fattura, righe di bolla senza costo, registrazione in una sola transazione.
 2. Fattore di conversione e unità del fornitore sui codici fornitore, codici produttore, unisci articoli.
-3. Foto o PDF della bolla letti dall'IA nell'app, insieme alla lettura dei rapportini della fase 2.
+3. Foto o PDF della bolla letti dall'IA nell'app, insieme alla lettura dei rapportini della fase 2. Fatto il 9 dicembre 2026 (versione 0.8.0): Magazzino, Bolle da foto.
 4. XML della fattura letto direttamente nell'app, anticipato dalla fase 3.
 
 ## Da chiedere a Simone

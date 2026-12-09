@@ -1912,6 +1912,15 @@ input[type='radio'] {
   min-width: 260px;
 }
 
+.tabella-modulo .colonna-codice {
+  width: 130px;
+  min-width: 110px;
+}
+
+.tabella-modulo .colonna-descrizione--stretta {
+  min-width: 220px;
+}
+
 .tabella-modulo .colonna-ora {
   width: 116px;
   min-width: 104px;
