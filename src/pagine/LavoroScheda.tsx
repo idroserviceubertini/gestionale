@@ -12,7 +12,7 @@ import {
   type CampoPersonalizzato,
   type ValoriTesto,
 } from '../lib/campiPersonalizzati'
-import { caricaClienti, normalizzaComune, normalizzaProvincia, pulisciTesto, type Cliente } from '../lib/clienti'
+import { normalizzaComune, normalizzaProvincia, pulisciTesto, type Cliente } from '../lib/clienti'
 import { formattaDataOra } from '../lib/formato'
 import {
   controlliLavoro,
@@ -30,6 +30,7 @@ import {
 } from '../lib/lavori'
 import { supabase } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
+import { useClienti } from '../lib/useClienti'
 import { LavoroAllegati, RiepilogoEconomico } from './LavoroAllegati'
 
 interface Modulo {
@@ -139,7 +140,7 @@ export function LavoroScheda() {
   const clienteIniziale = parametri.get('cliente') ?? ''
 
   const [lettura, setLettura] = useState<Lettura>(nuovo ? { stato: 'pronto', lavoro: null } : { stato: 'caricamento' })
-  const [clienti, setClienti] = useState<Cliente[] | null>(null)
+  const clienti = useClienti()
   const [campi, setCampi] = useState<CampoPersonalizzato[]>([])
   const [modulo, setModulo] = useState<Modulo>(() => moduloNuovo(tipoIniziale, clienteIniziale))
   const [iniziale, setIniziale] = useState<Modulo>(() => moduloNuovo(tipoIniziale, clienteIniziale))
@@ -153,10 +154,6 @@ export function LavoroScheda() {
   const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(
     appenaCreato ? { tipo: 'ok', testo: 'Lavoro salvato.' } : null,
   )
-
-  useEffect(() => {
-    caricaClienti().then(setClienti, () => setClienti([]))
-  }, [])
 
   useEffect(() => {
     let attivo = true

@@ -10,17 +10,17 @@ Il riferimento unico del progetto: decisioni, requisiti, fasi, idee scartate, do
 - Le domande aperte si chiudono spuntandole in [domande-aperte.md](domande-aperte.md) e scrivendo la risposta in [decisioni.md](decisioni.md).
 - A fine sessione: si aggiorna **Stato** qui sotto e si aggiunge una riga in cima a [registro-modifiche.md](registro-modifiche.md).
 
-## Stato (7 dicembre 2026)
+## Stato (9 dicembre 2026)
 
 Requisiti raccolti, stack e struttura del database decisi, account creati, fasi 0 e 1 completate. Sono online clienti (0.2.0), cantieri e interventi (0.3.0), personale (0.4.0) e il magazzino (0.5.0, dal 5 dicembre: articoli, prezzi, inventario, export e import, codici fornitore, carico di bolle e fatture con la coda Da abbinare, etichette Dymo, attrezzature, fornitori; progetto in [bolle-e-fatture.md](bolle-e-fatture.md)). Il 7 dicembre il magazzino è stato ripulito dai dati delle prove e Simone ha rifatto la prova con una bolla vera.
 
-La fase 2 è iniziata il 7 dicembre con il primo blocco, versione 0.6.0 online dal 7 dicembre (pull request #12, unita dopo la prova di Manu): rapportino inserito a mano con i campi del modulo approvato ([rapportini.md](rapportini.md)), ore alle persone con le ore d'ufficio a quantità e il riepilogo dell'anno, rapportini e conti nella scheda del lavoro. L'Excel delle ore di Martina è descritto in [ore.md](ore.md), la Console Anthropic per la lettura con l'IA è in creazione. Il 9 dicembre si è aggiunto il riepilogo degli extra da mandare al cliente dalla scheda del lavoro (Gmail, PDF o testo). Le richieste per dopo (etichette stampate, cruscotto dei fornitori, fatture in ingresso) sono in fondo a [requisiti.md](requisiti.md).
+La fase 2 è iniziata il 7 dicembre con il primo blocco, versione 0.6.0 online dal 7 dicembre (pull request #12, unita dopo la prova di Manu): rapportino inserito a mano con i campi del modulo approvato ([rapportini.md](rapportini.md)), ore alle persone con le ore d'ufficio a quantità e il riepilogo dell'anno, rapportini e conti nella scheda del lavoro. Il 9 dicembre il secondo blocco, versione 0.7.0 in pull request: rapportino letto dalle foto con Claude (Edge Function `leggi-rapportino`, modello scelto nelle Impostazioni, Sonnet 5.5 di partenza) e verificato accanto alla foto, in due fasi: dal telefono si caricano le foto senza aspettare la lettura, dal computer si controllano i rapportini nel riquadro Da verificare; Console Anthropic pronta con la chiave nei segreti di Supabase. Provata da Manu il 9 dicembre sui rapportini veri: funzioni confermate, Sonnet 5.5 resta il modello di base, con rilettura da Opus o Haiku quando una lettura non convince. Il 9 dicembre si è aggiunto anche il riepilogo degli extra da mandare al cliente dalla scheda del lavoro (Gmail, PDF o testo, pull request #14, unita). L'Excel delle ore di Martina è descritto in [ore.md](ore.md). Le richieste per dopo (etichette stampate, cruscotto dei fornitori, fatture in ingresso) sono in fondo a [requisiti.md](requisiti.md).
 
 Dal 4 dicembre 2026 lo sviluppo si fa con l'account Claude di Idroservice. Le attività da fare e il registro del lavoro stanno nel Notion di Idroservice (collegamenti in fondo); Asana non si usa più per il gestionale.
 
 ## Prossimo passo
 
-Prova del primo blocco della fase 2 nell'app con Simone e Martina e correzioni da quello che segnalano. Poi foto e lettura con l'IA dei rapportini (anche delle bolle), export mensile delle ore, da fatturare. Dettagli in [docs/consegne/02-prossima-sessione.md](../docs/consegne/02-prossima-sessione.md). Restano da fare per il magazzino: fattore di conversione, codici produttore, unisci articoli.
+Prova della lettura dalle foto nell'anteprima con i 3 rapportini di prova e confronto dei modelli, poi unione della pull request. Prova dei rapportini e delle ore con Simone e Martina e correzioni da quello che segnalano. Poi foto delle bolle verso Da abbinare, export mensile delle ore, da fatturare. Dettagli in [docs/consegne/02-prossima-sessione.md](../docs/consegne/02-prossima-sessione.md). Restano da fare per il magazzino: fattore di conversione, codici produttore, unisci articoli.
 
 ## I file
 

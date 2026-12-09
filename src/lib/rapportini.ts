@@ -1,4 +1,5 @@
 import { leggiNumero, numeroInTesto } from './articoli'
+import { eliminaFoto } from './letturaRapportino'
 import { STATI_APERTI, type LavoroElenco } from './lavori'
 import { mostraSoprannome, nomeCognome, type PersonaConSoprannomi } from './personale'
 import { supabase, type Riga } from './supabase'
@@ -225,9 +226,12 @@ export async function salvaRapportino(dati: DatiRapportino): Promise<string> {
   return data
 }
 
+/** Elimina il rapportino e poi le sue foto dall'archivio. */
 export async function eliminaRapportino(id: string): Promise<void> {
+  const { data } = await supabase.from('rapportini').select('foto').eq('id', id).maybeSingle()
   const { error } = await supabase.rpc('elimina_rapportino', { p_id: id })
   if (error) throw new Error(error.message)
+  await eliminaFoto(data?.foto ?? [])
 }
 
 // ---------------------------------------------------------------------------

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { formattaDataOra } from '../lib/formato'
+import { MODELLI_LETTURA, spazioFoto, testoPeso } from '../lib/letturaRapportino'
 import { supabase } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 import { useImpostazioni, type Impostazioni as DatiImpostazioni } from '../lib/useImpostazioni'
@@ -20,12 +21,17 @@ const FONTE_MATERIALI = {
 } as const
 
 type Fonte = keyof typeof FONTE_MATERIALI
+type Modello = (typeof MODELLI_LETTURA)[number]['valore']
+
+/** Spazio per i file del piano Free di Supabase: oltre serve il piano Pro (100 GB). */
+const SPAZIO_PIANO = 1024 * 1024 * 1024
 
 interface Modulo {
   tariffa: string
   ricarico: string
   giorni: string
   fonte: Fonte
+  modello: Modello
 }
 
 function daImpostazioni(i: DatiImpostazioni): Modulo {
@@ -34,6 +40,7 @@ function daImpostazioni(i: DatiImpostazioni): Modulo {
     ricarico: i.ricarico_predefinito === null ? '' : String(i.ricarico_predefinito).replace('.', ','),
     giorni: String(i.giorni_preavviso_predefiniti),
     fonte: i.fonte_materiali === 'magazzino' ? 'magazzino' : 'rapportino',
+    modello: MODELLI_LETTURA.find((m) => m.valore === i.modello_lettura)?.valore ?? 'claude-sonnet-5-5',
   }
 }
 
@@ -48,6 +55,11 @@ export function Impostazioni() {
   const [modulo, setModulo] = useState<Modulo | null>(null)
   const [inCorso, setInCorso] = useState(false)
   const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
+  const [spazio, setSpazio] = useState<{ file: number; byte: number } | string | null>(null)
+
+  useEffect(() => {
+    spazioFoto().then(setSpazio, (e: Error) => setSpazio(e.message))
+  }, [])
 
   useEffect(() => {
     if (lettura.stato === 'pronto') {
@@ -90,6 +102,7 @@ export function Impostazioni() {
         ricarico_predefinito: ricarico === null ? null : Math.round(ricarico * 10000) / 10000,
         giorni_preavviso_predefiniti: giorni,
         fonte_materiali: modulo.fonte,
+        modello_lettura: modulo.modello,
       })
       .eq('id', true)
       .select('*')
@@ -154,6 +167,27 @@ export function Impostazioni() {
                 </label>
               ))}
             </fieldset>
+            <fieldset className="gruppo">
+              <legend>Lettura dei rapportini dalle foto</legend>
+              {MODELLI_LETTURA.map((m) => (
+                <label key={m.valore} className="spunta spunta--scelta">
+                  <input
+                    type="radio"
+                    name="modello"
+                    value={m.valore}
+                    checked={modulo.modello === m.valore}
+                    onChange={() => cambia('modello', m.valore)}
+                  />
+                  <span>
+                    <span className="forte">{m.etichetta}</span>
+                    <span className="sotto">{m.nota}</span>
+                  </span>
+                </label>
+              ))}
+              <small className="campo__aiuto">
+                Vale per le letture nuove. Su un rapportino da verificare puoi rileggere le foto con un altro modello per confrontarli.
+              </small>
+            </fieldset>
             {esito && (
               <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
                 {esito.testo}
@@ -171,6 +205,31 @@ export function Impostazioni() {
             </div>
             {salvate && <p className="testo-tenue">Ultima modifica il {formattaDataOra(salvate.aggiornato_il)}.</p>}
           </form>
+        )}
+      </section>
+
+      <section className="scheda scheda--stretta">
+        <h2>Foto dei rapportini</h2>
+        {spazio === null && <p className="testo-tenue">Caricamento in corso</p>}
+        {typeof spazio === 'string' && (
+          <p className="messaggio messaggio--errore" role="alert">
+            Impossibile leggere lo spazio usato: {spazio}
+          </p>
+        )}
+        {spazio !== null && typeof spazio !== 'string' && (
+          <>
+            <p>
+              {spazio.file === 0
+                ? 'Nessuna foto caricata.'
+                : `${spazio.file === 1 ? '1 foto' : `${spazio.file} foto`}, ${testoPeso(spazio.byte)} su 1 GB del piano gratuito di Supabase (${Math.max(
+                    spazio.byte > 0 ? 1 : 0,
+                    Math.round((spazio.byte / SPAZIO_PIANO) * 100),
+                  )}%).`}
+            </p>
+            <p className="testo-tenue">
+              Le foto vengono ridotte prima del caricamento, circa mezzo mega a rapportino. Quando lo spazio si avvicina al limite si passa al piano a pagamento o si tolgono le foto più vecchie: i fogli di carta restano in ufficio.
+            </p>
+          </>
         )}
       </section>
 

@@ -23,6 +23,8 @@ Ogni modifica alla struttura è un file SQL in `supabase/migrations/`, applicato
 | 20261205114033 | carico_bolle_coda | `bolle_righe.costo_unitario` facoltativo (le bolle di solito non hanno prezzi); tabella `righe_da_abbinare` (coda delle righe di bolle e fatture non riconosciute); funzioni `registra_carichi` (carico del foglio Carichi in una sola transazione), `abbina_riga` e `crea_articolo_da_riga` |
 | 20261205140506 | crea_articoli_da_righe | Funzione `crea_articoli_da_righe(p_righe)`: crea in blocco un articolo per ogni riga da abbinare scelta, in una sola transazione |
 | 20261207122000 | rapportini_ore | Rapportini con i campi del modulo nuovo (`tipo` privato, azienda o magazzino, `comune_scritto`, `extra_scritti`, `stato_lavoro`); il tipo magazzino si registra senza lavoro; ore anche come quantità senza orari (`ore.ore_indicate`, per l'ufficio) e `ore.riga`; `rapportini_materiali.unita_misura`, `riga` e prezzo facoltativo; `voci_extra` con articolo, quantità, unità, prezzo, ore, operai, tariffa e riga; vista `v_ore_mensili`; funzioni `salva_rapportino` ed `elimina_rapportino`. Applicata dallo SQL Editor (il connettore chiedeva una conferma che non arrivava), con la registrazione in `supabase_migrations.schema_migrations` nello stesso script |
+| 20261209090729 | rapportini_foto_lettura | Più foto per rapportino (`rapportini.foto text[]`, percorsi nel bucket); `impostazioni.modello_lettura` (Haiku, Sonnet o Opus 5.5, predefinito Sonnet); bucket `rapportini` limitato a JPEG, PNG e WebP fino a 10 MB; funzione `spazio_foto_rapportini()` con numero e peso delle foto archiviate. Applicata dal connettore |
+| 20261209110311 | rapportini_stato_lettura | Stato della lettura dalle foto, che ora continua in sottofondo: `rapportini.lettura_stato` (`in_corso`, `fatta`, `errore`), `lettura_errore` (messaggio per l'ufficio) e `lettura_iniziata_il`; le letture già salvate passano a `fatta`. Applicata dal connettore |
 
 Una migrazione già applicata non si modifica mai: si scrive una migrazione nuova. La procedura è in [Sviluppo](04-sviluppo.md).
 
@@ -73,6 +75,8 @@ Decisioni del 7 dicembre 2026: il rapportino segue il modulo cartaceo nuovo; le 
 - **`rapportini`**: un rapportino registrato ha la data e il lavoro, salvo il tipo magazzino, che non può avere un lavoro (vincoli `rapportini_registrato_completo` e `rapportini_magazzino_senza_lavoro`). `stato_lavoro` è lo stato scritto dal tecnico: sopralluogo, preventivo (da fare), in corso, sospeso, chiuso.
 - **`rapportini_materiali.prezzo_unitario`** può mancare: la riga ha allora `importo` vuoto, resta fuori da `v_materiali_lavoro` e l'app la segnala.
 - La colonna `riga` di ore, materiali ed extra tiene l'ordine del foglio: le righe salvate nella stessa transazione hanno lo stesso `creato_il`.
+- **Lettura dalle foto** (9 dicembre 2026): `rapportini.foto` tiene i percorsi delle foto nel bucket `rapportini` (`<id rapportino>/<n>-<tempo>.jpg`), nell'ordine delle facciate. `rapportini.lettura_ia` tiene l'ultima lettura della Edge Function `leggi-rapportino`: `versione` (1), `modello` usato, `richiesto`, `letto_il`, `secondi`, `token_ingresso`, `token_uscita`, `costo_usd` stimato, `foto` e `dati` con i campi letti. `lettura_stato` dice a che punto è la lettura in sottofondo (`in_corso` con `lettura_iniziata_il`, poi `fatta` o `errore` con il messaggio in `lettura_errore`; vuoto se non è mai partita); l'app considera interrotta una lettura `in_corso` da più di 5 minuti. La lettura si fa e si rifà solo su un rapportino `da_verificare`; `salva_rapportino` lo porta a `registrato` e lascia foto e lettura. La vecchia colonna `foto_path` non si usa più e si toglierà in una migrazione successiva.
+- **`spazio_foto_rapportini()`** restituisce `file` e `byte` delle foto nel bucket, leggendo `storage.objects`: `security invoker` con `search_path` vuoto, quindi conta solo chi può vedere le foto (l'ufficio); `execute` a `authenticated` e `service_role`.
 
 ## Numero dei lavori
 
@@ -147,7 +151,7 @@ La Row Level Security è attiva su tutte le tabelle. Il progetto ha anche l'opzi
 | `magazzino_presta` | `prestiti_attrezzature` | Magazzino | Inserire prestiti |
 | `magazzino_restituisce` | `prestiti_attrezzature` non ancora riportati | Magazzino | Registrare la restituzione |
 
-L'archivio file ha un bucket privato `rapportini`, accessibile solo all'ufficio.
+L'archivio file ha un bucket privato `rapportini`, accessibile solo all'ufficio: accetta JPEG, PNG e WebP fino a 10 MB a file. L'app carica foto già ridotte a circa 250 KB.
 
 ## Permessi
 
@@ -169,4 +173,4 @@ npx supabase gen types typescript --project-id sdclptqtaxwvmwtcmutn > src/lib/da
 
 ## Controlli
 
-Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 7 dicembre 2026, dopo `rapportini_ore`: nessun avviso nuovo. Tra le informazioni compaiono le tabelle di copia dello schema `backup_prove` (RLS attivo senza regole e senza chiave primaria, di proposito: non le legge nessuno). Resta un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.
+Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 9 dicembre 2026, dopo `rapportini_foto_lettura`: nessun avviso nuovo. Tra le informazioni compaiono le tabelle di copia dello schema `backup_prove` (RLS attivo senza regole e senza chiave primaria, di proposito: non le legge nessuno). Resta un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database quasi vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.

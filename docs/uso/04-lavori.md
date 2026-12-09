@@ -49,7 +49,7 @@ Per un lavoro già salvato, in cima c'è il **Riepilogo economico** e sotto la s
 
 ### Il cliente
 
-Il cliente è chi paga il lavoro: un privato, un'azienda o un ente. È obbligatorio e si sceglie dall'anagrafica clienti, cercando per nome, comune, partita IVA o codice Levante. Se il cliente non c'è, crealo da **Clienti** (il link si apre in un'altra scheda del browser, così non perdi il lavoro che stai scrivendo) e poi cercalo di nuovo.
+Il cliente è chi paga il lavoro: un privato, un'azienda o un ente. È obbligatorio e si sceglie dall'anagrafica clienti, cercando per nome, comune, partita IVA o codice Levante. Se il cliente non c'è, crealo da **Clienti** (il link si apre in un'altra scheda del browser, così non perdi il lavoro che stai scrivendo) e poi torna qui: l'elenco dei clienti si aggiorna da solo e il cliente nuovo si trova subito, senza ricaricare la pagina.
 
 ### Come si fattura
 

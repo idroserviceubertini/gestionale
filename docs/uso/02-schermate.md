@@ -16,7 +16,7 @@ Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mos
 | Rapportini | Elenco con ricerca e filtri; inserimento a mano con gli stessi campi del modulo di carta: squadra con gli orari, lavoro svolto, stato del lavoro, materiali dal magazzino o voci libere, extra con ore e operai, conti del rapportino. Tutto in [Rapportini](07-rapportini.md). La lettura della foto con l'IA arriva più avanti |
 | Ore e personale | Personale: elenco con ricerca, filtri e controlli; scheda con i soprannomi scritti sui rapportini; disattivazione. Ore: ore di ogni persona dai rapportini e d'ufficio, riepilogo dell'anno, ufficio mese per mese, giorno per giorno. Tutto in [Personale](05-personale.md). L'export mensile arriva più avanti |
 | Magazzino | Articoli (materiali e lavorazioni) con codice dell'etichetta, codici dei fornitori, costo netto, ricarico e prezzo di vendita collegati, giacenza e inventario, export e reimport in Excel, bolle e fatture caricate da file, etichette Dymo; attrezzature singole e gruppi di attrezzi con uscite e rientri; fornitori. Tutto in [Magazzino](06-magazzino.md). Il terminale TC22 e la lettura diretta della fattura elettronica arrivano nella fase 3 |
-| Impostazioni | Valori usati nei calcoli, modificabili: tariffa oraria, ricarico predefinito sugli articoli, anticipo degli avvisi di scadenza, da dove si prendono i materiali da fatturare. Campi personalizzati di lavori e clienti. Da qui si cambia anche la password |
+| Impostazioni | Valori usati nei calcoli, modificabili: tariffa oraria, ricarico predefinito sugli articoli, anticipo degli avvisi di scadenza, da dove si prendono i materiali da fatturare, modello usato per leggere i rapportini dalle foto. Spazio occupato dalle foto. Campi personalizzati di lavori e clienti. Da qui si cambia anche la password |
 | Guida | Questa guida, con la ricerca: scrivi una funzione, un pulsante o un argomento nella casella in alto e compaiono solo le sezioni che ne parlano, con un pezzo del testo per capire se è quella giusta. Un clic apre la sezione; Invio apre la prima, Esc torna alla pagina |
 
 Nelle pagine lunghe, scorrendo verso il basso compare in basso a destra un pulsante rotondo con la freccia: riporta in cima alla pagina.
@@ -29,8 +29,11 @@ Nelle pagine lunghe, scorrendo verso il basso compare in basso a destra un pulsa
 | Ricarico predefinito | Percentuale applicata al costo netto degli articoli che non hanno un ricarico proprio, fino a 4 decimali. Lascialo vuoto finché non è deciso: quegli articoli restano senza prezzo di vendita e compaiono nel controllo "Senza prezzo di vendita" |
 | Anticipo degli avvisi | Quanti giorni prima di una scadenza arriva l'avviso, se la scadenza non ne ha uno suo |
 | Materiali da fatturare | "Materiali del rapportino" finché il terminale TC22 non è in uso; "Magazzino" dalla fase 3, quando fanno fede uscite, rientri e bolle |
+| Lettura dei rapportini dalle foto | Il modello di Claude che legge le foto: Haiku 5.5 (il più economico), Sonnet 5.5 (di partenza) o Opus 5.5 (il più preciso). Vale per le letture nuove; su un rapportino da verificare si può rileggere con un altro modello |
 
 I numeri si scrivono con la virgola, per esempio 40,00. **Salva le impostazioni** si attiva quando cambi un valore.
+
+Il riquadro **Foto dei rapportini** dice quante foto sono archiviate e quanto spazio occupano rispetto a 1 GB, lo spazio del piano gratuito di Supabase. Quando ci si avvicina al limite si passa al piano a pagamento oppure si tolgono le foto più vecchie: i fogli di carta restano in ufficio.
 
 ## I campi personalizzati
 

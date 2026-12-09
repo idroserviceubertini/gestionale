@@ -3,14 +3,38 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ControlliElenco } from '../componenti/ControlliElenco'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Caricamento } from '../componenti/SchermataSemplice'
-import { formattaData, formattaEuro } from '../lib/formato'
+import { formattaData, formattaDataOra, formattaEuro } from '../lib/formato'
+import { ETICHETTE_STATO_LETTURA, letturaDi, puntiDaControllare, statoLettura, type StatoLettura } from '../lib/letturaRapportino'
 import { caricaPersonale, type PersonaConSoprannomi } from '../lib/personale'
 import { caricaRapportini, contiRapportino, eliminaRapportino, nomiSquadra, testoOre, type RapportinoElenco } from '../lib/rapportini'
+import { supabase } from '../lib/supabase'
 
 type Stato =
   | { stato: 'caricamento' }
   | { stato: 'pronto'; rapportini: RapportinoElenco[]; persone: Map<string, PersonaConSoprannomi> }
   | { stato: 'errore'; messaggio: string }
+
+const CLASSE_STATO_LETTURA: Record<StatoLettura, string> = {
+  da_leggere: 'etichetta',
+  in_corso: 'etichetta etichetta--blu',
+  fatta: 'etichetta etichetta--ok',
+  errore: 'etichetta etichetta--errore',
+  interrotta: 'etichetta etichetta--errore',
+}
+
+/** Rapportini da verificare, dal primo caricato: stato della lettura e punti che la scheda chiederà di controllare. */
+function codaDaVerificare(rapportini: RapportinoElenco[], persone: PersonaConSoprannomi[]) {
+  return rapportini
+    .filter((r) => r.stato === 'da_verificare')
+    .sort((a, b) => a.creato_il.localeCompare(b.creato_il))
+    .map((r) => {
+      const stato = statoLettura(r)
+      const compilato = r.ore.length > 0 || r.materiali.length > 0 || r.extra.length > 0
+      const letto = letturaDi(r.lettura_ia)
+      const punti = stato === 'fatta' && letto && !compilato ? puntiDaControllare(letto, persone) : null
+      return { r, stato, compilato, punti }
+    })
+}
 
 /** Testo su cui si cerca: numero, lavoro, cliente scritto e registrato, via, squadra, lavoro svolto, note. */
 function testoRicerca(r: RapportinoElenco, squadra: string): string {
@@ -79,9 +103,28 @@ export function RapportiniElenco() {
       if (tipo === 'magazzino' && r.tipo !== 'magazzino') return false
       if (mese && !(r.data ?? '').startsWith(mese)) return false
       if (controllo === 'senza-prezzo' && conti.senzaPrezzo === 0) return false
+      if (controllo === 'da-verificare' && r.stato !== 'da_verificare') return false
       return parole.every((p) => testo.includes(p))
     })
   }, [righe, ricerca, tipo, mese, controllo])
+
+  const daVerificare = useMemo(
+    () => (lettura.stato === 'pronto' ? codaDaVerificare(lettura.rapportini, [...lettura.persone.values()]) : []),
+    [lettura],
+  )
+  const inLettura = daVerificare.filter((x) => x.stato === 'in_corso').map((x) => x.r.id)
+  const chiaveInLettura = inLettura.join(',')
+
+  // Mentre Claude legge qualche rapportino si controlla ogni 8 secondi: appena una lettura finisce, l'elenco si ricarica.
+  useEffect(() => {
+    if (!chiaveInLettura) return
+    const ids = chiaveInLettura.split(',')
+    const timer = window.setInterval(async () => {
+      const { data } = await supabase.from('rapportini').select('lettura_stato, lettura_iniziata_il, lettura_ia').in('id', ids)
+      if (data && (data.length < ids.length || data.some((r) => statoLettura(r) !== 'in_corso'))) setVersione((v) => v + 1)
+    }, 8000)
+    return () => window.clearInterval(timer)
+  }, [chiaveInLettura])
 
   const totali = visibili.reduce(
     (t, { conti }) => ({ ore: t.ore + conti.ore, importo: t.importo + conti.totale }),
@@ -141,10 +184,86 @@ export function RapportiniElenco() {
   return (
     <>
       <IntestazionePagina titolo="Rapportini" guida="uso/07-rapportini">
-        <Link to="/rapportini/nuovo" className="pulsante pulsante--primario">
+        <Link to="/rapportini/da-foto" className="pulsante pulsante--primario">
+          Nuovo da foto
+        </Link>
+        <Link to="/rapportini/nuovo" className="pulsante pulsante--secondario">
           Nuovo rapportino
         </Link>
       </IntestazionePagina>
+
+      {daVerificare.length > 0 && (
+        <section className="scheda da-verificare">
+          <div className="da-verificare__intestazione">
+            <h2>Da verificare</h2>
+            <p className="testo-tenue">
+              {daVerificare.length === 1 ? '1 rapportino' : `${daVerificare.length} rapportini`}, dal primo caricato.
+              {inLettura.length > 0 && ' Le letture in corso si aggiornano da sole.'}
+            </p>
+            <button type="button" className="collegamento" onClick={() => setVersione((v) => v + 1)}>
+              Aggiorna
+            </button>
+          </div>
+          <div className="tabella-scorrevole">
+            <table className="tabella tabella--elenco">
+              <thead>
+                <tr>
+                  <th>Caricato</th>
+                  <th>Lettura</th>
+                  <th>Dal foglio</th>
+                  <th>Da controllare</th>
+                </tr>
+              </thead>
+              <tbody>
+                {daVerificare.map(({ r, stato, compilato, punti }) => (
+                  <tr key={r.id} onClick={() => naviga(`/rapportini/${r.id}`)}>
+                    <td className="non-a-capo">
+                      <Link to={`/rapportini/${r.id}`} className="collegamento-riga" onClick={(e) => e.stopPropagation()}>
+                        {formattaDataOra(r.creato_il)}
+                      </Link>
+                      <span className="sotto">
+                        n. {r.numero}
+                        {r.foto.length > 0 && ` · ${r.foto.length === 1 ? '1 foto' : `${r.foto.length} foto`}`}
+                      </span>
+                    </td>
+                    <td>
+                      {r.foto.length === 0 ? (
+                        <span className="testo-tenue">Scritto a mano</span>
+                      ) : (
+                        <span className={CLASSE_STATO_LETTURA[stato]}>{ETICHETTE_STATO_LETTURA[stato]}</span>
+                      )}
+                    </td>
+                    <td>
+                      {stato === 'in_corso' ? (
+                        <span className="testo-tenue">In lettura</span>
+                      ) : (
+                        <>
+                          {r.data ? formattaData(r.data) : 'Senza data'}
+                          {r.tipo === 'magazzino' ? ' · Magazzino' : r.cliente_scritto ? ` · ${r.cliente_scritto}` : ''}
+                          {(r.indirizzo_scritto || r.comune_scritto) && (
+                            <span className="sotto">{[r.indirizzo_scritto, r.comune_scritto].filter(Boolean).join(', ')}</span>
+                          )}
+                        </>
+                      )}
+                    </td>
+                    <td className="non-a-capo">
+                      {compilato ? (
+                        <span className="testo-tenue">Compilato, da confermare</span>
+                      ) : punti === null ? (
+                        <span className="testo-tenue">{stato === 'errore' || stato === 'interrotta' ? 'Riprova o compila a mano' : ''}</span>
+                      ) : punti === 0 ? (
+                        'Nessun punto dubbio'
+                      ) : (
+                        <strong>{punti === 1 ? '1 punto' : `${punti} punti`}</strong>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       <section className="scheda">
         <ControlliElenco>
@@ -174,6 +293,7 @@ export function RapportiniElenco() {
               <span>Controlli</span>
               <select value={controllo} onChange={(e) => cambiaParametro('controllo', e.target.value)}>
                 <option value="">Nessuno</option>
+                <option value="da-verificare">Da verificare</option>
                 <option value="senza-prezzo">Materiali senza prezzo</option>
               </select>
             </label>
@@ -222,7 +342,7 @@ export function RapportiniElenco() {
 
         {lettura.stato === 'pronto' && lettura.rapportini.length === 0 && (
           <div className="vuoto">
-            <p>Nessun rapportino ancora. Inseriscili dal foglio con Nuovo rapportino: squadra e orari, materiali ed extra.</p>
+            <p>Nessun rapportino ancora. Con Nuovo da foto carichi le foto del foglio e l'app lo legge; con Nuovo rapportino lo scrivi a mano.</p>
           </div>
         )}
 
