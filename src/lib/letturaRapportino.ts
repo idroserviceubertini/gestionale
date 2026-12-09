@@ -95,9 +95,12 @@ export function letturaDi(valore: unknown): LetturaIa | null {
   }
 }
 
-/** Chiama la Edge Function. Con `modello` si rilegge con un modello diverso da quello delle Impostazioni. */
-export async function leggiRapportino(id: string, modello?: string): Promise<LetturaIa> {
-  const { data, error } = await supabase.functions.invoke<{ lettura?: LetturaIa; errore?: string }>('leggi-rapportino', {
+/**
+ * Avvia la lettura sulla Edge Function, che risponde subito e continua in sottofondo: il risultato arriva sul rapportino
+ * (lettura_stato "fatta" o "errore"). Con `modello` si rilegge con un modello diverso da quello delle Impostazioni.
+ */
+export async function avviaLettura(id: string, modello?: string): Promise<void> {
+  const { error } = await supabase.functions.invoke<{ stato?: string; errore?: string }>('leggi-rapportino', {
     body: { id, modello },
   })
   if (error) {
@@ -113,9 +116,69 @@ export async function leggiRapportino(id: string, modello?: string): Promise<Let
     }
     throw new Error(messaggio)
   }
-  const lettura = letturaDi(data?.lettura)
-  if (!lettura) throw new Error(data?.errore ?? 'Risposta della lettura non riconosciuta.')
-  return lettura
+}
+
+/** Una lettura "in corso" da più di 5 minuti è interrotta: la funzione non resta attiva così a lungo. */
+const INTERROTTA_DOPO_MS = 5 * 60 * 1000
+
+export type StatoLettura = 'da_leggere' | 'in_corso' | 'fatta' | 'errore' | 'interrotta'
+
+/** Stato della lettura di un rapportino, come lo vede l'ufficio. */
+export function statoLettura(r: {
+  lettura_stato: string | null
+  lettura_iniziata_il: string | null
+  lettura_ia: unknown
+}): StatoLettura {
+  if (r.lettura_stato === 'in_corso') {
+    const iniziata = r.lettura_iniziata_il ? Date.parse(r.lettura_iniziata_il) : 0
+    return Date.now() - iniziata > INTERROTTA_DOPO_MS ? 'interrotta' : 'in_corso'
+  }
+  if (r.lettura_stato === 'errore') return 'errore'
+  if (r.lettura_stato === 'fatta' || letturaDi(r.lettura_ia)) return 'fatta'
+  return 'da_leggere'
+}
+
+export const ETICHETTE_STATO_LETTURA: Record<StatoLettura, string> = {
+  da_leggere: 'Da leggere',
+  in_corso: 'In lettura',
+  fatta: 'Pronto da verificare',
+  errore: 'Lettura non riuscita',
+  interrotta: 'Lettura interrotta',
+}
+
+/** Aspetta la fine di una lettura controllando il rapportino ogni pochi secondi; restituisce lo stato finale. */
+export async function attendiLettura(id: string, ogniMs = 4000, massimoMs = INTERROTTA_DOPO_MS + 30000): Promise<StatoLettura> {
+  const fine = Date.now() + massimoMs
+  for (;;) {
+    await new Promise((r) => setTimeout(r, ogniMs))
+    const { data, error } = await supabase
+      .from('rapportini')
+      .select('lettura_stato, lettura_iniziata_il, lettura_ia')
+      .eq('id', id)
+      .maybeSingle()
+    if (error) throw new Error(error.message)
+    if (!data) throw new Error('Rapportino non trovato.')
+    const stato = statoLettura(data)
+    if (stato !== 'in_corso' || Date.now() > fine) return stato
+  }
+}
+
+/**
+ * Quanti punti la scheda chiederà di controllare, con le stesse regole di RapportinoScheda (daLettura): operai non
+ * riconosciuti, orari non leggibili, righe con la bolla di un fornitore, extra senza materiale, dubbi di Claude, data mancante.
+ */
+export function puntiDaControllare(lettura: LetturaIa, persone: PersonaConSoprannomi[]): number {
+  const d = lettura.dati
+  let punti = d.dubbi.length
+  for (const s of d.squadra) {
+    if (!personaDaNome(s.operaio, persone)) punti++
+    for (const t of [s.entrata, s.inizio_pausa, s.fine_pausa, s.uscita]) if (t.trim() && !orarioLetto(t)) punti++
+  }
+  punti += d.materiali.filter((m) => m.fornitore.trim()).length
+  const primaRigaExtra = d.extra_scritti.split('\n')[0]?.trim() ?? ''
+  if (d.extra.length === 1 && !d.extra[0].materiale.trim() && primaRigaExtra) punti++
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.data)) punti++
+  return punti
 }
 
 // ---------------------------------------------------------------------------

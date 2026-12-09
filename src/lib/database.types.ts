@@ -1308,7 +1308,10 @@ export type Database = {
           id: string
           indirizzo_scritto: string | null
           lavoro_id: string | null
+          lettura_errore: string | null
           lettura_ia: Json | null
+          lettura_iniziata_il: string | null
+          lettura_stato: string | null
           materiale_da_ordinare: string | null
           matricola_impianto: string | null
           note: string | null
@@ -1335,7 +1338,10 @@ export type Database = {
           id?: string
           indirizzo_scritto?: string | null
           lavoro_id?: string | null
+          lettura_errore?: string | null
           lettura_ia?: Json | null
+          lettura_iniziata_il?: string | null
+          lettura_stato?: string | null
           materiale_da_ordinare?: string | null
           matricola_impianto?: string | null
           note?: string | null
@@ -1361,7 +1367,10 @@ export type Database = {
           id?: string
           indirizzo_scritto?: string | null
           lavoro_id?: string | null
+          lettura_errore?: string | null
           lettura_ia?: Json | null
+          lettura_iniziata_il?: string | null
+          lettura_stato?: string | null
           materiale_da_ordinare?: string | null
           matricola_impianto?: string | null
           note?: string | null

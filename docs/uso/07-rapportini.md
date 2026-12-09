@@ -9,7 +9,9 @@ La schermata **Rapportini** raccoglie i rapportini dei tecnici. Si inseriscono i
 - **Mese**: solo i rapportini di quel mese.
 - **Controlli**: i rapportini da verificare (letti dalle foto e non ancora confermati) oppure quelli con materiali senza prezzo.
 
-L'elenco parte dal più recente. Per ogni rapportino si vedono data e numero, lavoro e cliente (tra parentesi il nome scritto sul foglio, se è diverso), squadra, ore e importo: ore per la tariffa, materiali ed extra, IVA esclusa. In cima c'è il totale di ore e importi dei rapportini mostrati.
+In cima, quando ce ne sono, il riquadro **Da verificare** elenca i rapportini ancora da controllare, dal primo caricato. Per ognuno si vede quando è stato caricato, lo stato della lettura (**In lettura**, **Pronto da verificare**, **Lettura non riuscita**, **Lettura interrotta**), data e cliente come letti dal foglio e quanti punti la scheda chiederà di controllare. Mentre Claude legge il riquadro si aggiorna da solo; **Aggiorna** ricarica l'elenco, per esempio per vedere i rapportini appena caricati dal telefono. Un clic sulla riga apre la scheda.
+
+L'elenco completo, sotto, parte dal più recente. Per ogni rapportino si vedono data e numero, lavoro e cliente (tra parentesi il nome scritto sul foglio, se è diverso), squadra, ore e importo: ore per la tariffa, materiali ed extra, IVA esclusa. In cima c'è il totale di ore e importi dei rapportini mostrati.
 
 La casella a sinistra di ogni riga seleziona il rapportino; quella in testa alla tabella seleziona tutti quelli mostrati con i filtri attuali. Con almeno un rapportino selezionato compare la barra con **Elimina**: dopo una conferma cancella i rapportini scelti con le loro ore, i materiali e gli extra. I rapportini già fatturati non si eliminano e l'app dice quali sono rimasti.
 
@@ -19,15 +21,21 @@ La casella a sinistra di ogni riga seleziona il rapportino; quella in testa alla
 
 - **Scatta una foto** apre la fotocamera del telefono o del tablet; si ripete per ogni facciata.
 - **Scegli foto o PDF** prende foto già fatte o un PDF, per esempio una scansione fatta col telefono: ogni pagina del PDF diventa una foto.
-- Le foto compaiono in ordine con **Prima**, **Dopo** e **Togli**: la prima deve essere il fronte. Prima del caricamento l'app le riduce a circa 250 KB l'una, abbastanza per leggere bene la scrittura.
+- Le foto compaiono in ordine con **Prima**, **Dopo** e **Togli**: la prima deve essere il fronte. Prima del caricamento l'app le riduce, quanto basta per leggere bene la scrittura.
 
-**Carica e leggi** salva le foto, crea il rapportino **Da verificare** e lo fa leggere: di solito servono 20-40 secondi. Poi si apre la scheda, già compilata con quello che Claude ha letto. Se la lettura non riesce, le foto restano salvate: si riprova dalla scheda o si compila a mano guardandole.
+Il caricamento e il controllo sono due momenti separati, così si possono caricare tanti rapportini di fila dal telefono e controllarli dopo, con calma, dal computer.
+
+1. **Dal telefono.** **Carica** salva le foto, crea il rapportino **Da verificare** e lo manda a Claude. Non serve aspettare: compare la conferma e si può caricare subito il prossimo (**Carica il prossimo**) oppure chiudere l'app. La lettura continua da sola e di solito finisce entro un minuto.
+2. **Dal computer.** In **Rapportini** il riquadro **Da verificare** mostra i rapportini caricati e lo stato della lettura. Quando è **Pronto da verificare**, la scheda si apre già compilata con quello che Claude ha letto.
+
+Se la lettura non riesce (per esempio crediti dell'API finiti) o si interrompe, le foto restano salvate: dalla scheda si riprova con **Riprova la lettura** o si compila a mano guardandole.
 
 ### Controllare e confermare
 
 Nella scheda le foto stanno a sinistra (sul telefono sopra), con **Ingrandisci** e **Riduci**; il link sotto ogni foto la apre a tutto schermo. Il modulo a destra si controlla campo per campo contro il foglio.
 
-- Il riquadro arancione **Da controllare sulla foto** elenca, nell'ordine del modulo, i punti incerti: operai non riconosciuti, orari che non tornano, cifre ripassate, righe con un fornitore. I campi corrispondenti sono evidenziati in arancione e l'evidenza sparisce appena li correggi.
+- Il riquadro arancione **Da controllare sulla foto** elenca, nell'ordine del modulo, i punti incerti: operai non riconosciuti, orari che non tornano, cifre ripassate, righe con un fornitore. I campi corrispondenti sono evidenziati in arancione e l'evidenza sparisce appena li correggi. I campi senza evidenza Claude li ha letti con sicurezza: basta un'occhiata veloce alla foto.
+- Se apri un rapportino mentre Claude lo sta ancora leggendo, il riquadro in alto lo dice e la scheda si compila da sola appena la lettura finisce. Se nel frattempo hai già corretto qualcosa, la scheda non lo sovrascrive: compare **Mostra i dati letti**, da usare solo se vuoi ripartire dalla lettura.
 - **Operai**: l'app cerca il nome scritto tra i soprannomi e i nomi del personale e sceglie la persona solo se ne trova una. Sotto la scelta resta "Sul foglio: ..." con il nome scritto. Se scegli la persona a mano compare la casella **Ricorda "..." come soprannome**: spuntata, salvando il soprannome si aggiunge alla persona e la volta dopo il nome si riconosce da solo.
 - **Materiali**: la descrizione resta quella scritta. Sotto compaiono, se ci sono, gli articoli del magazzino che le somigliano (**Forse:**): un clic e la riga prende articolo, unità e prezzo. Altrimenti si cerca l'articolo come nell'inserimento a mano.
 - **Materiali con la freccia**: sul foglio una freccia con un nome di fornitore (per esempio "→ Adriatica Bagni") vuol dire materiale ordinato a quel fornitore, che arriva con una sua bolla. La riga mostra "Con la bolla di ...": se quella bolla è già caricata su questo lavoro, togli la riga dal rapportino, altrimenti il materiale si conta due volte.
@@ -37,7 +45,7 @@ Nella scheda le foto stanno a sinistra (sul telefono sopra), con **Ingrandisci**
 
 ### Rileggere con un altro modello
 
-Finché il rapportino è da verificare, il riquadro in alto dice chi l'ha letto, in quanto tempo e con che costo stimato. **Rileggi le foto** lo fa rileggere, anche con un altro modello scelto lì accanto: la nuova lettura sostituisce quella di prima e le modifiche non salvate si perdono. Il modello usato di solito si sceglie in **Impostazioni**, dove si vede anche lo spazio occupato dalle foto.
+Finché il rapportino è da verificare, il riquadro in alto dice chi l'ha letto, in quanto tempo e con che costo stimato. **Rileggi le foto** lo fa rileggere, anche con un altro modello scelto lì accanto: la nuova lettura sostituisce quella di prima e le modifiche non salvate si perdono. Mentre rilegge, la scheda aspetta e si aggiorna da sola. Il modello usato di solito si sceglie in **Impostazioni**, dove si vede anche lo spazio occupato dalle foto.
 
 | Modello | Quando |
 | --- | --- |

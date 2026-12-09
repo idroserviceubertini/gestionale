@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
-import { creaRapportinoDaFoto, fotoDaFile, leggiRapportino, testoPeso } from '../lib/letturaRapportino'
+import { avviaLettura, creaRapportinoDaFoto, fotoDaFile, testoPeso } from '../lib/letturaRapportino'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 
 interface Foto {
@@ -13,21 +13,29 @@ interface Foto {
 
 let contatore = 0
 
-type Fase = 'scelta' | 'preparazione' | 'caricamento' | 'lettura'
+type Fase = 'scelta' | 'preparazione' | 'caricamento'
+
+/** Esito dell'ultimo caricamento: la lettura continua sul server, la verifica si fa dopo, dal computer. */
+interface Caricato {
+  id: string
+  foto: number
+  erroreLettura: string
+}
 
 /**
- * Nuovo rapportino dalle foto: si scelgono fronte, retro ed eventuale secondo foglio (foto o PDF), l'app le riduce,
- * le carica nell'archivio, crea il rapportino da verificare e lo fa leggere a Claude. Poi apre la scheda per la verifica.
+ * Nuovo rapportino dalle foto, prima fase: si scelgono fronte, retro ed eventuale secondo foglio (foto o PDF), l'app le
+ * riduce, le carica nell'archivio, crea il rapportino da verificare e avvia la lettura, che continua sul server anche se
+ * si chiude la pagina. La seconda fase, la verifica, si fa dall'elenco Da verificare in Rapportini, meglio dal computer.
  */
 export function RapportinoDaFoto() {
-  const naviga = useNavigate()
   const [foto, setFoto] = useState<Foto[]>([])
   const [fase, setFase] = useState<Fase>('scelta')
   const [errore, setErrore] = useState('')
+  const [caricati, setCaricati] = useState<Caricato[]>([])
   const fotoAttuali = useRef<Foto[]>([])
   fotoAttuali.current = foto
 
-  useAvvisoUscita(foto.length > 0 && fase !== 'lettura')
+  useAvvisoUscita(foto.length > 0)
 
   // Le anteprime occupano memoria nel browser: si liberano uscendo dalla pagina.
   useEffect(() => () => fotoAttuali.current.forEach((f) => URL.revokeObjectURL(f.url)), [])
@@ -77,7 +85,7 @@ export function RapportinoDaFoto() {
     })
   }
 
-  async function caricaELeggi() {
+  async function carica() {
     if (foto.length === 0) return
     setErrore('')
     setFase('caricamento')
@@ -89,21 +97,17 @@ export function RapportinoDaFoto() {
       setFase('scelta')
       return
     }
-    setFase('lettura')
+    let erroreLettura = ''
     try {
-      await leggiRapportino(id)
-      naviga(`/rapportini/${id}`, {
-        replace: true,
-        state: { esito: { tipo: 'ok', testo: 'Rapportino letto dalle foto.' } },
-      })
+      await avviaLettura(id)
     } catch (e) {
-      naviga(`/rapportini/${id}`, {
-        replace: true,
-        state: {
-          erroreLettura: `Foto caricate, ma la lettura non è riuscita: ${(e as Error).message} Puoi riprovare o compilare a mano guardando la foto.`,
-        },
-      })
+      erroreLettura = (e as Error).message
     }
+    setCaricati((c) => [{ id, foto: foto.length, erroreLettura }, ...c])
+    foto.forEach((f) => URL.revokeObjectURL(f.url))
+    setFoto([])
+    setFase('scelta')
+    window.scrollTo({ top: 0 })
   }
 
   const peso = foto.reduce((s, f) => s + f.blob.size, 0)
@@ -115,6 +119,26 @@ export function RapportinoDaFoto() {
         <Link to="/rapportini">Rapportini</Link>
       </p>
       <IntestazionePagina titolo="Nuovo rapportino da foto" guida="uso/07-rapportini" />
+
+      {caricati.length > 0 && (
+        <section className="scheda caricati" aria-live="polite">
+          {caricati[0].erroreLettura ? (
+            <p className="messaggio messaggio--avviso" role="alert">
+              Foto salvate, ma la lettura non è partita: {caricati[0].erroreLettura} Il rapportino è comunque tra quelli da
+              verificare: da lì puoi riprovare la lettura.
+            </p>
+          ) : (
+            <p className="messaggio messaggio--ok" role="status">
+              Rapportino caricato. Claude lo sta leggendo: puoi chiudere l'app o caricare il prossimo. Lo trovi in Rapportini, tra
+              quelli da verificare, di solito entro un minuto.
+            </p>
+          )}
+          <p className="testo-tenue">
+            {caricati.length === 1 ? '1 rapportino caricato' : `${caricati.length} rapportini caricati`} da quando hai aperto questa
+            pagina. <Link to="/rapportini">Vai ai rapportini da verificare</Link>
+          </p>
+        </section>
+      )}
 
       <section className="scheda">
         <p>Si carica <strong>un rapportino alla volta</strong>.</p>
@@ -128,7 +152,7 @@ export function RapportinoDaFoto() {
           </li>
           <li>Controlla l'ordine: la prima foto deve essere il fronte. Puoi spostarle con Prima e Dopo.</li>
           <li>
-            Premi <strong>Carica e leggi</strong>.
+            Premi <strong>Carica</strong>. Claude legge il rapportino da solo; il controllo si fa dopo, dal computer, in Rapportini.
           </li>
         </ol>
 
@@ -213,18 +237,13 @@ export function RapportinoDaFoto() {
             Carico le foto...
           </p>
         )}
-        {fase === 'lettura' && (
-          <p className="messaggio messaggio--avviso" role="status">
-            Claude sta leggendo il rapportino: di solito servono 20-40 secondi. Non chiudere la pagina.
-          </p>
-        )}
 
         <div className="modulo-cliente__azioni">
-          <button type="button" className="pulsante pulsante--primario" disabled={foto.length === 0 || occupato} onClick={() => void caricaELeggi()}>
-            {fase === 'caricamento' ? 'Caricamento in corso' : fase === 'lettura' ? 'Lettura in corso' : 'Carica e leggi'}
+          <button type="button" className="pulsante pulsante--primario" disabled={foto.length === 0 || occupato} onClick={() => void carica()}>
+            {fase === 'caricamento' ? 'Caricamento in corso' : caricati.length > 0 ? 'Carica il prossimo' : 'Carica'}
           </button>
           <Link to="/rapportini" className="pulsante pulsante--secondario">
-            Annulla
+            {caricati.length > 0 ? 'Fine' : 'Annulla'}
           </Link>
         </div>
       </section>

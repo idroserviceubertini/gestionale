@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { CampoArticolo, type ArticoloScelto } from '../componenti/CampoArticolo'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
@@ -19,15 +19,17 @@ import {
   type LavoroElenco,
 } from '../lib/lavori'
 import {
+  attendiLettura,
+  avviaLettura,
   etichettaModello,
   indicizzaArticoli,
   indirizziFoto,
-  leggiRapportino,
   letturaDi,
   MODELLI_LETTURA,
   orarioLetto,
   personaDaNome,
   proponiArticoli,
+  statoLettura,
   type LetturaIa,
 } from '../lib/letturaRapportino'
 import { caricaPersonale, mostraSoprannome, nomeCognome, salvaSoprannomi, type PersonaConSoprannomi } from '../lib/personale'
@@ -550,7 +552,7 @@ export function RapportinoScheda() {
   const naviga = useNavigate()
   const posizione = useLocation()
   // Dopo un salvataggio la pagina riceve l'esito da mostrare (rapportino salvato, ed eventualmente cosa manca).
-  const statoArrivato = posizione.state as { salvato?: boolean; esito?: Esito; erroreLettura?: string } | null
+  const statoArrivato = posizione.state as { salvato?: boolean; esito?: Esito } | null
   const esitoArrivato: Esito = statoArrivato?.esito ?? (statoArrivato?.salvato ? { tipo: 'ok', testo: 'Rapportino salvato.' } : null)
   const lavoroIniziale = parametri.get('lavoro')
   const dataIniziale = parametri.get('data') ?? ''
@@ -576,8 +578,13 @@ export function RapportinoScheda() {
   const [segnalati, setSegnalati] = useState<Segnalazione[]>([])
   const [nonRicordare, setNonRicordare] = useState<Set<string>>(new Set())
   const [modelloRilettura, setModelloRilettura] = useState('')
+  // rileggendo: la scheda aspetta la fine di una lettura (avviata qui o già in corso quando si è aperto il rapportino).
   const [rileggendo, setRileggendo] = useState(false)
-  const [erroreLettura, setErroreLettura] = useState(statoArrivato?.erroreLettura ?? '')
+  const [erroreLettura, setErroreLettura] = useState('')
+  // Lettura finita mentre il modulo aveva correzioni non salvate: si mostra solo su richiesta.
+  const [letturaArrivata, setLetturaArrivata] = useState<RapportinoCompleto | null>(null)
+  const rilettoQui = useRef(false)
+  const modificatoRef = useRef(false)
 
   /** Mostra un rapportino: dalla lettura delle foto se è da verificare e non ha ancora righe, altrimenti com'è salvato. */
   async function mostra(r: RapportinoCompleto) {
@@ -593,6 +600,7 @@ export function RapportinoScheda() {
     setIniziale(m)
     setSegnalati(punti)
     setNonRicordare(new Set())
+    setLetturaArrivata(null)
   }
 
   useEffect(() => {
@@ -608,7 +616,8 @@ export function RapportinoScheda() {
     setCercaLavoro('')
     setCreaLavoro(false)
     setEsito(esitoArrivato)
-    setErroreLettura(statoArrivato?.erroreLettura ?? '')
+    setErroreLettura('')
+    setLetturaArrivata(null)
     setModelloRilettura('')
     if (nuovo) {
       setSegnalati([])
@@ -678,7 +687,39 @@ export function RapportinoScheda() {
   }, [lavoroId, modulo.data, id])
 
   const modificato = JSON.stringify(modulo) !== JSON.stringify(iniziale)
+  modificatoRef.current = modificato
   useAvvisoUscita(modificato)
+
+  // Lettura in corso sul server (appena caricato dal telefono o riletto da qui): la scheda controlla ogni pochi secondi
+  // e, quando Claude ha finito, mostra i dati letti. Se nel frattempo il modulo è stato corretto, chiede prima di sostituirlo.
+  const idInLettura =
+    lettura.stato === 'pronto' && lettura.rapportino && statoLettura(lettura.rapportino) === 'in_corso' ? lettura.rapportino.id : null
+  useEffect(() => {
+    if (!idInLettura) return
+    let attivo = true
+    setRileggendo(true)
+    attendiLettura(idInLettura)
+      .then(async (fine) => {
+        const aggiornato = await caricaRapportino(idInLettura)
+        if (!attivo || !aggiornato) return
+        const forza = rilettoQui.current
+        rilettoQui.current = false
+        if (fine === 'fatta' && (forza || !modificatoRef.current)) {
+          await mostra(aggiornato)
+          setEsito({ tipo: 'ok', testo: 'Rapportino letto dalle foto. Controlla i campi confrontandoli con la foto, poi salvalo.' })
+          return
+        }
+        // Errore, interruzione o modulo già corretto: si aggiorna solo lo stato della lettura, il modulo resta com'è.
+        setLettura({ stato: 'pronto', rapportino: aggiornato })
+        if (fine === 'fatta') setLetturaArrivata(aggiornato)
+      })
+      .catch((e: Error) => attivo && setErroreLettura(`Impossibile sapere se la lettura è finita: ${e.message}`))
+      .finally(() => attivo && setRileggendo(false))
+    return () => {
+      attivo = false
+      setRileggendo(false)
+    }
+  }, [idInLettura])
 
   const magazzino = modulo.tipo === 'magazzino'
 
@@ -760,19 +801,28 @@ export function RapportinoScheda() {
 
   async function rileggi(r: RapportinoCompleto) {
     if (modificato && !window.confirm('Rileggendo le foto si perdono le correzioni non salvate. Continuare?')) return
-    setRileggendo(true)
     setEsito(null)
     setErroreLettura('')
+    setLetturaArrivata(null)
+    setRileggendo(true)
     try {
-      await leggiRapportino(r.id, modelloRilettura || undefined)
-      const aggiornato = await caricaRapportino(r.id)
-      if (aggiornato) await mostra(aggiornato)
-      setEsito({ tipo: 'ok', testo: 'Rapportino riletto dalle foto. Controlla i campi confrontandoli con la foto, poi salvalo.' })
+      await avviaLettura(r.id, modelloRilettura || undefined)
+      // La lettura continua sul server: la scheda la segue da sola (vedi idInLettura) e mostra i dati quando finisce.
+      rilettoQui.current = true
+      setLettura({
+        stato: 'pronto',
+        rapportino: { ...r, lettura_stato: 'in_corso', lettura_errore: null, lettura_iniziata_il: new Date().toISOString() },
+      })
     } catch (e) {
-      setErroreLettura(`Lettura non riuscita: ${(e as Error).message}`)
-    } finally {
+      setErroreLettura(`Lettura non partita: ${(e as Error).message}`)
       setRileggendo(false)
     }
+  }
+
+  function mostraLetturaArrivata() {
+    if (!letturaArrivata) return
+    if (modificato && !window.confirm('Mostrando i dati letti si perdono le correzioni non salvate. Continuare?')) return
+    void mostra(letturaArrivata)
   }
 
   function aggiungiOperaio() {
@@ -975,25 +1025,49 @@ export function RapportinoScheda() {
           </li>
         ))}
       </ul>
+      <p className="testo-tenue">I campi senza evidenza Claude li ha letti con sicurezza: basta un'occhiata veloce alla foto.</p>
     </div>
   )
 
+  const faseLettura = rapportino ? statoLettura(rapportino) : null
+  const letturaInCorso = rileggendo || faseLettura === 'in_corso'
+  const daRiprovare = !letturaInCorso && (faseLettura === 'errore' || faseLettura === 'interrotta')
   const pannelloLettura = rapportino && rapportino.foto.length > 0 && (
     <section className="lettura-ia scheda">
-      {letturaSalvata ? (
+      {letturaInCorso ? (
+        <p>
+          <strong>Claude sta leggendo il rapportino.</strong> Di solito serve meno di un minuto: i dati letti compaiono qui da soli.
+          Intanto puoi aprire un altro rapportino.
+        </p>
+      ) : letturaSalvata ? (
         <p>
           Letto da <strong>{etichettaModello(letturaSalvata.modello)}</strong> il {formattaDataOra(letturaSalvata.letto_il)}:{' '}
           {letturaSalvata.foto === 1 ? '1 foto' : `${letturaSalvata.foto} foto`}, {letturaSalvata.secondi.toLocaleString('it-IT')}{' '}
           secondi, costo stimato {letturaSalvata.costo_usd.toLocaleString('it-IT', { maximumFractionDigits: 3 })} dollari.
         </p>
       ) : (
-        <p>Le foto non sono ancora state lette: puoi farle leggere a Claude o compilare a mano guardandole.</p>
+        !daRiprovare && <p>Le foto non sono ancora state lette: puoi farle leggere a Claude o compilare a mano guardandole.</p>
+      )}
+      {daRiprovare && (
+        <p className="messaggio messaggio--errore" role="alert">
+          {faseLettura === 'interrotta'
+            ? 'La lettura si è interrotta prima della fine. Riprova; se succede ancora, compila a mano guardando le foto.'
+            : `Lettura non riuscita: ${rapportino.lettura_errore ?? 'errore sconosciuto'}`}
+        </p>
+      )}
+      {letturaArrivata && (
+        <div className="messaggio messaggio--avviso">
+          <p>Claude ha finito di leggere le foto, ma il modulo ha correzioni non salvate: per ora resta com'è.</p>
+          <button type="button" className="pulsante pulsante--secondario" onClick={mostraLetturaArrivata}>
+            Mostra i dati letti
+          </button>
+        </div>
       )}
       {rapportino.stato === 'da_verificare' && (
         <div className="lettura-ia__azioni">
           <label className="campo">
             <span>Modello</span>
-            <select value={modelloRilettura} onChange={(e) => setModelloRilettura(e.target.value)} disabled={rileggendo}>
+            <select value={modelloRilettura} onChange={(e) => setModelloRilettura(e.target.value)} disabled={letturaInCorso}>
               <option value="">Quello delle Impostazioni</option>
               {MODELLI_LETTURA.map((m) => (
                 <option key={m.valore} value={m.valore}>
@@ -1002,12 +1076,16 @@ export function RapportinoScheda() {
               ))}
             </select>
           </label>
-          <button type="button" className="pulsante pulsante--secondario" disabled={rileggendo || inCorso} onClick={() => void rileggi(rapportino)}>
-            {rileggendo ? 'Lettura in corso' : letturaSalvata ? 'Rileggi le foto' : 'Leggi le foto'}
+          <button
+            type="button"
+            className="pulsante pulsante--secondario"
+            disabled={letturaInCorso || inCorso}
+            onClick={() => void rileggi(rapportino)}
+          >
+            {letturaInCorso ? 'Lettura in corso' : daRiprovare ? 'Riprova la lettura' : letturaSalvata ? 'Rileggi le foto' : 'Leggi le foto'}
           </button>
         </div>
       )}
-      {rileggendo && <p className="testo-tenue">Claude sta leggendo il rapportino: di solito servono 20-40 secondi.</p>}
       {erroreLettura && (
         <p className="messaggio messaggio--errore" role="alert">
           {erroreLettura}

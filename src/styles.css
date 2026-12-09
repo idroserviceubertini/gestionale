@@ -2004,6 +2004,31 @@ input[type='radio'] {
   margin-top: 4px;
 }
 
+.caricati .messaggio {
+  margin-top: 0;
+}
+
+.caricati > p:last-child {
+  margin-bottom: 0;
+}
+
+.da-verificare__intestazione {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+
+.da-verificare__intestazione h2,
+.da-verificare__intestazione p {
+  margin: 0;
+}
+
+.da-verificare__intestazione .collegamento {
+  margin-left: auto;
+}
+
 .azioni-foto {
   display: flex;
   flex-wrap: wrap;

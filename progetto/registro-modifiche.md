@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 09/12/2026 | Caricamento dei rapportini dalle foto in due fasi (telefono, poi computer): 1 decisione nuova, stato aggiornato. |
 | 09/12/2026 | Secondo blocco della fase 2 (rapportino letto dalle foto con Claude, versione 0.7.0): 5 decisioni nuove (modello, foto e spazio, freccia del fornitore, materiali nei lavori a preventivo, Console); stato aggiornato. |
 | 09/12/2026 | Riepilogo degli extra per il cliente nella scheda del lavoro: 1 decisione nuova, stato aggiornato. |
 | 07/12/2026 | Correzioni dopo la prova di Manu sul primo blocco della fase 2: decisione nuova sul comune obbligatorio dei lavori; pull request #12 unita, versione 0.6.0 online. |
