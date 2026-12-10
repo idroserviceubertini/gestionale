@@ -69,7 +69,7 @@ Si apre con **Nuovo rapportino** dall'elenco, oppure dalla scheda di un lavoro, 
 | Squadra | Una riga per operaio con entrata, inizio pausa, fine pausa e uscita. Le ore si calcolano da sole |
 | Lavoro svolto | Il testo del foglio |
 | Extra: solo la descrizione | Cosa è stato fatto in più, a parole, come sul fronte del foglio. Quantità, ore, operai e prezzi si scrivono nella tabella Extra del retro, che è quella che entra nei conti |
-| Stato del lavoro dopo oggi | Sopralluogo, preventivo da fare, in corso, sospeso, chiuso |
+| Stato del lavoro dopo oggi | Sopralluogo, preventivo da fare, in corso, chiuso. Sospeso non c'è più dal 10/12/2026: sui moduli vecchi la lettura lo prende come in corso |
 | Note | Il testo del foglio |
 
 **Retro**
@@ -103,7 +103,9 @@ Se per lo stesso lavoro e lo stesso giorno c'è già un rapportino, compare un a
 
 ### Lo stato del lavoro
 
-Lo stato scritto dal tecnico si propone come stato del lavoro: se è diverso, compare la casella **Salvando, porta il lavoro da ... a ...**, già spuntata. Togliendo la spunta il lavoro resta com'è. Un lavoro già fatturato o incassato non cambia stato da un rapportino. Accettato, fatturato e incassato li segna l'ufficio dalla scheda del lavoro.
+Lo stato scritto dal tecnico si propone come stato del lavoro: se è diverso, compare la casella **Salvando, porta il lavoro da ... a ...**, già spuntata. Togliendo la spunta il lavoro resta com'è. Un lavoro già fatturato o incassato non cambia stato da un rapportino. Accettato, fatturato e incassato li segna l'ufficio dalla scheda del lavoro, oppure registrando fatture e incassi in **Da fatturare**.
+
+Un rapportino diventa **fatturato** quando una fattura registrata lo blocca (vedi [Da fatturare, fatture e certificazioni](08-fatture-e-certificazioni.md)): le sue ore e i suoi materiali sono già in fattura, quindi non si modifica né si elimina, e la scheda lo dice in cima con il link alla fattura. Per correggerlo apri la fattura, togli la spunta **Blocca i rapportini già fatturati** (o anticipa il giorno) e salva; dopo la correzione rimetti la spunta. Questo è lo stato del rapportino, diverso dallo stato del lavoro che il tecnico spunta sul foglio.
 
 ### I rapportini di magazzino
 

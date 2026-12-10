@@ -18,7 +18,7 @@ Il rapportino resta di carta, stampato vuoto e compilato a penna dai tecnici; lo
 | Alle ore | Un solo intervallo, scritto in modi diversi | Sostituito dagli orari per operaio |
 | Materiali impiegati e importo | Presenti | Solo sul retro: descrizione, quantità, unità, 18 righe (se non bastano, secondo modulo con stessa data e cliente); niente codice né importo |
 | Extra fuori preventivo | Scritti a margine | Davanti descritti a parole; sul retro tabella con materiale, quantità, unità, ore e numero di operai, 10 righe |
-| Esito | Assente | Stato del lavoro: sopralluogo, preventivo da fare, in corso, sospeso, chiuso |
+| Esito | Assente | Stato del lavoro: sopralluogo, preventivo da fare, in corso, chiuso (sospeso tolto il 10/12/2026, bozza 5) |
 | Materiale da ordinare | Assente | Non previsto |
 | Matricola dell'impianto | Assente | Non prevista |
 | Altre ore della giornata (magazzino, ufficio) | Scritte a margine o nelle note | Non previste: il magazzino è un rapportino con Tipo magazzino, l'ufficio si gestisce nelle ore |

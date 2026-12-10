@@ -975,6 +975,24 @@ export function RapportinoScheda() {
 
   // Cose da controllare: si vedono in cima e accanto ai pulsanti, così dopo il salvataggio si sa subito cosa manca.
   const avvisi: { chiave: string; testo: ReactNode }[] = []
+  if (rapportino?.stato === 'fatturato') {
+    avvisi.push({
+      chiave: 'fatturato',
+      testo: (
+        <>
+          Il rapportino è bloccato perché le sue ore e i suoi materiali sono già in una fattura
+          {rapportino.fattura_id && (
+            <>
+              {' '}
+              (<Link to={`/da-fatturare/fatture/${rapportino.fattura_id}`}>apri la fattura</Link>)
+            </>
+          )}
+          : non si può modificare né eliminare. Per correggerlo apri la fattura, togli la spunta Blocca i rapportini già
+          fatturati (o anticipa il giorno) e salva; dopo la correzione rimetti la spunta.
+        </>
+      ),
+    })
+  }
   if (nelFuturo) avvisi.push({ chiave: 'futuro', testo: 'La data è nel futuro: controlla che sia giusta.' })
   if (doppioni.length > 0) {
     avvisi.push({

@@ -21,6 +21,7 @@ Si apre con un clic su una persona, oppure con **Nuova persona** dall'elenco.
 | Cognome | Se manca la scheda si salva lo stesso, con un avviso |
 | Qualifica | Per esempio idraulico, frigorista, segreteria |
 | Rapporto | Interno (dipendente o titolare) oppure esterno |
+| Mail delle ore al commercialista | Compresa di partenza (la scelta normale) oppure esclusa di partenza, per chi non va nelle buste paga: vedi Manda al commercialista più sotto |
 | Come si firma sui rapportini | I soprannomi, uno per riga |
 | Telefono ed email | Facoltativi: per i dipendenti non servono e non generano avvisi |
 | Note | Quello che serve ricordare |
@@ -84,12 +85,12 @@ La scheda **Mese per le paghe** mostra il mese scelto con la stessa griglia dell
 - **Sotto la griglia.** Straordinari (la riga "ex"), buoni pasto, totale delle ore e, per ogni tipo di assenza presente nel mese, i giorni (o le ore per i permessi).
 - **Da controllare.** In alto l'app avvisa se ci sono rapportini del mese ancora da verificare (le loro ore non sono ancora contate, con il link per aprirli) e se qualcuno ha un'assenza di giornata intera in un giorno con ore registrate.
 
-**Le regole.** Sono quelle ricavate dall'Excel delle ore degli ultimi anni; le due soglie si cambiano nelle Impostazioni, in **Mese delle ore per le buste paga**, e valgono anche per i mesi passati.
+**Le regole.** Gli straordinari sono quelli ricavati dall'Excel delle ore degli ultimi anni; il buono pasto spetta solo a chi ha lavorato la giornata intera, cioè 8 ore. Le due soglie si cambiano nelle Impostazioni, in **Mese delle ore per le buste paga**, e valgono anche per i mesi passati.
 
 | Cosa | Come si calcola |
 | --- | --- |
 | Straordinari | Dal lunedì al venerdì le ore oltre 8 di ogni giorno; il sabato, la domenica e i festivi tutte le ore |
-| Buoni pasto | I giorni dal lunedì al venerdì, non festivi, con almeno 6 ore lavorate |
+| Buoni pasto | I giorni dal lunedì al venerdì, non festivi, con almeno 8 ore lavorate |
 | Totale ore | Tutte le ore del mese: lavori, magazzino e ufficio |
 | Festivi | Capodanno, Epifania, Pasqua e Pasquetta, 25 aprile, 1 maggio, 4 maggio (San Ciriaco, patrono di Ancona), 2 giugno, Ferragosto, Ognissanti, 4 ottobre (San Francesco, dal 2026), Immacolata, Natale, Santo Stefano |
 
@@ -99,6 +100,14 @@ Le ore lavorate contano tutte insieme, lavori e ufficio. Le assenze non cambiano
 
 - il mese, come la griglia sullo schermo: titolo, intestazione con le persone (e Lavori e Ufficio dove servono), una riga per giorno con le parole delle assenze e le note, poi le righe ex, Buoni pasto, Totale ore e le assenze. La riga ex è scritta come somma delle ore in più di ogni giorno (=1,5+0,5+...), come si fa oggi a mano, e il totale è una formula: se si corregge una cella in Excel, il totale si aggiorna. In fondo sono scritte le regole usate.
 - **Dettaglio**: ogni riga di ore (data, persona, tipo, lavoro, numero del rapportino, orari, ore, descrizione) e ogni assenza, per i controlli.
+
+**Manda al commercialista** apre, sotto i pulsanti, il riepilogo del mese per le buste paga, senza il file Excel. In **Persone nella mail** si spuntano le persone da mandare: di partenza ci sono tutte tranne chi nella sua scheda ha la mail delle ore al commercialista **Esclusa di partenza** (oggi Simone). Per ogni persona spuntata ci sono le ore lavorate con gli straordinari, i buoni pasto e le assenze (per esempio "Ferie: 2 giorni", "Permesso: 4 ore"), poi le regole usate. **Anteprima del testo della mail** mostra cosa verrà scritto.
+
+- **Scrivi la mail in Gmail** apre una mail nuova già scritta, indirizzata alla mail del commercialista salvata nelle Impostazioni (**Mail del commercialista**). Se la mail non è salvata, il destinatario lo scrivi tu in Gmail. Controlla il testo e premi Invia in Gmail: l'app non manda niente da sola.
+- **Stampa o salva in PDF** prepara un foglio A4 con una riga per persona; dalla finestra di stampa si può anche salvare in PDF.
+- **Copia il testo** copia il riepilogo, da incollare in un'altra mail o in un messaggio.
+
+Se in alto ci sono cose da controllare, per esempio rapportini del mese ancora da verificare, il riepilogo lo ricorda: è meglio sistemarle prima di mandare il mese, perché le ore di quei rapportini non sono contate.
 
 ## I controlli
 

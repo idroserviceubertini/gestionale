@@ -14,14 +14,13 @@ export const STATI = [
   { valore: 'preventivo', etichetta: 'Preventivo' },
   { valore: 'accettato', etichetta: 'Accettato' },
   { valore: 'in_corso', etichetta: 'In corso' },
-  { valore: 'sospeso', etichetta: 'Sospeso' },
   { valore: 'chiuso', etichetta: 'Chiuso' },
   { valore: 'fatturato', etichetta: 'Fatturato' },
   { valore: 'incassato', etichetta: 'Incassato' },
 ] as const
 
 /** Stati in cui il lavoro è ancora da fare o da finire. */
-export const STATI_APERTI = ['sopralluogo', 'preventivo', 'accettato', 'in_corso', 'sospeso']
+export const STATI_APERTI = ['sopralluogo', 'preventivo', 'accettato', 'in_corso']
 
 export const MODALITA = [
   {
@@ -188,9 +187,8 @@ export function ordineStato(valore: string): number {
   return i === -1 ? STATI.length : i
 }
 
-/** Colore dell'etichetta di stato: aperto, sospeso, chiuso e oltre. */
+/** Colore dell'etichetta di stato: aperto, chiuso e oltre. */
 export function classeStato(valore: string): string {
-  if (valore === 'sospeso') return 'etichetta etichetta--attesa'
   if (valore === 'in_corso' || valore === 'accettato') return 'etichetta etichetta--blu'
   if (valore === 'incassato') return 'etichetta etichetta--ok'
   return 'etichetta'

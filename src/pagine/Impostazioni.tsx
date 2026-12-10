@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
+import { emailValida, normalizzaEmail } from '../lib/clienti'
 import { formattaDataOra } from '../lib/formato'
 import { MODELLI_LETTURA, spazioFoto, testoPeso } from '../lib/letturaRapportino'
 import { supabase } from '../lib/supabase'
@@ -34,6 +35,7 @@ interface Modulo {
   modello: Modello
   oreGiornata: string
   oreBuono: string
+  emailCommercialista: string
 }
 
 function daImpostazioni(i: DatiImpostazioni): Modulo {
@@ -45,6 +47,7 @@ function daImpostazioni(i: DatiImpostazioni): Modulo {
     modello: MODELLI_LETTURA.find((m) => m.valore === i.modello_lettura)?.valore ?? 'claude-sonnet-5-5',
     oreGiornata: String(i.ore_giornata_normale).replace('.', ','),
     oreBuono: String(i.ore_minime_buono_pasto).replace('.', ','),
+    emailCommercialista: i.email_commercialista ?? '',
   }
 }
 
@@ -103,7 +106,11 @@ export function Impostazioni() {
       return setEsito({ tipo: 'errore', testo: 'Le ore della giornata normale devono essere un numero da 0,5 a 24, per esempio 8.' })
     }
     if (!Number.isFinite(oreBuono) || oreBuono < 0 || oreBuono > 24) {
-      return setEsito({ tipo: 'errore', testo: 'Le ore minime per il buono pasto devono essere un numero da 0 a 24, per esempio 6.' })
+      return setEsito({ tipo: 'errore', testo: 'Le ore minime per il buono pasto devono essere un numero da 0 a 24, per esempio 8.' })
+    }
+    const emailCommercialista = normalizzaEmail(modulo.emailCommercialista)
+    if (emailCommercialista && !emailValida(emailCommercialista)) {
+      return setEsito({ tipo: 'errore', testo: 'La mail del commercialista non è valida: controlla che sia scritta come nome@dominio.it.' })
     }
     setInCorso(true)
     setEsito(null)
@@ -117,6 +124,7 @@ export function Impostazioni() {
         modello_lettura: modulo.modello,
         ore_giornata_normale: Math.round(oreGiornata * 100) / 100,
         ore_minime_buono_pasto: Math.round(oreBuono * 100) / 100,
+        email_commercialista: emailCommercialista,
       })
       .eq('id', true)
       .select('*')
@@ -215,7 +223,18 @@ export function Impostazioni() {
                 <label className="campo">
                   <span>Ore minime per il buono pasto</span>
                   <input inputMode="decimal" value={modulo.oreBuono} onChange={(e) => cambia('oreBuono', e.target.value)} />
-                  <small className="campo__aiuto">Il buono spetta nei giorni dal lunedì al venerdì con almeno queste ore lavorate.</small>
+                  <small className="campo__aiuto">Il buono spetta nei giorni dal lunedì al venerdì con almeno queste ore lavorate: 8 se spetta solo con la giornata intera.</small>
+                </label>
+                <label className="campo">
+                  <span>Mail del commercialista</span>
+                  <input
+                    type="email"
+                    inputMode="email"
+                    autoComplete="off"
+                    value={modulo.emailCommercialista}
+                    onChange={(e) => cambia('emailCommercialista', e.target.value)}
+                  />
+                  <small className="campo__aiuto">A chi va la mail con il riepilogo delle ore del mese, da Mese per le paghe.</small>
                 </label>
               </div>
               <small className="campo__aiuto">

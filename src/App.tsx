@@ -36,6 +36,12 @@ const RapportinoDaFoto = lazy(() => import('./pagine/RapportinoDaFoto').then((mo
 const OreElenco = lazy(() => import('./pagine/OreElenco').then((modulo) => ({ default: modulo.OreElenco })))
 const AssenzeElenco = lazy(() => import('./pagine/AssenzeElenco').then((modulo) => ({ default: modulo.AssenzeElenco })))
 const OreMese = lazy(() => import('./pagine/OreMese').then((modulo) => ({ default: modulo.OreMese })))
+const DaFatturare = lazy(() => import('./pagine/DaFatturare').then((modulo) => ({ default: modulo.DaFatturare })))
+const FattureElenco = lazy(() => import('./pagine/FattureElenco').then((modulo) => ({ default: modulo.FattureElenco })))
+const FatturaScheda = lazy(() => import('./pagine/FatturaScheda').then((modulo) => ({ default: modulo.FatturaScheda })))
+const CertificazioniElenco = lazy(() =>
+  import('./pagine/CertificazioniElenco').then((modulo) => ({ default: modulo.CertificazioniElenco })),
+)
 const BolleDaFoto = lazy(() => import('./pagine/BolleDaFoto').then((modulo) => ({ default: modulo.BolleDaFoto })))
 const BollaScheda = lazy(() => import('./pagine/BollaScheda').then((modulo) => ({ default: modulo.BollaScheda })))
 const CarichiImporta = lazy(() => import('./pagine/CarichiImporta').then((modulo) => ({ default: modulo.CarichiImporta })))
@@ -140,8 +146,46 @@ function Instradamento() {
             </Suspense>
           }
         />
-        <Route path="da-fatturare" element={<InArrivo schermata="da-fatturare" />} />
-        <Route path="certificazioni" element={<InArrivo schermata="certificazioni" />} />
+        <Route
+          path="da-fatturare"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <DaFatturare />
+            </Suspense>
+          }
+        />
+        <Route
+          path="da-fatturare/fatture"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <FattureElenco />
+            </Suspense>
+          }
+        />
+        <Route
+          path="da-fatturare/fatture/nuova"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <FatturaScheda />
+            </Suspense>
+          }
+        />
+        <Route
+          path="da-fatturare/fatture/:id"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <FatturaScheda />
+            </Suspense>
+          }
+        />
+        <Route
+          path="certificazioni"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <CertificazioniElenco />
+            </Suspense>
+          }
+        />
         <Route path="scadenze" element={<InArrivo schermata="scadenze" />} />
         <Route path="personale" element={<PersonaleElenco />} />
         <Route

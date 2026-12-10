@@ -17,6 +17,7 @@ import {
   VARIANTI,
   type Lavoro,
 } from '../lib/lavori'
+import { etichettaTipoFattura, fattureDelLavoro, linkNuovaFattura, testoIncasso, type Fattura } from '../lib/fatture'
 import { caricaPersonale, type PersonaConSoprannomi } from '../lib/personale'
 import { caricaRapportini, contiRapportino, nomiSquadra, testoOre, type RapportinoElenco } from '../lib/rapportini'
 import { supabase, type Riga, type RigaVista } from '../lib/supabase'
@@ -43,6 +44,7 @@ export function LavoroAllegati({ lavoro, onCambioImporti }: { lavoro: Lavoro; on
     <>
       <RapportiniLavoro lavoro={lavoro} />
       <VociExtra lavoro={lavoro} onCambio={onCambioImporti} />
+      <FattureLavoro lavoro={lavoro} />
       <Certificazioni lavoroId={lavoro.id} />
       <LinkDrive lavoroId={lavoro.id} />
     </>
@@ -140,7 +142,7 @@ export function RiepilogoEconomico({ lavoroId, versione }: { lavoroId: string; v
         </p>
       )}
       <p className="testo-tenue">
-        Importi IVA esclusa. Ore e materiali arrivano dai rapportini, fatture e incassi dal loro registro (più avanti).
+        Importi IVA esclusa. Ore e materiali arrivano dai rapportini, fatture e incassi dal registro in Da fatturare.
         {nonAccettato && ' Il lavoro non è ancora accettato: gli importi sono indicativi.'}
       </p>
     </section>
@@ -445,6 +447,78 @@ function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void 
 }
 
 // ---------------------------------------------------------------------------
+// Fatture registrate per il lavoro
+// ---------------------------------------------------------------------------
+
+function FattureLavoro({ lavoro }: { lavoro: Lavoro }) {
+  const [righe, setRighe] = useState<(Fattura & { parte: number })[] | null>(null)
+  const [errore, setErrore] = useState('')
+
+  useEffect(() => {
+    let attivo = true
+    fattureDelLavoro(lavoro.id).then(
+      (f) => attivo && setRighe(f),
+      (e: Error) => attivo && setErrore(e.message),
+    )
+    return () => {
+      attivo = false
+    }
+  }, [lavoro.id])
+
+  const nonAccettato = lavoro.stato === 'sopralluogo' || lavoro.stato === 'preventivo'
+
+  return (
+    <section className="scheda">
+      <div className="scheda__testa">
+        <h2>Fatture</h2>
+        {!nonAccettato && (
+          <Link to={linkNuovaFattura(lavoro.cliente_id, [lavoro.id])} className="pulsante pulsante--secondario">
+            Registra fattura
+          </Link>
+        )}
+      </div>
+      {errore && (
+        <p className="messaggio messaggio--errore" role="alert">
+          Impossibile leggere le fatture: {errore}
+        </p>
+      )}
+      {righe === null && !errore && <Caricamento />}
+      {righe && righe.length === 0 && (
+        <p className="testo-tenue">
+          Nessuna fattura registrata per questo lavoro.{nonAccettato && ' Si registrano quando il lavoro è accettato.'}
+        </p>
+      )}
+      {righe && righe.length > 0 && (
+        <table className="tabella">
+          <thead>
+            <tr>
+              <th>Fattura</th>
+              <th className="numero">Per questo lavoro</th>
+              <th>Incasso</th>
+            </tr>
+          </thead>
+          <tbody>
+            {righe.map((f) => (
+              <tr key={f.id}>
+                <td>
+                  <Link to={`/da-fatturare/fatture/${f.id}`}>{f.numero}</Link> del {formattaData(f.data)}
+                  <span className="sotto">
+                    {etichettaTipoFattura(f.tipo)}
+                    {f.parte !== f.imponibile && `, la fattura è di ${formattaEuro(f.imponibile)} in tutto`}
+                  </span>
+                </td>
+                <td className="numero non-a-capo">{formattaEuro(f.parte)}</td>
+                <td>{testoIncasso(f, formattaData)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
 // Certificazioni e pratiche: specchietto di cosa c'è e cosa manca per rilasciarle
 // ---------------------------------------------------------------------------
 
@@ -472,7 +546,10 @@ function Certificazioni({ lavoroId }: { lavoroId: string }) {
     await carica()
   }
 
-  async function aggiorna(id: string, modifiche: Partial<Pick<Riga<'certificazioni'>, 'stato' | 'data' | 'variante' | 'requisiti'>>) {
+  async function aggiorna(
+    id: string,
+    modifiche: Partial<Pick<Riga<'certificazioni'>, 'stato' | 'data' | 'variante' | 'requisiti' | 'file_url'>>,
+  ) {
     const { error } = await supabase.from('certificazioni').update(modifiche).eq('id', id)
     if (error) return setEsito({ tipo: 'errore', testo: `Modifica non salvata: ${error.message}` })
     setEsito(null)
@@ -570,7 +647,31 @@ function Certificazioni({ lavoroId }: { lavoroId: string }) {
                       onBlur={(e) => e.target.value !== (r.data ?? '') && void aggiorna(r.id, { data: e.target.value || null })}
                     />
                   </label>
+                  <label className="campo campo--largo">
+                    <span>Link al file</span>
+                    <input
+                      type="url"
+                      defaultValue={r.file_url ?? ''}
+                      placeholder="https://drive.google.com/..."
+                      onBlur={(e) => {
+                        const link = e.target.value.trim()
+                        if (link === (r.file_url ?? '')) return
+                        if (link && !linkValido(link)) {
+                          setEsito({ tipo: 'errore', testo: 'Incolla il link completo del file su Drive, che inizia con https://.' })
+                          return
+                        }
+                        void aggiorna(r.id, { file_url: link || null })
+                      }}
+                    />
+                  </label>
                 </div>
+                {r.file_url && (
+                  <p className="sotto">
+                    <a href={r.file_url} target="_blank" rel="noopener noreferrer">
+                      Apri il file
+                    </a>
+                  </p>
+                )}
                 {r.note && <p className="sotto">{r.note}</p>}
                 {r.tipo === 'libretto_impianto' && !r.note && (
                   <small className="campo__aiuto">Se il cliente non ha più il libretto va rifatto, a pagamento: aggiungilo agli extra.</small>

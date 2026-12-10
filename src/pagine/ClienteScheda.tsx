@@ -27,6 +27,7 @@ import {
   type ValoriTesto,
 } from '../lib/campiPersonalizzati'
 import { formattaData, formattaDataOra, formattaEuro } from '../lib/formato'
+import { linkNuovaFattura } from '../lib/fatture'
 import { classeStato, etichettaStato, etichettaTipo, STATI_APERTI } from '../lib/lavori'
 import { supabase, type Riga, type RigaVista } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
@@ -489,7 +490,7 @@ function LavoriEFatture({ clienteId }: { clienteId: string }) {
           </div>
           <p className="testo-tenue">
             Importi IVA esclusa dei lavori accettati, esclusi quelli ancora in sopralluogo o preventivo. Ore e materiali arrivano dai
-            rapportini dalla fase 2.
+            rapportini, fatture e incassi dal registro in Da fatturare.
           </p>
         </section>
       )}
@@ -545,11 +546,14 @@ function LavoriEFatture({ clienteId }: { clienteId: string }) {
         )}
       </section>
       <section className="scheda">
-        <h2>Fatture e incassi</h2>
+        <div className="scheda__testa">
+          <h2>Fatture e incassi</h2>
+          <Link to={linkNuovaFattura(clienteId)} className="pulsante pulsante--secondario">
+            Registra fattura
+          </Link>
+        </div>
         {fatture === null && <Caricamento />}
-        {fatture?.length === 0 && (
-          <p className="testo-tenue">Nessuna fattura registrata. Il registro di fatture e incassi arriva nella fase 2.</p>
-        )}
+        {fatture?.length === 0 && <p className="testo-tenue">Nessuna fattura registrata.</p>}
         {fatture && fatture.length > 0 && (
           <table className="tabella">
             <thead>
@@ -563,7 +567,7 @@ function LavoriEFatture({ clienteId }: { clienteId: string }) {
               {fatture.map((f) => (
                 <tr key={f.id}>
                   <td>
-                    {f.numero} del {formattaData(f.data)}
+                    <Link to={`/da-fatturare/fatture/${f.id}`}>{f.numero}</Link> del {formattaData(f.data)}
                     <span className="sotto">{f.tipo === 'acconto' ? 'Acconto' : 'Saldo'}</span>
                   </td>
                   <td className="non-a-capo">{formattaEuro(f.imponibile)}</td>

@@ -12,7 +12,7 @@ Il numero non si cambia e non si riusa: se un lavoro viene eliminato, il suo num
 
 - **Cerca**: trova i lavori per numero, titolo, cliente, via, comune, nomi scritti sui rapportini e descrizione. Il numero si cerca come lo si scrive: "2026/14" trova 2026/014. Più parole restringono la ricerca.
 - **Tipo**: solo cantieri o solo interventi.
-- **Stato**: uno stato preciso, oppure "Aperti" per tutti i lavori da sopralluogo a sospeso.
+- **Stato**: uno stato preciso, oppure "Aperti" per tutti i lavori da sopralluogo a in corso.
 - **Controlli**: i lavori con qualcosa da sistemare (vedi sotto).
 - **Ordinare**: un clic sul titolo di una colonna ordina per quella colonna, un secondo clic inverte l'ordine. Di partenza l'elenco va dal numero più recente.
 
@@ -35,7 +35,7 @@ Lo stato di partenza dipende da come nasce il lavoro:
 
 ## La scheda del lavoro
 
-Per un lavoro già salvato, in cima c'è il **Riepilogo economico** e sotto la scheda ci sono **Extra**, **Certificazioni e pratiche** e **Link e cartelle Drive**.
+Per un lavoro già salvato, in cima c'è il **Riepilogo economico** e sotto la scheda ci sono **Extra**, **Fatture**, **Certificazioni e pratiche** e **Link e cartelle Drive**.
 
 | Parte | Cosa contiene |
 | --- | --- |
@@ -82,7 +82,9 @@ In cima alla scheda di un lavoro salvato c'è quanto vale il lavoro, IVA esclusa
 | Fatturato, incassato | Dal registro delle fatture |
 | Resta da fatturare, da incassare | Le differenze |
 
-Per i lavori a preventivo, quando ci sono ore e materiali, sotto compare quanto valgono davvero e di quanto sono sopra o sotto il preventivo. Ore e materiali arrivano dai rapportini, le fatture dal loro registro (più avanti); finché il lavoro è in sopralluogo o preventivo gli importi sono indicativi.
+Per i lavori a preventivo, quando ci sono ore e materiali, sotto compare quanto valgono davvero e di quanto sono sopra o sotto il preventivo. Ore e materiali arrivano dai rapportini, le fatture dal registro in **Da fatturare**; finché il lavoro è in sopralluogo o preventivo gli importi sono indicativi.
+
+La parte **Fatture**, sotto gli extra, elenca le fatture registrate per il lavoro con la parte che lo riguarda e l'incasso; **Registra fattura** apre una fattura nuova con il lavoro già scelto (solo per i lavori accettati). Come si registra una fattura è in [Da fatturare, fatture e certificazioni](08-fatture-e-certificazioni.md).
 
 Anche la scheda del cliente ha il suo **Riepilogo economico**: la somma dei suoi lavori accettati (totale, fatturato, incassato, resta da fatturare, da incassare) e, nell'elenco dei suoi lavori, quanto resta da fatturare per ognuno.
 
@@ -125,7 +127,9 @@ Ogni voce mostra la sua situazione:
 | Pronta da rilasciare | C'è tutto, ma non è ancora rilasciata. Per la garanzia: "Da caricare sul portale" |
 | Rilasciata, Consegnata | Lo stato scelto a mano. Per la garanzia: "Caricata sul portale" |
 
-La schermata **Certificazioni** con quelle ancora aperte di tutti i lavori arriva nella fase 2; intanto nell'elenco dei lavori i controlli "Certificazioni e pratiche aperte" e "Pratiche con dati mancanti" le trovano.
+Ogni voce ha anche il campo **Link al file**, dove incollare il link del documento su Drive (per esempio la dichiarazione firmata): si salva uscendo dal campo e compare **Apri il file**.
+
+La schermata **Certificazioni** del menu mostra quelle di tutti i lavori, con cosa manca e i pulsanti per segnarle rilasciate o consegnate insieme: vedi [Da fatturare, fatture e certificazioni](08-fatture-e-certificazioni.md). Nell'elenco dei lavori i controlli "Certificazioni e pratiche aperte" e "Pratiche con dati mancanti" le trovano lavoro per lavoro.
 
 ## Link e cartelle Drive
 
