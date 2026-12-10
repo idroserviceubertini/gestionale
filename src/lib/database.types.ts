@@ -1650,13 +1650,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "rapportini_materiali_bolla_id_fkey"
-            columns: ["bolla_id"]
-            isOneToOne: false
-            referencedRelation: "bolle"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "rapportini_materiali_articolo_id_fkey"
             columns: ["articolo_id"]
             isOneToOne: false
@@ -1668,6 +1661,13 @@ export type Database = {
             columns: ["articolo_id"]
             isOneToOne: false
             referencedRelation: "v_articoli"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rapportini_materiali_bolla_id_fkey"
+            columns: ["bolla_id"]
+            isOneToOne: false
+            referencedRelation: "bolle"
             referencedColumns: ["id"]
           },
           {
