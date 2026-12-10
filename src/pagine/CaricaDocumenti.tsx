@@ -17,7 +17,7 @@ export function CaricaDocumenti() {
       <div className="griglia griglia--due">
         <section className="scheda">
           <h2>Bolla</h2>
-          <p className="testo-tenue">Carica le quantità, in magazzino o sul cantiere. Il costo degli articoli non cambia.</p>
+          <p className="testo-tenue">Carica le quantità in magazzino, anche se è consegnata in cantiere. Il costo degli articoli non cambia.</p>
           <ul className="scelte-carico">
             <li>
               <Link to="/magazzino/bolle" className="scelta-carico">

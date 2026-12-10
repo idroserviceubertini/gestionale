@@ -9,19 +9,6 @@ import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 import { useImpostazioni, type Impostazioni as DatiImpostazioni } from '../lib/useImpostazioni'
 import { ImpostazioniCampi } from './ImpostazioniCampi'
 
-const FONTE_MATERIALI = {
-  rapportino: {
-    etichetta: 'Materiali del rapportino',
-    spiegazione: 'Fanno fede i materiali scritti sul rapportino. È la scelta finché il terminale TC22 non è in uso.',
-  },
-  magazzino: {
-    etichetta: 'Magazzino',
-    spiegazione:
-      'Fanno fede uscite e rientri del terminale TC22 più le bolle consegnate in cantiere (dalla fase 3); il rapportino serve a segnalare le differenze.',
-  },
-} as const
-
-type Fonte = keyof typeof FONTE_MATERIALI
 type Modello = (typeof MODELLI_LETTURA)[number]['valore']
 
 /** Spazio per i file del piano Free di Supabase: oltre serve il piano Pro (100 GB). */
@@ -31,7 +18,6 @@ interface Modulo {
   tariffa: string
   ricarico: string
   giorni: string
-  fonte: Fonte
   modello: Modello
   oreGiornata: string
   oreBuono: string
@@ -43,7 +29,6 @@ function daImpostazioni(i: DatiImpostazioni): Modulo {
     tariffa: i.tariffa_oraria.toFixed(2).replace('.', ','),
     ricarico: i.ricarico_predefinito === null ? '' : String(i.ricarico_predefinito).replace('.', ','),
     giorni: String(i.giorni_preavviso_predefiniti),
-    fonte: i.fonte_materiali === 'magazzino' ? 'magazzino' : 'rapportino',
     modello: MODELLI_LETTURA.find((m) => m.valore === i.modello_lettura)?.valore ?? 'claude-sonnet-5-5',
     oreGiornata: String(i.ore_giornata_normale).replace('.', ','),
     oreBuono: String(i.ore_minime_buono_pasto).replace('.', ','),
@@ -120,7 +105,6 @@ export function Impostazioni() {
         tariffa_oraria: Math.round(tariffa * 100) / 100,
         ricarico_predefinito: ricarico === null ? null : Math.round(ricarico * 10000) / 10000,
         giorni_preavviso_predefiniti: giorni,
-        fonte_materiali: modulo.fonte,
         modello_lettura: modulo.modello,
         ore_giornata_normale: Math.round(oreGiornata * 100) / 100,
         ore_minime_buono_pasto: Math.round(oreBuono * 100) / 100,
@@ -171,24 +155,6 @@ export function Impostazioni() {
               <span>Anticipo predefinito degli avvisi di scadenza, in giorni</span>
               <input inputMode="numeric" value={modulo.giorni} onChange={(e) => cambia('giorni', e.target.value)} />
             </label>
-            <fieldset className="gruppo">
-              <legend>Materiali da fatturare</legend>
-              {(Object.keys(FONTE_MATERIALI) as Fonte[]).map((fonte) => (
-                <label key={fonte} className="spunta spunta--scelta">
-                  <input
-                    type="radio"
-                    name="fonte"
-                    value={fonte}
-                    checked={modulo.fonte === fonte}
-                    onChange={() => cambia('fonte', fonte)}
-                  />
-                  <span>
-                    <span className="forte">{FONTE_MATERIALI[fonte].etichetta}</span>
-                    <span className="sotto">{FONTE_MATERIALI[fonte].spiegazione}</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
             <fieldset className="gruppo">
               <legend>Lettura dei rapportini e delle bolle dalle foto</legend>
               {MODELLI_LETTURA.map((m) => (

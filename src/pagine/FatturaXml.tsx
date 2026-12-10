@@ -432,7 +432,7 @@ export function FatturaXml() {
             {conteggi.bolleMancanti > 0 && (
               <p className="messaggio messaggio--avviso">
                 {conteggi.bolleMancanti === 1 ? 'Una bolla della fattura non risulta caricata' : `${conteggi.bolleMancanti} bolle della fattura non risultano caricate`}
-                : quella merce non è entrata in magazzino né sul cantiere. Le quantità le carica solo la bolla, da{' '}
+                : quella merce non è entrata in magazzino. Le quantità le carica solo la bolla, da{' '}
                 <Link to="/magazzino/bolle">Bolle da foto</Link>.
               </p>
             )}
@@ -766,7 +766,7 @@ function EsitoBolla({ stato, conFornitore }: { stato: StatoDdt; conFornitore: bo
   if (!stato.bolla) return <span className="etichetta etichetta--attesa">Non trovata</span>
   const dove =
     stato.bolla.destinazione === 'lavoro' && stato.bolla.lavoro
-      ? `sul lavoro ${[stato.bolla.lavoro.codice, stato.bolla.lavoro.titolo].filter(Boolean).join(' ')}`
+      ? `consegnata in cantiere (${[stato.bolla.lavoro.codice, stato.bolla.lavoro.titolo].filter(Boolean).join(' ')})`
       : 'in magazzino'
   return (
     <>

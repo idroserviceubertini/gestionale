@@ -228,6 +228,8 @@ export async function materialiDelLavoro(lavoroId: string): Promise<MaterialiDel
       .select('id, tipo, quantita, prezzo_vendita_unitario, articolo:articoli(id, codice, descrizione, unita_misura)')
       .eq('lavoro_id', lavoroId)
       .in('tipo', ['uscita', 'rientro'])
+      // Le uscite create dal rapportino per il materiale di una bolla non sono del terminale: contano come rapportino.
+      .is('rapportino_materiale_id', null)
       .limit(5000),
     supabase.from('v_operazioni_magazzino').select('*').eq('lavoro_id', lavoroId).order('avvenuto_il', { ascending: false }),
   ])
@@ -271,6 +273,31 @@ export async function materialiDelLavoro(lavoroId: string): Promise<MaterialiDel
     valore: Math.round(materiali.reduce((s, m) => s + m.valore, 0) * 100) / 100,
     senzaPrezzo: materiali.reduce((s, m) => s + m.senzaPrezzo, 0),
   }
+}
+
+/**
+ * Articoli scritti sui rapportini verificati del lavoro, con le date dei rapportini: servono a segnalare un articolo uscito
+ * anche dal terminale, che conterebbe due volte se fosse lo stesso materiale.
+ */
+export async function articoliDeiRapportini(lavoroId: string): Promise<Map<string, string[]>> {
+  const { data, error } = await supabase
+    .from('rapportini_materiali')
+    .select('articolo_id, rapportino:rapportini!inner(data, lavoro_id, stato)')
+    .eq('rapportino.lavoro_id', lavoroId)
+    .neq('rapportino.stato', 'da_verificare')
+    .not('articolo_id', 'is', null)
+    // Il materiale preso da una bolla consegnata in cantiere non passa dal terminale: non è un doppione.
+    .is('bolla_id', null)
+    .limit(5000)
+  if (error) throw new Error(error.message)
+  const perArticolo = new Map<string, string[]>()
+  for (const r of data) {
+    if (!r.articolo_id) continue
+    const date = perArticolo.get(r.articolo_id) ?? []
+    if (r.rapportino.data && !date.includes(r.rapportino.data)) date.push(r.rapportino.data)
+    perArticolo.set(r.articolo_id, date)
+  }
+  return perArticolo
 }
 
 function arrotonda(n: number): number {

@@ -111,7 +111,10 @@ export interface LavoroDelRapportino {
 export type RapportinoCompleto = Rapportino & {
   lavoro: LavoroDelRapportino | null
   ore: OraRapportino[]
-  materiali: (MaterialeRapportino & { articolo: { codice: string } | null })[]
+  materiali: (MaterialeRapportino & {
+    articolo: { codice: string } | null
+    bolla: { id: string; numero: string; data: string; lavoro_id: string | null; fornitore: { denominazione: string } | null } | null
+  })[]
   extra: (ExtraRapportino & { articolo: { codice: string } | null })[]
 }
 
@@ -122,7 +125,8 @@ export async function caricaRapportino(id: string): Promise<RapportinoCompleto |
     .from('rapportini')
     .select(
       `*, lavoro:lavori!rapportini_lavoro_id_fkey(${CAMPI_LAVORO}), ore(*), ` +
-        'materiali:rapportini_materiali(*, articolo:articoli(codice)), extra:voci_extra(*, articolo:articoli(codice))',
+        'materiali:rapportini_materiali(*, articolo:articoli(codice), bolla:bolle(id, numero, data, lavoro_id, fornitore:fornitori(denominazione))), ' +
+        'extra:voci_extra(*, articolo:articoli(codice))',
     )
     .eq('id', id)
     .maybeSingle()
@@ -204,7 +208,17 @@ export interface DatiRapportino {
   stato_lavoro: string | null
   note: string
   ore: { personale_id: string; entrata: string; inizio_pausa: string | null; fine_pausa: string | null; uscita: string; tariffa_oraria: number | null }[]
-  materiali: { articolo_id: string | null; descrizione: string; quantita: number; unita_misura: string | null; prezzo_unitario: number | null }[]
+  materiali: {
+    articolo_id: string | null
+    descrizione: string
+    quantita: number
+    unita_misura: string | null
+    prezzo_unitario: number | null
+    /** Bolla da cui viene il materiale: la quantità esce dal magazzino verso il lavoro. */
+    bolla_id: string | null
+    /** Numero della bolla come scritto sul foglio, anche se non è collegata. */
+    bolla_scritta: string | null
+  }[]
   extra: {
     articolo_id: string | null
     descrizione: string

@@ -747,8 +747,9 @@ function Giacenza({ articolo, onCambio }: { articolo: Articolo; onCambio: () => 
         </button>
       </form>
       <p className="testo-tenue">
-        La giacenza non si scrive a mano: si calcola da inventari, uscite e rientri del terminale e carichi da bolla. Con la
-        quantità contata l'app registra la differenza come movimento d'inventario.
+        La giacenza non si scrive a mano: si calcola da inventari, uscite e rientri del terminale, carichi da bolla (anche
+        quelle consegnate in cantiere) e materiale preso da una bolla e scritto sul rapportino. Con la quantità contata
+        l'app registra la differenza come movimento d'inventario.
       </p>
       {esito && (
         <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
@@ -780,7 +781,9 @@ function Giacenza({ articolo, onCambio }: { articolo: Articolo; onCambio: () => 
                 <tr key={`${m.tipo}-${m.id}`}>
                   <td className="non-a-capo">{m.quando.length === 10 ? formattaData(m.quando) : formattaDataOra(m.quando)}</td>
                   <td>
-                    {m.operazione ? (
+                    {m.rapportino ? (
+                      <Link to={`/rapportini/${m.rapportino}`}>Uscita da rapportino</Link>
+                    ) : m.operazione ? (
                       <Link to={`/magazzino/uscite/${m.operazione}`}>{ETICHETTE_MOVIMENTO[m.tipo]}</Link>
                     ) : (
                       ETICHETTE_MOVIMENTO[m.tipo]

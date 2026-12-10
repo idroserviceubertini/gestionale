@@ -77,7 +77,7 @@ Lo stesso materiale si compra da più fornitori e ognuno lo chiama con il suo co
 
 Per i materiali, sotto la scheda ci sono la giacenza, la scorta minima, il valore al costo e lo storico dei movimenti.
 
-- La giacenza non si scrive a mano: si calcola da inventari, uscite e rientri del terminale e carichi da bolla.
+- La giacenza non si scrive a mano: si calcola da inventari, uscite e rientri del terminale, carichi da bolla (anche quelle consegnate in cantiere) e materiale preso da una bolla e scritto sul rapportino. Nello storico, **Uscita da rapportino** apre il rapportino che l'ha registrata.
 - Per l'inventario si scrive la **Quantità contata** e si preme **Registra inventario**: l'app registra la differenza con la giacenza calcolata come movimento d'inventario, con la nota scritta.
 - Per l'inventario di tutto il magazzino si usa l'export: vedi sotto.
 
@@ -143,12 +143,12 @@ Si carica una bolla alla volta, con al massimo 8 pagine.
 
 - **Fornitore**: scelto dall'elenco dei fornitori, dal nome o dalla partita IVA scritti sulla bolla. La partita IVA di Idroservice (02891490423), che sulle bolle compare come destinatario, non conta mai come quella del fornitore. Se Claude non lo riconosce, sotto c'è il nome letto sulla bolla: se il fornitore non è nell'elenco va aggiunto da **Fornitori** e poi si ricarica la pagina.
 - **Numero** e **Data** del DDT. Sotto la data c'è come è scritta sulla bolla.
-- **Destinazione**: **Magazzino** o un lavoro. Claude elenca le scritte della bolla che possono indicare un cantiere o un intervento: luogo di consegna, riferimento d'ordine con un nome, note stampate o a penna (per esempio "x Rossi", "cantiere via Zara Osimo", "2026/007"). Le trovi sotto la destinazione, in **Sulla bolla, per il cantiere**, con i **lavori che somigliano** (cliente, titolo, via e comune, prima quelli aperti): tocca quello giusto e diventa la destinazione. Se una scritta nomina senza dubbi un lavoro aperto (il numero 2026/007 o il titolo), la destinazione è già scelta; se ci sono scritte ma nessun lavoro sicuro, la destinazione resta da scegliere; senza scritte è il magazzino. Se il lavoro non c'è ancora, crealo in un'altra scheda e premi **Aggiorna i lavori**: le correzioni fatte sulla bolla restano. Il materiale per un cantiere consegnato in magazzino si carica in magazzino ed esce poi con il terminale. Le scritte si vedono anche nell'elenco delle bolle da verificare, sotto il fornitore.
+- **Consegnata in**: **Magazzino** o il cantiere dove è arrivata la merce. Ogni bolla carica il magazzino: il cantiere è un'indicazione, che serve a proporre la bolla sui rapportini di quel lavoro e a ricordarla nella sua scheda. Il materiale va al lavoro solo quando il rapportino dice di averlo usato ("vedi bolla", vedi [Rapportini](07-rapportini.md#materiale-arrivato-con-una-bolla)). Claude elenca le scritte della bolla che possono indicare un cantiere o un intervento: luogo di consegna, riferimento d'ordine con un nome, note stampate o a penna (per esempio "x Rossi", "cantiere via Zara Osimo", "2026/007"). Le trovi sotto il campo, in **Sulla bolla, per il cantiere**, con i **lavori che somigliano** (cliente, titolo, via e comune, prima quelli aperti): tocca quello giusto per sceglierlo. Se una scritta nomina senza dubbi un lavoro aperto (il numero 2026/007 o il titolo), il cantiere è già scelto; se ci sono scritte ma nessun lavoro sicuro, resta da scegliere; senza scritte è il magazzino. Se il lavoro non c'è ancora, crealo in un'altra scheda e premi **Aggiorna i lavori**: le correzioni fatte sulla bolla restano. Le scritte si vedono anche nell'elenco delle bolle da verificare, sotto il fornitore.
 - **Righe**: codice del fornitore, descrizione, quantità e unità, tutte correggibili, con **Togli** e **Aggiungi una riga**. Sotto ogni descrizione l'app dice cosa succederà: **Si carica** sull'articolo riconosciuto dal codice del fornitore, **Da abbinare** se il codice non è ancora noto, **Non si carica** per resi e quantità zero.
 
 Le righe evidenziate sono da controllare sulla foto: Claude ha un dubbio, la quantità stampata è stata corretta a penna (si carica quella corretta e sotto si vede quella stampata) oppure l'unità della bolla è diversa da quella dell'articolo (vedi sotto, Unità di misura). In cima ci sono i dubbi sul resto della bolla e le righe che Claude non ha trascritto perché non sono merce (trasporto, imballo, RAEE, CONAI e simili). I prezzi della bolla non si leggono: i costi li aggiorna la fattura.
 
-Con **Carica la bolla** la bolla si registra come quelle caricate da file: le righe riconosciute entrano in giacenza o sul lavoro, le altre vanno in **Da abbinare**, dove si sceglie l'articolo una volta e la volta dopo l'app lo riconosce da sola. Ogni bolla (fornitore, numero, data) si carica una volta sola: se c'è già, l'app lo dice e si può togliere dalle bolle da verificare.
+Con **Carica la bolla** la bolla si registra come quelle caricate da file: le righe riconosciute entrano in giacenza, le altre vanno in **Da abbinare**, dove si sceglie l'articolo una volta e la volta dopo l'app lo riconosce da sola. Ogni bolla (fornitore, numero, data) si carica una volta sola: se c'è già, l'app lo dice e si può togliere dalle bolle da verificare.
 
 Altre cose utili:
 
@@ -166,7 +166,7 @@ La fattura del fornitore si carica dal suo file XML, quello della fattura elettr
 **L'anteprima** ha quattro parti:
 
 - **Fatture**: fornitore, numero, data, imponibile, righe e bolle di ogni fattura, con l'esito. Il fornitore si riconosce dalla **partita IVA**. Se nessun fornitore dell'elenco ce l'ha, l'app lo cerca per nome: se lo trova, caricando la fattura salva la partita IVA nella sua scheda, così la volta dopo lo riconosce da quella. Se non lo trova, nella riga ci sono **Aggiungi ai fornitori** (con il nome e la partita IVA della fattura) e **Oppure è questo fornitore**, per collegarlo a uno dell'elenco che non ha ancora la partita IVA. Se nell'elenco c'è un nome simile (per esempio "Pesaresi" per "PESARESI RENATO S.R.L.") l'app lo propone già scelto: se è lui premi **Collega**, e la partita IVA si salva nella sua scheda. Finché il fornitore manca, quella fattura non si carica. Per non caricare una o più fatture spuntale (la casella in alto le sceglie tutte) e premi **Togli dal carico**: l'anteprima si rifà con le altre; per riaverle si scelgono di nuovo i file. Le **note di credito** e gli altri documenti che non sono fatture di merce (acconti, parcelle) si mostrano ma non cambiano i costi; una fattura scelta due volte si carica una volta sola.
-- **Bolle della fattura**: i DDT citati nella fattura, con il riferimento d'ordine (spesso il cantiere), le righe di materiale di ognuno e se la bolla è già caricata nell'app, in magazzino o su quale lavoro. Il numero si confronta senza badare agli zeri e ai prefissi: "BL/BAN/0000590" è la bolla 590 dello stesso giorno, "5.092 MAG.001" di EDIF è la bolla 5092. Una bolla **Non trovata** vuol dire che quella merce non è entrata in magazzino né sul cantiere: va caricata da **Bolle da foto**, perché la fattura non carica le quantità. Se il numero coincide ma la data no, l'app lo segnala.
+- **Bolle della fattura**: i DDT citati nella fattura, con il riferimento d'ordine (spesso il cantiere), le righe di materiale di ognuno e se la bolla è già caricata nell'app, in magazzino o su quale lavoro. Il numero si confronta senza badare agli zeri e ai prefissi: "BL/BAN/0000590" è la bolla 590 dello stesso giorno, "5.092 MAG.001" di EDIF è la bolla 5092. Una bolla **Non trovata** vuol dire che quella merce non è entrata in magazzino: va caricata da **Bolle da foto**, perché la fattura non carica le quantità. Se il numero coincide ma la data no, l'app lo segnala.
 - **Costi**: gli articoli il cui costo cambia, prima e dopo, con la variazione.
 - **Righe**: ogni riga di materiale con l'esito, spiegato nella legenda sopra la tabella: **Aggiorna il costo** (articolo riconosciuto, il suo costo diventa quello della riga), **Riconosciuta** (articolo riconosciuto ma il costo non cambia: è già quello, in magazzino ce n'è uno più recente o lo dà un'altra riga dello stesso articolo), **Da abbinare**, **Saltata**. In fondo, **Righe saltate perché non sono materiale** elenca righe di testo (come "DDT N. 4711 DEL 02/11/2026"), spese (trasporto, incasso, imballo, RAEE, CONAI, bolli), sconti e righe escluse dall'IVA, come la merce in omaggio.
 
@@ -187,7 +187,7 @@ La regola è semplice: **la bolla carica le quantità, la fattura aggiorna i cos
 
 **Carica bolle e fatture**, scegliendo **Da file Excel** sotto Bolla o sotto Fattura, carica il foglio **Carichi** del file che scarichi con **Esporta**, compilato a mano o preparato con l'IA fuori dall'app. L'app non usa l'IA: legge il foglio così com'è. Prima di scegliere il file si dice cosa contiene (è già scelto da come ci sei arrivato, ma si può cambiare):
 
-- **Bolle**: ogni riga è una riga di bolla. Si caricano le quantità, in magazzino o sul cantiere. Il costo degli articoli non cambia.
+- **Bolle**: ogni riga è una riga di bolla. Si caricano le quantità in magazzino, anche quelle consegnate in cantiere. Il costo degli articoli non cambia.
 - **Fattura**: ogni riga è una riga di fattura. Si aggiorna solo il costo degli articoli; le quantità non cambiano.
 
 | Colonna | Bolle | Fattura |
@@ -208,8 +208,7 @@ Regole:
 - L'articolo si trova dal **Codice articolo**, altrimenti dal **Codice fornitore**. Se l'app non lo riconosce **non crea niente**: la riga va in **Da abbinare** (vedi sotto).
 - Un codice fornitore scritto accanto a un codice articolo si aggiunge ai codici di quell'articolo.
 - Ogni bolla (fornitore, numero, data) si carica una volta sola: se c'è già, la si salta.
-- Nell'anteprima si sceglie la destinazione di ogni bolla: **Magazzino** o un lavoro. Decide dove è stata consegnata la merce: il materiale ordinato per un cantiere ma consegnato in magazzino si carica in magazzino ed esce poi con il TC22, così resta tracciato. L'app propone la destinazione dalla colonna Cantiere; se non riconosce il cantiere chiede di sceglierla.
-- Il materiale consegnato in cantiere va sul lavoro con il prezzo di vendita calcolato sull'ultimo costo noto dell'articolo.
+- Nell'anteprima si sceglie, in **Consegnata in**, dove è arrivata ogni bolla: **Magazzino** o un lavoro. Tutte caricano il magazzino; il cantiere è un'indicazione per i rapportini (vedi sopra). L'app lo propone dalla colonna Cantiere; se non riconosce il cantiere chiede di sceglierlo.
 - Costi (solo fattura): per ogni articolo vale il documento più recente e, nello stesso documento, il prezzo più alto. Se in magazzino c'è un costo con una data più recente, non cambia. Le righe a costo zero (omaggi) e quelle negative (resi, note di credito) si saltano.
 - **Unità di misura**: prima di confrontarle l'app traduce le sigle dei fornitori (NR, N e NUM diventano pz; MT e ML diventano m; CF diventa conf), quindi NR al posto di pz va bene così. Una riga riconosciuta si carica sempre nell'unità dell'articolo, con la quantità scritta: se l'unità è davvero diversa (per esempio 2 CF su un articolo in pz, con scatole da 10) l'app la segnala con "Unità diversa" e la quantità va corretta a mano (20) cambiando l'unità in pz, altrimenti entrerebbero 2 pezzi invece di 20. Per la fattura l'avviso chiede di controllare che il costo sia per l'unità dell'articolo. La conversione automatica (fattore di conversione sul codice del fornitore, per esempio CF = 10 pz) arriverà più avanti.
 - Finché ci sono righe con errori non si carica niente. Il carico si registra tutto insieme: se qualcosa va storto non resta scritto niente, così nessuna bolla resta a metà.
@@ -231,7 +230,7 @@ Quando la riga ha una proposta forte (stesso codice presso un altro fornitore, s
 
 Se qualcosa va storto non viene creato niente.
 
-Abbinando, l'app ricorda il codice del fornitore, così la volta dopo la riga si riconosce da sola. Le righe di bolla entrano in quel momento in giacenza o sul cantiere; quelle di fattura aggiornano il costo con la stessa regola di sopra.
+Abbinando, l'app ricorda il codice del fornitore, così la volta dopo la riga si riconosce da sola. Le righe di bolla entrano in quel momento in giacenza; quelle di fattura aggiornano il costo con la stessa regola di sopra.
 
 Le prime settimane quasi tutte le righe saranno da abbinare. Per far imparare i codici più in fretta si possono caricare da **Fattura elettronica** i file XML delle fatture degli ultimi mesi dei fornitori principali, anche tutti insieme in un archivio .zip, e abbinarne le righe: non toccano le quantità.
 
@@ -311,7 +310,7 @@ Toccando una riga si apre l'operazione. In cima si cambiano **Cosa** (uscita o r
 - Un articolo dimenticato non si aggiunge qui: si registra un'altra operazione dal **Terminale**, anche dall'ufficio.
 - **Elimina l'operazione** toglie tutte le sue righe, dopo una conferma: non si può annullare.
 
-Nella scheda del lavoro la parte **Materiali dal magazzino** mostra cosa è uscito per quel lavoro: vedi [Cantieri e interventi](04-lavori.md#materiali-dal-magazzino).
+Nella scheda del lavoro la parte **Materiali dal magazzino** mostra cosa è uscito per quel lavoro: vedi [Cantieri e interventi](04-lavori.md#materiali-dal-magazzino). Uscite meno rientri entrano nei conti del lavoro e in **Da fatturare**, insieme ai materiali scritti sui rapportini; le operazioni da assegnare contano solo dopo l'assegnazione (vedi [Quali materiali contano](04-lavori.md#quali-materiali-contano)).
 
 ## Etichette
 
@@ -345,4 +344,4 @@ L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale
 
 ## Cosa arriva dopo
 
-- Fase 3: prestiti delle attrezzature dal terminale; materiali da fatturare presi da uscite, rientri e bolle; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.
+- Fase 3: prestiti delle attrezzature dal terminale; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.

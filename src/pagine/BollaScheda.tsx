@@ -370,7 +370,7 @@ export function BollaScheda() {
     !modulo.fornitoreId && 'il fornitore',
     !modulo.numero.trim() && 'il numero',
     !modulo.data && 'la data',
-    !modulo.destinazione && 'la destinazione',
+    !modulo.destinazione && 'dove è stata consegnata',
     modulo.righe.length === 0 && 'almeno una riga',
   ].filter(Boolean) as string[]
   const pronta = bolla.stato === 'da_verificare' && !risultato && manca.length === 0 && anteprima !== null && !giaCaricataQui
@@ -405,8 +405,9 @@ export function BollaScheda() {
               <h2>Bolla caricata</h2>
               {risultato ? (
                 <p>
-                  Righe caricate{' '}
-                  {modulo.destinazione === MAGAZZINO ? 'in magazzino' : 'sul lavoro'}: <strong>{risultato.righe - risultato.coda}</strong>.
+                  Righe caricate in magazzino: <strong>{risultato.righe - risultato.coda}</strong>.
+                  {modulo.destinazione !== MAGAZZINO &&
+                    ' Consegnata in cantiere: il materiale va al lavoro quando un rapportino dice che viene da questa bolla.'}
                   Righe da abbinare: <strong>{risultato.coda}</strong>. Codici fornitore imparati: <strong>{risultato.codici}</strong>.
                 </p>
               ) : (
@@ -555,7 +556,7 @@ export function BollaScheda() {
                     {lettura?.dati.data_scritta && <span className="sotto">Sulla bolla: {lettura.dati.data_scritta}</span>}
                   </label>
                   <label className={`campo campo--largo${campoDubbio('destinazione') || campoDubbio('riferimento')}${modulo.destinazione ? '' : ' da-controllare'}`}>
-                    <span>Destinazione</span>
+                    <span>Consegnata in</span>
                     <select value={modulo.destinazione} onChange={(e) => cambia('destinazione', e.target.value)}>
                       <option value="">Scegli</option>
                       <option value={MAGAZZINO}>Magazzino</option>
@@ -571,7 +572,8 @@ export function BollaScheda() {
                       </span>
                     )}
                     <span className="sotto testo-tenue">
-                      Merce per un cantiere ma consegnata in magazzino: scegli Magazzino, esce poi con il terminale.
+                      Ogni bolla carica il magazzino. Se è consegnata in cantiere scegli il lavoro: è un'indicazione, il
+                      materiale va al lavoro quando il rapportino dice che viene da questa bolla ("vedi bolla").
                     </span>
                   </label>
                   {scritte.length > 0 && (
@@ -587,7 +589,7 @@ export function BollaScheda() {
                       </ul>
                       {proposte.length > 0 ? (
                         <>
-                          <span>Lavori che somigliano: tocca quello giusto per sceglierlo come destinazione</span>
+                          <span>Lavori che somigliano: tocca quello giusto per sceglierlo</span>
                           <ul className="scelta-cliente__risultati">
                             {proposte.map(({ lavoro: l, scritte: da }) => {
                               const scelto = modulo.destinazione === l.id
@@ -617,7 +619,7 @@ export function BollaScheda() {
                         </>
                       ) : (
                         <p className="testo-tenue">
-                          Nessun lavoro somiglia a queste scritte: scegli la destinazione dall'elenco, oppure Magazzino.
+                          Nessun lavoro somiglia a queste scritte: scegli il cantiere dall'elenco, oppure Magazzino.
                         </p>
                       )}
                       <p className="testo-tenue">

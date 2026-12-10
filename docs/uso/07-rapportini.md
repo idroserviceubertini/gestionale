@@ -38,7 +38,8 @@ Nella scheda le foto stanno a sinistra (sul telefono sopra), con **Ingrandisci**
 - Se apri un rapportino mentre Claude lo sta ancora leggendo, il riquadro in alto lo dice e la scheda si compila da sola appena la lettura finisce. Se nel frattempo hai già corretto qualcosa, la scheda non lo sovrascrive: compare **Mostra i dati letti**, da usare solo se vuoi ripartire dalla lettura.
 - **Operai**: l'app cerca il nome scritto tra i soprannomi e i nomi del personale e sceglie la persona solo se ne trova una. Sotto la scelta resta "Sul foglio: ..." con il nome scritto. Se scegli la persona a mano compare la casella **Ricorda "..." come soprannome**: spuntata, salvando il soprannome si aggiunge alla persona e la volta dopo il nome si riconosce da solo.
 - **Materiali**: la descrizione resta quella scritta. Sotto compaiono, se ci sono, gli articoli del magazzino che le somigliano (**Forse:**): un clic e la riga prende articolo, unità e prezzo. Altrimenti si cerca l'articolo come nell'inserimento a mano.
-- **Materiali con la freccia**: sul foglio una freccia con un nome di fornitore (per esempio "→ Adriatica Bagni") vuol dire materiale ordinato a quel fornitore, che arriva con una sua bolla. La riga mostra "Con la bolla di ...": se quella bolla è già caricata su questo lavoro, togli la riga dal rapportino, altrimenti il materiale si conta due volte.
+- **Materiali da una bolla**: quando sul foglio c'è "vedi bolla 5092" (anche "v. bolla n. 5092" o "vedi DDT 5092"), l'app toglie il riferimento dalla descrizione, ricorda il numero scritto e, se corrisponde a una sola bolla caricata, la collega da sola alla riga. Se la bolla non si riconosce, la riga mostra "Bolla ... da collegare" con le bolle che somigliano. Una riga con solo "vedi bolla" si completa con **Prendi le righe della bolla** (vedi [Materiale arrivato con una bolla](#materiale-arrivato-con-una-bolla)).
+- **Materiali con la freccia**: sul foglio una freccia con un nome di fornitore (per esempio "→ Adriatica Bagni") vuol dire materiale ordinato a quel fornitore, che arriva in cantiere con una sua bolla. La riga mostra "Con una bolla di ...: collegala" e propone le bolle di quel fornitore consegnate nel cantiere: collegala come sotto, così il materiale esce dal magazzino.
 - Data, lavoro e operai si controllano come nell'inserimento a mano. Un avviso segnala una data di più di due mesi fa (spesso una cifra letta male) e, nei lavori a preventivo, i materiali scritti: restano registrati ma non si fatturano, perché sono già nel preventivo.
 
 **Conferma e salva** registra il rapportino come quelli inseriti a mano e toglie la scritta Da verificare. Le foto restano sul rapportino anche dopo, per riguardarle.
@@ -83,7 +84,7 @@ In fondo, **Conti del rapportino** mostra ore, materiali, extra e totale. Se il 
 
 **Salva il rapportino** registra tutto in un colpo solo: se qualcosa non va non resta salvato niente a metà. **Salva e inserisci il prossimo** salva e riapre un rapportino vuoto con la stessa data, per chi inserisce una pila di fogli.
 
-Dopo il salvataggio la pagina torna in cima e dice subito com'è andata: "Non manca niente" oppure, in un riquadro arancione, cosa resta da completare (materiali senza prezzo, lavoro svolto vuoto, data nel futuro, un altro rapportino dello stesso giorno per lo stesso lavoro). Gli stessi avvisi compaiono anche accanto ai pulsanti in fondo, così si vedono prima di salvare. Con **Salva e inserisci il prossimo** il riquadro elenca cosa manca nel rapportino appena salvato, con il link per riaprirlo. Se il salvataggio si ferma, accanto ai pulsanti compare l'elenco delle cose da sistemare.
+Dopo il salvataggio la pagina torna in cima e dice subito com'è andata: "Non manca niente" oppure, in un riquadro arancione, cosa resta da completare (materiali senza prezzo, righe da una bolla non ancora collegata o senza articolo, lavoro svolto vuoto, data nel futuro, un altro rapportino dello stesso giorno per lo stesso lavoro). Gli stessi avvisi compaiono anche accanto ai pulsanti in fondo, così si vedono prima di salvare. Con **Salva e inserisci il prossimo** il riquadro elenca cosa manca nel rapportino appena salvato, con il link per riaprirlo. Se il salvataggio si ferma, accanto ai pulsanti compare l'elenco delle cose da sistemare.
 
 ### La squadra
 
@@ -107,6 +108,16 @@ Lo stato scritto dal tecnico si propone come stato del lavoro: se è diverso, co
 
 Un rapportino diventa **fatturato** quando una fattura registrata lo blocca (vedi [Da fatturare, fatture e certificazioni](08-fatture-e-certificazioni.md)): le sue ore e i suoi materiali sono già in fattura, quindi non si modifica né si elimina, e la scheda lo dice in cima con il link alla fattura. Per correggerlo apri la fattura, togli la spunta **Blocca i rapportini già fatturati** (o anticipa il giorno) e salva; dopo la correzione rimetti la spunta. Questo è lo stato del rapportino, diverso dallo stato del lavoro che il tecnico spunta sul foglio.
 
+### Materiale arrivato con una bolla
+
+Il materiale consegnato direttamente in cantiere arriva con una bolla del fornitore, che l'ufficio carica come tutte le altre da **Magazzino**, **Carica bolle e fatture**: la bolla carica il magazzino. Il tecnico scrive sul rapportino il materiale usato con la quantità e "vedi bolla" con il numero. Nella scheda del rapportino ogni riga dei materiali ha il pulsante **Bolla**, che apre la scelta: le bolle con il numero scritto e quelle consegnate nel cantiere vengono prima, e si cerca per numero o fornitore tra le bolle dell'ultimo anno. Lì si corregge anche il numero scritto sul foglio. **Togli la bolla** stacca la riga dalla bolla.
+
+Sotto la riga collegata compare "Dalla bolla ... del ...", con alcuni controlli: l'articolo va scelto (senza articolo la quantità non esce dal magazzino), deve essere tra le righe della bolla, e la quantità usata, sommata a quella degli altri rapportini che citano la stessa bolla, non deve superare quella arrivata. Sono avvisi: il rapportino si salva lo stesso.
+
+Se sul foglio c'è solo "vedi bolla", dopo aver collegato la bolla **Prendi le righe della bolla** mette al posto di quella riga gli articoli della bolla con la quantità non ancora usata su altri rapportini, saltando quelli già presenti. Le righe nuove restano evidenziate: correggi le quantità con quelle usate scritte sul foglio e togli quello che non è stato usato.
+
+Quando salvi, ogni riga collegata a una bolla e con un articolo del magazzino fa uscire quella quantità dal magazzino verso il lavoro. Nel conto del lavoro la riga conta una volta sola, come materiale del rapportino. Modificando il rapportino l'uscita si rifà con le quantità nuove; eliminandolo, l'uscita sparisce e la giacenza torna com'era. Se la bolla non è ancora caricata, il rapportino si salva lo stesso con il numero scritto: la riga resta "da collegare" e la scheda del lavoro e **Da fatturare** lo ricordano.
+
 ### I rapportini di magazzino
 
 Con il tipo **Magazzino** (il cliente scritto dai tecnici è "Magazzino") le ore vanno alle persone come attività interna: non si fatturano e non vanno su nessun lavoro. La scheda nasconde lavoro, extra, stato del lavoro e retro.
@@ -122,7 +133,7 @@ Un rapportino salvato si riapre dall'elenco o dalla scheda del lavoro e si modif
 | Dato | Dove si vede |
 | --- | --- |
 | Ore della squadra | Nella scheda **Ore** di Ore e personale, per persona e giorno; sul lavoro nel riepilogo economico, per la tariffa oraria |
-| Materiali | Sul lavoro, al prezzo di vendita, finché nelle Impostazioni fanno fede i materiali del rapportino |
+| Materiali | Sul lavoro, al prezzo di vendita, insieme al materiale preso con il terminale. Le righe collegate a una bolla escono anche dal magazzino |
 | Extra | Nella sezione Extra della scheda del lavoro, con la scritta "Dal rapportino": si modificano dal rapportino |
 | Stato del lavoro | Sul lavoro, se si lascia la spunta |
 

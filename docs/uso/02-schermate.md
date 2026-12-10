@@ -32,7 +32,6 @@ Nelle pagine lunghe, scorrendo verso il basso compare in basso a destra un pulsa
 | Tariffa oraria | Euro più IVA per ora di ogni operaio. Si copia su ogni riga di ore quando la si registra: se la cambi, le ore già registrate restano con la tariffa di allora |
 | Ricarico predefinito | Percentuale applicata al costo netto degli articoli che non hanno un ricarico proprio, fino a 4 decimali. Lascialo vuoto finché non è deciso: quegli articoli restano senza prezzo di vendita e compaiono nel controllo "Senza prezzo di vendita" |
 | Anticipo degli avvisi | Quanti giorni prima di una scadenza arriva l'avviso, se la scadenza non ne ha uno suo |
-| Materiali da fatturare | "Materiali del rapportino" finché il terminale TC22 non è in uso; "Magazzino" dalla fase 3, quando fanno fede uscite, rientri e bolle |
 | Lettura dei rapportini e delle bolle dalle foto | Il modello di Claude che legge le foto di rapportini e bolle: Haiku 5.5 (il più economico), Sonnet 5.5 (di partenza) o Opus 5.5 (il più preciso). Vale per le letture nuove; su un rapportino o una bolla da verificare si può rileggere con un altro modello |
 | Mese delle ore per le buste paga | Ore di una giornata normale (8: dal lunedì al venerdì le ore in più sono straordinari) e ore minime per il buono pasto (8, la giornata intera). Valgono per la scheda Mese per le paghe di Ore e personale, anche per i mesi passati. **Mail del commercialista**: a chi va la mail con il riepilogo delle ore del mese. Vedi [Personale](05-personale.md) |
 

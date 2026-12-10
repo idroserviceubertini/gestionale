@@ -156,7 +156,7 @@ export function CarichiImporta() {
           <label className="spunta">
             <input type="radio" name="tipo" checked={tipo === 'bolle'} onChange={() => setTipo('bolle')} />
             <span>
-              <strong>Bolle</strong>: caricano le quantità, in magazzino o sul cantiere. Il costo degli articoli non cambia.
+              <strong>Bolle</strong>: caricano le quantità in magazzino, anche quelle consegnate in cantiere. Il costo degli articoli non cambia.
             </span>
           </label>
           <label className="spunta">
@@ -180,7 +180,7 @@ export function CarichiImporta() {
             riga va in <Link to="/magazzino/da-abbinare">Da abbinare</Link>, dove scegli l'articolo giusto o ne crei uno nuovo, e
             la volta dopo lo riconosce da sola.{' '}
             {tipo === 'bolle'
-              ? 'Ogni bolla si carica una volta sola. Le righe da abbinare entrano in giacenza o sul cantiere quando le abbini.'
+              ? 'Ogni bolla si carica una volta sola. Le righe da abbinare entrano in giacenza quando le abbini.'
               : 'Per ogni articolo vale il documento più recente e, nello stesso documento, il prezzo più alto.'}
           </p>
         </section>
@@ -247,7 +247,7 @@ export function CarichiImporta() {
                       <th>Bolla</th>
                       <th>Documento</th>
                       <th className="numero">Righe</th>
-                      <th>Destinazione</th>
+                      <th>Consegnata in</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -268,7 +268,7 @@ export function CarichiImporta() {
                             ) : (
                               <>
                                 <select
-                                  aria-label={`Destinazione della bolla ${b.numero}`}
+                                  aria-label={`Dove è stata consegnata la bolla ${b.numero}`}
                                   value={scelta}
                                   onChange={(e) => setDestinazioni((d) => new Map(d).set(b.chiave, e.target.value))}
                                 >
@@ -285,7 +285,7 @@ export function CarichiImporta() {
                                 {b.cantiere && (
                                   <span className={scelta ? 'sotto' : 'sotto sotto--avviso'}>
                                     Nel file: {b.cantiere}
-                                    {!scelta && ': lavoro non trovato, scegli la destinazione'}
+                                    {!scelta && ': lavoro non trovato, scegli il cantiere o Magazzino'}
                                   </span>
                                 )}
                               </>
@@ -311,7 +311,7 @@ export function CarichiImporta() {
             <h2>Righe</h2>
             <TabellaRigheCarico righe={anteprima.righe} legendaFattura={anteprima.tipo === 'fattura'} />
             {conteggi.daScegliere > 0 && (
-              <p className="messaggio messaggio--avviso">Scegli la destinazione delle bolle senza destinazione.</p>
+              <p className="messaggio messaggio--avviso">Scegli dove sono state consegnate le bolle: Magazzino o il cantiere.</p>
             )}
             <div className="azioni">
               <button type="button" className="pulsante pulsante--secondario" onClick={ricomincia} disabled={inCorso}>
@@ -345,7 +345,7 @@ export function CarichiImporta() {
           {risultato.coda > 0 && (
             <p>
               Le righe da abbinare aspettano in <Link to="/magazzino/da-abbinare">Da abbinare</Link>
-              {anteprima?.tipo === 'bolle' && ': entrano in giacenza o sul cantiere quando le abbini'}.
+              {anteprima?.tipo === 'bolle' && ': entrano in giacenza quando le abbini'}.
             </p>
           )}
           <div className="azioni">

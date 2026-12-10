@@ -76,13 +76,13 @@ In cima alla scheda di un lavoro salvato c'è quanto vale il lavoro, IVA esclusa
 | --- | --- |
 | Preventivo | Solo per i lavori a preventivo: l'importo, o "Da inserire" |
 | Ore | Ore dei rapportini per la tariffa oraria di ogni riga, con il numero di ore |
-| Materiali | Materiali al prezzo di vendita, dal rapportino o dal magazzino secondo Impostazioni |
+| Materiali | Materiali al prezzo di vendita: usciti dal magazzino con il terminale meno quelli rientrati, più quelli scritti sui rapportini. Sotto, quanto viene dal terminale e quanto dai rapportini |
 | Extra | Somma degli extra |
 | Totale da fatturare | A consuntivo: ore, materiali ed extra. A preventivo: preventivo più extra |
 | Fatturato, incassato | Dal registro delle fatture |
 | Resta da fatturare, da incassare | Le differenze |
 
-Per i lavori a preventivo, quando ci sono ore e materiali, sotto compare quanto valgono davvero e di quanto sono sopra o sotto il preventivo. Ore e materiali arrivano dai rapportini, le fatture dal registro in **Da fatturare**; finché il lavoro è in sopralluogo o preventivo gli importi sono indicativi.
+Per i lavori a preventivo, quando ci sono ore e materiali, sotto compare quanto valgono davvero e di quanto sono sopra o sotto il preventivo. Le ore arrivano dai rapportini, i materiali dal terminale e dai rapportini (vedi [Quali materiali contano](#quali-materiali-contano)), le fatture dal registro in **Da fatturare**; finché il lavoro è in sopralluogo o preventivo gli importi sono indicativi. Se qualche riga di materiale è senza prezzo, un avviso dice quante sono: restano fuori dal conto finché non si scrive il prezzo nel rapportino o nell'operazione del terminale.
 
 La parte **Fatture**, sotto gli extra, elenca le fatture registrate per il lavoro con la parte che lo riguarda e l'incasso; **Registra fattura** apre una fattura nuova con il lavoro già scelto (solo per i lavori accettati). Come si registra una fattura è in [Da fatturare, fatture e certificazioni](08-fatture-e-certificazioni.md).
 
@@ -96,7 +96,22 @@ Sotto la scheda, la sezione **Rapportini** elenca i rapportini del lavoro dal pi
 
 Sotto i rapportini, la parte **Materiali dal magazzino** mostra il materiale uscito con il terminale per questo lavoro, articolo per articolo: quanto è uscito, quanto è rientrato, quanto è rimasto al lavoro e il valore al prezzo di vendita copiato all'uscita, con il totale in alto. Le righe senza prezzo (articolo che all'uscita non aveva un costo) restano fuori dal valore e sono segnalate. Sotto, **operazioni dal terminale** elenca le singole uscite e i rientri: un clic apre l'operazione per correggerla (vedi [Magazzino](06-magazzino.md#uscite-e-rientri-in-ufficio)).
 
-Per ora il riepilogo economico conta solo i materiali scritti sui rapportini (in **Impostazioni**, **Materiali da fatturare** è scelto **Materiali del rapportino**), quindi questo elenco non entra nei conti. La regola decisa per il prossimo aggiornamento: fa fede il materiale preso in magazzino con il terminale, uscite meno rientri; il rapportino conta solo per il materiale che non passa dal terminale, come quello del furgone di scorta o gli extra. Lo stesso materiale non va mai sia sul terminale sia sul rapportino, così non si conta due volte.
+Se un articolo uscito con il terminale compare anche sui rapportini del lavoro, un avviso lo segnala con la data del rapportino: se è lo stesso materiale conterebbe due volte, quindi va tolto dal rapportino o dall'operazione. Se invece sono pezzi diversi (per esempio una parte presa dal furgone di scorta) l'avviso si può ignorare.
+
+### Quali materiali contano
+
+Nel riepilogo economico, in **Da fatturare** e nella scheda del cliente i materiali del lavoro sono la somma di due parti:
+
+- **Terminale**: il materiale preso in magazzino con il terminale TC22 per questo lavoro, uscite meno rientri. È quello che fa fede.
+- **Rapportini**: il materiale scritto sui rapportini registrati, che serve solo per quello che non passa dal terminale, come il materiale del furgone di scorta o gli extra.
+
+Lo stesso materiale non va mai sia sul terminale sia sul rapportino, così non si conta due volte. Le operazioni del terminale ancora da assegnare non contano finché l'ufficio non le assegna a un lavoro (in **Magazzino**, **Uscite e rientri**); **Da fatturare** avvisa quando ce ne sono.
+
+Il materiale consegnato direttamente in cantiere con una bolla conta con i rapportini: il tecnico scrive il materiale usato e "vedi bolla" con il numero, e l'ufficio collega la riga alla bolla caricata (vedi [Rapportini](07-rapportini.md#materiale-arrivato-con-una-bolla)). Quella quantità esce dal magazzino verso il lavoro, ma nel conto conta una volta sola, come riga del rapportino. La bolla da sola non entra nel conto.
+
+## Bolle consegnate in cantiere
+
+Sotto i materiali dal magazzino, se ce ne sono, compaiono le bolle consegnate nel cantiere del lavoro. Per ogni bolla si apre l'elenco delle righe con quanto è arrivato e quanto ne dicono di aver usato i rapportini, con i link ai rapportini che la citano; "Più di quanto arrivato" segnala una quantità usata più alta di quella della bolla. In cima due avvisi: i rapportini che citano una bolla non ancora collegata (con il link per aprirli e collegarla) e le bolle consegnate qui che nessun rapportino cita ancora, il cui materiale resta in magazzino e non va nel conto. **Da fatturare** ricorda le stesse cose con "bolle in cantiere da collegare ai rapportini".
 
 ## Extra
 

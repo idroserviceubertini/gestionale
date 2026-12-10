@@ -1045,6 +1045,7 @@ export type Database = {
           personale_id: string | null
           prezzo_vendita_unitario: number | null
           quantita: number
+          rapportino_materiale_id: string | null
           tipo: string
         }
         ComputedFields: never
@@ -1061,6 +1062,7 @@ export type Database = {
           personale_id?: string | null
           prezzo_vendita_unitario?: number | null
           quantita: number
+          rapportino_materiale_id?: string | null
           tipo: string
         }
         Update: {
@@ -1076,6 +1078,7 @@ export type Database = {
           personale_id?: string | null
           prezzo_vendita_unitario?: number | null
           quantita?: number
+          rapportino_materiale_id?: string | null
           tipo?: string
         }
         Relationships: [
@@ -1126,6 +1129,13 @@ export type Database = {
             columns: ["personale_id"]
             isOneToOne: false
             referencedRelation: "personale"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimenti_magazzino_rapportino_materiale_id_fkey"
+            columns: ["rapportino_materiale_id"]
+            isOneToOne: false
+            referencedRelation: "rapportini_materiali"
             referencedColumns: ["id"]
           },
         ]
@@ -1594,6 +1604,8 @@ export type Database = {
       rapportini_materiali: {
         Row: {
           articolo_id: string | null
+          bolla_id: string | null
+          bolla_scritta: string | null
           creato_il: string
           descrizione: string
           id: string
@@ -1608,6 +1620,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           articolo_id?: string | null
+          bolla_id?: string | null
+          bolla_scritta?: string | null
           creato_il?: string
           descrizione: string
           id?: string
@@ -1621,6 +1635,8 @@ export type Database = {
         }
         Update: {
           articolo_id?: string | null
+          bolla_id?: string | null
+          bolla_scritta?: string | null
           creato_il?: string
           descrizione?: string
           id?: string
@@ -1645,6 +1661,13 @@ export type Database = {
             columns: ["articolo_id"]
             isOneToOne: false
             referencedRelation: "v_articoli"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rapportini_materiali_bolla_id_fkey"
+            columns: ["bolla_id"]
+            isOneToOne: false
+            referencedRelation: "bolle"
             referencedColumns: ["id"]
           },
           {
@@ -2185,6 +2208,8 @@ export type Database = {
           lavoro_id: string | null
           materiali_da_magazzino: number | null
           materiali_da_rapportini: number | null
+          materiali_da_terminale: number | null
+          materiali_senza_prezzo: number | null
           modalita: string | null
           numero: number | null
           ore: number | null
@@ -2211,6 +2236,7 @@ export type Database = {
       }
       v_lavori_da_fatturare: {
         Row: {
+          bolle_da_collegare: number | null
           cliente: string | null
           cliente_id: string | null
           codice: string | null
@@ -2222,6 +2248,7 @@ export type Database = {
           incassato: number | null
           indirizzo: string | null
           lavoro_id: string | null
+          materiali_senza_prezzo: number | null
           modalita: string | null
           ore: number | null
           primo_non_fatturato: string | null
