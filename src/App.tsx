@@ -22,7 +22,7 @@ import { LavoroScheda } from './pagine/LavoroScheda'
 import { PersonaleElenco } from './pagine/PersonaleElenco'
 import { PersonaScheda } from './pagine/PersonaScheda'
 import { ReimpostaPassword } from './pagine/ReimpostaPassword'
-import { MagazzinoTerminale, NonAbilitato, NonTrovata } from './pagine/Stati'
+import { NonAbilitato, NonTrovata } from './pagine/Stati'
 
 // La Guida porta con sé il lettore Markdown e tutti i testi: si scarica solo quando la si apre.
 const Guida = lazy(() => import('./pagine/Guida').then((modulo) => ({ default: modulo.Guida })))
@@ -45,6 +45,8 @@ const CertificazioniElenco = lazy(() =>
 )
 const BolleDaFoto = lazy(() => import('./pagine/BolleDaFoto').then((modulo) => ({ default: modulo.BolleDaFoto })))
 const BollaScheda = lazy(() => import('./pagine/BollaScheda').then((modulo) => ({ default: modulo.BollaScheda })))
+// Il terminale di magazzino: per il ruolo magazzino è l'unica schermata, per l'ufficio si apre da /terminale.
+const Terminale = lazy(() => import('./pagine/Terminale').then((modulo) => ({ default: modulo.Terminale })))
 const CarichiImporta = lazy(() => import('./pagine/CarichiImporta').then((modulo) => ({ default: modulo.CarichiImporta })))
 
 export default function App() {
@@ -94,11 +96,25 @@ function Instradamento() {
   }
 
   if (!accesso.profilo) return <NonAbilitato />
-  if (accesso.profilo.ruolo === 'magazzino') return <MagazzinoTerminale />
+  if (accesso.profilo.ruolo === 'magazzino') {
+    return (
+      <Suspense fallback={<Caricamento />}>
+        <Terminale />
+      </Suspense>
+    )
+  }
 
   return (
     <Routes>
       <Route path="/accesso" element={<DopoAccesso />} />
+      <Route
+        path="terminale"
+        element={
+          <Suspense fallback={<Caricamento />}>
+            <Terminale />
+          </Suspense>
+        }
+      />
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="clienti" element={<ClientiElenco />} />

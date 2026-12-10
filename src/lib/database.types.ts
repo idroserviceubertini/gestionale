@@ -1033,12 +1033,15 @@ export type Database = {
       }
       movimenti_magazzino: {
         Row: {
+          aggiornato_il: string
           articolo_id: string
           avvenuto_il: string
           creato_il: string
+          da_assegnare: string | null
           id: string
           lavoro_id: string | null
           note: string | null
+          operazione_id: string | null
           personale_id: string | null
           prezzo_vendita_unitario: number | null
           quantita: number
@@ -1046,24 +1049,30 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          aggiornato_il?: string
           articolo_id: string
           avvenuto_il?: string
           creato_il?: string
+          da_assegnare?: string | null
           id?: string
           lavoro_id?: string | null
           note?: string | null
+          operazione_id?: string | null
           personale_id?: string | null
           prezzo_vendita_unitario?: number | null
           quantita: number
           tipo: string
         }
         Update: {
+          aggiornato_il?: string
           articolo_id?: string
           avvenuto_il?: string
           creato_il?: string
+          da_assegnare?: string | null
           id?: string
           lavoro_id?: string | null
           note?: string | null
+          operazione_id?: string | null
           personale_id?: string | null
           prezzo_vendita_unitario?: number | null
           quantita?: number
@@ -2314,7 +2323,22 @@ export type Database = {
       }
       elimina_fattura: { Args: { p_id: string }; Returns: number }
       elimina_rapportino: { Args: { p_id: string }; Returns: undefined }
+      lavori_terminale: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cliente: string
+          codice: string
+          comune: string
+          id: string
+          indirizzo: string
+          nomi_rapportini: string[]
+          stato: string
+          tipo: string
+          titolo: string
+        }[]
+      }
       registra_carichi: { Args: { dati: Json }; Returns: Json }
+      registra_uscite_rientri: { Args: { p: Json }; Returns: Json }
       salva_fattura: { Args: { p: Json }; Returns: Json }
       salva_rapportino: { Args: { p: Json }; Returns: string }
       segna_incasso: {

@@ -288,6 +288,8 @@ export interface Movimento {
   tipo: 'uscita' | 'rientro' | 'rettifica' | 'carico'
   quantita: number
   lavoro: { id: string; codice: string | null; titolo: string } | null
+  /** Uscita o rientro dal terminale con il nome del cantiere scritto dal tecnico, non ancora assegnato a un lavoro. */
+  daAssegnare: string | null
   chi: string | null
   note: string | null
 }
@@ -304,7 +306,7 @@ export async function caricaMovimenti(articoloId: string): Promise<Movimento[]> 
   const [movimenti, carichi] = await Promise.all([
     supabase
       .from('movimenti_magazzino')
-      .select('id, avvenuto_il, tipo, quantita, note, lavoro:lavori(id, codice, titolo), persona:personale(nome, cognome)')
+      .select('id, avvenuto_il, tipo, quantita, note, da_assegnare, lavoro:lavori(id, codice, titolo), persona:personale(nome, cognome)')
       .eq('articolo_id', articoloId)
       .order('avvenuto_il', { ascending: false })
       .limit(200),
@@ -325,6 +327,7 @@ export async function caricaMovimenti(articoloId: string): Promise<Movimento[]> 
       tipo: m.tipo as Movimento['tipo'],
       quantita: m.quantita,
       lavoro: m.lavoro,
+      daAssegnare: m.da_assegnare,
       chi: m.persona ? [m.persona.nome, m.persona.cognome].filter(Boolean).join(' ') : null,
       note: m.note,
     })),
@@ -334,6 +337,7 @@ export async function caricaMovimenti(articoloId: string): Promise<Movimento[]> 
       tipo: 'carico' as const,
       quantita: c.quantita,
       lavoro: null,
+      daAssegnare: null,
       chi: null,
       note: `Bolla ${c.bolla.numero}${c.bolla.fornitore ? ` di ${c.bolla.fornitore.denominazione}` : ''}`,
     })),

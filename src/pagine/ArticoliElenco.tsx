@@ -220,6 +220,9 @@ export function ArticoliElenco() {
         <Link to="/magazzino/importa" className="pulsante pulsante--secondario">
           Importa
         </Link>
+        <Link to="/terminale" className="pulsante pulsante--secondario" title="La schermata del TC22, per provarla o registrare dal banco">
+          Terminale
+        </Link>
         <button
           type="button"
           className="pulsante pulsante--secondario"
@@ -509,8 +512,8 @@ export function ArticoliElenco() {
               </div>
             )}
             <p className="testo-tenue">
-              Il prezzo di vendita è il costo netto più il ricarico. La giacenza si calcola da inventario, uscite e rientri: le
-              uscite dal terminale TC22 arrivano nella fase 3.
+              Il prezzo di vendita è il costo netto più il ricarico. La giacenza si calcola da inventario, carichi da bolla,
+              uscite e rientri del terminale TC22.
             </p>
           </>
         )}
