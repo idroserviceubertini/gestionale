@@ -1235,6 +1235,7 @@ export type Database = {
       personale: {
         Row: {
           aggiornato_il: string
+          al_commercialista: boolean
           attivo: boolean
           codice_esterno: string | null
           cognome: string | null
@@ -1250,6 +1251,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           aggiornato_il?: string
+          al_commercialista?: boolean
           attivo?: boolean
           codice_esterno?: string | null
           cognome?: string | null
@@ -1264,6 +1266,7 @@ export type Database = {
         }
         Update: {
           aggiornato_il?: string
+          al_commercialista?: boolean
           attivo?: boolean
           codice_esterno?: string | null
           cognome?: string | null

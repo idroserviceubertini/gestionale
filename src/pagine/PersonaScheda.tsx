@@ -23,6 +23,7 @@ interface Modulo {
   cognome: string
   qualifica: string
   interno: 'si' | 'no'
+  alCommercialista: 'si' | 'no'
   telefono: string
   email: string
   note: string
@@ -34,6 +35,7 @@ const MODULO_VUOTO: Modulo = {
   cognome: '',
   qualifica: '',
   interno: 'si',
+  alCommercialista: 'si',
   telefono: '',
   email: '',
   note: '',
@@ -46,6 +48,7 @@ function daPersona(p: Persona, soprannomi: string[]): Modulo {
     cognome: p.cognome ?? '',
     qualifica: p.qualifica ?? '',
     interno: p.interno ? 'si' : 'no',
+    alCommercialista: p.al_commercialista ? 'si' : 'no',
     telefono: p.telefono ?? '',
     email: p.email ?? '',
     note: p.note ?? '',
@@ -61,6 +64,7 @@ function normalizza(m: Modulo) {
     cognome: pulisciTesto(m.cognome),
     qualifica: pulisciTesto(m.qualifica),
     interno: m.interno === 'si',
+    al_commercialista: m.alCommercialista === 'si',
     telefono: normalizzaTelefono(m.telefono),
     email: normalizzaEmail(m.email),
     note: note === '' ? null : note,
@@ -261,6 +265,14 @@ export function PersonaScheda() {
               <option value="no">Esterno</option>
             </select>
             <small className="campo__aiuto">Il terminale di magazzino vede solo il personale interno e attivo</small>
+          </label>
+          <label className="campo">
+            <span>Mail delle ore al commercialista</span>
+            <select value={modulo.alCommercialista} onChange={(e) => cambia('alCommercialista', e.target.value)}>
+              <option value="si">Compresa di partenza</option>
+              <option value="no">Esclusa di partenza</option>
+            </select>
+            <small className="campo__aiuto">In Mese per le paghe, Manda al commercialista la spunta o no; si può sempre cambiare prima di mandare</small>
           </label>
         </Gruppo>
 

@@ -21,6 +21,7 @@ Si apre con un clic su una persona, oppure con **Nuova persona** dall'elenco.
 | Cognome | Se manca la scheda si salva lo stesso, con un avviso |
 | Qualifica | Per esempio idraulico, frigorista, segreteria |
 | Rapporto | Interno (dipendente o titolare) oppure esterno |
+| Mail delle ore al commercialista | Compresa di partenza (la scelta normale) oppure esclusa di partenza, per chi non va nelle buste paga: vedi Manda al commercialista più sotto |
 | Come si firma sui rapportini | I soprannomi, uno per riga |
 | Telefono ed email | Facoltativi: per i dipendenti non servono e non generano avvisi |
 | Note | Quello che serve ricordare |
@@ -100,7 +101,7 @@ Le ore lavorate contano tutte insieme, lavori e ufficio. Le assenze non cambiano
 - il mese, come la griglia sullo schermo: titolo, intestazione con le persone (e Lavori e Ufficio dove servono), una riga per giorno con le parole delle assenze e le note, poi le righe ex, Buoni pasto, Totale ore e le assenze. La riga ex è scritta come somma delle ore in più di ogni giorno (=1,5+0,5+...), come si fa oggi a mano, e il totale è una formula: se si corregge una cella in Excel, il totale si aggiorna. In fondo sono scritte le regole usate.
 - **Dettaglio**: ogni riga di ore (data, persona, tipo, lavoro, numero del rapportino, orari, ore, descrizione) e ogni assenza, per i controlli.
 
-**Manda al commercialista** apre, sotto i pulsanti, il riepilogo del mese per le buste paga, senza il file Excel. Per ogni persona ci sono le ore lavorate con gli straordinari, i buoni pasto e le assenze (per esempio "Ferie: 2 giorni", "Permesso: 4 ore"), poi le regole usate. **Anteprima del testo della mail** mostra cosa verrà scritto.
+**Manda al commercialista** apre, sotto i pulsanti, il riepilogo del mese per le buste paga, senza il file Excel. In **Persone nella mail** si spuntano le persone da mandare: di partenza ci sono tutte tranne chi nella sua scheda ha la mail delle ore al commercialista **Esclusa di partenza** (oggi Simone). Per ogni persona spuntata ci sono le ore lavorate con gli straordinari, i buoni pasto e le assenze (per esempio "Ferie: 2 giorni", "Permesso: 4 ore"), poi le regole usate. **Anteprima del testo della mail** mostra cosa verrà scritto.
 
 - **Scrivi la mail in Gmail** apre una mail nuova già scritta, indirizzata alla mail del commercialista salvata nelle Impostazioni (**Mail del commercialista**). Se la mail non è salvata, il destinatario lo scrivi tu in Gmail. Controlla il testo e premi Invia in Gmail: l'app non manda niente da sola.
 - **Stampa o salva in PDF** prepara un foglio A4 con una riga per persona; dalla finestra di stampa si può anche salvare in PDF.

@@ -19,20 +19,36 @@ export function MailCommercialista({
   mese,
   nomi,
   email,
+  esclusiDiPartenza,
   daControllare,
   onChiudi,
 }: {
   mese: MeseOre
   nomi: Map<string, string>
   email: string | null
+  /** Persone non spuntate all'apertura: quelle con "Esclusa di partenza" nella scheda. */
+  esclusiDiPartenza: Set<string>
   /** Quante cose sono ancora da controllare nel mese (rapportini da verificare, avvisi). */
   daControllare: number
   onChiudi: () => void
 }) {
   const [stampa, setStampa] = useState(false)
   const [esito, setEsito] = useState<Esito>(null)
-  const testo = testoMailOre(mese, nomi)
-  const nessuno = mese.colonne.length === 0
+  const [esclusi, setEsclusi] = useState(() => new Set(esclusiDiPartenza))
+  // Solo le persone spuntate entrano nella mail e nel foglio.
+  const scelto: MeseOre = { ...mese, colonne: mese.colonne.filter((c) => !esclusi.has(c.persona.id)) }
+  const testo = testoMailOre(scelto, nomi)
+  const nessuno = scelto.colonne.length === 0
+
+  function spunta(id: string, dentro: boolean) {
+    setEsclusi((prima) => {
+      const dopo = new Set(prima)
+      if (dentro) dopo.delete(id)
+      else dopo.add(id)
+      return dopo
+    })
+    setEsito(null)
+  }
 
   // Stampa: nasconde l'app, apre la stampa del browser (da lì anche "Salva come PDF") e rimette tutto a posto dopo.
   useEffect(() => {
@@ -58,7 +74,7 @@ export function MailCommercialista({
   }
 
   async function apriGmail() {
-    const oggetto = oggettoMailOre(mese)
+    const oggetto = oggettoMailOre(scelto)
     const completo = linkGmail(email, oggetto, testo)
     if (completo.length <= LUNGHEZZA_MASSIMA_LINK) {
       window.open(completo, '_blank', 'noopener')
@@ -96,12 +112,29 @@ export function MailCommercialista({
           </>
         )}
       </p>
+      <fieldset className="gruppo">
+        <legend>Persone nella mail</legend>
+        <div className="scelte-extra">
+          {mese.colonne.map((c) => (
+            <label key={c.persona.id} className="spunta">
+              <input type="checkbox" checked={!esclusi.has(c.persona.id)} onChange={(e) => spunta(c.persona.id, e.target.checked)} />
+              {nomi.get(c.persona.id) ?? c.intestazione}
+            </label>
+          ))}
+        </div>
+        <small className="campo__aiuto">
+          Di partenza sono spuntati tutti tranne chi nella sua scheda di Personale ha la mail delle ore al commercialista Esclusa di
+          partenza.
+        </small>
+      </fieldset>
+
       {daControllare > 0 && (
         <p className="messaggio messaggio--avviso">
           Prima di mandare il mese guarda le cose da controllare qui sotto: le ore dei rapportini ancora da verificare non sono contate.
         </p>
       )}
 
+      {nessuno && <p className="testo-tenue">Nessuna persona spuntata.</p>}
       <details className="anteprima-extra">
         <summary>Anteprima del testo della mail</summary>
         <pre>{testo}</pre>
@@ -127,7 +160,7 @@ export function MailCommercialista({
         </p>
       )}
 
-      {stampa && createPortal(<FoglioOre mese={mese} nomi={nomi} />, document.body)}
+      {stampa && createPortal(<FoglioOre mese={scelto} nomi={nomi} />, document.body)}
     </div>
   )
 }

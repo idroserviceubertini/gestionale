@@ -6,6 +6,7 @@ Le prime decisioni sono del 2 dicembre 2026, prese in tre giri di domande e risp
 
 | Data | Area | Decisione |
 | --- | --- | --- |
+| 10/12/2026 | Ore | Manu: nella mail al commercialista si scelgono le persone da mandare; di partenza tutte tranne Simone. L'esclusione di partenza è un campo della scheda della persona, così vale per tutti i mesi. |
 | 10/12/2026 | Ore | Manu: il buono pasto spetta solo a chi ha lavorato la giornata intera, cioè 8 ore (sostituisce la soglia di 6 ore ricavata dall'Excel di Martina). La soglia resta nelle Impostazioni. |
 | 10/12/2026 | Ore | Manu: il riepilogo delle ore del mese va al commercialista con una mail Gmail già scritta (per persona ore lavorate con gli straordinari, buoni pasto e assenze), non con il file Excel; come per gli extra ci sono anche stampa in PDF e copia del testo. La mail del commercialista si salva nelle Impostazioni. |
 | 10/12/2026 | Cantieri | Manu: lo stato Sospeso si toglie, sia nell'app sia sul modulo cartaceo, perché metteva in difficoltà ufficio e tecnici nella scelta; un lavoro fermo resta In corso. Sostituisce in parte le decisioni sugli stati del 02/12, 03/12 e 07/12. |

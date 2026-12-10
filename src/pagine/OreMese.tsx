@@ -113,6 +113,7 @@ export function OreMese() {
     [persone, dati, anno, mese],
   )
   const nomi = useMemo(() => new Map((persone ?? []).map((p) => [p.id, nomeCompleto(p)])), [persone])
+  const esclusiDiPartenza = useMemo(() => new Set((persone ?? []).filter((p) => p.al_commercialista === false).map((p) => p.id)), [persone])
   const daControllare = (dati?.daVerificare ?? 0) + (calcolo?.avvisi.length ?? 0)
   const tipi = calcolo ? tipiPresenti(calcolo) : []
   const conUfficio = calcolo?.colonne.some((c) => c.ufficioSeparato) ?? false
@@ -182,6 +183,7 @@ export function OreMese() {
             mese={calcolo}
             nomi={nomi}
             email={dati.emailCommercialista}
+            esclusiDiPartenza={esclusiDiPartenza}
             daControllare={daControllare}
             onChiudi={() => setCommercialista(false)}
           />
