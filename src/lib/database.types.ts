@@ -880,7 +880,6 @@ export type Database = {
         Row: {
           aggiornato_il: string
           email_commercialista: string | null
-          fonte_materiali: string
           giorni_preavviso_predefiniti: number
           id: boolean
           modello_lettura: string
@@ -893,7 +892,6 @@ export type Database = {
         Insert: {
           aggiornato_il?: string
           email_commercialista?: string | null
-          fonte_materiali?: string
           giorni_preavviso_predefiniti?: number
           id?: boolean
           modello_lettura?: string
@@ -905,7 +903,6 @@ export type Database = {
         Update: {
           aggiornato_il?: string
           email_commercialista?: string | null
-          fonte_materiali?: string
           giorni_preavviso_predefiniti?: number
           id?: boolean
           modello_lettura?: string
