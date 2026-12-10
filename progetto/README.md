@@ -20,7 +20,7 @@ Dal 4 dicembre 2026 lo sviluppo si fa con l'account Claude di Idroservice. Le at
 
 ## Prossimo passo
 
-Prova e unione della pull request #24 (materiali del lavoro, parte 1), poi la parte 2 del blocco 3, le bolle in cantiere collegate dal rapportino, dopo le due risposte di Manu in [domande-aperte.md](domande-aperte.md); quindi le attrezzature dal terminale e l'anagrafica. Dopo la pubblicazione della 0.14.0 una migrazione toglie `impostazioni.fonte_materiali`. Dettagli in [docs/consegne/02-prossima-sessione.md](../docs/consegne/02-prossima-sessione.md).
+Prova e unione della pull request #24 (materiali del lavoro, parte 1), poi la parte 2 del blocco 3, le bolle in cantiere collegate dal rapportino, con le risposte di Manu del 10 dicembre (quantità dal rapportino, tutte le bolle in magazzino: [decisioni.md](decisioni.md)); quindi le attrezzature dal terminale e l'anagrafica. Dopo la pubblicazione della 0.14.0 una migrazione toglie `impostazioni.fonte_materiali`. Dettagli in [docs/consegne/02-prossima-sessione.md](../docs/consegne/02-prossima-sessione.md).
 
 ## I file
 
