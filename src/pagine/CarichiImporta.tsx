@@ -1,8 +1,9 @@
 import { useMemo, useState, type ChangeEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { TabellaCosti, TabellaRigheCarico } from '../componenti/AnteprimaCarichi'
 import { EtichettaIa } from '../componenti/EtichettaIa'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
-import { caricaArticoli, euro, numeroInTesto, variazione } from '../lib/articoli'
+import { caricaArticoli } from '../lib/articoli'
 import { caricaCodiciFornitore } from '../lib/codiciFornitore'
 import { caricaFornitori } from '../lib/fornitori'
 import {
@@ -15,7 +16,6 @@ import {
   trovaColonneCarichi,
   type AnteprimaCarichi,
   type LavoroScelta,
-  type RigaCarico,
   type RisultatoCarichi,
   type TipoCarico,
 } from '../lib/importCarichi'
@@ -25,7 +25,6 @@ import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 
 type Passo = 'file' | 'anteprima' | 'fatto'
 
-const RIGHE_PER_PAGINA = 200
 const MAGAZZINO = 'magazzino'
 
 /** Carico di bolle (quantità) o di una fattura (costi) dal foglio "Carichi": anteprima, destinazioni, coda da abbinare. */
@@ -38,8 +37,6 @@ export function CarichiImporta() {
   const [anteprima, setAnteprima] = useState<AnteprimaCarichi | null>(null)
   const [lavori, setLavori] = useState<LavoroScelta[]>([])
   const [destinazioni, setDestinazioni] = useState<Map<string, string>>(new Map())
-  const [mostrate, setMostrate] = useState(RIGHE_PER_PAGINA)
-  const [soloDaControllare, setSoloDaControllare] = useState(false)
   const [inCorso, setInCorso] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
   const [risultato, setRisultato] = useState<RisultatoCarichi | null>(null)
@@ -80,7 +77,6 @@ export function CarichiImporta() {
       setDestinazioni(
         new Map(preparata.bolle.map((b) => [b.chiave, b.lavoroId === undefined ? '' : (b.lavoroId ?? MAGAZZINO)])),
       )
-      setMostrate(RIGHE_PER_PAGINA)
       setPasso('anteprima')
     } catch (e) {
       setErrore(`Impossibile preparare il carico: ${(e as Error).message}`)
@@ -125,10 +121,6 @@ export function CarichiImporta() {
     setPasso('file')
   }
 
-  // Da controllare: righe da abbinare, con avvisi o con errori.
-  const righeVisibili = anteprima
-    ? anteprima.righe.filter((r) => !soloDaControllare || r.esito === 'da-abbinare' || r.errore || r.avvisi.length > 0)
-    : []
   const lavoriAperti = lavori.filter((l) => STATI_APERTI.includes(l.stato))
 
   return (
@@ -146,10 +138,16 @@ export function CarichiImporta() {
 
       {passo === 'file' && (
         <section className="scheda scheda--stretta">
-          {tipo === 'bolle' && (
+          {tipo === 'bolle' ? (
             <p className="messaggio messaggio--avviso">
               Hai la foto o il PDF di una bolla? Caricala da <Link to="/magazzino/bolle">Bolle da foto</Link>: la legge Claude e
               non serve compilare il foglio.
+            </p>
+          ) : (
+            <p className="messaggio messaggio--avviso">
+              Hai il file XML della fattura elettronica? Caricalo da{' '}
+              <Link to="/magazzino/fattura-xml">Fattura elettronica</Link>: l'app lo legge da sola e non serve compilare il
+              foglio.
             </p>
           )}
           <h2>
@@ -305,99 +303,13 @@ export function CarichiImporta() {
           {anteprima.costi.length > 0 && (
             <section className="scheda">
               <h2>Costi</h2>
-              <div className="tabella-scorrevole">
-                <table className="tabella tabella--compatta">
-                  <thead>
-                    <tr>
-                      <th>Articolo</th>
-                      <th className="numero">Prima</th>
-                      <th className="numero">Dopo</th>
-                      <th>Data</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {anteprima.costi.map((c) => {
-                      const v = variazione(c.prima, c.dopo)
-                      return (
-                        <tr key={c.articoloId} className={c.importante && c.prima !== null ? 'riga--avviso' : undefined}>
-                          <td>{c.etichetta}</td>
-                          <td className="numero">{c.prima === null ? '' : euro(c.prima)}</td>
-                          <td className="numero non-a-capo">
-                            {euro(c.dopo)}
-                            {v !== null && ` (${v > 0 ? '+' : ''}${numeroInTesto(v, 0, 1)}%)`}
-                          </td>
-                          <td>{dataInTesto(c.data)}</td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <TabellaCosti costi={anteprima.costi} />
             </section>
           )}
 
           <section className="scheda">
             <h2>Righe</h2>
-            <label className="spunta">
-              <input type="checkbox" checked={soloDaControllare} onChange={(e) => setSoloDaControllare(e.target.checked)} />
-              Solo righe da controllare (da abbinare, con avvisi o con errori)
-            </label>
-            {righeVisibili.length === 0 && <p className="testo-tenue">Nessuna riga da controllare.</p>}
-            <div className="tabella-scorrevole">
-              <table className="tabella tabella--compatta">
-                <thead>
-                  <tr>
-                    <th>Riga</th>
-                    <th>Nel file</th>
-                    <th className="numero">Quantità</th>
-                    <th className="numero">Costo</th>
-                    <th>Articolo</th>
-                    <th>Esito e avvisi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {righeVisibili.slice(0, mostrate).map((r) => (
-                    <tr key={r.numero}>
-                      <td>{r.numero}</td>
-                      <td>
-                        {r.codiceFornitore && <span className="forte codice">{r.codiceFornitore}</span>}
-                        <span className="sotto">{r.descrizione}</span>
-                      </td>
-                      <td className="numero non-a-capo">
-                        {r.quantita === null ? '' : `${numeroInTesto(r.quantita, 0, 3)} ${r.unita}`}
-                      </td>
-                      <td className="numero">{r.costo === null ? '' : euro(r.costo)}</td>
-                      <td>
-                        {r.articolo ? (
-                          <>
-                            <span className="forte codice">{r.articolo.codice}</span>
-                            <span className="sotto">{r.articolo.descrizione}</span>
-                          </>
-                        ) : (
-                          r.esito === 'da-abbinare' && <span className="sotto">Da abbinare</span>
-                        )}
-                        {r.come && <span className="sotto testo-tenue">{r.come}</span>}
-                      </td>
-                      <td>
-                        <EsitoCarico riga={r} />
-                        {r.avvisi.map((a) => (
-                          <span key={a} className="sotto sotto--avviso">
-                            {a}
-                          </span>
-                        ))}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {righeVisibili.length > mostrate && (
-              <p>
-                <button type="button" className="collegamento" onClick={() => setMostrate((n) => n + RIGHE_PER_PAGINA)}>
-                  Mostra altre righe ({righeVisibili.length - mostrate} ancora)
-                </button>
-              </p>
-            )}
+            <TabellaRigheCarico righe={anteprima.righe} />
             {conteggi.daScegliere > 0 && (
               <p className="messaggio messaggio--avviso">Scegli la destinazione delle bolle senza destinazione.</p>
             )}
@@ -454,21 +366,4 @@ export function CarichiImporta() {
       )}
     </>
   )
-}
-
-function EsitoCarico({ riga }: { riga: RigaCarico }) {
-  switch (riga.esito) {
-    case 'carica':
-      return <span className="etichetta etichetta--ok">Si carica</span>
-    case 'costo':
-      return <span className="etichetta etichetta--ok">Costo</span>
-    case 'da-abbinare':
-      return <span className="etichetta etichetta--attesa">Da abbinare</span>
-    case 'gia-caricata':
-      return <span className="etichetta">Bolla già caricata</span>
-    case 'saltata':
-      return <span className="etichetta">Saltata</span>
-    default:
-      return <span className="etichetta etichetta--errore">{riga.errore}</span>
-  }
 }

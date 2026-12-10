@@ -1,6 +1,6 @@
 # Procedura: foglio Carichi compilato dall'IA
 
-Parte del documento mastro (vedi [README](README.md)). Regole operative per la chat di Claude che compila il foglio **Carichi** a partire da una bolla o da una fattura (ordine di lavoro in [bolle-e-fatture.md](bolle-e-fatture.md)). Dal 9 dicembre 2026 le bolle si leggono anche nell'app, da Magazzino, Bolle da foto, con le stesse regole (istruzioni in `supabase/functions/leggi-bolla/prompt.ts`): questa procedura resta per le fatture e per chi preferisce il foglio. Seguono il codice di `src/lib/importCarichi.ts` e la Guida, pagina Magazzino, sezione "Con l'IA": se cambiano, si aggiorna anche questo file.
+Parte del documento mastro (vedi [README](README.md)). Regole operative per la chat di Claude che compila il foglio **Carichi** a partire da una bolla o da una fattura (ordine di lavoro in [bolle-e-fatture.md](bolle-e-fatture.md)). Dal 9 dicembre 2026 le bolle si leggono anche nell'app, da Magazzino, Bolle da foto, con le stesse regole (istruzioni in `supabase/functions/leggi-bolla/prompt.ts`): dal 10 dicembre 2026 le fatture si caricano dal file XML nell'app (Fattura elettronica), con regole simili scritte nel codice (`src/lib/fatturaElettronica.ts`). Questa procedura resta per le fatture di cui c'è solo il PDF e per chi preferisce il foglio. Seguono il codice di `src/lib/importCarichi.ts` e la Guida, pagina Magazzino, sezione "Con l'IA": se cambiano, si aggiorna anche questo file.
 
 ## Cosa si riceve ogni volta
 

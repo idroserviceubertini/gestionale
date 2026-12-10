@@ -144,8 +144,8 @@ export function FornitoriElenco() {
               </table>
             </div>
             <p className="testo-tenue">
-              Il numero di articoli conta quelli che hanno il fornitore come fornitore abituale. Le bolle dei fornitori arrivano
-              nella fase 3.
+              Il numero di articoli conta quelli che hanno il fornitore come fornitore abituale. Caricando la fattura elettronica
+              l'app riconosce il fornitore dalla partita IVA.
             </p>
           </>
         )}

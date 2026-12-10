@@ -2,7 +2,7 @@
 
 La schermata **Magazzino** ha cinque parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori**, **Bolle da foto** e **Da abbinare**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Bolle da foto si caricano le foto delle bolle dei fornitori, che legge Claude, e aspettano quelle da verificare; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto. Accanto a Bolle da foto e Da abbinare c'è quante ne aspettano.
 
-Uscite e rientri dal terminale Zebra TC22 e la lettura diretta della fattura elettronica arrivano nella fase 3. Già adesso si possono preparare articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, caricare le bolle dalle foto, caricare bolle e fatture da un file Excel e stampare le etichette.
+Uscite e rientri dal terminale Zebra TC22 arrivano più avanti nella fase 3. Già adesso si possono preparare articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, caricare le bolle dalle foto, caricare le fatture dal file XML della fattura elettronica, caricare bolle e fatture da un file Excel e stampare le etichette.
 
 ## Il codice
 
@@ -121,8 +121,9 @@ Il pulsante **Carica bolle e fatture**, in alto nel magazzino, apre una pagina d
 
 - **Bolla, da foto o PDF** (con l'IA): porta a **Bolle da foto**, dove la bolla la legge Claude e tu controlli prima di caricare;
 - **Bolla, da file Excel** (senza IA): porta al foglio **Carichi**, con Bolle già scelto;
+- **Fattura, file XML della fattura elettronica** (senza IA): porta a **Fattura elettronica**, dove l'app legge da sola il file del fornitore (vedi sotto);
 - **Fattura, da file Excel** (senza IA): porta al foglio **Carichi**, con Fattura già scelto;
-- **Fattura, da foto o PDF**: non ancora disponibile. Per ora la fattura si carica dal file Excel.
+- **Fattura, da foto o PDF**: non serve, perché il file XML ha già i prezzi esatti.
 
 L'etichetta **Con l'IA** vuol dire che i dati li legge Claude: ogni lettura ha un piccolo costo, che si vede nella scheda, e i dati vanno sempre controllati sulla foto prima di caricare. **Senza IA** vuol dire che l'app usa i dati del file così come sono scritti. La stessa etichetta compare anche nella pagina dei rapportini da foto.
 
@@ -155,6 +156,29 @@ Altre cose utili:
 - Se la bolla è stata corretta e arriva una lettura nuova, la bolla resta com'è finché non premi **Mostra i dati letti**. **Riparti dalla lettura** toglie le correzioni fatte.
 - **Scarta** elimina la bolla con le sue foto, senza caricare niente: serve per una foto sbagliata o una bolla caricata due volte.
 - Se la foto non si legge si rifà la foto, oppure si scrivono le righe a mano guardando la carta.
+
+## Fattura elettronica (XML)
+
+La fattura del fornitore si carica dal suo file XML, quello della fattura elettronica: l'app lo legge da sola, senza IA e senza compilare il foglio Carichi. Come ogni fattura **aggiorna solo il costo degli articoli**: le quantità le carica la bolla.
+
+**Il file.** Va bene il file `.xml`, quello firmato `.xml.p7m` e un archivio `.zip` con più fatture; si possono scegliere anche più file insieme, per esempio le fatture di un mese. Il file dei metadati (quello con `_MT_` nel nome) e il PDF non servono: se li scegli l'app lo dice e carica gli altri. Una fattura emessa da Idroservice viene rifiutata, perché qui si caricano solo quelle dei fornitori.
+
+**L'anteprima** ha quattro parti:
+
+- **Fatture**: fornitore, numero, data, imponibile, righe e bolle di ogni fattura, con l'esito. Il fornitore si riconosce dalla **partita IVA**. Se nessun fornitore dell'elenco ce l'ha, l'app lo cerca per nome: se lo trova, caricando la fattura salva la partita IVA nella sua scheda, così la volta dopo lo riconosce da quella. Se non lo trova, nella riga ci sono **Aggiungi ai fornitori** (con il nome e la partita IVA della fattura) e **Oppure è questo fornitore**, per collegarlo a uno dell'elenco che non ha ancora la partita IVA. Finché il fornitore manca, quella fattura non si carica. Le **note di credito** e gli altri documenti che non sono fatture di merce (acconti, parcelle) si mostrano ma non cambiano i costi; una fattura scelta due volte si carica una volta sola.
+- **Bolle della fattura**: i DDT citati nella fattura, con il riferimento d'ordine (spesso il cantiere) e se la bolla è già caricata nell'app, in magazzino o su quale lavoro. Una bolla **Non trovata** vuol dire che quella merce non è entrata in magazzino né sul cantiere: va caricata da **Bolle da foto**, perché la fattura non carica le quantità. Se il numero coincide ma la data no, l'app lo segnala.
+- **Costi**: gli articoli il cui costo cambia, prima e dopo, con la variazione.
+- **Righe**: ogni riga di materiale con l'articolo riconosciuto o **Da abbinare**. In fondo, **Righe saltate perché non sono materiale** elenca righe di testo (come "DDT N. 4711 DEL 02/11/2026"), spese (trasporto, incasso, imballo, RAEE, CONAI, bolli), sconti e righe escluse dall'IVA.
+
+Regole:
+
+- L'articolo si trova dal **codice del fornitore**. L'app cerca prima i codici che conosce già (anche quelli imparati dalle bolle), poi il codice articolo scritto nella fattura, poi marca e codice all'inizio della descrizione: EDIF li scrive in colonne fisse, 6 caratteri di marca e 16 di codice ("VLS   VS0650183       TH/CURVA..." diventa VLS VS0650183, come sulle bolle). Per le righe da abbinare l'anteprima mostra da dove ha preso il codice e la descrizione com'è nella fattura.
+- Il costo è il prezzo unitario netto della riga, IVA esclusa; se la riga ha uno sconto, il prezzo totale diviso la quantità. Uno sconto su tutta la fattura o in righe a parte non entra nei costi: l'app lo segnala.
+- La data di ogni riga è quella della sua bolla, o della fattura se la bolla non c'è. Per ogni articolo vale il documento più recente e, nello stesso documento, il prezzo più alto; un costo più recente già in magazzino non cambia. Righe a costo zero (omaggi) e negative (resi) si saltano.
+- Le righe con errori si saltano e le altre si caricano. Una fattura caricata di nuovo non ripete le righe in Da abbinare; l'anteprima lo dice ("Già caricata in passato").
+- Caratteri come ½, ¼ e ° che alcuni fornitori scrivono male (per esempio "1«" o "87ø") si correggono.
+
+**Carica** aggiorna i costi e manda le righe non riconosciute in **Da abbinare**, tutto insieme: se qualcosa va storto non resta scritto niente. Le prime volte quasi tutte le righe saranno da abbinare: abbinate una volta, la fattura dopo le riconosce da sola, e le riconoscono anche le bolle dello stesso fornitore.
 
 ## Bolle e fatture da file
 
@@ -208,11 +232,11 @@ Se qualcosa va storto non viene creato niente.
 
 Abbinando, l'app ricorda il codice del fornitore, così la volta dopo la riga si riconosce da sola. Le righe di bolla entrano in quel momento in giacenza o sul cantiere; quelle di fattura aggiornano il costo con la stessa regola di sopra.
 
-Le prime settimane quasi tutte le righe saranno da abbinare. Per far imparare i codici più in fretta si possono caricare come **Fattura** le fatture degli ultimi mesi dei fornitori principali e abbinarne le righe: non toccano le quantità.
+Le prime settimane quasi tutte le righe saranno da abbinare. Per far imparare i codici più in fretta si possono caricare da **Fattura elettronica** i file XML delle fatture degli ultimi mesi dei fornitori principali, anche tutti insieme in un archivio .zip, e abbinarne le righe: non toccano le quantità.
 
 ### Con l'IA fuori dall'app
 
-Le bolle si caricano più comodamente da **Bolle da foto** (vedi sopra). Queste istruzioni restano per quando si preferisce far compilare il foglio a una chat di Claude, e per le fatture.
+Le bolle si caricano più comodamente da **Bolle da foto** e le fatture da **Fattura elettronica** (vedi sopra). Queste istruzioni restano per quando si preferisce far compilare il foglio a una chat di Claude, per esempio per una fattura di cui c'è solo il PDF.
 
 **Bolla.** Si dà all'IA la foto o il PDF della bolla e il file esportato, e le si chiede di compilare il foglio Carichi:
 
@@ -223,7 +247,7 @@ Le bolle si caricano più comodamente da **Bolle da foto** (vedi sopra). Queste 
 - Codice fornitore e Descrizione come scritti sulla bolla, per EDIF con la marca, per esempio HIS 1234567;
 - Codice articolo solo se è sicuro, cercando il codice fornitore nelle colonne "Codici …" del foglio Articoli; altrimenti vuoto.
 
-**Fattura.** Si dà all'IA il file XML della fattura elettronica (quello senza `_MT_` nel nome; il PDF non serve) e il file esportato:
+**Fattura.** Se c'è il file XML conviene caricarlo da **Fattura elettronica**, senza IA. Altrimenti si dà all'IA la fattura (il file XML senza `_MT_` nel nome o, se manca, il PDF) e il file esportato:
 
 - una riga del foglio per ogni riga della fattura;
 - saltare spese di trasporto e d'incasso, RAEE e CONAI;
@@ -264,4 +288,4 @@ L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale
 
 ## Cosa arriva dopo
 
-- Fase 3: uscite e rientri di materiali e attrezzature dal terminale TC22; il file XML della fattura elettronica caricato direttamente nell'app, senza passare dal foglio Carichi; scarichi con il solo nome che Martina assegna al lavoro.
+- Fase 3: uscite e rientri di materiali e attrezzature dal terminale TC22; scarichi con il solo nome che Martina assegna al lavoro; materiali da fatturare presi da uscite, rientri e bolle; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.

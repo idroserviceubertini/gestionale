@@ -1527,6 +1527,32 @@ a.scelta-carico:focus-visible {
   color: var(--testo-tenue);
 }
 
+/* Fattura elettronica: fornitore da aggiungere o collegare, file che non si caricano */
+.scelta-fornitore {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.scelta-fornitore__collega {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.scelta-fornitore select {
+  max-width: 220px;
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.messaggio ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
 .scelta-cliente__vuoto {
   margin: 4px 0 0;
   color: var(--testo-tenue);
