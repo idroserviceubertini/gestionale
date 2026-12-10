@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { EsportaExtra } from '../componenti/EsportaExtra'
+import { BolleCantiere } from '../componenti/BolleCantiere'
 import { MaterialiMagazzino } from '../componenti/MaterialiMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { formattaData, formattaEuro } from '../lib/formato'
@@ -48,6 +49,7 @@ export function LavoroAllegati({ lavoro, onCambioImporti }: { lavoro: Lavoro; on
     <>
       <RapportiniLavoro lavoro={lavoro} />
       <MaterialiMagazzino lavoroId={lavoro.id} />
+      <BolleCantiere lavoroId={lavoro.id} />
       <VociExtra lavoro={lavoro} onCambio={onCambioImporti} />
       <FattureLavoro lavoro={lavoro} />
       <Certificazioni lavoroId={lavoro.id} />

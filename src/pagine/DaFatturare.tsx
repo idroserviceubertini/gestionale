@@ -316,6 +316,13 @@ export function DaFatturare() {
                                   : `${n(l.materiali_senza_prezzo)} righe di materiale senza prezzo, fuori dal conto`}
                               </span>
                             )}
+                            {n(l.bolle_da_collegare) > 0 && (
+                              <span className="sotto sotto--avviso">
+                                {n(l.bolle_da_collegare) === 1
+                                  ? '1 bolla in cantiere da collegare ai rapportini: guarda la scheda del lavoro'
+                                  : `${n(l.bolle_da_collegare)} bolle in cantiere da collegare ai rapportini: guarda la scheda del lavoro`}
+                              </span>
+                            )}
                             {daVerificareLavoro > 0 && (
                               <span className="sotto sotto--avviso">
                                 {daVerificareLavoro === 1

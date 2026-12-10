@@ -292,6 +292,8 @@ export interface Movimento {
   daAssegnare: string | null
   /** Per uscite e rientri: l'operazione del terminale, da aprire in Magazzino, Uscite e rientri. */
   operazione: string | null
+  /** Uscita del materiale preso da una bolla e scritto sul rapportino: il rapportino da aprire. */
+  rapportino: string | null
   chi: string | null
   note: string | null
 }
@@ -303,20 +305,24 @@ export const ETICHETTE_MOVIMENTO: Record<Movimento['tipo'], string> = {
   carico: 'Carico da bolla',
 }
 
-/** Uscite, rientri, rettifiche d'inventario e carichi da bolla di un articolo, dal più recente. */
+/**
+ * Uscite, rientri, rettifiche d'inventario e carichi da bolla di un articolo, dal più recente. Ogni bolla carica il
+ * magazzino, anche quella consegnata in cantiere; le uscite dal rapportino portano al rapportino.
+ */
 export async function caricaMovimenti(articoloId: string): Promise<Movimento[]> {
   const [movimenti, carichi] = await Promise.all([
     supabase
       .from('movimenti_magazzino')
-      .select('id, avvenuto_il, tipo, quantita, note, da_assegnare, operazione_id, lavoro:lavori(id, codice, titolo), persona:personale(nome, cognome)')
+      .select(
+        'id, avvenuto_il, tipo, quantita, note, da_assegnare, operazione_id, rapportino_materiale_id, riga:rapportini_materiali(rapportino_id), lavoro:lavori(id, codice, titolo), persona:personale(nome, cognome)',
+      )
       .eq('articolo_id', articoloId)
       .order('avvenuto_il', { ascending: false })
       .limit(200),
     supabase
       .from('bolle_righe')
-      .select('id, quantita, creato_il, bolla:bolle!inner(numero, data, destinazione, fornitore:fornitori(denominazione))')
+      .select('id, quantita, creato_il, bolla:bolle!inner(numero, data, destinazione, fornitore:fornitori(denominazione), lavoro:lavori(codice))')
       .eq('articolo_id', articoloId)
-      .eq('bolla.destinazione', 'magazzino')
       .order('creato_il', { ascending: false })
       .limit(200),
   ])
@@ -330,7 +336,8 @@ export async function caricaMovimenti(articoloId: string): Promise<Movimento[]> 
       quantita: m.quantita,
       lavoro: m.lavoro,
       daAssegnare: m.da_assegnare,
-      operazione: m.tipo === 'uscita' || m.tipo === 'rientro' ? (m.operazione_id ?? m.id) : null,
+      operazione: (m.tipo === 'uscita' || m.tipo === 'rientro') && !m.rapportino_materiale_id ? (m.operazione_id ?? m.id) : null,
+      rapportino: m.riga?.rapportino_id ?? null,
       chi: m.persona ? [m.persona.nome, m.persona.cognome].filter(Boolean).join(' ') : null,
       note: m.note,
     })),
@@ -342,8 +349,11 @@ export async function caricaMovimenti(articoloId: string): Promise<Movimento[]> 
       lavoro: null,
       daAssegnare: null,
       operazione: null,
+      rapportino: null,
       chi: null,
-      note: `Bolla ${c.bolla.numero}${c.bolla.fornitore ? ` di ${c.bolla.fornitore.denominazione}` : ''}`,
+      note:
+        `Bolla ${c.bolla.numero}${c.bolla.fornitore ? ` di ${c.bolla.fornitore.denominazione}` : ''}` +
+        (c.bolla.destinazione === 'lavoro' ? `, consegnata in cantiere${c.bolla.lavoro?.codice ? ` (${c.bolla.lavoro.codice})` : ''}` : ''),
     })),
   ]
   return elenco.sort((a, b) => b.quando.localeCompare(a.quando))

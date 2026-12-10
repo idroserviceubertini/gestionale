@@ -250,7 +250,7 @@ export const ETICHETTE_CAMPI_BOLLA: Record<string, string> = {
   fornitore: 'Fornitore',
   numero: 'Numero',
   data: 'Data',
-  destinazione: 'Destinazione',
+  destinazione: 'Consegnata in',
   riferimento: 'Riferimento',
 }
 

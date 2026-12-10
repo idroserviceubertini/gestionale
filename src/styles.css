@@ -2374,6 +2374,39 @@ tr.da-controllare > td:first-child {
   border-color: var(--blu);
 }
 
+/* Rapportino: materiale preso da una bolla consegnata in cantiere */
+.riga-bolla {
+  color: var(--blu-scuro);
+}
+
+.tabella-modulo td.azioni-riga {
+  white-space: nowrap;
+}
+
+.azioni-riga .collegamento + .collegamento {
+  margin-left: 12px;
+}
+
+.tabella-modulo tr.riga-scelta-bolla td,
+.tabella-modulo tr.riga-scelta-bolla td:last-child {
+  padding: 4px 6px 16px;
+}
+
+.scelta-bolla {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--sfondo);
+}
+
+.scelta-bolla__campi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px 16px;
+}
+
 .spunta--piccola {
   min-height: 32px;
   font-size: 13px;

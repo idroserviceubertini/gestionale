@@ -1,12 +1,26 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { CampoArticolo, type ArticoloScelto } from '../componenti/CampoArticolo'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { PannelloFoto } from '../componenti/PannelloFoto'
+import { SceltaBolla } from '../componenti/SceltaBolla'
 import { Gruppo } from '../componenti/Modulo'
 import { SceltaCliente } from '../componenti/SceltaCliente'
 import { Caricamento } from '../componenti/SchermataSemplice'
-import { caricaArticoli, leggiNumero, normalizzaUnita, oggiInItalia, type Articolo } from '../lib/articoli'
+import { caricaArticoli, leggiNumero, normalizzaUnita, numeroInTesto, oggiInItalia, type Articolo } from '../lib/articoli'
+import {
+  bollaNelTesto,
+  bollaSicura,
+  bolleCorrispondenti,
+  caricaBolleRecenti,
+  caricaRigheBolle,
+  caricaUsoBolle,
+  SENZA_NUMERO,
+  testoBolla,
+  type BollaBreve,
+  type RigaBolla,
+  type UsoBolla,
+} from '../lib/bolleCantiere'
 import { normalizzaComune, pulisciTesto } from '../lib/clienti'
 import { formattaData, formattaDataOra, formattaEuro } from '../lib/formato'
 import {
@@ -84,6 +98,10 @@ interface RigaMateriale {
   fornitore: string
   /** Riga arrivata dalla lettura delle foto: si propongono gli articoli che somigliano. */
   letta: boolean
+  /** Bolla da cui viene il materiale ("vedi bolla" sul foglio): la quantità esce dal magazzino verso il lavoro. */
+  bolla: BollaBreve | null
+  /** Numero della bolla come scritto sul foglio (o SENZA_NUMERO), anche finché non è collegata. */
+  bollaScritta: string
 }
 
 interface RigaExtra extends RigaMateriale {
@@ -130,6 +148,8 @@ const rigaMateriale = (): RigaMateriale => ({
   prezzo: '',
   fornitore: '',
   letta: false,
+  bolla: null,
+  bollaScritta: '',
 })
 
 const rigaExtra = (): RigaExtra => ({ ...rigaMateriale(), ore: '', operai: '', tariffa: null })
@@ -186,6 +206,10 @@ function daRapportino(r: RapportinoCompleto): Modulo {
       prezzo: numeroCampo(m.prezzo_unitario, 4),
       fornitore: '',
       letta: false,
+      bolla: m.bolla
+        ? { id: m.bolla.id, numero: m.bolla.numero, data: m.bolla.data, fornitore: m.bolla.fornitore?.denominazione ?? '', lavoroId: m.bolla.lavoro_id }
+        : null,
+      bollaScritta: m.bolla_scritta ?? '',
     })),
     extra: r.extra.map((e) => ({
       chiave: nuovaChiave(),
@@ -196,6 +220,8 @@ function daRapportino(r: RapportinoCompleto): Modulo {
       prezzo: numeroCampo(e.prezzo_unitario, 4),
       fornitore: '',
       letta: false,
+      bolla: null,
+      bollaScritta: '',
       ore: numeroCampo(e.ore, 2),
       operai: e.operai ? String(e.operai) : '',
       tariffa: e.tariffa_oraria,
@@ -292,19 +318,35 @@ function daLettura(r: RapportinoCompleto, lettura: LetturaIa, persone: PersonaCo
   })
 
   const materiali: RigaMateriale[] = d.materiali.map((m, i) => {
+    // "Vedi bolla 5092": il numero si ricorda a parte e la descrizione resta il materiale, per trovare l'articolo.
+    const citata = bollaNelTesto(m.descrizione)
     const riga: RigaMateriale = {
       ...rigaMateriale(),
-      descrizione: m.descrizione.trim(),
+      descrizione: citata?.resto || m.descrizione.trim(),
       quantita: numeroCampo(m.quantita),
       unita: m.unita.trim(),
       fornitore: m.fornitore.trim(),
       letta: true,
+      bollaScritta: citata?.numero ?? '',
     }
-    if (riga.fornitore) {
+    const dove = `Materiali, riga ${i + 1}`
+    if (citata && !citata.resto) {
       segnalati.push({
         chiave: `materiali:${riga.chiave}`,
-        dove: `Materiali, riga ${i + 1}`,
-        testo: `Arriva con la bolla di ${riga.fornitore}: se quella bolla è caricata su questo lavoro, togli la riga per non contarla due volte.`,
+        dove,
+        testo: `Sul foglio c'è solo "vedi bolla${citata.numero === SENZA_NUMERO ? '' : ` ${citata.numero}`}": collega la bolla e usa Prendi le righe della bolla, poi correggi le quantità usate.`,
+      })
+    } else if (citata) {
+      segnalati.push({
+        chiave: `materiali:${riga.chiave}`,
+        dove,
+        testo: `Viene dalla bolla ${citata.numero === SENZA_NUMERO ? 'senza numero' : citata.numero}: controlla che sia collegata quella giusta e scegli l'articolo.`,
+      })
+    } else if (riga.fornitore) {
+      segnalati.push({
+        chiave: `materiali:${riga.chiave}`,
+        dove,
+        testo: `Arriva con una bolla di ${riga.fornitore}: collega la bolla, così il materiale esce dal magazzino verso il lavoro.`,
       })
     }
     return riga
@@ -398,6 +440,25 @@ function daCompilareConLettura(r: RapportinoCompleto): LetturaIa | null {
 
 const squadraVuota = (r: RigaSquadra) => !r.personale_id && !r.entrata && !r.inizio_pausa && !r.fine_pausa && !r.uscita
 const materialeVuoto = (r: RigaMateriale) => !r.descrizione.trim() && !r.quantita.trim() && !r.prezzo.trim()
+
+/**
+ * Collega da sole le bolle scritte sul foglio quando il numero corrisponde a una sola bolla caricata (o a una sola
+ * consegnata nel cantiere del rapportino). Le altre restano da collegare, con le proposte.
+ */
+function collegaBolleLette(materiali: RigaMateriale[], bolle: BollaBreve[], lavoroId: string | null): RigaMateriale[] {
+  return materiali.map((r) => {
+    if (r.bolla || !r.bollaScritta || r.bollaScritta === SENZA_NUMERO) return r
+    const b = bollaSicura(r.bollaScritta, bolle, lavoroId)
+    return b ? { ...r, bolla: b } : r
+  })
+}
+
+/** Quantità di un articolo arrivata con la bolla e già usata su altri rapportini. */
+function contiBolla(righe: RigaBolla[] | undefined, usi: UsoBolla[], bollaId: string, articoloId: string) {
+  const arrivati = (righe ?? []).filter((x) => x.articoloId === articoloId).reduce((s, x) => s + x.quantita, 0)
+  const altrove = usi.filter((u) => u.bollaId === bollaId && u.articoloId === articoloId).reduce((s, u) => s + u.quantita, 0)
+  return { arrivati, altrove }
+}
 const extraVuoto = (r: RigaExtra) => materialeVuoto(r) && !r.ore.trim() && !r.operai.trim()
 
 /** Numero scritto in un campo: null se vuoto, NaN se non è un numero. */
@@ -466,6 +527,8 @@ function prepara(
         quantita: q ?? 0,
         unita_misura: normalizzaUnita(r.unita),
         prezzo_unitario: p !== null && Number.isFinite(p) ? p : null,
+        bolla_id: r.bolla?.id ?? null,
+        bolla_scritta: r.bollaScritta.trim() || null,
       })
     })
     m.extra.forEach((r, i) => {
@@ -566,6 +629,11 @@ export function RapportinoScheda() {
   const [persone, setPersone] = useState<PersonaConSoprannomi[] | null>(null)
   const [lavori, setLavori] = useState<LavoroElenco[] | null>(null)
   const [articoli, setArticoli] = useState<Articolo[] | null>(null)
+  const [bolle, setBolle] = useState<BollaBreve[] | null>(null)
+  // Righe delle bolle collegate e quanto ne usano gli altri rapportini, per i controlli e per riempire le righe.
+  const [datiBolle, setDatiBolle] = useState<{ righe: Map<string, RigaBolla[]>; usi: UsoBolla[] }>({ righe: new Map(), usi: [] })
+  const [sceltaBolla, setSceltaBolla] = useState<string | null>(null)
+  const [nienteDallaBolla, setNienteDallaBolla] = useState<string | null>(null)
   const [modulo, setModulo] = useState<Modulo>(() => moduloNuovo(dataIniziale || oggiInItalia(), null))
   const [iniziale, setIniziale] = useState<Modulo>(modulo)
   const [ricordaNome, setRicordaNome] = useState(true)
@@ -596,6 +664,10 @@ export function RapportinoScheda() {
     if (daLeggere) {
       const tutte = await caricaPersonale()
       ;({ modulo: m, segnalati: punti } = daLettura(r, daLeggere, tutte))
+      if (m.materiali.some((x) => x.bollaScritta)) {
+        const elenco = await caricaBolleRecenti().catch(() => [])
+        m = { ...m, materiali: collegaBolleLette(m.materiali, elenco, m.lavoro?.id ?? null) }
+      }
     }
     setLettura({ stato: 'pronto', rapportino: r })
     setModulo(m)
@@ -609,6 +681,7 @@ export function RapportinoScheda() {
     caricaPersonale().then(setPersone, (e: Error) => setEsito({ tipo: 'errore', testo: `Impossibile leggere il personale: ${e.message}` }))
     caricaLavori().then(setLavori, (e: Error) => setEsito({ tipo: 'errore', testo: `Impossibile leggere i lavori: ${e.message}` }))
     caricaArticoli().then(setArticoli, () => setArticoli([]))
+    caricaBolleRecenti().then(setBolle, () => setBolle([]))
   }, [])
 
   // Rapportino nuovo: si riparte vuoto, con la data e il lavoro indicati nell'indirizzo (per esempio dalla scheda del lavoro).
@@ -687,6 +760,24 @@ export function RapportinoScheda() {
       attivo = false
     }
   }, [lavoroId, modulo.data, id])
+
+  // Bolle collegate alle righe: si leggono le loro righe e gli usi sugli altri rapportini.
+  const idBolle = [...new Set(modulo.materiali.map((r) => r.bolla?.id).filter((x): x is string => Boolean(x)))].sort().join(',')
+  useEffect(() => {
+    if (!idBolle) {
+      setDatiBolle({ righe: new Map(), usi: [] })
+      return
+    }
+    let attivo = true
+    const ids = idBolle.split(',')
+    Promise.all([caricaRigheBolle(ids), caricaUsoBolle(ids, id ?? null)]).then(
+      ([righe, usi]) => attivo && setDatiBolle({ righe, usi }),
+      () => attivo && setDatiBolle({ righe: new Map(), usi: [] }),
+    )
+    return () => {
+      attivo = false
+    }
+  }, [idBolle, id])
 
   const modificato = JSON.stringify(modulo) !== JSON.stringify(iniziale)
   modificatoRef.current = modificato
@@ -848,6 +939,83 @@ export function RapportinoScheda() {
       unita: a.unita_misura,
       prezzo: numeroCampo(a.prezzo_vendita, 4),
     })
+  }
+
+  function scegliBolla(chiave: string, b: BollaBreve | null) {
+    cambiaRiga('materiali', chiave, { bolla: b })
+    if (b) setSceltaBolla(null)
+  }
+
+  /**
+   * Al posto di una riga "vedi bolla" senza articolo mette le righe della bolla, con la quantità che resta dopo gli altri
+   * rapportini. Si saltano gli articoli già sul rapportino con la stessa bolla. Le quantità poi si correggono a mano.
+   */
+  function prendiRigheBolla(r: RigaMateriale) {
+    const b = r.bolla
+    const righe = b ? datiBolle.righe.get(b.id) : undefined
+    if (!b || !righe) return
+    const presenti = new Set(
+      modulo.materiali.filter((x) => x.chiave !== r.chiave && x.bolla?.id === b.id && x.articolo).map((x) => x.articolo?.id),
+    )
+    const fatti = new Set<string>()
+    const nuove: RigaMateriale[] = []
+    for (const x of righe) {
+      if (x.articoloId && (presenti.has(x.articoloId) || fatti.has(x.articoloId))) continue
+      const a = x.articoloId ? (articoli ?? []).find((y) => y.id === x.articoloId) : undefined
+      let quantita = x.quantita
+      if (x.articoloId) {
+        fatti.add(x.articoloId)
+        const { arrivati, altrove } = contiBolla(righe, datiBolle.usi, b.id, x.articoloId)
+        quantita = Math.round((arrivati - altrove) * 1000) / 1000
+        if (quantita <= 0) continue
+      }
+      nuove.push({
+        ...rigaMateriale(),
+        articolo: a ? { id: a.id, codice: a.codice } : null,
+        descrizione: a?.descrizione ?? x.descrizione,
+        quantita: numeroCampo(quantita),
+        unita: a?.unita_misura ?? '',
+        prezzo: a ? numeroCampo(a.prezzo_vendita, 4) : '',
+        bolla: b,
+        bollaScritta: r.bollaScritta,
+      })
+    }
+    if (nuove.length === 0) {
+      setNienteDallaBolla(r.chiave)
+      return
+    }
+    setNienteDallaBolla(null)
+    setModulo((m) => ({ ...m, materiali: m.materiali.flatMap((x) => (x.chiave === r.chiave ? nuove : [x])) }))
+    // Le righe nuove restano evidenziate finché non si toccano: le quantità sono quelle della bolla, non quelle usate.
+    const prima = modulo.materiali.findIndex((x) => x.chiave === r.chiave)
+    setSegnalati((attuali) => [
+      ...attuali.filter((x) => !x.chiave.startsWith(`materiali:${r.chiave}`)),
+      ...nuove.map((x, i) => ({
+        chiave: `materiali:${x.chiave}`,
+        dove: `Materiali, riga ${prima + i + 1}`,
+        testo: `Dalla bolla ${b.numero}: correggi la quantità con quella usata scritta sul foglio, o togli la riga.`,
+      })),
+    ])
+  }
+
+  /** Controlli di una riga collegata a una bolla: articolo scelto, presente nella bolla, quantità non oltre l'arrivato. */
+  function avvisiBolla(r: RigaMateriale): string[] {
+    const b = r.bolla
+    if (!b) return []
+    if (!r.articolo) return ['Scegli l\'articolo del magazzino: senza articolo la quantità non esce dal magazzino.']
+    const righe = datiBolle.righe.get(b.id)
+    if (!righe) return []
+    const { arrivati, altrove } = contiBolla(righe, datiBolle.usi, b.id, r.articolo.id)
+    if (arrivati === 0) return ['L\'articolo non è tra le righe della bolla: controlla la bolla o l\'articolo.']
+    const qui = modulo.materiali
+      .filter((x) => x.bolla?.id === b.id && x.articolo?.id === r.articolo?.id)
+      .reduce((s, x) => s + (numero(x.quantita) ?? 0), 0)
+    if (Number.isFinite(qui) && altrove + qui > arrivati + 0.0005) {
+      return [
+        `Con la bolla ne sono arrivati ${numeroInTesto(arrivati, 0, 3)}: con questo rapportino ne risultano usati ${numeroInTesto(altrove + qui, 0, 3)}${altrove > 0 ? ` (${numeroInTesto(altrove, 0, 3)} su altri rapportini)` : ''}. Controlla le quantità.`,
+      ]
+    }
+    return []
   }
 
   function scegliLavoro(l: LavoroElenco | null) {
@@ -1015,6 +1183,20 @@ export function RapportinoScheda() {
     avvisi.push({
       chiave: 'prezzo',
       testo: `${senzaPrezzo === 1 ? 'Un materiale è' : `${senzaPrezzo} materiali sono`} senza prezzo: si può salvare, ma ${senzaPrezzo === 1 ? 'resta' : 'restano'} fuori dai conti finché non lo scrivi.`,
+    })
+  }
+  const daCollegare = magazzino ? 0 : modulo.materiali.filter((r) => !materialeVuoto(r) && r.bollaScritta && !r.bolla).length
+  if (daCollegare > 0) {
+    avvisi.push({
+      chiave: 'bolle',
+      testo: `${daCollegare === 1 ? 'Una riga viene' : `${daCollegare} righe vengono`} da una bolla non ancora collegata: collegala con il pulsante Bolla della riga, altrimenti il magazzino non scala ${daCollegare === 1 ? 'quella quantità' : 'quelle quantità'}. Se la bolla non è ancora caricata si può salvare e collegarla dopo.`,
+    })
+  }
+  const senzaArticolo = magazzino ? 0 : modulo.materiali.filter((r) => r.bolla && !r.articolo && !materialeVuoto(r)).length
+  if (senzaArticolo > 0) {
+    avvisi.push({
+      chiave: 'bolle-articolo',
+      testo: `${senzaArticolo === 1 ? 'Una riga presa da una bolla è' : `${senzaArticolo} righe prese da una bolla sono`} senza articolo del magazzino: la quantità non esce dal magazzino.`,
     })
   }
   if (!nuovo && !magazzino && !modulo.descrizione.trim()) avvisi.push({ chiave: 'descrizione', testo: 'Manca il lavoro svolto.' })
@@ -1462,6 +1644,11 @@ export function RapportinoScheda() {
                 vendita. Se non c'è, resta una voce libera con il prezzo scritto a mano. Se i materiali continuano su un secondo
                 foglio con la stessa data e lo stesso cliente, aggiungili qui: è lo stesso rapportino.
               </p>
+              <p className="campo--largo campo__spiegazione">
+                Materiale arrivato in cantiere con una bolla ("vedi bolla" sul foglio): collega la riga alla bolla caricata con
+                il pulsante Bolla. Quando salvi, quella quantità esce dal magazzino verso il lavoro e nel conto del lavoro conta
+                questa riga.
+              </p>
               <div className="campo--largo tabella-scorrevole">
                 <table className="tabella tabella--compatta tabella-modulo">
                   <thead>
@@ -1480,8 +1667,28 @@ export function RapportinoScheda() {
                     {modulo.materiali.map((r, i) => {
                       const importo = importoMateriale(r)
                       const proposti = r.articolo ? [] : (proposteArticoli.get(r.chiave) ?? [])
+                      const bolleProposte =
+                        r.bolla || !bolle
+                          ? []
+                          : r.bollaScritta && r.bollaScritta !== SENZA_NUMERO
+                            ? bolleCorrispondenti(r.bollaScritta, bolle, lavoroId).slice(0, 3)
+                            : r.fornitore || r.bollaScritta
+                              ? bolle
+                                  .filter(
+                                    (b) =>
+                                      lavoroId !== null &&
+                                      b.lavoroId === lavoroId &&
+                                      (!r.fornitore || b.fornitore.toLowerCase().includes(r.fornitore.toLowerCase())),
+                                  )
+                                  .slice(0, 3)
+                              : []
+                      const avvisiRiga = avvisiBolla(r)
+                      // Riempire dalla bolla ha senso sulla riga "vedi bolla" senza materiale scritto.
+                      const soloBolla = !r.descrizione.trim() || bollaNelTesto(r.descrizione)?.resto === ''
+                      const puoRiempire = Boolean(r.bolla && !r.articolo && soloBolla && (datiBolle.righe.get(r.bolla.id)?.length ?? 0) > 0)
                       return (
-                        <tr key={r.chiave} className={daControllare(`materiali:${r.chiave}`).trim() || undefined}>
+                        <Fragment key={r.chiave}>
+                        <tr className={daControllare(`materiali:${r.chiave}`).trim() || undefined}>
                           <td className="colonna-descrizione">
                             <CampoArticolo
                               etichetta={`Materiale, riga ${i + 1}`}
@@ -1491,7 +1698,51 @@ export function RapportinoScheda() {
                               onDescrizione={(v) => scriviDescrizione('materiali', r, v)}
                               onScegli={(a) => scegliArticolo('materiali', r.chiave, a)}
                             />
-                            {r.fornitore && <span className="sotto sotto--avviso">Con la bolla di {r.fornitore}</span>}
+                            {r.bolla && (
+                              <span className="sotto riga-bolla">
+                                Dalla bolla {testoBolla(r.bolla)} del {formattaData(r.bolla.data)}
+                                {r.bolla.lavoroId !== null && lavoroId !== null && r.bolla.lavoroId !== lavoroId && ', consegnata in un altro cantiere'}
+                                {r.bolla.lavoroId === null && ', consegnata in magazzino'}
+                              </span>
+                            )}
+                            {avvisiRiga.map((t) => (
+                              <span key={t} className="sotto sotto--avviso">
+                                {t}
+                              </span>
+                            ))}
+                            {puoRiempire && (
+                              <span className="proposte-articolo">
+                                <button type="button" className="proposta-articolo" onClick={() => prendiRigheBolla(r)}>
+                                  Prendi le righe della bolla
+                                </button>
+                                {nienteDallaBolla === r.chiave && (
+                                  <span className="sotto sotto--avviso">Nessuna riga da aggiungere: sono già qui o usate su altri rapportini.</span>
+                                )}
+                              </span>
+                            )}
+                            {!r.bolla && (r.bollaScritta || r.fornitore) && (
+                              <span className="sotto sotto--avviso">
+                                {r.bollaScritta
+                                  ? `Bolla ${r.bollaScritta === SENZA_NUMERO ? 'senza numero' : r.bollaScritta} da collegare`
+                                  : `Con una bolla di ${r.fornitore}: collegala`}
+                              </span>
+                            )}
+                            {bolleProposte.length > 0 && (
+                              <span className="proposte-articolo">
+                                <span className="sotto">Bolla:</span>
+                                {bolleProposte.map((b) => (
+                                  <button
+                                    key={b.id}
+                                    type="button"
+                                    className="proposta-articolo"
+                                    title={`Del ${formattaData(b.data)}${b.lavoroId === lavoroId && lavoroId ? ', consegnata in questo cantiere' : ''}`}
+                                    onClick={() => scegliBolla(r.chiave, b)}
+                                  >
+                                    {testoBolla(b)}, {formattaData(b.data)}
+                                  </button>
+                                ))}
+                              </span>
+                            )}
                             {proposti.length > 0 && (
                               <span className="proposte-articolo">
                                 <span className="sotto">Forse:</span>
@@ -1535,12 +1786,37 @@ export function RapportinoScheda() {
                             />
                           </td>
                           <td className="numero non-a-capo">{importo !== null ? formattaEuro(importo) : ''}</td>
-                          <td>
+                          <td className="azioni-riga">
+                            <button
+                              type="button"
+                              className="collegamento"
+                              aria-expanded={sceltaBolla === r.chiave}
+                              onClick={() => setSceltaBolla((x) => (x === r.chiave ? null : r.chiave))}
+                            >
+                              Bolla
+                            </button>
                             <button type="button" className="collegamento" onClick={() => togliRiga('materiali', r.chiave)}>
                               Togli
                             </button>
                           </td>
                         </tr>
+                        {sceltaBolla === r.chiave && (
+                          <tr className="riga-scelta-bolla">
+                            <td colSpan={6}>
+                              <SceltaBolla
+                                bolle={bolle}
+                                lavoroId={lavoroId}
+                                scritta={r.bollaScritta}
+                                fornitore={r.fornitore}
+                                attuale={r.bolla}
+                                onScegli={(b) => scegliBolla(r.chiave, b)}
+                                onScritta={(t) => cambiaRiga('materiali', r.chiave, { bollaScritta: t })}
+                                onChiudi={() => setSceltaBolla(null)}
+                              />
+                            </td>
+                          </tr>
+                        )}
+                        </Fragment>
                       )
                     })}
                   </tbody>

@@ -228,6 +228,8 @@ export async function materialiDelLavoro(lavoroId: string): Promise<MaterialiDel
       .select('id, tipo, quantita, prezzo_vendita_unitario, articolo:articoli(id, codice, descrizione, unita_misura)')
       .eq('lavoro_id', lavoroId)
       .in('tipo', ['uscita', 'rientro'])
+      // Le uscite create dal rapportino per il materiale di una bolla non sono del terminale: contano come rapportino.
+      .is('rapportino_materiale_id', null)
       .limit(5000),
     supabase.from('v_operazioni_magazzino').select('*').eq('lavoro_id', lavoroId).order('avvenuto_il', { ascending: false }),
   ])
@@ -284,6 +286,8 @@ export async function articoliDeiRapportini(lavoroId: string): Promise<Map<strin
     .eq('rapportino.lavoro_id', lavoroId)
     .neq('rapportino.stato', 'da_verificare')
     .not('articolo_id', 'is', null)
+    // Il materiale preso da una bolla consegnata in cantiere non passa dal terminale: non è un doppione.
+    .is('bolla_id', null)
     .limit(5000)
   if (error) throw new Error(error.message)
   const perArticolo = new Map<string, string[]>()

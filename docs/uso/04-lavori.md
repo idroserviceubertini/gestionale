@@ -105,7 +105,13 @@ Nel riepilogo economico, in **Da fatturare** e nella scheda del cliente i materi
 - **Terminale**: il materiale preso in magazzino con il terminale TC22 per questo lavoro, uscite meno rientri. È quello che fa fede.
 - **Rapportini**: il materiale scritto sui rapportini registrati, che serve solo per quello che non passa dal terminale, come il materiale del furgone di scorta o gli extra.
 
-Lo stesso materiale non va mai sia sul terminale sia sul rapportino, così non si conta due volte. Le operazioni del terminale ancora da assegnare non contano finché l'ufficio non le assegna a un lavoro (in **Magazzino**, **Uscite e rientri**); **Da fatturare** avvisa quando ce ne sono. Le bolle consegnate direttamente in cantiere per ora non entrano nel conto: il tecnico scrive sul rapportino "vedi bolla" con il numero, e il collegamento tra rapportino e bolla arriverà con un prossimo aggiornamento.
+Lo stesso materiale non va mai sia sul terminale sia sul rapportino, così non si conta due volte. Le operazioni del terminale ancora da assegnare non contano finché l'ufficio non le assegna a un lavoro (in **Magazzino**, **Uscite e rientri**); **Da fatturare** avvisa quando ce ne sono.
+
+Il materiale consegnato direttamente in cantiere con una bolla conta con i rapportini: il tecnico scrive il materiale usato e "vedi bolla" con il numero, e l'ufficio collega la riga alla bolla caricata (vedi [Rapportini](07-rapportini.md#materiale-arrivato-con-una-bolla)). Quella quantità esce dal magazzino verso il lavoro, ma nel conto conta una volta sola, come riga del rapportino. La bolla da sola non entra nel conto.
+
+## Bolle consegnate in cantiere
+
+Sotto i materiali dal magazzino, se ce ne sono, compaiono le bolle consegnate nel cantiere del lavoro. Per ogni bolla si apre l'elenco delle righe con quanto è arrivato e quanto ne dicono di aver usato i rapportini, con i link ai rapportini che la citano; "Più di quanto arrivato" segnala una quantità usata più alta di quella della bolla. In cima due avvisi: i rapportini che citano una bolla non ancora collegata (con il link per aprirli e collegarla) e le bolle consegnate qui che nessun rapportino cita ancora, il cui materiale resta in magazzino e non va nel conto. **Da fatturare** ricorda le stesse cose con "bolle in cantiere da collegare ai rapportini".
 
 ## Extra
 
