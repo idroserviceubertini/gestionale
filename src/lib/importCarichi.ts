@@ -165,6 +165,10 @@ export interface RigaCarico {
   articolo: Articolo | null
   /** Come si è trovato l'articolo. */
   come: string
+  /** Fattura: la riga dà il costo nuovo dell'articolo (è nella tabella Costi). */
+  aggiornaCosto: boolean
+  /** Fattura, riga riconosciuta che non cambia il costo: perché. */
+  notaCosto: string | null
 }
 
 export interface BollaCarico {
@@ -285,6 +289,8 @@ export function preparaCarichi(
       costo: null,
       articolo: null,
       come: '',
+      aggiornaCosto: false,
+      notaCosto: null,
     }
     righe.push(riga)
     const sbaglio = (messaggio: string) => {
@@ -450,13 +456,21 @@ export function preparaCarichi(
       const dopo = Math.max(...elenco.filter((r) => (r.documento ?? '') === documento).map((r) => r.costo ?? 0))
       const articolo = perId.get(articoloId)
       if (!articolo) continue
-      if (articolo.costo_acquisto !== null && Math.abs(articolo.costo_acquisto - dopo) < 0.00005) continue
+      if (articolo.costo_acquisto !== null && Math.abs(articolo.costo_acquisto - dopo) < 0.00005) {
+        for (const r of elenco) r.notaCosto = 'In magazzino il costo è già questo.'
+        continue
+      }
       if (articolo.costo_aggiornato_il && articolo.costo_aggiornato_il > data) {
         for (const r of elenco)
           if (!r.avvisi.some((a) => a.startsWith('Costo più recente')))
             r.avvisi.push(`Costo più recente già in magazzino (${dataInTesto(articolo.costo_aggiornato_il)}): non cambia.`)
         continue
       }
+      // La riga che dà il costo: la prima del documento più recente con il prezzo più alto. Le altre lo dicono.
+      const daCosto = elenco.find((r) => (r.documento ?? '') === documento && (r.costo ?? 0) === dopo)
+      for (const r of elenco)
+        if (r === daCosto) r.aggiornaCosto = true
+        else r.notaCosto = 'Il costo nuovo lo dà un\'altra riga dello stesso articolo (documento più recente o prezzo più alto).'
       const v = variazione(articolo.costo_acquisto, dopo)
       costi.push({
         articoloId,

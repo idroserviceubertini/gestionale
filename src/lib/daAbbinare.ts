@@ -1,5 +1,6 @@
 import type { Articolo } from './articoli'
 import { chiaveCodice, type CodiceFornitore } from './codiciFornitore'
+import { gettoni, indiceSomiglianza, piuSimili, somiglianza, type IndiceSomiglianza } from './somiglianza'
 import { supabase, type Riga } from './supabase'
 
 // Coda da abbinare: righe di bolle e fatture che l'import non ha riconosciuto. Si abbinano a un articolo esistente o a
@@ -73,13 +74,18 @@ export function raggruppa(righe: RigaDaAbbinare[]): GruppoDaAbbinare[] {
   return [...gruppi.values()]
 }
 
-function parole(testo: string): Set<string> {
-  return new Set(
-    normale(testo)
-      .split(/[^a-z0-9,.]+/)
-      .map((p) => p.replace(/^[,.]+|[,.]+$/g, ''))
-      .filter((p) => p.length >= 2),
-  )
+// L'indice della somiglianza si calcola una volta per elenco di articoli e codici, non per ogni riga.
+let ultimoIndice: { articoli: Articolo[]; codici: CodiceFornitore[]; indice: IndiceSomiglianza } | null = null
+
+function indice(articoli: Articolo[], codici: CodiceFornitore[]): IndiceSomiglianza {
+  if (ultimoIndice?.articoli !== articoli || ultimoIndice.codici !== codici)
+    ultimoIndice = { articoli, codici, indice: indiceSomiglianza(articoli, codici) }
+  return ultimoIndice.indice
+}
+
+/** Il testo della riga che si confronta con gli articoli: descrizione e codice del fornitore. */
+function testoGruppo(gruppo: GruppoDaAbbinare): string {
+  return `${gruppo.descrizione} ${gruppo.codiceFornitore ?? ''}`
 }
 
 /**
@@ -87,9 +93,9 @@ function parole(testo: string): Set<string> {
  * - stesso codice usato per lo stesso articolo da un altro fornitore;
  * - stessa descrizione, senza contare spazi, maiuscole e il prefisso "TH/";
  * - codice del fornitore scritto nella descrizione dell'articolo (con Levante dava anche falsi positivi);
- * - descrizioni simili, per parole in comune.
+ * - descrizioni simili: parole in comune pesate per rarità, con misure e codici che contano di più (somiglianza.ts).
  */
-export function candidati(gruppo: GruppoDaAbbinare, articoli: Articolo[], codici: CodiceFornitore[], quanti = 5): Candidato[] {
+export function candidati(gruppo: GruppoDaAbbinare, articoli: Articolo[], codici: CodiceFornitore[], quanti = 8): Candidato[] {
   const materiali = articoli.filter((a) => a.tipo === 'materiale' && a.attivo)
   const perId = new Map(materiali.map((a) => [a.id, a]))
   const punteggi = new Map<string, Candidato>()
@@ -116,37 +122,49 @@ export function candidati(gruppo: GruppoDaAbbinare, articoli: Articolo[], codici
   }
 
   const descrizione = normale(gruppo.descrizione)
-  const paroleRiga = parole(gruppo.descrizione)
-  for (const a of materiali) {
-    if (normale(a.descrizione) === descrizione) {
-      proponi(a, 90, 'Stessa descrizione')
-      continue
-    }
-    if (paroleRiga.size === 0) continue
-    const paroleArticolo = parole(a.descrizione)
-    let comuni = 0
-    for (const p of paroleRiga) if (paroleArticolo.has(p)) comuni += 1
-    if (comuni === 0) continue
-    const simile = comuni / (paroleRiga.size + paroleArticolo.size - comuni)
-    if (simile >= 0.25) proponi(a, Math.round(60 * simile), 'Descrizione simile')
-  }
+  for (const a of materiali) if (normale(a.descrizione) === descrizione) proponi(a, 90, 'Stessa descrizione')
+
+  // Sotto la soglia delle proposte forti: una descrizione simile non basta a escludere la riga da "Seleziona tutte".
+  for (const { articolo, somiglianza: s } of piuSimili(testoGruppo(gruppo), indice(articoli, codici), 0.3, quanti))
+    proponi(articolo, Math.round(65 * s.valore), `In comune: ${s.comuni.slice(0, 4).join(', ').toUpperCase()}`)
 
   return [...punteggi.values()].sort((x, y) => y.punteggio - x.punteggio).slice(0, quanti)
 }
 
-/** Ricerca libera tra i materiali attivi: codice, descrizione o codice fornitore. */
-export function cercaArticoli(testo: string, articoli: Articolo[], codici: CodiceFornitore[], quanti = 10): Articolo[] {
+/**
+ * Ricerca libera tra i materiali attivi: codice, descrizione o codice fornitore. Con il gruppo, i risultati partono da
+ * quelli più simili alla riga da abbinare.
+ */
+export function cercaArticoli(
+  testo: string,
+  articoli: Articolo[],
+  codici: CodiceFornitore[],
+  quanti = 10,
+  gruppo?: GruppoDaAbbinare,
+): Articolo[] {
   const cercate = normale(testo).split(' ').filter(Boolean)
   if (cercate.length === 0) return []
   const codiciDi = new Map<string, string[]>()
   for (const c of codici) codiciDi.set(c.articolo_id, [...(codiciDi.get(c.articolo_id) ?? []), c.codice])
-  return articoli
+  const trovati = articoli
     .filter((a) => a.tipo === 'materiale' && a.attivo)
     .filter((a) => {
       const t = normale([a.codice, a.descrizione, ...(codiciDi.get(a.id) ?? [])].join(' '))
       return cercate.every((p) => t.includes(p))
     })
-    .slice(0, quanti)
+  if (gruppo && trovati.length > 1) {
+    const indiceArticoli = indice(articoli, codici)
+    const riga = gettoni(testoGruppo(gruppo))
+    const voci = new Map(indiceArticoli.voci.map((v) => [v.articolo.id, v]))
+    const valore = new Map(
+      trovati.map((a) => {
+        const voce = voci.get(a.id)
+        return [a.id, voce ? somiglianza(riga, voce, indiceArticoli).valore : 0] as const
+      }),
+    )
+    trovati.sort((x, y) => (valore.get(y.id) ?? 0) - (valore.get(x.id) ?? 0))
+  }
+  return trovati.slice(0, quanti)
 }
 
 /** Abbina il gruppo (basta una riga: il database prende anche le altre uguali). Restituisce le righe abbinate. */

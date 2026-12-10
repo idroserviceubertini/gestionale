@@ -16,7 +16,7 @@ La bolla è la prima cosa che arriva: si fotografa e la legge l'IA. La fattura a
 2. **Lettura con l'IA.** Fornitore, numero e data del DDT, riferimento d'ordine o cantiere, e per ogni riga codice fornitore, descrizione, unità e quantità. Dal 9 dicembre 2026 la fa l'app (Magazzino, Bolle da foto, Edge Function `leggi-bolla`); il foglio Carichi compilato da una chat resta per le fatture e come alternativa.
 3. **Abbinamento automatico.** Codice fornitore già noto: riconosciuta. Altrimenti la riga va in **Da abbinare**, con gli articoli proposti.
 4. **Verifica.** Si guardano solo le righe da abbinare: "è questo articolo", "crea nuovo" (codice automatico, poi etichetta) o "scarta". La scelta si salva nei codici fornitore.
-5. **Fattura.** Aggiorna il costo degli articoli: documento più recente e, nello stesso documento, prezzo più alto. Le righe sconosciute vanno nella stessa coda.
+5. **Fattura.** Aggiorna il costo degli articoli: documento più recente e, nello stesso documento, prezzo più alto. Le righe sconosciute vanno nella stessa coda. Dal 10 dicembre 2026 si carica il file XML della fattura elettronica direttamente nell'app, che controlla anche se le bolle citate sono state caricate.
 
 Le prime settimane quasi tutte le righe saranno da abbinare. Per accelerare, prima dell'avvio si caricano come fattura gli ultimi mesi dei fornitori principali e se ne abbinano le righe: imparano i codici senza toccare le quantità.
 
@@ -46,7 +46,7 @@ Le prime settimane quasi tutte le righe saranno da abbinare. Per accelerare, pri
 1. Fatto il 5 dicembre 2026, nella pull request #8: coda da abbinare, niente articoli creati da soli, scelta bolle o fattura, righe di bolla senza costo, registrazione in una sola transazione.
 2. Fattore di conversione e unità del fornitore sui codici fornitore, codici produttore, unisci articoli.
 3. Foto o PDF della bolla letti dall'IA nell'app, insieme alla lettura dei rapportini della fase 2. Fatto il 9 dicembre 2026 (versione 0.8.0): Magazzino, Bolle da foto.
-4. XML della fattura letto direttamente nell'app, anticipato dalla fase 3.
+4. XML della fattura letto direttamente nell'app (fase 3). Fatto il 10 dicembre 2026 (versione 0.11.0): Magazzino, Carica bolle e fatture, File XML della fattura elettronica; regole in [decisioni.md](decisioni.md).
 
 ## Da chiedere a Simone
 

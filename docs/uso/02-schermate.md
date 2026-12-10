@@ -17,7 +17,7 @@ Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mos
 | Da fatturare | Lavori con qualcosa da fatturare, dal più urgente, con quanto resta e da quanto aspetta il primo rapportino; registro delle fatture emesse con gli incassi; registrazione di una fattura con i lavori coperti, che segna fatturati i rapportini. Tutto in [Da fatturare, fatture e certificazioni](08-fatture-e-certificazioni.md) |
 | Certificazioni | Certificazioni e pratiche di tutti i lavori, anche già incassati, con cosa manca per rilasciarle, e stato da cambiare una alla volta o insieme. Tutto in [Da fatturare, fatture e certificazioni](08-fatture-e-certificazioni.md) |
 | Ore e personale | Personale: elenco con ricerca, filtri e controlli; scheda con i soprannomi scritti sui rapportini; disattivazione. Ore: ore di ogni persona dai rapportini e d'ufficio, riepilogo dell'anno, ufficio mese per mese, giorno per giorno. Assenze: ferie, permessi, malattia, corsi e fiere, anche per più persone e più giorni insieme. Mese per le paghe: la griglia del mese con straordinari e buoni pasto, da scaricare in Excel o da mandare al commercialista con una mail Gmail già scritta. Tutto in [Personale](05-personale.md) |
-| Magazzino | Articoli (materiali e lavorazioni) con codice dell'etichetta, codici dei fornitori, costo netto, ricarico e prezzo di vendita collegati, giacenza e inventario, export e reimport in Excel, bolle lette dalle foto con Claude, bolle e fatture caricate da file, etichette Dymo; attrezzature singole e gruppi di attrezzi con uscite e rientri; fornitori. Tutto in [Magazzino](06-magazzino.md). Il terminale TC22 e la lettura diretta della fattura elettronica arrivano nella fase 3 |
+| Magazzino | Articoli (materiali e lavorazioni) con codice dell'etichetta, codici dei fornitori, costo netto, ricarico e prezzo di vendita collegati, giacenza e inventario, export e reimport in Excel, bolle lette dalle foto con Claude, fatture caricate dal file XML della fattura elettronica, bolle e fatture caricate da file Excel, etichette Dymo; attrezzature singole e gruppi di attrezzi con uscite e rientri; fornitori. Tutto in [Magazzino](06-magazzino.md). Il terminale TC22 arriva più avanti nella fase 3 |
 | Impostazioni | Valori usati nei calcoli, modificabili: tariffa oraria, ricarico predefinito sugli articoli, anticipo degli avvisi di scadenza, da dove si prendono i materiali da fatturare, modello usato per leggere rapportini e bolle dalle foto, soglie di straordinari e buoni pasto del mese per le paghe, mail del commercialista. Spazio occupato dalle foto. Campi personalizzati di lavori e clienti. Da qui si cambia anche la password |
 | Guida | Questa guida, con la ricerca: scrivi una funzione, un pulsante o un argomento nella casella in alto e compaiono solo le sezioni che ne parlano, con un pezzo del testo per capire se è quella giusta. Un clic apre la sezione; Invio apre la prima, Esc torna alla pagina |
 
@@ -48,7 +48,7 @@ Nome e voci dell'elenco si cambiano in qualunque momento; il tipo no. Un campo c
 
 | Schermata | Cosa farà | Fase |
 | --- | --- | --- |
-| Terminale di magazzino | Uscite e rientri di materiali e attrezzature dal TC22, bolle e fatture dei fornitori che aggiornano costi e giacenze | 3 |
+| Terminale di magazzino | Uscite e rientri di materiali e attrezzature dal TC22, per lavoro o con un nome da assegnare dopo | 3 |
 | Scadenze | Manutenzioni dei clienti, controlli F-gas, contratti di manutenzione, furgoni, tarature, garanzie e scadenze del personale, con avvisi via email e calendario Google | 4 |
 
 ## Le fasi
@@ -57,7 +57,7 @@ Nome e voci dell'elenco si cambiano in qualunque momento; il tipo no. Un campo c
 | --- | --- | --- |
 | 0: preparazione | Account, hosting, struttura del database | Completata |
 | 1: fondamenta | Accesso, clienti, cantieri e interventi, personale, magazzino | Completata |
-| 2: rapportini e ore | Rapportini, ore, conti del lavoro, lettura con IA, da fatturare, fatture | In corso |
-| 3: magazzino | Terminale TC22, uscite e rientri, bolle e fatture dei fornitori | Da iniziare |
+| 2: rapportini e ore | Rapportini, ore, conti del lavoro, lettura con IA, da fatturare, fatture | Costruita, in prova |
+| 3: magazzino | Fattura elettronica dei fornitori (fatta), terminale TC22, uscite e rientri, materiali da fatturare dal magazzino | In corso |
 | 4: scadenze e personale | Avvisi, calendario Google, database del personale | Da iniziare |
 | 5: integrazione e avvio | Import dei dati reali, inventario, prova con la carta | Da iniziare |

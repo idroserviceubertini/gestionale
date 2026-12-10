@@ -5,8 +5,8 @@ import { useImpostazioni } from '../lib/useImpostazioni'
 
 const FASI = [
   { nome: 'Fase 1: fondamenta', cosa: 'Accesso, clienti, cantieri e interventi, personale, magazzino', stato: 'Completata' },
-  { nome: 'Fase 2: rapportini e ore', cosa: 'Rapportini, ore, conti del lavoro, lettura con IA, da fatturare, fatture', stato: 'In corso' },
-  { nome: 'Fase 3: magazzino', cosa: 'Terminale TC22, uscite e rientri, bolle e fatture dei fornitori', stato: 'Da iniziare' },
+  { nome: 'Fase 2: rapportini e ore', cosa: 'Rapportini, ore, conti del lavoro, lettura con IA, da fatturare, fatture', stato: 'In prova' },
+  { nome: 'Fase 3: magazzino', cosa: 'Fattura elettronica dei fornitori, terminale TC22, uscite e rientri', stato: 'In corso' },
   { nome: 'Fase 4: scadenze e personale', cosa: 'Avvisi, calendario Google, database del personale', stato: 'Da iniziare' },
   { nome: 'Fase 5: integrazione e avvio', cosa: 'Import dei dati reali, inventario, prova con la carta', stato: 'Da iniziare' },
 ]

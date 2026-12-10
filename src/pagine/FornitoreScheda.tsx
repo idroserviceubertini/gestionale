@@ -13,7 +13,7 @@ import {
   pulisciTesto,
 } from '../lib/clienti'
 import { formattaDataOra } from '../lib/formato'
-import { caricaFornitori, chiaveFornitore, type Fornitore } from '../lib/fornitori'
+import { caricaFornitori, chiaveFornitore, unisciFornitori, type Fornitore, type FornitoreElenco } from '../lib/fornitori'
 import { supabase } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 
@@ -39,7 +39,7 @@ function daFornitore(f: Fornitore): Modulo {
 
 type Lettura =
   | { stato: 'caricamento' }
-  | { stato: 'pronto'; fornitore: Fornitore | null; articoli: number }
+  | { stato: 'pronto'; fornitore: Fornitore | null; articoli: number; altri: FornitoreElenco[] }
   | { stato: 'errore'; messaggio: string }
 
 export function FornitoreScheda() {
@@ -47,18 +47,22 @@ export function FornitoreScheda() {
   const nuovo = id === undefined
   const naviga = useNavigate()
   const posizione = useLocation()
-  const appenaCreato = (posizione.state as { salvato?: boolean } | null)?.salvato === true
-  const [lettura, setLettura] = useState<Lettura>(nuovo ? { stato: 'pronto', fornitore: null, articoli: 0 } : { stato: 'caricamento' })
+  const statoArrivo = posizione.state as { salvato?: boolean; esito?: string } | null
+  const appenaCreato = statoArrivo?.salvato === true
+  const [lettura, setLettura] = useState<Lettura>(
+    nuovo ? { stato: 'pronto', fornitore: null, articoli: 0, altri: [] } : { stato: 'caricamento' },
+  )
+  const [letture, setLetture] = useState(0)
   const [modulo, setModulo] = useState<Modulo>(MODULO_VUOTO)
   const [iniziale, setIniziale] = useState<Modulo>(MODULO_VUOTO)
   const [inCorso, setInCorso] = useState(false)
   const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(
-    appenaCreato ? { tipo: 'ok', testo: 'Fornitore salvato.' } : null,
+    appenaCreato ? { tipo: 'ok', testo: 'Fornitore salvato.' } : statoArrivo?.esito ? { tipo: 'ok', testo: statoArrivo.esito } : null,
   )
 
   useEffect(() => {
     if (nuovo) {
-      setLettura({ stato: 'pronto', fornitore: null, articoli: 0 })
+      setLettura({ stato: 'pronto', fornitore: null, articoli: 0, altri: [] })
       setModulo(MODULO_VUOTO)
       setIniziale(MODULO_VUOTO)
       return
@@ -71,7 +75,7 @@ export function FornitoreScheda() {
         const trovato = fornitori.find((f) => f.id === id)
         if (!trovato) return setLettura({ stato: 'errore', messaggio: 'Fornitore non trovato.' })
         const { articoli, ...fornitore } = trovato
-        setLettura({ stato: 'pronto', fornitore, articoli })
+        setLettura({ stato: 'pronto', fornitore, articoli, altri: fornitori.filter((f) => f.id !== id) })
         setModulo(daFornitore(fornitore))
         setIniziale(daFornitore(fornitore))
       },
@@ -80,7 +84,12 @@ export function FornitoreScheda() {
     return () => {
       attivo = false
     }
-  }, [id, nuovo])
+  }, [id, nuovo, letture])
+
+  // Dopo l'unione con un altro fornitore si arriva qui con l'esito (la pagina può essere la stessa, con un altro id).
+  useEffect(() => {
+    if (statoArrivo?.esito) setEsito({ tipo: 'ok', testo: statoArrivo.esito })
+  }, [posizione.key])
 
   const modificato = (Object.keys(MODULO_VUOTO) as (keyof Modulo)[]).some((c) => modulo[c] !== iniziale[c])
   useAvvisoUscita(modificato)
@@ -124,7 +133,12 @@ export function FornitoreScheda() {
       }
       const { data, error } = await supabase.from('fornitori').update(dati).eq('id', id).select('*').single()
       if (error) throw new Error(error.message)
-      setLettura({ stato: 'pronto', fornitore: data, articoli: lettura.stato === 'pronto' ? lettura.articoli : 0 })
+      setLettura({
+        stato: 'pronto',
+        fornitore: data,
+        articoli: lettura.stato === 'pronto' ? lettura.articoli : 0,
+        altri: lettura.stato === 'pronto' ? lettura.altri : [],
+      })
       setModulo(daFornitore(data))
       setIniziale(daFornitore(data))
       setEsito({ tipo: 'ok', testo: 'Modifiche salvate.' })
@@ -250,6 +264,149 @@ export function FornitoreScheda() {
           </p>
         )}
       </form>
+
+      {fornitore && lettura.altri.length > 0 && (
+        <UnisciFornitore
+          fornitore={fornitore}
+          altri={lettura.altri}
+          unito={(tieni, testo) => {
+            if (tieni === fornitore.id) {
+              setEsito({ tipo: 'ok', testo })
+              setLetture((n) => n + 1)
+            } else naviga(`/magazzino/fornitori/${tieni}`, { replace: true, state: { esito: testo } })
+          }}
+        />
+      )}
     </>
+  )
+}
+
+interface PropsUnisci {
+  fornitore: Fornitore
+  altri: FornitoreElenco[]
+  unito: (tieni: string, testo: string) => void
+}
+
+/**
+ * Un fornitore creato due volte per sbaglio: si sceglie l'altro e quale nome tenere. Resta la scheda con quel nome e
+ * prende tutto dall'altra (articoli, codici fornitore, bolle, righe da abbinare); l'altra si elimina.
+ */
+function UnisciFornitore({ fornitore, altri, unito }: PropsUnisci) {
+  const [altroId, setAltroId] = useState('')
+  const [tieniId, setTieniId] = useState('')
+  const [conferma, setConferma] = useState(false)
+  const [inCorso, setInCorso] = useState(false)
+  const [errore, setErrore] = useState<string | null>(null)
+  const altro = altri.find((f) => f.id === altroId) ?? null
+  const tieni = tieniId === fornitore.id ? fornitore : tieniId === altro?.id ? altro : null
+  const togli = tieni && altro ? (tieni.id === fornitore.id ? altro : fornitore) : null
+
+  function scegliAltro(id: string) {
+    setAltroId(id)
+    setTieniId('')
+    setConferma(false)
+    setErrore(null)
+  }
+
+  async function unisci() {
+    if (!tieni || !togli) return
+    setInCorso(true)
+    setErrore(null)
+    try {
+      const n = await unisciFornitori(tieni.id, togli.id, tieni.denominazione)
+      const quanti = (q: number, uno: string, tanti: string) => (q === 1 ? `1 ${uno}` : `${q} ${tanti}`)
+      const passati = [
+        n.articoli && quanti(n.articoli, 'articolo', 'articoli'),
+        n.codici && quanti(n.codici, 'codice fornitore', 'codici fornitore'),
+        n.bolle && quanti(n.bolle, 'bolla', 'bolle'),
+        n.righe && quanti(n.righe, 'riga da abbinare', 'righe da abbinare'),
+      ].filter(Boolean)
+      unito(
+        tieni.id,
+        `Fornitori uniti: ${togli.denominazione} non c'è più e resta ${tieni.denominazione}.` +
+          (passati.length > 0 ? ` Passati: ${passati.join(', ')}.` : '') +
+          (n.codici_doppi > 0
+            ? ` ${quanti(n.codici_doppi, 'codice era', 'codici erano')} già in tutti e due: vale quello di ${tieni.denominazione}.`
+            : ''),
+      )
+      setAltroId('')
+      setTieniId('')
+      setConferma(false)
+    } catch (e) {
+      setErrore(`Fornitori non uniti: ${(e as Error).message}`)
+    }
+    setInCorso(false)
+  }
+
+  return (
+    <section className="scheda modulo-cliente unisci-fornitore">
+      <h2>Unisci a un altro fornitore</h2>
+      <p className="testo-tenue">
+        Se questo fornitore è lo stesso di un altro, creato due volte per sbaglio, uniscili: articoli, codici fornitore, bolle e
+        righe da abbinare passano al fornitore che resta, e l'altro sparisce. Partita IVA, telefono, email e note si tengono
+        se ci sono in uno dei due.
+      </p>
+      <label className="campo">
+        <span>L'altro fornitore</span>
+        <select value={altroId} onChange={(e) => scegliAltro(e.target.value)} disabled={inCorso}>
+          <option value="">Scegli</option>
+          {altri.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.denominazione}
+              {f.partita_iva ? ` (P. IVA ${f.partita_iva})` : ''}
+              {f.attivo ? '' : ' (non attivo)'}
+            </option>
+          ))}
+        </select>
+      </label>
+      {altro && (
+        <fieldset className="campo unisci-fornitore__nome">
+          <legend>Nome da tenere</legend>
+          {[fornitore, altro].map((f) => (
+            <label key={f.id} className="spunta">
+              <input
+                type="radio"
+                name="nome-da-tenere"
+                checked={tieniId === f.id}
+                onChange={() => {
+                  setTieniId(f.id)
+                  setConferma(false)
+                }}
+                disabled={inCorso}
+              />
+              {f.denominazione}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {errore && (
+        <p className="messaggio messaggio--errore" role="alert">
+          {errore}
+        </p>
+      )}
+      {tieni && togli && !conferma && (
+        <div className="modulo-cliente__azioni">
+          <button type="button" className="pulsante pulsante--secondario" onClick={() => setConferma(true)} disabled={inCorso}>
+            Unisci i fornitori
+          </button>
+        </div>
+      )}
+      {tieni && togli && conferma && (
+        <div className="messaggio messaggio--avviso">
+          <p>
+            <strong>{togli.denominazione}</strong> sparisce e tutto passa a <strong>{tieni.denominazione}</strong>. Non si può
+            annullare: confermi?
+          </p>
+          <div className="modulo-cliente__azioni">
+            <button type="button" className="pulsante pulsante--primario" onClick={() => void unisci()} disabled={inCorso}>
+              {inCorso ? 'Unione in corso' : 'Sì, unisci'}
+            </button>
+            <button type="button" className="pulsante pulsante--secondario" onClick={() => setConferma(false)} disabled={inCorso}>
+              Annulla
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
   )
 }

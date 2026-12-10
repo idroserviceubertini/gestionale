@@ -331,7 +331,7 @@ function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPann
   const [inCorso, setInCorso] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
 
-  const trovati = useMemo(() => cercaArticoli(ricerca, articoli, codici), [ricerca, articoli, codici])
+  const trovati = useMemo(() => cercaArticoli(ricerca, articoli, codici, 10, gruppo), [ricerca, articoli, codici, gruppo])
   const primaRiga = gruppo.righe[0].id
   const quante = (n: number) => (n === 1 ? '1 riga' : `${n} righe`)
 
@@ -395,10 +395,17 @@ function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPann
         </p>
       )}
       <h3>Articoli proposti</h3>
-      {proposti.length > 0 ? elencoArticoli(proposti) : <p className="testo-tenue">Nessun articolo simile: cercalo o creane uno nuovo.</p>}
+      {proposti.length > 0 ? (
+        <>
+          <p className="testo-tenue">Dal più simile alla riga: accanto a ognuno, le parole e le misure in comune.</p>
+          {elencoArticoli(proposti)}
+        </>
+      ) : (
+        <p className="testo-tenue">Nessun articolo simile: cercalo o creane uno nuovo.</p>
+      )}
 
       <label className="campo">
-        <span>Cerca un altro articolo</span>
+        <span>Cerca un altro articolo (i risultati partono dai più simili alla riga)</span>
         <input type="search" placeholder="Codice, descrizione, codice fornitore" value={ricerca} onChange={(e) => setRicerca(e.target.value)} />
       </label>
       {ricerca.trim() && (trovati.length > 0 ? elencoArticoli(trovati.map((articolo) => ({ articolo }))) : <p className="testo-tenue">Nessun articolo trovato.</p>)}

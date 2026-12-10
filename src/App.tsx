@@ -29,6 +29,7 @@ const Guida = lazy(() => import('./pagine/Guida').then((modulo) => ({ default: m
 // Anche l'import porta con sé le librerie per leggere Excel e CSV.
 const ClientiImporta = lazy(() => import('./pagine/ClientiImporta').then((modulo) => ({ default: modulo.ClientiImporta })))
 const ArticoliImporta = lazy(() => import('./pagine/ArticoliImporta').then((modulo) => ({ default: modulo.ArticoliImporta })))
+const FatturaXml = lazy(() => import('./pagine/FatturaXml').then((modulo) => ({ default: modulo.FatturaXml })))
 // Rapportini e ore si scaricano quando si aprono, per non appesantire il pacchetto principale.
 const RapportiniElenco = lazy(() => import('./pagine/RapportiniElenco').then((modulo) => ({ default: modulo.RapportiniElenco })))
 const RapportinoScheda = lazy(() => import('./pagine/RapportinoScheda').then((modulo) => ({ default: modulo.RapportinoScheda })))
@@ -224,6 +225,14 @@ function Instradamento() {
           }
         />
         <Route path="magazzino/carica" element={<CaricaDocumenti />} />
+        <Route
+          path="magazzino/fattura-xml"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <FatturaXml />
+            </Suspense>
+          }
+        />
         <Route
           path="magazzino/carichi"
           element={

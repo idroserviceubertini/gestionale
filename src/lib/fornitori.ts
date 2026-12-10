@@ -31,3 +31,27 @@ export function trovaFornitore<T extends Pick<Fornitore, 'denominazione'>>(forni
   const chiave = chiaveFornitore(nome)
   return chiave ? fornitori.find((f) => chiaveFornitore(f.denominazione) === chiave) : undefined
 }
+
+export interface EsitoUnione {
+  articoli: number
+  codici: number
+  codici_doppi: number
+  bolle: number
+  righe: number
+}
+
+/**
+ * Unisce due fornitori: tutto quello di `togli` (articoli, codici fornitore, bolle, righe da abbinare) passa a `tieni`, che
+ * prende il nome scelto, e `togli` viene eliminato. Il database si rifiuta se le partite IVA sono diverse o se c'è la
+ * stessa bolla in tutti e due.
+ */
+export async function unisciFornitori(tieni: string, togli: string, nome: string): Promise<EsitoUnione> {
+  const { data, error } = await supabase.rpc('unisci_fornitori', { p_tieni: tieni, p_togli: togli, p_nome: nome })
+  if (error)
+    throw new Error(
+      /function .*unisci_fornitori|schema cache/i.test(error.message)
+        ? 'nel database manca ancora la funzione per unire i fornitori: va lanciato lo script nello SQL Editor di Supabase.'
+        : error.message,
+    )
+  return data as unknown as EsitoUnione
+}

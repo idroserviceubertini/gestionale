@@ -47,6 +47,17 @@ export function CaricaDocumenti() {
           <p className="testo-tenue">Aggiorna solo il costo degli articoli. Le quantità non cambiano.</p>
           <ul className="scelte-carico">
             <li>
+              <Link to="/magazzino/fattura-xml" className="scelta-carico">
+                <span className="scelta-carico__titolo">
+                  File XML della fattura elettronica <EtichettaIa conIa={false} />
+                </span>
+                <span className="sotto">
+                  Il file della fattura elettronica, anche firmato (.p7m) o in un archivio .zip: l'app legge fornitore, righe e
+                  prezzi esatti e controlla che le sue bolle siano caricate.
+                </span>
+              </Link>
+            </li>
+            <li>
               <Link to="/magazzino/carichi?tipo=fattura" className="scelta-carico">
                 <span className="scelta-carico__titolo">
                   Da file Excel <EtichettaIa conIa={false} />
@@ -57,12 +68,9 @@ export function CaricaDocumenti() {
             <li>
               <div className="scelta-carico scelta-carico--spenta" aria-disabled="true">
                 <span className="scelta-carico__titolo">
-                  Da foto o PDF <span className="etichetta">Non ancora disponibile</span>
+                  Da foto o PDF <span className="etichetta">Non serve</span>
                 </span>
-                <span className="sotto">
-                  Per ora la fattura si carica dal file Excel. È prevista la lettura della fattura elettronica (file XML), che ha
-                  già i prezzi esatti.
-                </span>
+                <span className="sotto">Usa il file XML della fattura elettronica: ha già i prezzi esatti.</span>
               </div>
             </li>
           </ul>
