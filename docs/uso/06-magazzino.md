@@ -287,6 +287,8 @@ Nella scheda, **Uscite e rientri** ha lo storico. Finché il terminale non è in
 
 L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale; il numero porta agli articoli. La scheda ha nome, partita IVA, telefono, email e note. Due fornitori con lo stesso nome non si possono creare: maiuscole, punti e forma societaria non contano, quindi "Cambielli" e "CAMBIELLI S.p.A." sono lo stesso. I fornitori non si eliminano: si disattivano, e articoli e bolle restano collegati.
 
+**Unire due fornitori.** Se lo stesso fornitore è stato creato due volte (per esempio "Pesaresi" e "PESARESI RENATO S.R.L."), in fondo alla scheda di uno dei due c'è **Unisci a un altro fornitore**: scegli l'altro, scegli quale nome tenere, premi **Unisci i fornitori** e conferma. Resta un solo fornitore, con il nome scelto: articoli, codici fornitore, bolle e righe in Da abbinare passano a lui; partita IVA, telefono, email e note si tengono se ci sono in uno dei due (le note di tutti e due). Se lo stesso codice fornitore porta a due articoli diversi, vale quello del fornitore di cui hai tenuto il nome. L'app non unisce due fornitori con partite IVA diverse, né due che hanno la stessa bolla (stesso numero e stessa data): sono quasi sempre fornitori diversi o una bolla caricata due volte. L'unione non si può annullare.
+
 ## Cosa arriva dopo
 
 - Fase 3: uscite e rientri di materiali e attrezzature dal terminale TC22; scarichi con il solo nome che Martina assegna al lavoro; materiali da fatturare presi da uscite, rientri e bolle; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.

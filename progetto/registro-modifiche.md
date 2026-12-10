@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 10/12/2026 | Unire due fornitori (funzione nel database da lanciare, sezione nella scheda): 1 decisione nuova. |
 | 10/12/2026 | Correzioni dopo la prova di Manu (togli fatture dal carico, esiti delle righe con legenda, proposte di Da abbinare per somiglianza): 1 decisione nuova. |
 | 10/12/2026 | Fattura elettronica provata con 6 fatture vere: correzioni alla lettura (codice Idroservice di Imeter, righe SC di Cardinale, DDT di EDIF, unità UN, fornitore simile proposto), 1 decisione nuova, Guida aggiornata. |
 | 10/12/2026 | Fase 3, primo blocco (fattura elettronica XML, versione 0.11.0 in pull request): 2 decisioni nuove, stato, fasi, bolle-e-fatture.md e procedura-carichi-ia.md aggiornati. |

@@ -2340,6 +2340,10 @@ export type Database = {
           file: number
         }[]
       }
+      unisci_fornitori: {
+        Args: { p_nome: string; p_tieni: string; p_togli: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
