@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 10/12/2026 | Pull request #22 provata da Manu sul TC22 e unita (0.12.0 online): stato, prossimo passo, fasi e consegna aggiornati. |
 | 10/12/2026 | Fase 3, terminale TC22 parte 1a (pull request #22, 0.12.0, da provare): 2 decisioni nuove, stato, prossimo passo e fasi aggiornati. |
 | 10/12/2026 | Pull request #21 provata da Manu e unita (0.11.0 online), migrazione `unisci_fornitori` lanciata: stato, prossimo passo e consegna aggiornati. |
 | 10/12/2026 | Unire due fornitori (funzione nel database da lanciare, sezione nella scheda): 1 decisione nuova. |
