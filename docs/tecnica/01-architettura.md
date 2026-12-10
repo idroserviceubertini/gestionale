@@ -64,7 +64,7 @@ Le versioni esatte sono in `package.json` e `package-lock.json`.
 ## Accesso e ruoli nell'app
 
 - `src/lib/auth.tsx` legge la sessione salvata nel browser da supabase-js, segue i cambi (entrata, uscita, link di recupero password) e carica il profilo dalla tabella `profili`.
-- `src/App.tsx` sceglie cosa mostrare: senza accesso solo la schermata di accesso; con accesso ma senza profilo il messaggio "Accesso non ancora abilitato"; ruolo magazzino la schermata del terminale (fase 3); ruolo ufficio il menu con tutte le schermate.
+- `src/App.tsx` sceglie cosa mostrare: senza accesso solo la schermata di accesso; con accesso ma senza profilo il messaggio "Accesso non ancora abilitato"; ruolo magazzino solo la schermata del terminale (`src/pagine/Terminale.tsx`); ruolo ufficio il menu con tutte le schermate, più la stessa schermata del terminale a tutta pagina su `/terminale`.
 - Il link di recupero password riporta a `/reimposta-password`. supabase-js riconosce il link e l'app mostra la schermata per scegliere la nuova password. Se il link è scaduto, l'errore arriva nell'indirizzo: `main.tsx` lo conserva e la schermata di accesso lo spiega.
 
 Nascondere una schermata non protegge niente: i permessi veri sono le regole del database descritte in [Database](02-database.md) e [Sicurezza](03-sicurezza.md).
@@ -87,6 +87,7 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/personale/assenze` | Assenze: segna ferie, permessi, malattia, corsi e fiere per una o più persone e uno o più giorni, riepilogo ed elenco del periodo; `?anno=`, `?mese=` e `?persona=` | `src/pagine/AssenzeElenco.tsx` |
 | `/personale/mese` | Mese per le paghe: griglia del mese con straordinari, buoni pasto e assenze, avvisi, file Excel, mail al commercialista; `?anno=` e `?mese=` (di partenza il mese in corso) | `src/pagine/OreMese.tsx`, calcolo in `src/lib/oreMese.ts`, file in `src/lib/esportaOreMese.ts`, mail in `src/componenti/MailCommercialista.tsx` e `src/lib/mailOreMese.ts` (link Gmail in `src/lib/gmail.ts`) |
 | `/personale/nuovo` e `/personale/<id>` | Scheda della persona, nuova o esistente, con i soprannomi | `src/pagine/PersonaScheda.tsx` |
+| `/terminale` | Terminale di magazzino: per il ruolo magazzino è l'unica schermata, a qualunque indirizzo; logica in `src/lib/terminale.ts` | `src/pagine/Terminale.tsx` |
 | `/magazzino` | Elenco degli articoli, con le schede Articoli, Attrezzature, Fornitori in cima (`src/componenti/SchedeMagazzino.tsx`) | `src/pagine/ArticoliElenco.tsx` |
 | `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, giacenza, inventario e movimenti | `src/pagine/ArticoloScheda.tsx` |
 | `/magazzino/importa` | Import degli articoli da Excel o CSV | `src/pagine/ArticoliImporta.tsx` |

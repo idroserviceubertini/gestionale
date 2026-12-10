@@ -37,25 +37,6 @@ export function NonAbilitato() {
   )
 }
 
-/** Schermata per l'accesso del terminale Zebra TC22: arriva nella fase 3. */
-export function MagazzinoTerminale() {
-  const { esci } = useAccesso()
-  return (
-    <SchermataSemplice>
-      <div className="modulo">
-        <h1>Terminale magazzino</h1>
-        <p>
-          Da qui i tecnici registreranno uscite e rientri di materiale per cantiere leggendo le etichette. La
-          schermata arriva nella fase 3.
-        </p>
-        <button type="button" className="pulsante pulsante--secondario" onClick={() => void esci()}>
-          Esci
-        </button>
-      </div>
-    </SchermataSemplice>
-  )
-}
-
 export function NonTrovata() {
   return (
     <>

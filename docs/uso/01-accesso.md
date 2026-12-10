@@ -13,7 +13,7 @@ L'accesso resta attivo su quel dispositivo finché non premi **Esci** in fondo a
 | Accesso | Chi lo usa | Cosa può fare |
 | --- | --- | --- |
 | Ufficio | Amministrazione e titolare | Tutto il gestionale |
-| Magazzino | Il terminale Zebra TC22, dalla fase 3 | Solo uscite e rientri di materiale e prestiti di attrezzature |
+| Magazzino | Il terminale Zebra TC22 | Solo la schermata del terminale: uscite e rientri di materiale (i prestiti di attrezzature arrivano dopo) |
 
 Non ci si può registrare da soli: gli accessi li crea chi amministra il progetto su Supabase. Se dopo l'accesso compare "Accesso non ancora abilitato", l'utente esiste ma non ha ancora un profilo: va aggiunto come spiegato in [Database](../tecnica/02-database.md).
 

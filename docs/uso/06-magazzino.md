@@ -2,7 +2,7 @@
 
 La schermata **Magazzino** ha cinque parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori**, **Bolle da foto** e **Da abbinare**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Bolle da foto si caricano le foto delle bolle dei fornitori, che legge Claude, e aspettano quelle da verificare; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto. Accanto a Bolle da foto e Da abbinare c'è quante ne aspettano.
 
-Uscite e rientri dal terminale Zebra TC22 arrivano più avanti nella fase 3. Già adesso si possono preparare articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, caricare le bolle dalle foto, caricare le fatture dal file XML della fattura elettronica, caricare bolle e fatture da un file Excel e stampare le etichette.
+Dal terminale Zebra TC22 i tecnici registrano uscite e rientri di materiale leggendo le etichette (vedi [Il terminale di magazzino](#il-terminale-di-magazzino-tc22)). Dall'ufficio si preparano articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, si caricano le bolle dalle foto, le fatture dal file XML della fattura elettronica e bolle e fatture da un file Excel, e si stampano le etichette.
 
 ## Il codice
 
@@ -259,6 +259,36 @@ Le bolle si caricano più comodamente da **Bolle da foto** e le fatture da **Fat
 
 Poi si carica il file con **Carica bolle e fatture**, **Da file Excel** sotto Bolla o sotto Fattura, e si controlla l'anteprima.
 
+## Il terminale di magazzino (TC22)
+
+Sul TC22 l'app si apre in Chrome con l'accesso **Magazzino** e mostra solo questa schermata. Dall'ufficio la stessa schermata si apre con il pulsante **Terminale** in alto nel magazzino, per provarla o per registrare un'uscita dal banco; **Torna al gestionale** riporta indietro.
+
+Ogni operazione ha quattro passi, riassunti nella fascia azzurra in alto: toccando una voce (**Chi**, **Cosa**, **Lavoro**) la si cambia senza perdere gli articoli già letti.
+
+1. **Chi sei?**: il tecnico tocca il suo nome. Ci sono le persone interne e attive di Ore e personale.
+2. **Cosa fai?**: **Uscita** se prende materiale, **Rientro** se riporta materiale non usato.
+3. **Per quale lavoro?**: i cantieri e gli interventi accettati o in corso, con il cliente; si cerca per cliente, via, comune, numero o per i nomi usati sui rapportini. Se il lavoro non c'è, **Non lo trovo: scrivo il nome** fa scrivere cliente, via o comune: l'uscita resta **da assegnare** e l'ufficio la collega al lavoro giusto.
+4. **Leggi il materiale**: si punta l'etichetta e si preme il tasto giallo. Ogni lettura aggiunge l'articolo, o ne aumenta di 1 la quantità se c'è già; il terminale vibra e dice cosa ha letto. La quantità si cambia con **−** e **+** o toccando il numero e scrivendola (metri e chili anche con i decimali, per esempio 25,5); **Togli** leva la riga. Se l'etichetta manca o non si legge: **Cerca per nome** o **Scrivi il codice**. Alla fine **Registra l'uscita** (o il rientro).
+
+Cosa può succedere:
+
+- **Codice non trovato**: l'etichetta non corrisponde a nessun articolo attivo. Si cerca l'articolo per nome; se non c'è, il pezzo si mette da parte per l'ufficio.
+- Il codice di un'**attrezzatura** (ATT0001...) per ora non si registra dal terminale: i prestiti si segnano in ufficio, dalla scheda dell'attrezzatura, finché non arriva la parte del terminale per le attrezzature.
+- Le **lavorazioni** non escono dal magazzino.
+- Se il codice letto è il codice di un fornitore, l'app trova l'articolo dai codici dei fornitori; se porta a più articoli chiede quale.
+- **Senza Wi-Fi** la registrazione non parte: le letture restano sullo schermo e si riprova. Anche se la prima volta il terminale non ha ricevuto la risposta, l'operazione non viene registrata due volte.
+- Se Chrome si chiude o si ricarica a metà, l'operazione riparte da dove era rimasta (fino a 12 ore).
+- Dopo la registrazione **Altra operazione** riparte con la stessa persona, **Ho finito** torna alla scelta del nome; dopo 45 secondi ci torna da solo.
+
+Ogni uscita copia il prezzo di vendita dell'articolo in quel momento, come i rapportini; se l'articolo non ha un costo resta senza prezzo. Uscite e rientri cambiano subito la giacenza e si vedono nella scheda dell'articolo, in **Movimenti**, con il lavoro o la scritta **Da assegnare** e il nome scritto dal tecnico. La schermata dell'ufficio per vedere tutte le operazioni e assegnare quelle da assegnare arriva nella prossima parte della fase 3.
+
+### Preparare il TC22
+
+1. **Accesso Magazzino**: chi amministra Supabase crea l'utente in Authentication, Users, **Add user** (email e password, con **Auto Confirm User**), poi gli dà il ruolo magazzino come spiegato in [Database](../tecnica/02-database.md). La password non si scrive da nessuna parte se non nel gestore delle password.
+2. Su Chrome del TC22 si apre l'indirizzo dell'app, si entra con l'accesso Magazzino e si aggiunge l'app alla schermata Home (menu di Chrome, **Aggiungi a schermata Home**).
+3. **DataWedge** (l'app Zebra che comanda il lettore): nel profilo usato da Chrome, **Keystroke output** attivo; in **Basic Data Formatting** spuntare **Send ENTER key**. L'app legge il codice anche senza Invio, ma con l'Invio è più rapida. Il lettore deve leggere il Code 128, quello delle etichette Dymo.
+4. Prova: stampare un'etichetta, leggerla e controllare che compaia l'articolo giusto.
+
 ## Etichette
 
 Le etichette si stampano con la Dymo LabelWriter 550 sul rotolo 99012 (89 x 36 mm): codice in grassetto, codice a barre (Code 128, quello che legge il TC22) e descrizione. **Stampa etichetta** è nella scheda dell'articolo e dell'attrezzatura; dall'elenco degli articoli **Stampa etichette** ne stampa una per ogni articolo scelto.
@@ -291,4 +321,4 @@ L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale
 
 ## Cosa arriva dopo
 
-- Fase 3: uscite e rientri di materiali e attrezzature dal terminale TC22; scarichi con il solo nome che Martina assegna al lavoro; materiali da fatturare presi da uscite, rientri e bolle; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.
+- Fase 3: in ufficio la schermata Uscite e rientri, con le operazioni da assegnare a un lavoro e i materiali del magazzino nella scheda del lavoro; prestiti delle attrezzature dal terminale; materiali da fatturare presi da uscite, rientri e bolle; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.

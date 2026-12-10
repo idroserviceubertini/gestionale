@@ -32,6 +32,7 @@ Ogni modifica alla struttura è un file SQL in `supabase/migrations/`, applicato
 | 20261210101500 | buono_pasto_senza_sospeso | `impostazioni.ore_minime_buono_pasto` da 6 a 8, anche come valore di partenza (il buono spetta solo con la giornata intera); lavori e rapportini con stato `sospeso` portati a `in_corso` (nessuno al 10/12/2026). I vincoli su `lavori.stato` e `rapportini.stato_lavoro` accettavano ancora `sospeso` per il codice già pubblicato: tolto da `senza_sospeso_vincoli`. Applicata da Manu nello SQL Editor |
 | 20261210111500 | senza_sospeso_vincoli | Secondo passaggio, dopo la pubblicazione della 0.10.0: `lavori_stato_check` e `rapportini_stato_lavoro_check` ricreati senza `sospeso`. Applicata da Manu nello SQL Editor, con a parte `personale.al_commercialista` falso per Simone |
 | 20261210120000 | unisci_fornitori | Funzione `unisci_fornitori(p_tieni, p_togli, p_nome)`: unisce un fornitore doppione in quello da tenere (articoli, codici fornitore, bolle, righe da abbinare), con il nome scelto tra i due, poi elimina il doppione. Applicata da Manu nello SQL Editor il 10 dicembre con lo script `sql/2026-12-10-unisci_fornitori.sql` dei file del progetto. |
+| 20261210140000 | terminale_uscite_rientri | Terminale TC22: in `movimenti_magazzino` le colonne `da_assegnare` (nome del cantiere scritto dal tecnico), `operazione_id` (righe confermate insieme) e `aggiornato_il` con il trigger; il vincolo che chiedeva lavoro e prezzo su uscite e rientri diventa `movimenti_magazzino_lavoro_o_nome` (lavoro oppure nome, prezzo facoltativo); funzioni `lavori_terminale()`, `registra_uscite_rientri(p)` e, nello schema private, `lavori_per_terminale()` e `operazione_registrata(uuid)`. Applicata da Manu nello SQL Editor il 10 dicembre con lo script `sql/2026-12-10-terminale_uscite_rientri.sql` dei file del progetto. |
 | 20261209110311 | rapportini_stato_lettura | Stato della lettura dalle foto, che ora continua in sottofondo: `rapportini.lettura_stato` (`in_corso`, `fatta`, `errore`), `lettura_errore` (messaggio per l'ufficio) e `lettura_iniziata_il`; le letture già salvate passano a `fatta`. Applicata dal connettore |
 
 Una migrazione già applicata non si modifica mai: si scrive una migrazione nuova. La procedura è in [Sviluppo](04-sviluppo.md).
@@ -72,6 +73,15 @@ Decisione del 5 dicembre 2026: la bolla è l'unica fonte delle quantità, la fat
 - `righe_da_abbinare.stato`: `da_abbinare`, `abbinata` (con `articolo_id` e `abbinata_il`), `scartata` (trasporto, imballo e simili: la riga di bolla resta senza articolo).
 
 Il trigger `articoli_data_costo` scrive in `articoli.costo_aggiornato_il` la data di oggi quando il costo cambia, salvo quando la data arriva insieme al costo (per esempio dall'import iniziale da Levante).
+
+## Uscite e rientri dal terminale
+
+Decisioni del 2 e del 10 dicembre 2026: i tecnici usano il TC22 con l'accesso magazzino; un'uscita si registra anche senza lavoro, con il nome scritto dal tecnico, e l'ufficio la assegna dopo.
+
+- **`movimenti_magazzino`**: `tipo` uscita (quantità negativa), rientro (positiva) o rettifica (inventario). Uscite e rientri hanno `lavoro_id` oppure `da_assegnare` (vincolo `movimenti_magazzino_lavoro_o_nome`); `prezzo_vendita_unitario` è copiato da `v_articoli` al momento, vuoto se l'articolo non ha costo. `operazione_id` raggruppa le righe confermate insieme; `da_assegnare` resta anche dopo l'assegnazione, come memoria di cosa aveva scritto il tecnico. Le righe senza lavoro sono fuori dal consuntivo di `v_materiali_lavoro` finché l'ufficio non scrive `lavoro_id`.
+- **`lavori_terminale()`** (`security invoker`) chiama **`private.lavori_per_terminale()`** (`security definer`, solo ruoli magazzino e ufficio): lavori accettati o in corso con il nome del cliente, perché il ruolo magazzino non legge `clienti`. Sta nello schema private, non esposto dalle API, come le altre funzioni `security definer`.
+- **`registra_uscite_rientri(p jsonb)`** (`security invoker`, valgono le regole di chi chiama): `p` ha `operazione_id` (scelto dal terminale), `tipo`, `personale_id` (interno e attivo), `lavoro_id` (accettato o in corso) oppure `da_assegnare` (al massimo 200 caratteri), `note` e `righe` con `articolo_id` e `quantita` positiva (al massimo 300 righe). Rifiuta articoli non attivi e lavorazioni; tutto in una transazione. Se `private.operazione_registrata(operazione_id)` dice che l'operazione c'è già (il ruolo magazzino non legge i movimenti), non scrive niente e risponde `gia_registrata: true`: così una conferma ripetuta dopo una risposta persa non registra due volte. Un blocco consultivo sull'id evita due conferme contemporanee.
+- Il ruolo magazzino conserva la regola `magazzino_registra` per inserire direttamente, ma l'app passa sempre dalla funzione.
 
 ## Rapportini e ore
 
@@ -151,7 +161,7 @@ Gli utenti stanno in Supabase Auth. Per usare l'app ognuno ha bisogno anche di u
 Per aggiungere un utente:
 
 1. Dashboard Supabase, **Authentication**, **Users**, **Add user**, **Create new user**: email, password robusta da salvare su Dashlane, opzione **Auto Confirm User** attiva.
-2. Nella dashboard, **SQL Editor**, esegui (cambiando email, ruolo e nome):
+2. Nella dashboard, **SQL Editor**, esegui (cambiando email, ruolo e nome; per il terminale TC22 il ruolo è `magazzino` e il nome per esempio `Terminale TC22`):
 
 ```sql
 insert into public.profili (id, ruolo, nome)
@@ -197,4 +207,4 @@ npx supabase gen types typescript --project-id sdclptqtaxwvmwtcmutn > src/lib/da
 
 ## Controlli
 
-Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 10 dicembre 2026, dopo `buono_pasto_senza_sospeso`: nessun avviso nuovo. Tra le informazioni compaiono le tabelle di copia dello schema `backup_prove` (RLS attivo senza regole e senza chiave primaria, di proposito: non le legge nessuno). Resta un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database quasi vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.
+Dopo ogni migrazione si controllano gli Advisors della dashboard (sicurezza e prestazioni). Stato al 10 dicembre 2026, dopo `terminale_uscite_rientri`: nessun avviso nuovo (solo "unused index" per i due indici nuovi di `movimenti_magazzino`). Tra le informazioni compaiono le tabelle di copia dello schema `backup_prove` (RLS attivo senza regole e senza chiave primaria, di proposito: non le legge nessuno). Resta un solo avviso di sicurezza, "Leaked Password Protection Disabled", cioè il controllo delle password finite in elenchi pubblici (HaveIBeenPwned). È una funzione del piano Pro: va attivata al passaggio al Pro previsto all'avvio, dalle impostazioni di Auth della dashboard (provider Email). Tra le prestazioni compaiono "unused index", normale con il database quasi vuoto, e "multiple permissive policies", accettato: sulle stesse tabelle convivono di proposito le regole dell'ufficio e del magazzino.

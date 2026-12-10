@@ -2659,3 +2659,336 @@ tr.da-controllare > td:first-child {
 .opzioni-fattura .campo {
   min-width: 200px;
 }
+
+/* ---------- Terminale di magazzino (Zebra TC22, schermo da 6 pollici) ---------- */
+
+.terminale {
+  display: flex;
+  flex-direction: column;
+  max-width: 600px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bianco);
+}
+
+.terminale__testa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bordo);
+}
+
+.terminale__testa .marchio__goccia svg {
+  width: 22px;
+  height: 22px;
+}
+
+.terminale__servizio {
+  display: flex;
+  gap: 8px;
+}
+
+.terminale__riepilogo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--blu-tenue);
+}
+
+.terminale__voce {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid var(--bordo-campo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--bianco);
+  color: var(--testo);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.terminale__voce--attiva {
+  border-color: var(--blu);
+  outline: 2px solid rgba(29, 95, 209, 0.25);
+}
+
+.terminale__voce-etichetta {
+  color: var(--testo-tenue);
+  font-size: 12px;
+}
+
+.terminale__voce-valore {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terminale__contenuto {
+  flex: 1;
+  padding: 14px;
+}
+
+.terminale__passo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.terminale__passo h1 {
+  margin: 0;
+  font-family: var(--carattere-titoli);
+  font-size: 22px;
+}
+
+.terminale__passo p {
+  margin: 0;
+}
+
+.terminale__grande {
+  min-height: 56px;
+  font-size: 17px;
+}
+
+.terminale__griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.terminale__scelta,
+.terminale__lavoro,
+.terminale__risultato {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--bordo-campo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--bianco);
+  color: var(--testo);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.terminale__scelta {
+  font-weight: 600;
+}
+
+.terminale__scelta:active,
+.terminale__lavoro:active,
+.terminale__risultato:active {
+  background: var(--blu-tenue);
+}
+
+.terminale__tipi {
+  display: grid;
+  gap: 12px;
+}
+
+.terminale__tipo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 96px;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: var(--raggio);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.terminale__tipo strong {
+  font-size: 22px;
+}
+
+.terminale__tipo--uscita {
+  border-color: var(--blu);
+  background: var(--blu-tenue);
+  color: var(--blu-scuro);
+}
+
+.terminale__tipo--rientro {
+  border-color: var(--verde);
+  background: var(--verde-sfondo);
+  color: var(--verde);
+}
+
+.terminale__lavori {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terminale__lettore {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.terminale__lettore input {
+  min-height: 52px;
+  padding: 0 12px;
+  border: 2px dashed var(--blu);
+  border-radius: var(--raggio-piccolo);
+  background: var(--blu-tenue);
+  font-family: var(--carattere-codice);
+  font-size: 18px;
+}
+
+.terminale__lettore input:focus {
+  border-style: solid;
+  outline: 3px solid rgba(29, 95, 209, 0.2);
+}
+
+.terminale__messaggio {
+  font-size: 15px;
+}
+
+.terminale__azioni-lettura {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.terminale__azioni-lettura .pulsante {
+  flex: 1;
+}
+
+.terminale__pannello {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  background: var(--sfondo);
+}
+
+.terminale__pannello--avviso {
+  border-color: var(--arancio);
+  background: var(--arancio-sfondo);
+}
+
+.terminale__vuoto {
+  padding: 16px;
+  border: 1px dashed var(--bordo-campo);
+  border-radius: var(--raggio);
+  color: var(--testo-tenue);
+  text-align: center;
+}
+
+.terminale__righe {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terminale__riga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-piccolo);
+}
+
+.terminale__riga-testo {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.terminale__riga-testo .codice,
+.terminale__risultato .codice {
+  color: var(--testo-tenue);
+  font-size: 13px;
+}
+
+.terminale__quantita {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.terminale__quantita input {
+  width: 96px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--bordo-campo);
+  border-radius: var(--raggio-piccolo);
+  font: inherit;
+  font-size: 18px;
+}
+
+.terminale__quantita .pulsante--icona {
+  font-size: 22px;
+}
+
+.terminale__numero {
+  min-width: 72px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--bordo-campo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--bianco);
+  color: var(--testo);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.terminale__numero small {
+  color: var(--testo-tenue);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.terminale__togli {
+  color: var(--rosso);
+}
+
+.terminale__fondo {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 -14px -14px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--bordo);
+  background: var(--bianco);
+}
+
+.terminale__fatto h1 {
+  color: var(--verde);
+}

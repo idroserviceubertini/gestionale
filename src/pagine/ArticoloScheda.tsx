@@ -783,7 +783,13 @@ function Giacenza({ articolo, onCambio }: { articolo: Articolo; onCambio: () => 
                     {m.quantita > 0 ? '+' : ''}
                     {numeroInTesto(m.quantita, 0, 3)}
                   </td>
-                  <td>{m.lavoro && <Link to={`/lavori/${m.lavoro.id}`}>{[m.lavoro.codice, m.lavoro.titolo].filter(Boolean).join(' ')}</Link>}</td>
+                  <td>
+                    {m.lavoro ? (
+                      <Link to={`/lavori/${m.lavoro.id}`}>{[m.lavoro.codice, m.lavoro.titolo].filter(Boolean).join(' ')}</Link>
+                    ) : (
+                      m.daAssegnare && <span className="etichetta etichetta--attesa">Da assegnare: {m.daAssegnare}</span>
+                    )}
+                  </td>
                   <td>{[m.chi, m.note].filter(Boolean).join(' · ')}</td>
                 </tr>
               ))}
