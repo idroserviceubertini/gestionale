@@ -122,8 +122,8 @@ export function TabellaRigheCarico({ righe, etichetta, dettaglio, intestazione =
               <tr key={r.numero}>
                 <td className="non-a-capo">{etichetta ? etichetta(r) : r.numero}</td>
                 <td>
-                  {r.codiceFornitore && <span className="forte codice">{r.codiceFornitore}</span>}
-                  <span className="sotto">{r.descrizione}</span>
+                  <span className="forte">{r.descrizione}</span>
+                  {r.codiceFornitore && <span className="sotto codice">{r.codiceFornitore}</span>}
                   {dettaglio?.(r)}
                 </td>
                 <td className="numero non-a-capo">{r.quantita === null ? '' : `${numeroInTesto(r.quantita, 0, 3)} ${r.unita}`}</td>
@@ -131,8 +131,8 @@ export function TabellaRigheCarico({ righe, etichetta, dettaglio, intestazione =
                 <td>
                   {r.articolo ? (
                     <>
-                      <span className="forte codice">{r.articolo.codice}</span>
-                      <span className="sotto">{r.articolo.descrizione}</span>
+                      <span className="forte">{r.articolo.descrizione}</span>
+                      <span className="sotto codice">{r.articolo.codice}</span>
                     </>
                   ) : (
                     r.esito === 'da-abbinare' && <span className="sotto">Da abbinare</span>

@@ -47,6 +47,8 @@ const BolleDaFoto = lazy(() => import('./pagine/BolleDaFoto').then((modulo) => (
 const BollaScheda = lazy(() => import('./pagine/BollaScheda').then((modulo) => ({ default: modulo.BollaScheda })))
 // Il terminale di magazzino: per il ruolo magazzino è l'unica schermata, per l'ufficio si apre da /terminale.
 const Terminale = lazy(() => import('./pagine/Terminale').then((modulo) => ({ default: modulo.Terminale })))
+const UsciteRientri = lazy(() => import('./pagine/UsciteRientri').then((modulo) => ({ default: modulo.UsciteRientri })))
+const OperazioneScheda = lazy(() => import('./pagine/OperazioneScheda').then((modulo) => ({ default: modulo.OperazioneScheda })))
 const CarichiImporta = lazy(() => import('./pagine/CarichiImporta').then((modulo) => ({ default: modulo.CarichiImporta })))
 
 export default function App() {
@@ -274,6 +276,22 @@ function Instradamento() {
           }
         />
         <Route path="magazzino/da-abbinare" element={<DaAbbinare />} />
+        <Route
+          path="magazzino/uscite"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <UsciteRientri />
+            </Suspense>
+          }
+        />
+        <Route
+          path="magazzino/uscite/:id"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <OperazioneScheda />
+            </Suspense>
+          }
+        />
         <Route path="magazzino/articoli/nuovo" element={<ArticoloScheda />} />
         <Route path="magazzino/articoli/:id" element={<ArticoloScheda />} />
         <Route path="magazzino/attrezzature" element={<AttrezzatureElenco />} />

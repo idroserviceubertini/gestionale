@@ -145,8 +145,8 @@ export function AttrezzatureElenco() {
                 <thead>
                   <tr>
                     <th className="numero colonna-posizione">#</th>
-                    <th>Codice</th>
                     <th>Attrezzatura</th>
+                    <th>Codice</th>
                     <th>Dove si trova</th>
                   </tr>
                 </thead>
@@ -154,17 +154,14 @@ export function AttrezzatureElenco() {
                   {visibili.map((a, i) => (
                     <tr key={a.id} className={a.attiva ? undefined : 'riga--archiviata'} onClick={() => naviga(`/magazzino/attrezzature/${a.id}`)}>
                       <td className="numero colonna-posizione">{i + 1}</td>
-                      <td className="non-a-capo">
+                      <td>
                         <Link
                           to={`/magazzino/attrezzature/${a.id}`}
-                          className="collegamento-riga codice"
+                          className="collegamento-riga"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          {a.codice}
+                          {a.descrizione}
                         </Link>
-                      </td>
-                      <td>
-                        {a.descrizione}
                         {a.tipo === 'gruppo' && (
                           <span className="etichetta etichetta--blu etichetta--spazio">
                             Gruppo, {a.pezzi} {a.pezzi === 1 ? 'voce' : 'voci'}
@@ -177,6 +174,7 @@ export function AttrezzatureElenco() {
                           </span>
                         )}
                       </td>
+                      <td className="non-a-capo codice testo-tenue">{a.codice}</td>
                       <td>
                         {a.fuori ? (
                           <>

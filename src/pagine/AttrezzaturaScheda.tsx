@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useStampaEtichette } from '../componenti/Etichette'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Campo, Gruppo } from '../componenti/Modulo'
-import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { codiceOccupato } from '../lib/articoli'
 import {
@@ -219,7 +218,6 @@ export function AttrezzaturaScheda() {
       </IntestazionePagina>
       {etichette.elemento}
 
-      <SchedeMagazzino />
 
       {attrezzatura && !attrezzatura.attiva && (
         <p className="messaggio messaggio--avviso">Attrezzatura non attiva: si consulta ma non compare nell'elenco.</p>

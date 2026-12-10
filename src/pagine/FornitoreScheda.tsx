@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Campo, Gruppo } from '../componenti/Modulo'
-import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import {
   emailValida,
@@ -197,7 +196,6 @@ export function FornitoreScheda() {
         )}
       </IntestazionePagina>
 
-      <SchedeMagazzino />
 
       {fornitore && !fornitore.attivo && <p className="messaggio messaggio--avviso">Fornitore non attivo.</p>}
       {avvisi.length > 0 && (

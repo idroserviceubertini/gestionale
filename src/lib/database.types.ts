@@ -2262,6 +2262,38 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      v_operazioni_magazzino: {
+        Row: {
+          aggiornato_il: string | null
+          avvenuto_il: string | null
+          cliente: string | null
+          cliente_id: string | null
+          creato_il: string | null
+          da_assegnare: string | null
+          id: string | null
+          lavoro_codice: string | null
+          lavoro_id: string | null
+          lavoro_stato: string | null
+          lavoro_titolo: string | null
+          note: string | null
+          persona: string | null
+          personale_id: string | null
+          righe: number | null
+          righe_senza_prezzo: number | null
+          tipo: string | null
+          valore: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "lavori_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clienti"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_ore_giornaliere: {
         Row: {
           cognome: string | null
@@ -2316,12 +2348,22 @@ export type Database = {
         Args: { p_articolo: string; p_riga: string }
         Returns: number
       }
+      assegna_operazioni: {
+        Args: {
+          p_lavoro: string
+          p_operazioni: string[]
+          p_ricorda_nomi?: boolean
+        }
+        Returns: number
+      }
+      correggi_operazione: { Args: { p: Json }; Returns: Json }
       crea_articoli_da_righe: { Args: { p_righe: string[] }; Returns: Json }
       crea_articolo_da_riga: {
         Args: { p_descrizione: string; p_riga: string; p_unita_misura: string }
         Returns: Json
       }
       elimina_fattura: { Args: { p_id: string }; Returns: number }
+      elimina_operazione: { Args: { p_operazione: string }; Returns: number }
       elimina_rapportino: { Args: { p_id: string }; Returns: undefined }
       lavori_terminale: {
         Args: Record<PropertyKey, never>

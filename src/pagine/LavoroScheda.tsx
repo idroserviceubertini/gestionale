@@ -395,6 +395,7 @@ export function LavoroScheda() {
             aiuto="Cosa si fa, in poche parole: Sostituzione caldaia, Ristrutturazione bagni"
             valore={modulo.titolo}
             onChange={(v) => cambia('titolo', v)}
+            errore={tentato && !modulo.titolo.trim() ? 'Scrivi il titolo.' : undefined}
             largo
           />
           <SceltaCliente
@@ -407,8 +408,22 @@ export function LavoroScheda() {
         </Gruppo>
 
         <Gruppo titolo="Luogo dei lavori">
-          <Campo etichetta="Via e numero civico" valore={modulo.indirizzo} onChange={(v) => cambia('indirizzo', v)} largo />
-          <Campo etichetta="Comune" valore={modulo.comune} onChange={(v) => cambia('comune', v)} obbligatorio="obbligatorio" />
+          <Campo
+            etichetta="Via e numero civico"
+            obbligatorio="obbligatorio"
+            aiuto={nuovo ? 'Se ora non lo sai puoi salvare lo stesso: il lavoro resta tra i controlli finché non lo scrivi.' : undefined}
+            valore={modulo.indirizzo}
+            onChange={(v) => cambia('indirizzo', v)}
+            errore={tentato && nuovo && !modulo.indirizzo.trim() ? 'Manca la via: scrivila, usa Uguale al cliente o premi di nuovo Salva.' : undefined}
+            largo
+          />
+          <Campo
+            etichetta="Comune"
+            valore={modulo.comune}
+            onChange={(v) => cambia('comune', v)}
+            obbligatorio="obbligatorio"
+            errore={tentato && !modulo.comune.trim() ? 'Scrivi il comune.' : undefined}
+          />
           <Campo etichetta="Provincia" valore={modulo.provincia} onChange={(v) => cambia('provincia', v)} />
           {cliente && (
             <div className="campo campo--largo">

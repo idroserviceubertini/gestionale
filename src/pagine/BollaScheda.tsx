@@ -784,7 +784,7 @@ function EsitoRiga({ esito }: { esito: RigaCarico | undefined }) {
             <span className="etichetta etichetta--ok">Si carica</span>{' '}
             {esito.articolo && (
               <>
-                <span className="codice">{esito.articolo.codice}</span> {esito.articolo.descrizione}
+                {esito.articolo.descrizione} <span className="codice">({esito.articolo.codice})</span>
               </>
             )}
           </span>
