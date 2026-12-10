@@ -2992,3 +2992,14 @@ tr.da-controllare > td:first-child {
 .terminale__fatto h1 {
   color: var(--verde);
 }
+
+/* ---------- Uscite e rientri in ufficio e materiali del magazzino nel lavoro ---------- */
+
+.materiali-magazzino__operazioni .elenco-semplice {
+  margin-top: 8px;
+}
+
+/* Sul telefono la tabella scorre di lato invece di stringere il lavoro in una colonna altissima. */
+.tabella td.colonna-lavoro {
+  min-width: 220px;
+}

@@ -92,6 +92,12 @@ Anche la scheda del cliente ha il suo **Riepilogo economico**: la somma dei suoi
 
 Sotto la scheda, la sezione **Rapportini** elenca i rapportini del lavoro dal più recente, con data e numero, squadra, ore, valore delle ore, materiali ed extra, e il totale. Un clic apre il rapportino. **Nuovo rapportino** ne apre uno nuovo con questo lavoro già scelto. Se un rapportino ha materiali senza prezzo, compare un avviso sotto la squadra. Come si inseriscono è spiegato in [Rapportini](07-rapportini.md).
 
+## Materiali dal magazzino
+
+Sotto i rapportini, la parte **Materiali dal magazzino** mostra il materiale uscito con il terminale per questo lavoro, articolo per articolo: quanto è uscito, quanto è rientrato, quanto è rimasto al lavoro e il valore al prezzo di vendita copiato all'uscita, con il totale in alto. Le righe senza prezzo (articolo che all'uscita non aveva un costo) restano fuori dal valore e sono segnalate. Sotto, **operazioni dal terminale** elenca le singole uscite e i rientri: un clic apre l'operazione per correggerla (vedi [Magazzino](06-magazzino.md#uscite-e-rientri-in-ufficio)).
+
+Nel riepilogo economico questi materiali contano solo se in **Impostazioni**, **Materiali da fatturare**, è scelto **Magazzino**; finché resta **Materiali del rapportino** l'elenco serve a confrontare il materiale uscito con quello scritto sui rapportini.
+
 ## Extra
 
 Gli extra sono importi in più rispetto a ore, materiali o preventivo: per esempio "Radiatori al primo piano, 5 pezzi, 400,00". Ogni extra ha data, descrizione e importo IVA esclusa. In fondo c'è il totale. Gli extra scritti sui rapportini compaiono con la scritta "Dal rapportino" (un link al rapportino) e, se ci sono, ore e operai o quantità: quelli si modificano o si eliminano dal rapportino, non da qui.

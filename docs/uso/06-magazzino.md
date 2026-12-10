@@ -1,8 +1,8 @@
 # Magazzino
 
-La schermata **Magazzino** ha cinque parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori**, **Bolle da foto** e **Da abbinare**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Bolle da foto si caricano le foto delle bolle dei fornitori, che legge Claude, e aspettano quelle da verificare; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto. Accanto a Bolle da foto e Da abbinare c'è quante ne aspettano.
+La schermata **Magazzino** ha sei parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori**, **Bolle da foto**, **Da abbinare** e **Uscite e rientri**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Bolle da foto si caricano le foto delle bolle dei fornitori, che legge Claude, e aspettano quelle da verificare; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto; in Uscite e rientri ci sono le operazioni registrate dal terminale, con quelle da assegnare a un lavoro. Accanto a Bolle da foto, Da abbinare e Uscite e rientri c'è quante ne aspettano.
 
-Dal terminale Zebra TC22 i tecnici registrano uscite e rientri di materiale leggendo le etichette (vedi [Il terminale di magazzino](#il-terminale-di-magazzino-tc22)). Dall'ufficio si preparano articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, si caricano le bolle dalle foto, le fatture dal file XML della fattura elettronica e bolle e fatture da un file Excel, e si stampano le etichette.
+Dal terminale Zebra TC22 i tecnici registrano uscite e rientri di materiale leggendo le etichette (vedi [Il terminale di magazzino](#il-terminale-di-magazzino-tc22)). Dall'ufficio si preparano articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, si caricano le bolle dalle foto, le fatture dal file XML della fattura elettronica e bolle e fatture da un file Excel, si stampano le etichette e si controllano uscite e rientri del terminale (vedi [Uscite e rientri in ufficio](#uscite-e-rientri-in-ufficio)).
 
 ## Il codice
 
@@ -280,7 +280,7 @@ Cosa può succedere:
 - Se Chrome si chiude o si ricarica a metà, l'operazione riparte da dove era rimasta (fino a 12 ore).
 - Dopo la registrazione **Altra operazione** riparte con la stessa persona, **Ho finito** torna alla scelta del nome; dopo 45 secondi ci torna da solo.
 
-Ogni uscita copia il prezzo di vendita dell'articolo in quel momento, come i rapportini; se l'articolo non ha un costo resta senza prezzo. Uscite e rientri cambiano subito la giacenza e si vedono nella scheda dell'articolo, in **Movimenti**, con il lavoro o la scritta **Da assegnare** e il nome scritto dal tecnico. La schermata dell'ufficio per vedere tutte le operazioni e assegnare quelle da assegnare arriva nella prossima parte della fase 3.
+Ogni uscita copia il prezzo di vendita dell'articolo in quel momento, come i rapportini; se l'articolo non ha un costo resta senza prezzo. Uscite e rientri cambiano subito la giacenza e si vedono nella scheda dell'articolo, in **Movimenti**, con il lavoro o la scritta **Da assegnare** e il nome scritto dal tecnico; toccando Uscita o Rientro si apre l'operazione. In ufficio si controllano tutte in [Uscite e rientri](#uscite-e-rientri-in-ufficio).
 
 ### Preparare il TC22
 
@@ -288,6 +288,30 @@ Ogni uscita copia il prezzo di vendita dell'articolo in quel momento, come i rap
 2. Su Chrome del TC22 si apre l'indirizzo dell'app, si entra con l'accesso Magazzino e si aggiunge l'app alla schermata Home (menu di Chrome, **Aggiungi a schermata Home**).
 3. **DataWedge** (l'app Zebra che comanda il lettore): nel profilo usato da Chrome, **Keystroke output** attivo; in **Basic Data Formatting** spuntare **Send ENTER key**. L'app legge il codice anche senza Invio, ma con l'Invio è più rapida. Il lettore deve leggere il Code 128, quello delle etichette Dymo.
 4. Prova: stampare un'etichetta, leggerla e controllare che compaia l'articolo giusto.
+
+## Uscite e rientri in ufficio
+
+In **Magazzino**, **Uscite e rientri** ci sono le operazioni registrate dal terminale, dalla più recente: quando, chi, uscita o rientro, il lavoro (con il nome scritto dal tecnico, se c'era), quanti articoli e il loro valore al prezzo di vendita. Accanto al pulsante c'è quante operazioni sono **da assegnare**.
+
+- **Da assegnare** mostra solo le operazioni con il nome del cantiere scritto dal tecnico perché sul terminale non ha trovato il lavoro; è la vista di partenza quando ce ne sono. **Tutte** le mostra tutte.
+- **Cerca** trova chi, cliente, numero o titolo del lavoro, nome scritto e note; **Cosa** sceglie solo le uscite o solo i rientri; **Chi** una persona. Si vedono le 100 più recenti: **Mostra le precedenti** carica le altre.
+- Il valore è quello delle righe con il prezzo; **senza prezzo** segnala le righe di articoli che all'uscita non avevano un costo d'acquisto.
+
+### Assegnare a un lavoro
+
+Si spuntano una o più operazioni da assegnare (di solito quelle con lo stesso nome) e sotto i filtri compare **Assegna a un lavoro**: l'app propone i lavori che somigliano ai nomi scritti dai tecnici, oppure si cerca per numero, titolo, cliente, via o comune. Si può scegliere anche un lavoro chiuso, fatturato o incassato (per esempio un rientro dopo la chiusura): l'app avvisa che quei materiali non sono nelle fatture già registrate. Con **Ricorda tra i nomi del lavoro**, già spuntato, il nome scritto dal tecnico si aggiunge ai nomi del lavoro, così la volta dopo il terminale lo trova cercando quel nome. Il nome scritto resta comunque nell'operazione, come promemoria.
+
+### Correggere o eliminare un'operazione
+
+Toccando una riga si apre l'operazione. In cima si cambiano **Cosa** (uscita o rientro, se il tecnico ha sbagliato), **Chi**, il **Lavoro** (o **Nessun lavoro**, con il nome da assegnare) e le **Note**; sotto ci sono gli articoli con quantità e prezzo, che si correggono, e **Togli** per levare una riga letta per sbaglio (**Rimetti** la riporta). **Salva le correzioni** salva tutto insieme; **Annulla le modifiche** torna a com'era.
+
+- Le quantità cambiano la giacenza: togliere una riga o eliminare l'operazione rimette la giacenza come prima.
+- Per i pezzi la quantità è un numero intero; metri, chili e litri ammettono i decimali.
+- Il prezzo è quello di vendita copiato all'uscita. Se manca, **Prendi i prezzi di oggi** scrive il prezzo attuale degli articoli che ora hanno un costo; altrimenti si scrive a mano o si aspetta la fattura.
+- Un articolo dimenticato non si aggiunge qui: si registra un'altra operazione dal **Terminale**, anche dall'ufficio.
+- **Elimina l'operazione** toglie tutte le sue righe, dopo una conferma: non si può annullare.
+
+Nella scheda del lavoro la parte **Materiali dal magazzino** mostra cosa è uscito per quel lavoro: vedi [Cantieri e interventi](04-lavori.md#materiali-dal-magazzino).
 
 ## Etichette
 
@@ -321,4 +345,4 @@ L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale
 
 ## Cosa arriva dopo
 
-- Fase 3: in ufficio la schermata Uscite e rientri, con le operazioni da assegnare a un lavoro e i materiali del magazzino nella scheda del lavoro; prestiti delle attrezzature dal terminale; materiali da fatturare presi da uscite, rientri e bolle; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.
+- Fase 3: prestiti delle attrezzature dal terminale; materiali da fatturare presi da uscite, rientri e bolle; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.

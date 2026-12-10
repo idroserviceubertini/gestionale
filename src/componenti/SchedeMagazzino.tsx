@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { contaDaAbbinare } from '../lib/daAbbinare'
 import { contaBolleDaVerificare } from '../lib/letturaBolla'
+import { contaDaAssegnare } from '../lib/operazioniMagazzino'
 
 const SCHEDE = [
   { a: '/magazzino', etichetta: 'Articoli' },
@@ -9,10 +10,12 @@ const SCHEDE = [
   { a: '/magazzino/fornitori', etichetta: 'Fornitori' },
   { a: '/magazzino/bolle', etichetta: 'Bolle da foto' },
   { a: '/magazzino/da-abbinare', etichetta: 'Da abbinare' },
+  { a: '/magazzino/uscite', etichetta: 'Uscite e rientri' },
 ]
 
-/** Quale parte è aperta: attrezzature, fornitori, bolle e coda dal loro indirizzo, tutto il resto è articoli. */
+/** Quale parte è aperta: attrezzature, fornitori, bolle, coda e uscite dal loro indirizzo, tutto il resto è articoli. */
 function parteAttiva(percorso: string): string {
+  if (percorso.startsWith('/magazzino/uscite')) return '/magazzino/uscite'
   if (percorso.startsWith('/magazzino/attrezzature')) return '/magazzino/attrezzature'
   if (percorso.startsWith('/magazzino/fornitori')) return '/magazzino/fornitori'
   if (percorso.startsWith('/magazzino/da-abbinare')) return '/magazzino/da-abbinare'
@@ -21,8 +24,8 @@ function parteAttiva(percorso: string): string {
 }
 
 /**
- * Le parti del magazzino: articoli, attrezzature, fornitori, bolle da foto da verificare e la coda delle righe da abbinare,
- * con quante ce ne sono.
+ * Le parti del magazzino: articoli, attrezzature, fornitori, bolle da foto da verificare, la coda delle righe da abbinare
+ * e le uscite e i rientri del terminale, con quante bolle, righe e operazioni da assegnare ci sono.
  * Cambiando `aggiorna` il numero si rilegge, per esempio dopo un abbinamento.
  */
 export function SchedeMagazzino({ aggiorna = 0 }: { aggiorna?: number }) {
@@ -30,10 +33,12 @@ export function SchedeMagazzino({ aggiorna = 0 }: { aggiorna?: number }) {
   const attiva = parteAttiva(pathname)
   const [daAbbinare, setDaAbbinare] = useState(0)
   const [bolle, setBolle] = useState(0)
+  const [daAssegnare, setDaAssegnare] = useState(0)
 
   useEffect(() => {
     contaDaAbbinare().then(setDaAbbinare, () => setDaAbbinare(0))
     contaBolleDaVerificare().then(setBolle, () => setBolle(0))
+    contaDaAssegnare().then(setDaAssegnare, () => setDaAssegnare(0))
   }, [pathname, aggiorna])
 
   return (
@@ -48,6 +53,7 @@ export function SchedeMagazzino({ aggiorna = 0 }: { aggiorna?: number }) {
           {s.etichetta}
           {s.a === '/magazzino/da-abbinare' && daAbbinare > 0 && ` (${daAbbinare})`}
           {s.a === '/magazzino/bolle' && bolle > 0 && ` (${bolle})`}
+          {s.a === '/magazzino/uscite' && daAssegnare > 0 && ` (${daAssegnare} da assegnare)`}
         </Link>
       ))}
     </nav>

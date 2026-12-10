@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { EsportaExtra } from '../componenti/EsportaExtra'
+import { MaterialiMagazzino } from '../componenti/MaterialiMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { formattaData, formattaEuro } from '../lib/formato'
 import {
@@ -38,11 +39,15 @@ function Messaggio({ esito }: { esito: Esito }) {
   )
 }
 
-/** Sezioni sotto la scheda di un lavoro già salvato: rapportini, extra, certificazioni e pratiche, link a Drive. */
+/**
+ * Sezioni sotto la scheda di un lavoro già salvato: rapportini, materiali dal magazzino, extra, fatture, certificazioni e
+ * pratiche, link a Drive.
+ */
 export function LavoroAllegati({ lavoro, onCambioImporti }: { lavoro: Lavoro; onCambioImporti: () => void }) {
   return (
     <>
       <RapportiniLavoro lavoro={lavoro} />
+      <MaterialiMagazzino lavoroId={lavoro.id} />
       <VociExtra lavoro={lavoro} onCambio={onCambioImporti} />
       <FattureLavoro lavoro={lavoro} />
       <Certificazioni lavoroId={lavoro.id} />

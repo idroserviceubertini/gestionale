@@ -778,7 +778,13 @@ function Giacenza({ articolo, onCambio }: { articolo: Articolo; onCambio: () => 
               {movimenti.map((m) => (
                 <tr key={`${m.tipo}-${m.id}`}>
                   <td className="non-a-capo">{m.quando.length === 10 ? formattaData(m.quando) : formattaDataOra(m.quando)}</td>
-                  <td>{ETICHETTE_MOVIMENTO[m.tipo]}</td>
+                  <td>
+                    {m.operazione ? (
+                      <Link to={`/magazzino/uscite/${m.operazione}`}>{ETICHETTE_MOVIMENTO[m.tipo]}</Link>
+                    ) : (
+                      ETICHETTE_MOVIMENTO[m.tipo]
+                    )}
+                  </td>
                   <td className="numero non-a-capo">
                     {m.quantita > 0 ? '+' : ''}
                     {numeroInTesto(m.quantita, 0, 3)}
