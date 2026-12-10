@@ -20,7 +20,7 @@ Dal 4 dicembre 2026 lo sviluppo si fa con l'account Claude di Idroservice. Le at
 
 ## Prossimo passo
 
-Manu lancia lo script `sql/2026-12-10-togli_fonte_materiali.sql` (toglie `impostazioni.fonte_materiali`) e prova l'11 dicembre i materiali del lavoro e le bolle in cantiere (versione 0.15.0, pull request #24 unita, online); quindi le attrezzature dal terminale e l'anagrafica. Dettagli in [docs/consegne/02-prossima-sessione.md](../docs/consegne/02-prossima-sessione.md).
+Manu prova l'11 dicembre i materiali del lavoro e le bolle in cantiere (versione 0.15.0, pull request #24 unita, online); quindi le attrezzature dal terminale e l'anagrafica. Dettagli in [docs/consegne/02-prossima-sessione.md](../docs/consegne/02-prossima-sessione.md).
 
 ## I file
 
