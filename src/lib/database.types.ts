@@ -1374,31 +1374,52 @@ export type Database = {
       }
       prestiti_attrezzature: {
         Row: {
+          aggiornato_il: string
           attrezzatura_id: string
+          da_assegnare: string | null
           id: string
           lavoro_id: string | null
+          mancanti: string | null
+          mancanti_ritrovati_il: string | null
           note: string | null
+          operazione_id: string | null
+          operazione_rientro_id: string | null
           personale_id: string
           preso_il: string
+          riportato_da: string | null
           riportato_il: string | null
         }
         ComputedFields: never
         Insert: {
+          aggiornato_il?: string
           attrezzatura_id: string
+          da_assegnare?: string | null
           id?: string
           lavoro_id?: string | null
+          mancanti?: string | null
+          mancanti_ritrovati_il?: string | null
           note?: string | null
+          operazione_id?: string | null
+          operazione_rientro_id?: string | null
           personale_id: string
           preso_il?: string
+          riportato_da?: string | null
           riportato_il?: string | null
         }
         Update: {
+          aggiornato_il?: string
           attrezzatura_id?: string
+          da_assegnare?: string | null
           id?: string
           lavoro_id?: string | null
+          mancanti?: string | null
+          mancanti_ritrovati_il?: string | null
           note?: string | null
+          operazione_id?: string | null
+          operazione_rientro_id?: string | null
           personale_id?: string
           preso_il?: string
+          riportato_da?: string | null
           riportato_il?: string | null
         }
         Relationships: [
