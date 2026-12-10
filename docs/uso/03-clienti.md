@@ -35,7 +35,7 @@ Spunta i clienti nella prima colonna (la spunta nell'intestazione li seleziona t
 
 ## La scheda del cliente
 
-Si apre con un clic sul cliente. Tutti i campi si modificano direttamente; **Salva le modifiche** si attiva appena cambia qualcosa e **Annulla le modifiche** riporta i valori salvati. Se chiudi la pagina con modifiche non salvate, il browser chiede conferma.
+Si apre con un clic sul cliente. Tutti i campi si modificano direttamente; **Salva le modifiche** si attiva appena cambia qualcosa e **Annulla le modifiche** riporta i valori salvati. Se lasci la pagina con modifiche non salvate (menu, collegamenti, chiusura della scheda del browser) l'app chiede conferma.
 
 Al salvataggio i valori vengono messi in ordine da soli: spazi doppi tolti, comune con le iniziali maiuscole ("FALCONARA MARITTIMA" diventa "Falconara Marittima"), provincia in maiuscolo, telefoni senza spazi né trattini, partita IVA e codice fiscale senza spazi, email in minuscolo.
 

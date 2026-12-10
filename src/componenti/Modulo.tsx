@@ -21,10 +21,12 @@ interface PropsCampo {
   obbligatorio?: string
   largo?: boolean
   segnaposto?: string
+  /** Cosa non va nel campo: bordo rosso e il testo subito sotto. */
+  errore?: string
 }
 
 /** Campo di testo con etichetta e aiuto, alto 44 pixel come tutti i campi dell'app. */
-export function Campo({ etichetta, valore, onChange, aiuto, tipo = 'text', inputMode, obbligatorio, largo, segnaposto }: PropsCampo) {
+export function Campo({ etichetta, valore, onChange, aiuto, tipo = 'text', inputMode, obbligatorio, largo, segnaposto, errore }: PropsCampo) {
   return (
     <label className={largo ? 'campo campo--largo' : 'campo'}>
       <span>
@@ -37,8 +39,10 @@ export function Campo({ etichetta, valore, onChange, aiuto, tipo = 'text', input
         inputMode={inputMode}
         required={Boolean(obbligatorio)}
         placeholder={segnaposto}
+        aria-invalid={errore ? true : undefined}
         onChange={(e) => onChange(e.target.value)}
       />
+      {errore && <small className="campo__errore">{errore}</small>}
       {aiuto && <small className="campo__aiuto">{aiuto}</small>}
     </label>
   )

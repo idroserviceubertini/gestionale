@@ -59,10 +59,10 @@ export function MaterialiMagazzino({ lavoroId }: { lavoroId: string }) {
                 {dati.materiali.map((m) => (
                   <tr key={m.articoloId}>
                     <td>
-                      <Link to={`/magazzino/articoli/${m.articoloId}`} className="forte codice">
-                        {m.codice}
+                      <Link to={`/magazzino/articoli/${m.articoloId}`} className="forte">
+                        {m.descrizione || m.codice}
                       </Link>
-                      <span className="sotto">{m.descrizione}</span>
+                      <span className="sotto codice">{m.codice}</span>
                     </td>
                     <td className="numero non-a-capo">{m.uscito ? numeroInTesto(m.uscito, 0, 3) : ''}</td>
                     <td className="numero non-a-capo">{m.rientrato ? numeroInTesto(m.rientrato, 0, 3) : ''}</td>
@@ -113,8 +113,8 @@ export function MaterialiMagazzino({ lavoroId }: { lavoroId: string }) {
       )}
       <p className="testo-tenue">
         {fonte === 'magazzino'
-          ? 'Nel riepilogo economico i materiali sono questi, più le bolle consegnate in cantiere (Impostazioni, Materiali da fatturare).'
-          : 'Nel riepilogo economico per ora contano i materiali scritti sui rapportini (Impostazioni, Materiali da fatturare): questo elenco serve a confrontarli.'}
+          ? 'Nel riepilogo economico del lavoro contano questi materiali, più le bolle consegnate in cantiere (Impostazioni, Materiali da fatturare).'
+          : 'Per ora il riepilogo economico del lavoro conta solo i materiali scritti sui rapportini, quindi questo elenco non entra nei conti. Con il prossimo aggiornamento conteranno tutti e due: il terminale per il materiale preso in magazzino, il rapportino per quello che non passa dal terminale (furgone, extra).'}
       </p>
     </section>
   )

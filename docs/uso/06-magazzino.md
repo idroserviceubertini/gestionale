@@ -1,6 +1,6 @@
 # Magazzino
 
-La schermata **Magazzino** ha sei parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori**, **Bolle da foto**, **Da abbinare** e **Uscite e rientri**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Bolle da foto si caricano le foto delle bolle dei fornitori, che legge Claude, e aspettano quelle da verificare; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto; in Uscite e rientri ci sono le operazioni registrate dal terminale, con quelle da assegnare a un lavoro. Accanto a Bolle da foto, Da abbinare e Uscite e rientri c'è quante ne aspettano.
+La schermata **Magazzino** ha sei parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori**, **Bolle da foto**, **Da abbinare** e **Uscite e rientri**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Bolle da foto si caricano le foto delle bolle dei fornitori, che legge Claude, e aspettano quelle da verificare; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto; in Uscite e rientri ci sono le operazioni registrate dal terminale, con quelle da assegnare a un lavoro. Accanto a Bolle da foto, Da abbinare e Uscite e rientri c'è quante ne aspettano. I pulsanti stanno negli elenchi: aprendo un articolo, un'attrezzatura, un fornitore o un'operazione spariscono, e il collegamento sopra il titolo (per esempio **‹ Uscite e rientri**) riporta all'elenco. Negli elenchi e nelle schede si legge prima il nome dell'articolo, il codice è più piccolo accanto o sotto.
 
 Dal terminale Zebra TC22 i tecnici registrano uscite e rientri di materiale leggendo le etichette (vedi [Il terminale di magazzino](#il-terminale-di-magazzino-tc22)). Dall'ufficio si preparano articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, si caricano le bolle dalle foto, le fatture dal file XML della fattura elettronica e bolle e fatture da un file Excel, si stampano le etichette e si controllano uscite e rientri del terminale (vedi [Uscite e rientri in ufficio](#uscite-e-rientri-in-ufficio)).
 
@@ -291,7 +291,7 @@ Ogni uscita copia il prezzo di vendita dell'articolo in quel momento, come i rap
 
 ## Uscite e rientri in ufficio
 
-In **Magazzino**, **Uscite e rientri** ci sono le operazioni registrate dal terminale, dalla più recente: quando, chi, uscita o rientro, il lavoro (con il nome scritto dal tecnico, se c'era), quanti articoli e il loro valore al prezzo di vendita. Accanto al pulsante c'è quante operazioni sono **da assegnare**.
+In **Magazzino**, **Uscite e rientri** ci sono le operazioni registrate dal terminale di magazzino TC22, dalla più recente: quando, chi, uscita o rientro, il lavoro (con il nome scritto dal tecnico, se c'era), quanti articoli e il loro valore al prezzo di vendita. Accanto al pulsante c'è quante operazioni sono **da assegnare**.
 
 - **Da assegnare** mostra solo le operazioni con il nome del cantiere scritto dal tecnico perché sul terminale non ha trovato il lavoro; è la vista di partenza quando ce ne sono. **Tutte** le mostra tutte.
 - **Cerca** trova chi, cliente, numero o titolo del lavoro, nome scritto e note; **Cosa** sceglie solo le uscite o solo i rientri; **Chi** una persona. Si vedono le 100 più recenti: **Mostra le precedenti** carica le altre.
@@ -306,8 +306,8 @@ Si spuntano una o più operazioni da assegnare (di solito quelle con lo stesso n
 Toccando una riga si apre l'operazione. In cima si cambiano **Cosa** (uscita o rientro, se il tecnico ha sbagliato), **Chi**, il **Lavoro** (o **Nessun lavoro**, con il nome da assegnare) e le **Note**; sotto ci sono gli articoli con quantità e prezzo, che si correggono, e **Togli** per levare una riga letta per sbaglio (**Rimetti** la riporta). **Salva le correzioni** salva tutto insieme; **Annulla le modifiche** torna a com'era.
 
 - Le quantità cambiano la giacenza: togliere una riga o eliminare l'operazione rimette la giacenza come prima.
-- Per i pezzi la quantità è un numero intero; metri, chili e litri ammettono i decimali.
-- Il prezzo è quello di vendita copiato all'uscita. Se manca, **Prendi i prezzi di oggi** scrive il prezzo attuale degli articoli che ora hanno un costo; altrimenti si scrive a mano o si aspetta la fattura.
+- Per i pezzi la quantità è un numero intero; metri, chili e litri ammettono i decimali. Una quantità o un prezzo sbagliati si segnano in rosso con il perché sotto il campo; premendo **Salva le correzioni** il riepilogo di cosa sistemare compare sopra il pulsante.
+- Il prezzo è quello di vendita copiato all'uscita. Cambiarlo qui vale solo per quella riga, cioè per il valore del materiale in quel lavoro: costo e prezzo dell'articolo in magazzino non cambiano. Una riga è senza prezzo quando l'articolo, all'uscita, non aveva ancora un costo d'acquisto e quindi nemmeno un prezzo di vendita; se nel frattempo il costo è arrivato con la fattura, **Prendi i prezzi di oggi** scrive il prezzo attuale, altrimenti si scrive a mano.
 - Un articolo dimenticato non si aggiunge qui: si registra un'altra operazione dal **Terminale**, anche dall'ufficio.
 - **Elimina l'operazione** toglie tutte le sue righe, dopo una conferma: non si può annullare.
 

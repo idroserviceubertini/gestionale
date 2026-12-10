@@ -4,6 +4,8 @@ Il menu a sinistra (su telefono si apre con il pulsante **Menu** in alto) ha le 
 
 Negli elenchi (clienti, lavori, rapportini, personale, articoli, attrezzature, fornitori, righe da abbinare) la colonna **#** numera le righe come le vedi, con filtri e ordinamento di quel momento. Sul computer, scorrendo un elenco lungo, i controlli restano in cima in versione ridotta: ricerca, numero di righe e azioni sulle righe scelte. Gli altri filtri tornano tornando in cima.
 
+Nelle schede (cliente, lavoro, rapportino, articolo e le altre) il collegamento sopra il titolo, con la freccia **‹**, riporta all'elenco. Se c'è un errore, il campo sbagliato diventa rosso con il perché sotto, e il messaggio compare vicino al pulsante di salvataggio. Se ci sono modifiche non salvate e premi una voce del menu o un altro collegamento dell'app, l'app chiede se uscire senza salvare; chiudendo o ricaricando la pagina lo chiede il browser. Il tasto Indietro del browser invece non avvisa.
+
 Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mostrano cosa faranno e in quale fase arrivano.
 
 ## Pronte
@@ -57,7 +59,7 @@ Nome e voci dell'elenco si cambiano in qualunque momento; il tipo no. Un campo c
 | --- | --- | --- |
 | 0: preparazione | Account, hosting, struttura del database | Completata |
 | 1: fondamenta | Accesso, clienti, cantieri e interventi, personale, magazzino | Completata |
-| 2: rapportini e ore | Rapportini, ore, conti del lavoro, lettura con IA, da fatturare, fatture | Costruita, in prova |
+| 2: rapportini e ore | Rapportini, ore, conti del lavoro, lettura con IA, da fatturare, fatture | Completata |
 | 3: magazzino | Fattura elettronica dei fornitori (fatta), terminale TC22, uscite e rientri, materiali da fatturare dal magazzino | In corso |
 | 4: scadenze e personale | Avvisi, calendario Google, database del personale | Da iniziare |
 | 5: integrazione e avvio | Import dei dati reali, inventario, prova con la carta | Da iniziare |

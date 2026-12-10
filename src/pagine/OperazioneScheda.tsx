@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Link, useNavigate, useParams } from 'react-router'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { SceltaLavoro } from '../componenti/SceltaLavoro'
-import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { numeroInTesto } from '../lib/articoli'
 import { formattaDataOra, formattaEuro } from '../lib/formato'
@@ -81,6 +80,8 @@ export function OperazioneScheda() {
   const [esito, setEsito] = useState<Esito | null>(null)
   const [inCorso, setInCorso] = useState(false)
   const [versione, setVersione] = useState(0)
+  /** Dopo il primo Salva non riuscito i campi obbligatori vuoti si segnano in rosso. */
+  const [tentato, setTentato] = useState(false)
 
   useAvvisoUscita(modificato)
 
@@ -119,8 +120,10 @@ export function OperazioneScheda() {
   if (erroreLettura) {
     return (
       <>
+        <p className="briciole">
+          <Link to="/magazzino/uscite">Uscite e rientri</Link>
+        </p>
         <IntestazionePagina titolo="Uscita o rientro" guida="uso/06-magazzino" />
-        <SchedeMagazzino />
         <p className="messaggio messaggio--errore" role="alert">
           {erroreLettura} <Link to="/magazzino/uscite">Torna a Uscite e rientri</Link>
         </p>
@@ -150,6 +153,16 @@ export function OperazioneScheda() {
   const restano = letture.filter((x) => !x.r.togli)
   const totale = restano.reduce((t, x) => t + (x.q !== null && typeof x.p === 'number' ? Math.round(x.q * x.p * 100) / 100 : 0), 0)
   const senzaPrezzo = restano.filter((x) => x.p === null)
+  const errorePersona = tentato && !modulo.personaId ? 'Scegli chi ha preso o riportato il materiale.' : ''
+  const erroreNome =
+    tentato && !modulo.lavoroId && !modulo.daAssegnare.trim() ? 'Scrivi il nome del cantiere, oppure scegli il lavoro qui sopra.' : ''
+  /** Il perché di una quantità non valida, sotto il campo della riga. */
+  function erroreQuantita(r: RigaModulo, q: number | null): string {
+    if (r.togli || q !== null) return ''
+    if (unitaIntera(r.unita) && /^\s*\d+([.,]\d+)?\s*$/.test(r.quantita) && Number(r.quantita.replace(',', '.')) > 0)
+      return `In ${r.unita} solo numeri interi`
+    return 'Scrivi un numero maggiore di zero'
+  }
 
   async function prendiPrezzi() {
     if (!modulo) return
@@ -181,18 +194,18 @@ export function OperazioneScheda() {
   async function salva(e: FormEvent) {
     e.preventDefault()
     if (!modulo || !operazione) return
+    setTentato(true)
     const errori: string[] = []
     if (!modulo.personaId) errori.push('Scegli chi ha preso o riportato il materiale.')
     if (!modulo.lavoroId && !modulo.daAssegnare.trim()) errori.push('Scegli il lavoro o scrivi il nome del cantiere da assegnare.')
     if (restano.length === 0) errori.push("Hai tolto tutte le righe: per togliere l'operazione intera usa Elimina l'operazione.")
-    letture.forEach(({ r, q, p }, i) => {
-      if (r.togli) return
-      if (q === null)
-        errori.push(
-          `Riga ${i + 1}, ${r.codice}: quantità non valida${unitaIntera(r.unita) ? ` (in ${r.unita} solo numeri interi)` : ''}.`,
-        )
-      if (p === undefined) errori.push(`Riga ${i + 1}, ${r.codice}: prezzo non valido.`)
-    })
+    const righeSbagliate = letture.filter(({ r, q, p }) => !r.togli && (q === null || p === undefined)).map(({ r }) => r)
+    if (righeSbagliate.length > 0) {
+      const nomi = righeSbagliate.map((r) => r.descrizione || r.codice)
+      errori.push(
+        `${righeSbagliate.length === 1 ? 'Una riga ha' : `${righeSbagliate.length} righe hanno`} quantità o prezzo da correggere (in rosso): ${nomi.join(', ')}.`,
+      )
+    }
     if (errori.length > 0) {
       setEsito({ tipo: 'errore', testo: errori.join(' ') })
       return
@@ -220,8 +233,8 @@ export function OperazioneScheda() {
           (!testa.lavoro_id && modulo.lavoroId ? " L'operazione non è più da assegnare." : ''),
       })
       setModificato(false)
+      setTentato(false)
       setVersione((v) => v + 1)
-      window.scrollTo({ top: 0 })
     } catch (err) {
       setEsito({ tipo: 'errore', testo: `Correzione non salvata: ${(err as Error).message}` })
     }
@@ -250,19 +263,11 @@ export function OperazioneScheda() {
 
   return (
     <>
-      <IntestazionePagina titolo={titolo} sopra={testa.persona ?? undefined} guida="uso/06-magazzino">
-        <Link to="/magazzino/uscite" className="pulsante pulsante--secondario">
-          Tutte le uscite e i rientri
-        </Link>
-      </IntestazionePagina>
+      <p className="briciole">
+        <Link to="/magazzino/uscite">Uscite e rientri</Link>
+      </p>
+      <IntestazionePagina titolo={titolo} sopra={testa.persona ?? undefined} guida="uso/06-magazzino" />
 
-      <SchedeMagazzino aggiorna={versione} />
-
-      {esito && (
-        <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
-          {esito.testo}
-        </p>
-      )}
 
       {!testa.lavoro_id && (
         <p className="messaggio messaggio--avviso">
@@ -287,7 +292,11 @@ export function OperazioneScheda() {
           </div>
           <label className="campo">
             <span>Chi</span>
-            <select value={modulo.personaId} onChange={(e) => cambia('personaId', e.target.value)}>
+            <select
+              value={modulo.personaId}
+              aria-invalid={errorePersona ? true : undefined}
+              onChange={(e) => cambia('personaId', e.target.value)}
+            >
               <option value="">Scegli</option>
               {persone
                 .filter((p) => (p.attivo && p.interno) || p.id === modulo.personaId)
@@ -297,6 +306,7 @@ export function OperazioneScheda() {
                   </option>
                 ))}
             </select>
+            {errorePersona && <small className="campo__errore">{errorePersona}</small>}
           </label>
           <SceltaLavoro
             etichetta="Lavoro"
@@ -313,7 +323,13 @@ export function OperazioneScheda() {
               <span>
                 Nome del cantiere da assegnare <span className="obbligatorio">(senza lavoro)</span>
               </span>
-              <input value={modulo.daAssegnare} maxLength={200} onChange={(e) => cambia('daAssegnare', e.target.value)} />
+              <input
+                value={modulo.daAssegnare}
+                maxLength={200}
+                aria-invalid={erroreNome ? true : undefined}
+                onChange={(e) => cambia('daAssegnare', e.target.value)}
+              />
+              {erroreNome && <small className="campo__errore">{erroreNome}</small>}
             </label>
           )}
           {modulo.lavoroId && !testa.lavoro_id && scritto && (
@@ -353,36 +369,38 @@ export function OperazioneScheda() {
                 <tr key={r.id} className={r.togli ? 'riga--tenue' : undefined}>
                   <td className="numero colonna-posizione">{i + 1}</td>
                   <td>
-                    <Link to={`/magazzino/articoli/${r.articoloId}`} className="forte codice">
-                      {r.codice}
+                    <Link to={`/magazzino/articoli/${r.articoloId}`} className="forte">
+                      {r.descrizione || r.codice}
                     </Link>
-                    <span className="sotto">{r.descrizione}</span>
+                    <span className="sotto codice">{r.codice}</span>
                     {r.togli && <span className="sotto sotto--avviso">Da togliere al salvataggio</span>}
                   </td>
                   <td className="numero non-a-capo">
                     <input
                       className="campo-importo"
                       inputMode="decimal"
-                      aria-label={`Quantità di ${r.codice}`}
-                      aria-invalid={q === null}
+                      aria-label={`Quantità di ${r.descrizione || r.codice}`}
+                      aria-invalid={!r.togli && q === null ? true : undefined}
                       value={r.quantita}
                       disabled={r.togli}
                       onChange={(e) => cambiaRiga(r.id, { quantita: e.target.value })}
                     />{' '}
                     {r.unita}
+                    {erroreQuantita(r, q) && <span className="sotto sotto--errore">{erroreQuantita(r, q)}</span>}
                   </td>
                   <td className="numero non-a-capo">
                     <input
                       className="campo-importo"
                       inputMode="decimal"
-                      aria-label={`Prezzo di ${r.codice}`}
-                      aria-invalid={p === undefined}
+                      aria-label={`Prezzo di ${r.descrizione || r.codice}`}
+                      aria-invalid={!r.togli && p === undefined ? true : undefined}
                       placeholder="Senza prezzo"
                       value={r.prezzo}
                       disabled={r.togli}
                       onChange={(e) => cambiaRiga(r.id, { prezzo: e.target.value })}
                     />{' '}
                     €
+                    {!r.togli && p === undefined && <span className="sotto sotto--errore">Prezzo non valido, per esempio 12,50</span>}
                   </td>
                   <td className="numero non-a-capo">
                     {r.togli || q === null || typeof p !== 'number' ? '' : formattaEuro(Math.round(q * p * 100) / 100)}
@@ -408,11 +426,12 @@ export function OperazioneScheda() {
         </p>
         {senzaPrezzo.length > 0 && (
           <p className="testo-tenue">
-            Una riga è senza prezzo quando all'uscita l'articolo non aveva un costo d'acquisto.{' '}
+            Le righe senza prezzo sono articoli che, quando sono usciti, non avevano ancora un costo d'acquisto, e quindi
+            nemmeno un prezzo di vendita: non entrano nel valore. Se nel frattempo il costo è arrivato con una fattura, premi{' '}
             <button type="button" className="collegamento" onClick={() => void prendiPrezzi()}>
               Prendi i prezzi di oggi
             </button>{' '}
-            per scrivere il prezzo di vendita attuale degli articoli che ora ce l'hanno.
+            oppure scrivi il prezzo a mano.
           </p>
         )}
         <p className="testo-tenue">
@@ -420,6 +439,12 @@ export function OperazioneScheda() {
           di conseguenza. Per aggiungere un articolo dimenticato registra un'altra operazione dal{' '}
           <Link to="/terminale">Terminale</Link>.
         </p>
+
+        {esito && (
+          <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
+            {esito.testo}
+          </p>
+        )}
 
         <div className="modulo-cliente__azioni">
           <button type="submit" className="pulsante pulsante--primario" disabled={inCorso || !modificato}>
@@ -433,6 +458,7 @@ export function OperazioneScheda() {
               onClick={() => {
                 setModulo(moduloDa(operazione))
                 setModificato(false)
+                setTentato(false)
                 setEsito(null)
               }}
             >

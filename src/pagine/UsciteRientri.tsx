@@ -146,7 +146,7 @@ export function UsciteRientri() {
       <section className="scheda">
         <h2>Uscite e rientri</h2>
         <p className="testo-tenue">
-          Le operazioni registrate dal terminale: chi ha preso o riportato il materiale, per quale lavoro, quanti articoli e il
+          Le operazioni registrate dal terminale di magazzino TC22: chi ha preso o riportato il materiale, per quale lavoro, quanti articoli e il
           loro valore. Quelle con il nome del cantiere scritto dal tecnico vanno assegnate a un lavoro. Tocca una riga per vedere
           gli articoli, correggere quantità e prezzi o eliminare un'operazione sbagliata.
         </p>
@@ -268,7 +268,7 @@ export function UsciteRientri() {
                 ? 'Nessuna operazione corrisponde ai filtri.'
                 : vista === 'da-assegnare'
                   ? 'Niente da assegnare: tutte le uscite e i rientri hanno il loro lavoro.'
-                  : 'Nessuna uscita o rientro registrato dal terminale.'}
+                  : 'Nessuna uscita o rientro registrato dal terminale TC22.'}
             </p>
           </div>
         )}

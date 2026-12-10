@@ -291,11 +291,11 @@ function RigaGruppo({ posizione, gruppo, proposti, selezionato, seleziona, apert
         <td className="numero colonna-posizione">{posizione}</td>
         <td>{gruppo.fornitore}</td>
         <td>
-          {gruppo.codiceFornitore && <span className="forte codice">{gruppo.codiceFornitore}</span>}
-          <span className="sotto">{gruppo.descrizione}</span>
+          <span className="forte">{gruppo.descrizione}</span>
+          {gruppo.codiceFornitore && <span className="sotto codice">{gruppo.codiceFornitore}</span>}
           {proposta && (
             <span className="sotto sotto--avviso">
-              Proposta: {proposta.articolo.codice} {proposta.articolo.descrizione} ({proposta.motivo.toLowerCase()})
+              Proposta: {proposta.articolo.descrizione} ({proposta.articolo.codice}, {proposta.motivo.toLowerCase()})
             </span>
           )}
         </td>
@@ -375,7 +375,7 @@ function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPann
           <button type="button" className="pulsante pulsante--secondario" onClick={() => scegli(articolo)} disabled={inCorso}>
             È questo
           </button>{' '}
-          <span className="forte codice">{articolo.codice}</span> {articolo.descrizione}
+          <span className="forte">{articolo.descrizione}</span> <span className="testo-tenue codice">{articolo.codice}</span>
           <span className="testo-tenue">
             {' '}
             · {articolo.unita_misura}

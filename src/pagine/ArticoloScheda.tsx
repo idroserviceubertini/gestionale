@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useStampaEtichette } from '../componenti/Etichette'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Campo, Gruppo } from '../componenti/Modulo'
-import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import {
   caricaArticolo,
@@ -295,6 +294,9 @@ export function ArticoloScheda() {
   if (lettura.stato === 'errore') {
     return (
       <>
+        <p className="briciole">
+          <Link to="/magazzino">Articoli</Link>
+        </p>
         <IntestazionePagina titolo="Articolo" guida="uso/06-magazzino" />
         <p className="messaggio messaggio--errore" role="alert">
           {lettura.messaggio}
@@ -321,7 +323,7 @@ export function ArticoloScheda() {
   return (
     <>
       <p className="briciole">
-        <Link to="/magazzino">Magazzino</Link>
+        <Link to="/magazzino">Articoli</Link>
       </p>
       <IntestazionePagina
         titolo={nuovo ? 'Nuovo articolo' : (articolo?.descrizione ?? 'Articolo')}
@@ -349,7 +351,6 @@ export function ArticoloScheda() {
         )}
       </IntestazionePagina>
 
-      <SchedeMagazzino />
 
       {articolo && !articolo.attivo && (
         <p className="messaggio messaggio--avviso">Articolo non attivo: si consulta ma non compare nell'elenco.</p>

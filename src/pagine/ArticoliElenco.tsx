@@ -35,8 +35,8 @@ interface Colonna {
 }
 
 const COLONNE: Colonna[] = [
-  { chiave: 'codice', etichetta: 'Codice', valore: (a) => a.codice },
   { chiave: 'descrizione', etichetta: 'Descrizione', valore: (a) => a.descrizione },
+  { chiave: 'codice', etichetta: 'Codice', valore: (a) => a.codice },
   { chiave: 'unita', etichetta: 'U.M.', valore: (a) => a.unita_misura, soloSchermoLargo: true },
   { chiave: 'costo', etichetta: 'Costo netto', valore: (a) => a.costo_acquisto ?? -1, numerica: true },
   { chiave: 'ricarico', etichetta: 'Ricarico', valore: (a) => a.ricarico_percentuale ?? -1, numerica: true, soloSchermoLargo: true },
@@ -70,7 +70,7 @@ export function ArticoliElenco() {
   const fornitore = parametri.get('fornitore') ?? ''
   const controllo = (parametri.get('controllo') ?? '') as ControlloArticolo | ''
   const nonAttivi = parametri.get('non-attivi') === '1'
-  const ordine = parametri.get('ordine') ?? 'codice'
+  const ordine = parametri.get('ordine') ?? 'descrizione'
   const discendente = parametri.get('verso') === 'giu'
 
   const carica = useCallback(async () => {
@@ -103,7 +103,7 @@ export function ArticoliElenco() {
     setParametri(
       (attuali) => {
         const nuovi = new URLSearchParams(attuali)
-        const stessa = (attuali.get('ordine') ?? 'codice') === chiave
+        const stessa = (attuali.get('ordine') ?? 'descrizione') === chiave
         nuovi.set('ordine', chiave)
         if (stessa && attuali.get('verso') !== 'giu') nuovi.set('verso', 'giu')
         else nuovi.delete('verso')
@@ -461,23 +461,20 @@ export function ArticoliElenco() {
                           <td className="colonna-spunta" onClick={(e) => e.stopPropagation()}>
                             <input
                               type="checkbox"
-                              aria-label={`Seleziona ${a.codice}`}
+                              aria-label={`Seleziona ${a.descrizione}`}
                               checked={selezionati.has(a.id)}
                               onChange={() => selezionaUno(a.id)}
                             />
                           </td>
                           <td className="numero colonna-posizione">{i + 1}</td>
-                          <td className="non-a-capo">
+                          <td>
                             <Link
                               to={`/magazzino/articoli/${a.id}`}
-                              className="collegamento-riga codice"
+                              className="collegamento-riga"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              {a.codice}
+                              {a.descrizione}
                             </Link>
-                          </td>
-                          <td>
-                            {a.descrizione}
                             {a.tipo === 'lavorazione' && <span className="etichetta etichetta--blu etichetta--spazio">Lavorazione</span>}
                             {!a.attivo && <span className="etichetta etichetta--spazio">Non attivo</span>}
                             {avvisi.length > 0 && (
@@ -492,6 +489,7 @@ export function ArticoliElenco() {
                               <span className="sotto">{[a.marca, a.fornitore].filter(Boolean).join(' · ')}</span>
                             )}
                           </td>
+                          <td className="non-a-capo codice testo-tenue">{a.codice}</td>
                           <td className="solo-schermo-largo">{a.unita_misura}</td>
                           <td className="numero non-a-capo">{euro(a.costo_acquisto)}</td>
                           <td className="numero non-a-capo solo-schermo-largo">

@@ -62,7 +62,7 @@ Se l'importo del preventivo non è ancora noto, il lavoro si salva lo stesso e r
 
 ### L'indirizzo dei lavori
 
-L'indirizzo dei lavori si scrive sempre, anche quando è uguale a quello del cliente. Il comune è obbligatorio per ogni cantiere e intervento: senza, il lavoro non si salva (anche quando si crea dalla scheda di un rapportino). Se manca la via, su un lavoro nuovo il primo **Salva** la chiede; premendo di nuovo **Salva** il lavoro si salva comunque e resta tra i controlli finché non la completi. I lavori creati prima di questa regola e ancora senza comune compaiono nel controllo "Senza comune dei lavori" e lo chiedono alla prossima modifica.
+L'indirizzo dei lavori si scrive sempre, anche quando è uguale a quello del cliente. Il comune è obbligatorio per ogni cantiere e intervento: senza, il lavoro non si salva (anche quando si crea dalla scheda di un rapportino). La via è segnata obbligatoria: se manca, su un lavoro nuovo il primo **Salva** la chiede sotto il campo; premendo di nuovo **Salva** il lavoro si salva comunque e resta tra i controlli finché non la completi. I lavori creati prima di questa regola e ancora senza comune compaiono nel controllo "Senza comune dei lavori" e lo chiedono alla prossima modifica.
 
 ### Come scrivono questo lavoro gli operai
 
@@ -96,7 +96,7 @@ Sotto la scheda, la sezione **Rapportini** elenca i rapportini del lavoro dal pi
 
 Sotto i rapportini, la parte **Materiali dal magazzino** mostra il materiale uscito con il terminale per questo lavoro, articolo per articolo: quanto è uscito, quanto è rientrato, quanto è rimasto al lavoro e il valore al prezzo di vendita copiato all'uscita, con il totale in alto. Le righe senza prezzo (articolo che all'uscita non aveva un costo) restano fuori dal valore e sono segnalate. Sotto, **operazioni dal terminale** elenca le singole uscite e i rientri: un clic apre l'operazione per correggerla (vedi [Magazzino](06-magazzino.md#uscite-e-rientri-in-ufficio)).
 
-Nel riepilogo economico questi materiali contano solo se in **Impostazioni**, **Materiali da fatturare**, è scelto **Magazzino**; finché resta **Materiali del rapportino** l'elenco serve a confrontare il materiale uscito con quello scritto sui rapportini.
+Per ora il riepilogo economico conta solo i materiali scritti sui rapportini (in **Impostazioni**, **Materiali da fatturare** è scelto **Materiali del rapportino**), quindi questo elenco non entra nei conti. La regola decisa per il prossimo aggiornamento: fa fede il materiale preso in magazzino con il terminale, uscite meno rientri; il rapportino conta solo per il materiale che non passa dal terminale, come quello del furgone di scorta o gli extra. Lo stesso materiale non va mai sia sul terminale sia sul rapportino, così non si conta due volte.
 
 ## Extra
 

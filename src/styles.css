@@ -596,6 +596,34 @@ a {
   outline-offset: 0;
 }
 
+/* Campo con un errore: bordo rosso e il perché subito sotto (.campo__errore o .sotto--errore). */
+.campo input[aria-invalid='true'],
+.campo select[aria-invalid='true'],
+.campo textarea[aria-invalid='true'],
+.campo-importo[aria-invalid='true'] {
+  border-color: var(--rosso);
+  background: var(--rosso-sfondo);
+}
+
+.campo input[aria-invalid='true']:focus,
+.campo select[aria-invalid='true']:focus,
+.campo textarea[aria-invalid='true']:focus,
+.campo-importo[aria-invalid='true']:focus {
+  border-color: var(--rosso);
+  outline: 3px solid rgba(163, 36, 26, 0.2);
+}
+
+.campo__errore,
+.sotto--errore {
+  color: var(--rosso);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sotto--errore {
+  white-space: normal;
+}
+
 .messaggio {
   margin: 0;
   padding: 10px 12px;
@@ -630,7 +658,14 @@ a {
 }
 
 .briciole a {
+  display: inline-block;
+  padding: 4px 0;
   color: var(--testo-tenue);
+}
+
+/* Il collegamento sopra il titolo riporta all'elenco: la freccia lo fa leggere come "torna a". */
+.briciole a::before {
+  content: '\2039\00a0';
 }
 
 .scheda--stretta {
