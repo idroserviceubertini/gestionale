@@ -120,7 +120,7 @@ export async function lavoriPerUscita(): Promise<{ id: string; codice: string | 
   const { data, error } = await supabase
     .from('lavori')
     .select('id, codice, titolo')
-    .in('stato', ['sopralluogo', 'preventivo', 'accettato', 'in_corso', 'sospeso'])
+    .in('stato', ['sopralluogo', 'preventivo', 'accettato', 'in_corso'])
     .order('anno', { ascending: false })
     .order('progressivo', { ascending: false })
   if (error) throw new Error(error.message)

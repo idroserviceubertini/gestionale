@@ -227,7 +227,7 @@ export function FattureElenco() {
               </label>
               <label className="spunta">
                 <input type="checkbox" checked={lavoriIncassati} onChange={(e) => setLavoriIncassati(e.target.checked)} />
-                Porta a Incassato i lavori a Fatturato che risultano pagati del tutto
+                Porta a Incassato i lavori pagati del tutto (tutte le loro fatture incassate e niente più da fatturare)
               </label>
               <button
                 type="button"

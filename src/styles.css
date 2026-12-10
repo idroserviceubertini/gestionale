@@ -2478,7 +2478,7 @@ tr.da-controllare > td:first-child {
 }
 
 .filtri--mese {
-  grid-template-columns: auto minmax(140px, 200px) minmax(100px, 140px) auto auto;
+  grid-template-columns: auto minmax(140px, 200px) minmax(100px, 140px) auto auto auto;
   justify-content: start;
 }
 

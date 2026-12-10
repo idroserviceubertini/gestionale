@@ -980,15 +980,15 @@ export function RapportinoScheda() {
       chiave: 'fatturato',
       testo: (
         <>
-          Il rapportino è già fatturato
+          Il rapportino è bloccato perché le sue ore e i suoi materiali sono già in una fattura
           {rapportino.fattura_id && (
             <>
               {' '}
               (<Link to={`/da-fatturare/fatture/${rapportino.fattura_id}`}>apri la fattura</Link>)
             </>
           )}
-          : non si può modificare né eliminare. Per correggerlo, nella fattura cambia il giorno fino al quale i rapportini sono
-          segnati fatturati.
+          : non si può modificare né eliminare. Per correggerlo apri la fattura, togli la spunta Blocca i rapportini già
+          fatturati (o anticipa il giorno) e salva; dopo la correzione rimetti la spunta.
         </>
       ),
     })

@@ -199,7 +199,7 @@ export function LavoriElenco() {
               <span>Stato</span>
               <select value={stato} onChange={(e) => cambiaParametro('stato', e.target.value)}>
                 <option value="">Tutti</option>
-                <option value="aperti">Aperti, da sopralluogo a sospeso</option>
+                <option value="aperti">Aperti, da sopralluogo a in corso</option>
                 {STATI.map((s) => (
                   <option key={s.valore} value={s.valore}>
                     {s.etichetta}

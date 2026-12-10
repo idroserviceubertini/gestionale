@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
+import { MailCommercialista } from '../componenti/MailCommercialista'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { SchedePersonale } from '../componenti/SchedePersonale'
 import { oggiInItalia } from '../lib/articoli'
@@ -28,6 +29,7 @@ interface DatiMese {
   ore: OraDettaglioMese[]
   assenze: Assenza[]
   regole: RegolePaghe
+  emailCommercialista: string | null
   daVerificare: number
 }
 
@@ -52,7 +54,7 @@ async function caricaMese(anno: number, mese: number): Promise<DatiMese> {
   }
   const [assenze, impostazioni, daVerificare] = await Promise.all([
     supabase.from('assenze').select('id, personale_id, data, tipo, ore, descrizione').gte('data', inizio).lte('data', fine).order('data'),
-    supabase.from('impostazioni').select('ore_giornata_normale, ore_minime_buono_pasto').single(),
+    supabase.from('impostazioni').select('ore_giornata_normale, ore_minime_buono_pasto, email_commercialista').single(),
     supabase
       .from('rapportini')
       .select('id', { count: 'exact', head: true })
@@ -67,6 +69,7 @@ async function caricaMese(anno: number, mese: number): Promise<DatiMese> {
     ore,
     assenze: assenze.data,
     regole: { oreGiornata: impostazioni.data.ore_giornata_normale, oreBuonoPasto: impostazioni.data.ore_minime_buono_pasto },
+    emailCommercialista: impostazioni.data.email_commercialista,
     daVerificare: daVerificare.count ?? 0,
   }
 }
@@ -82,6 +85,7 @@ export function OreMese() {
   const [dati, setDati] = useState<DatiMese | null>(null)
   const [errore, setErrore] = useState('')
   const [scaricamento, setScaricamento] = useState(false)
+  const [commercialista, setCommercialista] = useState(false)
 
   function vaiA(nuovo: { anno: number; mese: number }) {
     setParametri({ anno: String(nuovo.anno), mese: String(nuovo.mese) }, { replace: true })
@@ -108,6 +112,8 @@ export function OreMese() {
     () => (persone && dati ? calcolaMese(anno, mese, persone, dati.ore, dati.assenze, dati.regole) : null),
     [persone, dati, anno, mese],
   )
+  const nomi = useMemo(() => new Map((persone ?? []).map((p) => [p.id, nomeCompleto(p)])), [persone])
+  const daControllare = (dati?.daVerificare ?? 0) + (calcolo?.avvisi.length ?? 0)
   const tipi = calcolo ? tipiPresenti(calcolo) : []
   const conUfficio = calcolo?.colonne.some((c) => c.ufficioSeparato) ?? false
   const titoloMese = `${MESI[mese - 1].toLowerCase()} ${anno}`
@@ -118,7 +124,7 @@ export function OreMese() {
     setScaricamento(true)
     try {
       const { esportaOreMese } = await import('../lib/esportaOreMese')
-      await esportaOreMese(calcolo, dati.ore, dati.assenze, new Map(persone.map((p) => [p.id, nomeCompleto(p)])))
+      await esportaOreMese(calcolo, dati.ore, dati.assenze, nomi)
     } catch (e) {
       setErrore(e instanceof Error ? e.message : String(e))
     }
@@ -161,7 +167,25 @@ export function OreMese() {
           <button type="button" className="pulsante pulsante--primario" disabled={!calcolo || scaricamento} onClick={() => void scarica()}>
             {scaricamento ? 'Preparazione del file' : 'Scarica Excel'}
           </button>
+          <button
+            type="button"
+            className="pulsante pulsante--secondario"
+            disabled={!calcolo}
+            aria-expanded={commercialista}
+            onClick={() => setCommercialista((v) => !v)}
+          >
+            Manda al commercialista
+          </button>
         </div>
+        {commercialista && calcolo && dati && (
+          <MailCommercialista
+            mese={calcolo}
+            nomi={nomi}
+            email={dati.emailCommercialista}
+            daControllare={daControllare}
+            onChiudi={() => setCommercialista(false)}
+          />
+        )}
         {errore && (
           <p className="messaggio messaggio--errore" role="alert">
             Impossibile preparare il mese: {errore}
@@ -178,7 +202,7 @@ export function OreMese() {
         )}
       </section>
 
-      {((dati?.daVerificare ?? 0) > 0 || (calcolo?.avvisi.length ?? 0) > 0) && (
+      {daControllare > 0 && (
         <section className="scheda avvisi">
           <h2>Da controllare prima di mandare il mese</h2>
           {dati && dati.daVerificare > 0 && (

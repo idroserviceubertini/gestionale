@@ -17,7 +17,6 @@ export const STATI_DAL_MODULO = [
   { valore: 'sopralluogo', etichetta: 'Sopralluogo' },
   { valore: 'preventivo', etichetta: 'Preventivo da fare' },
   { valore: 'in_corso', etichetta: 'In corso' },
-  { valore: 'sospeso', etichetta: 'Sospeso' },
   { valore: 'chiuso', etichetta: 'Chiuso' },
 ] as const
 

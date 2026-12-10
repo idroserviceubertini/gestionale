@@ -33,17 +33,19 @@ Si arriva da Da fatturare, dal pulsante **Registra fattura** in alto, dalla sche
 
 Sotto, **Dopo il salvataggio**:
 
-- **Segna come fatturati i rapportini di questi lavori fino al giorno**: i rapportini registrati dei lavori scelti, fino al giorno indicato compreso, diventano **fatturati** e non si possono più modificare né eliminare. L'app dice quanti sono. Il giorno parte dalla data della fattura.
+- **Blocca i rapportini già fatturati**, con il giorno **Fino al (compreso)**: i rapportini registrati dei lavori scelti, fino a quel giorno, diventano **fatturati** e non si possono più modificare né eliminare. Restano nei conti, ma così nessuno cambia ore o materiali che sono già in fattura. L'app dice quanti se ne bloccano. Il giorno parte dalla data della fattura; quelli dei giorni dopo restano aperti per la fattura successiva. Per esempio, un acconto del 30/11 per il lavoro fatto fino a quel giorno blocca i rapportini fino al 30/11, e quelli di dicembre restano modificabili.
 - **Porta i lavori a Fatturato**: già spuntata per il saldo. I lavori già fatturati o incassati non cambiano.
 - **Già incassata**, con la data dell'incasso, se la fattura è stata pagata subito.
 
-Dopo il salvataggio la fattura ha la sua pagina, dove si può correggere. Modificando la fattura, i rapportini che aveva segnato tornano da fatturare e si risegnano con il giorno nuovo: così, se un rapportino fatturato va corretto, basta cambiare quel giorno. **Elimina dal registro** cancella la fattura dopo una conferma: i suoi rapportini tornano da fatturare, lo stato dei lavori invece resta com'è e si corregge a mano se serve.
+Dopo il salvataggio il messaggio in cima alla pagina dice cosa è stato fatto (fattura registrata, rapportini bloccati, lavori portati a Fatturato) e la fattura ha la sua pagina, dove si può correggere. Salvando di nuovo, i rapportini che la fattura aveva bloccato tornano modificabili e si bloccano di nuovo fino al giorno scelto. Se un rapportino bloccato va corretto: apri la fattura, togli la spunta **Blocca i rapportini già fatturati** (o anticipa il giorno) e salva; correggi il rapportino; poi rimetti la spunta nella fattura e salva. **Elimina dal registro** cancella la fattura dopo una conferma: i rapportini che aveva bloccato tornano modificabili, lo stato dei lavori invece resta com'è e si corregge a mano se serve.
+
+**Stato del rapportino e stato del lavoro.** Sono due cose diverse. Lo stato del lavoro (sopralluogo, preventivo, accettato, in corso, chiuso, fatturato, incassato) dice a che punto è il cantiere; sul foglio il tecnico ne spunta uno. Il rapportino come documento ha invece il suo stato: **da verificare** (letto dalla foto, da confermare), **registrato** (conta nei conti del lavoro e si può modificare) e **fatturato** (bloccato da una fattura).
 
 ## Fatture e incassi
 
 Il registro delle fatture dell'anno, dalla più recente: numero, tipo e data, cliente, lavori coperti (con la parte di ognuno se sono più di uno), imponibile, totale con IVA e incasso. Le fatture da incassare dicono da quanti giorni sono state emesse. Si cerca per numero, cliente o lavoro e si filtra per anno (anche tutti gli anni), incasso e tipo; in cima ci sono imponibile, incassato e da incassare delle fatture elencate.
 
-Per segnare un incasso si spuntano le fatture, si sceglie la **Data dell'incasso** e si preme **Segna incassate le scelte**. Con la casella **Porta a Incassato i lavori a Fatturato che risultano pagati del tutto**, già spuntata, i lavori a Fatturato che hanno tutte le fatture incassate e niente più da fatturare passano a Incassato. Un incasso segnato per errore si toglie dalla pagina della fattura, levando la spunta **Già incassata**.
+Per segnare un incasso si spuntano le fatture, si sceglie la **Data dell'incasso** e si preme **Segna incassate le scelte**. Con la casella **Porta a Incassato i lavori pagati del tutto**, già spuntata, i lavori che sono a Fatturato, hanno tutte le loro fatture incassate e non hanno più niente da fatturare passano a Incassato. Gli altri restano come sono. Un incasso segnato per errore si toglie dalla pagina della fattura, levando la spunta **Già incassata**.
 
 ## Certificazioni
 

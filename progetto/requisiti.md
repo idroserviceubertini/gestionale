@@ -20,7 +20,7 @@ La web app ha 13 moduli. Al centro c'è il cantiere: clienti, rapportini, ore, m
 ### 3. Cantieri e interventi
 
 - Cantiere: lavoro che dura nel tempo. Intervento: di solito un giorno, ma può restare aperto. Entrambi hanno committente, indirizzo dei lavori e storico dei rapportini.
-- Stati: sopralluogo, preventivo, accettato, in corso, sospeso, chiuso, fatturato, incassato.
+- Stati: sopralluogo, preventivo, accettato, in corso, chiuso, fatturato, incassato (sospeso tolto il 10/12/2026).
 - Modalità: a ore e materiali (prevalente) oppure a preventivo a corpo, con importo del preventivo caricato.
 - Voci extra fuori preventivo, aggiunte durante il lavoro.
 - Consuntivo automatico: ore per 40 € per operaio, più materiali al prezzo di vendita, più extra. Per i lavori a corpo, confronto con il preventivo (oggi si fa a mano, come sul cantiere Mucci).
@@ -34,7 +34,7 @@ La web app ha 13 moduli. Al centro c'è il cantiere: clienti, rapportini, ore, m
 - Un rapportino per squadra e per intervento, con uno o più operai.
 - Dati (modulo approvato il 7 dicembre 2026, vedi [rapportini.md](rapportini.md)): data, cliente e tipo (privato, azienda, magazzino), indirizzo, squadra con orari, lavoro svolto, materiali con quantità e unità, extra a parole e in tabella (materiale, quantità, unità, ore, numero di operai), stato del lavoro, note.
 - Stato del rapportino: da verificare, registrato, fatturato. Nessun rapportino può restare senza cantiere o intervento.
-- Lo stato del lavoro scritto dal tecnico (sopralluogo, preventivo da fare, in corso, sospeso, chiuso) aggiorna il lavoro dopo la conferma dell'ufficio.
+- Lo stato del lavoro scritto dal tecnico (sopralluogo, preventivo da fare, in corso, chiuso) aggiorna il lavoro dopo la conferma dell'ufficio.
 
 ### 5. Ore e attività interne
 

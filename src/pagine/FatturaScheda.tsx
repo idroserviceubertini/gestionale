@@ -252,7 +252,7 @@ export function FatturaScheda() {
     else if (scelti.length > 0 && imponibile <= 0) problemi.push("scrivi l'imponibile di almeno un lavoro")
     if (valoreTotale !== null && (!Number.isFinite(valoreTotale) || valoreTotale < 0)) problemi.push('correggi il totale con IVA')
     if (incassata && !dataIncasso) problemi.push("scrivi la data dell'incasso")
-    if (segnaRapportini && !finoAl) problemi.push('scrivi fino a che giorno segnare i rapportini')
+    if (segnaRapportini && !finoAl) problemi.push('scrivi fino a che giorno bloccare i rapportini')
     if (problemi.length > 0) {
       const testo = problemi.join(', ')
       return setEsito({ tipo: 'errore', testo: `Per salvare: ${testo}.` })
@@ -279,20 +279,22 @@ export function FatturaScheda() {
     if (error) return setEsito({ tipo: 'errore', testo: `Fattura non salvata: ${error.message}` })
     const r = (risposta ?? {}) as { id?: string; rapportini?: number; lavori?: number }
     const parti = [`Fattura ${numero.trim()} ${nuova ? 'registrata' : 'salvata'}.`]
-    if (r.rapportini) parti.push(r.rapportini === 1 ? '1 rapportino segnato fatturato.' : `${r.rapportini} rapportini segnati fatturati.`)
+    if (r.rapportini) parti.push(r.rapportini === 1 ? '1 rapportino bloccato come fatturato.' : `${r.rapportini} rapportini bloccati come fatturati.`)
     if (r.lavori) parti.push(r.lavori === 1 ? '1 lavoro portato a Fatturato.' : `${r.lavori} lavori portati a Fatturato.`)
     setModificato(false)
     // La pagina resta la stessa (la nuova fattura prende il suo indirizzo): si rilegge la fattura salvata.
     if (nuova) naviga(`/da-fatturare/fatture/${r.id}`, { replace: true })
     else setVersione((v) => v + 1)
     setEsito({ tipo: 'ok', testo: parti.join(' ') })
+    // L'esito del salvataggio si legge in cima alla pagina.
+    window.scrollTo({ top: 0 })
   }
 
   async function elimina() {
     if (!fattura) return
     const domanda =
       `Eliminare dal registro la fattura ${fattura.numero} del ${formattaData(fattura.data)}? ` +
-      'I rapportini che aveva segnato tornano da fatturare; lo stato dei lavori non cambia. L\'operazione non si annulla.'
+      'I rapportini che aveva bloccato tornano modificabili; lo stato dei lavori non cambia. L\'operazione non si annulla.'
     if (!window.confirm(domanda)) return
     setInCorso(true)
     const { data: liberati, error } = await supabase.rpc('elimina_fattura', { p_id: fattura.id })
@@ -301,7 +303,7 @@ export function FatturaScheda() {
     setModificato(false)
     const testo =
       `Fattura ${fattura.numero} eliminata dal registro.` +
-      (liberati ? ` ${liberati === 1 ? '1 rapportino è tornato' : `${liberati} rapportini sono tornati`} da fatturare.` : '')
+      (liberati ? ` ${liberati === 1 ? '1 rapportino è tornato modificabile' : `${liberati} rapportini sono tornati modificabili`}.` : '')
     naviga('/da-fatturare/fatture', { state: { esito: { tipo: 'ok', testo } } })
   }
 
@@ -328,6 +330,11 @@ export function FatturaScheda() {
         guida="uso/08-fatture-e-certificazioni"
       />
       <SchedeFatturare />
+      {esito && esito.tipo !== 'errore' && (
+        <p className={`messaggio messaggio--${esito.tipo}`} role="status">
+          {esito.testo}
+        </p>
+      )}
 
       <form className="scheda modulo-fattura" onSubmit={(e) => void salva(e)} noValidate>
         <p className="testo-tenue">
@@ -467,12 +474,17 @@ export function FatturaScheda() {
                 setModificato(true)
               }}
             />
-            Segna come fatturati i rapportini di questi lavori fino al giorno
+            Blocca i rapportini già fatturati
           </label>
+          <p className="testo-tenue">
+            I rapportini registrati di questi lavori, fino al giorno scelto compreso, diventano fatturati: restano nei conti ma
+            non si possono più modificare né eliminare, così i conti non cambiano dopo la fattura. Quelli dei giorni dopo restano
+            aperti per la prossima fattura.
+          </p>
           {segnaRapportini && (
             <div className="scelta-durata">
               <label className="campo">
-                <span>Fino al</span>
+                <span>Fino al (compreso)</span>
                 <input
                   type="date"
                   value={finoAl}
@@ -485,10 +497,10 @@ export function FatturaScheda() {
               </label>
               <p className="testo-tenue">
                 {rapportiniDaSegnare === 0
-                  ? 'Nessun rapportino da segnare.'
+                  ? 'Nessun rapportino da bloccare fino a quel giorno.'
                   : rapportiniDaSegnare === 1
-                    ? '1 rapportino: dopo non si potrà più modificare.'
-                    : `${rapportiniDaSegnare} rapportini: dopo non si potranno più modificare.`}
+                    ? 'Si blocca 1 rapportino.'
+                    : `Si bloccano ${rapportiniDaSegnare} rapportini.`}
               </p>
             </div>
           )}
@@ -515,8 +527,8 @@ export function FatturaScheda() {
           )}
         </div>
 
-        {esito && (
-          <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
+        {esito?.tipo === 'errore' && (
+          <p className="messaggio messaggio--errore" role="alert">
             {esito.testo}
           </p>
         )}

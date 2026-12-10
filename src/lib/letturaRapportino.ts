@@ -75,7 +75,8 @@ export function letturaDi(valore: unknown): LetturaIa | null {
       })),
       lavoro_svolto: testo(d.lavoro_svolto),
       extra_scritti: testo(d.extra_scritti),
-      stato_lavoro: testo(d.stato_lavoro),
+      // Sospeso non è più uno stato (10/12/2026): sui moduli vecchi vale come in corso.
+      stato_lavoro: testo(d.stato_lavoro) === 'sospeso' ? 'in_corso' : testo(d.stato_lavoro),
       note: testo(d.note),
       materiali: elenco<DatiLetti['materiali'][number]>(d.materiali).map((m) => ({
         descrizione: testo(m?.descrizione),

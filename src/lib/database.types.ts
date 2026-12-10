@@ -879,6 +879,7 @@ export type Database = {
       impostazioni: {
         Row: {
           aggiornato_il: string
+          email_commercialista: string | null
           fonte_materiali: string
           giorni_preavviso_predefiniti: number
           id: boolean
@@ -891,6 +892,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           aggiornato_il?: string
+          email_commercialista?: string | null
           fonte_materiali?: string
           giorni_preavviso_predefiniti?: number
           id?: boolean
@@ -902,6 +904,7 @@ export type Database = {
         }
         Update: {
           aggiornato_il?: string
+          email_commercialista?: string | null
           fonte_materiali?: string
           giorni_preavviso_predefiniti?: number
           id?: boolean

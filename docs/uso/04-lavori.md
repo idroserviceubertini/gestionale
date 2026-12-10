@@ -12,7 +12,7 @@ Il numero non si cambia e non si riusa: se un lavoro viene eliminato, il suo num
 
 - **Cerca**: trova i lavori per numero, titolo, cliente, via, comune, nomi scritti sui rapportini e descrizione. Il numero si cerca come lo si scrive: "2026/14" trova 2026/014. Più parole restringono la ricerca.
 - **Tipo**: solo cantieri o solo interventi.
-- **Stato**: uno stato preciso, oppure "Aperti" per tutti i lavori da sopralluogo a sospeso.
+- **Stato**: uno stato preciso, oppure "Aperti" per tutti i lavori da sopralluogo a in corso.
 - **Controlli**: i lavori con qualcosa da sistemare (vedi sotto).
 - **Ordinare**: un clic sul titolo di una colonna ordina per quella colonna, un secondo clic inverte l'ordine. Di partenza l'elenco va dal numero più recente.
 

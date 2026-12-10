@@ -97,7 +97,7 @@ export function DaFatturare() {
       .map((p) => normalizzaCodiceCercato(p) ?? p)
     const filtrati = lavori.filter((l) => {
       if (filtroStato === 'chiusi' && l.stato !== 'chiuso') return false
-      if (filtroStato === 'aperti' && !['accettato', 'in_corso', 'sospeso'].includes(l.stato ?? '')) return false
+      if (filtroStato === 'aperti' && !['accettato', 'in_corso'].includes(l.stato ?? '')) return false
       if (filtroStato === 'fatturati' && !['fatturato', 'incassato'].includes(l.stato ?? '')) return false
       if (modalita && l.modalita !== modalita) return false
       if (parole.length) {
