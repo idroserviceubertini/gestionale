@@ -74,6 +74,14 @@ function Cifra({ etichetta, valore, nota, forte }: { etichetta: string; valore: 
 
 const ore = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 })
 
+/** Da dove vengono i materiali del conto: terminale (uscite meno rientri) e rapportini. */
+function notaMateriali(dati: Consuntivo): string | undefined {
+  const terminale = dati.materiali_da_terminale ?? 0
+  const rapportini = dati.materiali_da_rapportini ?? 0
+  if (terminale === 0 && rapportini === 0) return undefined
+  return `Terminale ${formattaEuro(terminale)}, rapportini ${formattaEuro(rapportini)}`
+}
+
 /** Quanto vale il lavoro: ore, materiali, extra, da fatturare, fatturato e incassato. */
 export function RiepilogoEconomico({ lavoroId, versione }: { lavoroId: string; versione: number }) {
   const [dati, setDati] = useState<Consuntivo | null>(null)
@@ -125,7 +133,7 @@ export function RiepilogoEconomico({ lavoroId, versione }: { lavoroId: string; v
           />
         )}
         <Cifra etichetta="Ore" valore={formattaEuro(n(dati.valore_ore))} nota={`${ore.format(n(dati.ore))} ore`} />
-        <Cifra etichetta="Materiali" valore={formattaEuro(n(dati.valore_materiali))} />
+        <Cifra etichetta="Materiali" valore={formattaEuro(n(dati.valore_materiali))} nota={notaMateriali(dati)} />
         <Cifra etichetta="Extra" valore={formattaEuro(n(dati.valore_extra))} />
         <Cifra
           etichetta="Totale da fatturare"
@@ -146,8 +154,18 @@ export function RiepilogoEconomico({ lavoroId, versione }: { lavoroId: string; v
           {n(dati.scostamento_dal_preventivo) > 0 ? 'oltre' : 'sotto'} il preventivo.
         </p>
       )}
+      {n(dati.materiali_senza_prezzo) > 0 && (
+        <p className="messaggio messaggio--avviso">
+          {n(dati.materiali_senza_prezzo) === 1
+            ? '1 riga di materiale è senza prezzo e resta fuori dal conto'
+            : `${n(dati.materiali_senza_prezzo)} righe di materiale sono senza prezzo e restano fuori dal conto`}
+          . Scrivi il prezzo nel rapportino oppure, per il terminale, nell'operazione che trovi in Materiali dal magazzino.
+        </p>
+      )}
       <p className="testo-tenue">
-        Importi IVA esclusa. Ore e materiali arrivano dai rapportini, fatture e incassi dal registro in Da fatturare.
+        Importi IVA esclusa. Le ore arrivano dai rapportini. I materiali sono quelli usciti dal magazzino con il terminale,
+        meno quelli rientrati, più quelli scritti sui rapportini, che servono per il materiale non passato dal terminale
+        (furgone di scorta, extra). Fatture e incassi arrivano dal registro in Da fatturare.
         {nonAccettato && ' Il lavoro non è ancora accettato: gli importi sono indicativi.'}
       </p>
     </section>
@@ -351,7 +369,7 @@ function VociExtra({ lavoro, onCambio }: { lavoro: Lavoro; onCambio: () => void 
       <p className="testo-tenue">
         {aPreventivo
           ? 'Lavori e materiali fuori dal preventivo: si fatturano in più rispetto al preventivo.'
-          : 'Importi a parte, oltre a ore e materiali dei rapportini.'}{' '}
+          : 'Importi a parte, oltre a ore e materiali.'}{' '}
         Quelli scritti sui rapportini si modificano dal rapportino.
       </p>
       {voci === null && !esito && <Caricamento />}

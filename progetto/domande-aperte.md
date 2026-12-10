@@ -5,6 +5,8 @@ Parte del documento mastro (vedi [README](README.md)). Una domanda si chiude spu
 Nessuna blocca l'inizio dello sviluppo: la carta serve all'avvio, le altre si chiudono nella fase in cui servono.
 
 - [ ] Carta aziendale per pagare gli account.
+- [ ] Bolle in cantiere collegate dal rapportino (parte 2 del blocco 3, proposta di Claude del 10/12/2026): al lavoro va di partenza tutta la bolla, o quello che ne resta, e l'ufficio abbassa le quantità se una parte è andata altrove, oppure il tecnico scrive anche le quantità usate?
+- [ ] Bolle in cantiere: in Carica bolle si toglie la destinazione "lavoro", così tutte le bolle entrano in magazzino e il cantiere scritto resta solo come indicazione?
 - [x] Hosting dell'interfaccia: Vercel Pro o un'alternativa gratuita che ammetta l'uso aziendale (prezzo e condizioni da verificare).
 - [x] Materiali da fatturare: fa fede lo scarico dal magazzino con il TC22 (uscite meno rientri) o l'elenco scritto sul rapportino? Senza una regola gli stessi materiali si contano due volte.
 - [x] Articoli che non sono in anagrafica (scritti sul rapportino o in una bolla): si crea l'articolo o si registra una voce libera con prezzo a mano?

@@ -489,8 +489,8 @@ function LavoriEFatture({ clienteId }: { clienteId: string }) {
             </div>
           </div>
           <p className="testo-tenue">
-            Importi IVA esclusa dei lavori accettati, esclusi quelli ancora in sopralluogo o preventivo. Ore e materiali arrivano dai
-            rapportini, fatture e incassi dal registro in Da fatturare.
+            Importi IVA esclusa dei lavori accettati, esclusi quelli ancora in sopralluogo o preventivo. Le ore arrivano dai
+            rapportini, i materiali dal terminale e dai rapportini, fatture e incassi dal registro in Da fatturare.
           </p>
         </section>
       )}

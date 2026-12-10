@@ -1,25 +1,33 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { numeroInTesto } from '../lib/articoli'
-import { formattaDataOra, formattaEuro } from '../lib/formato'
-import { etichettaOperazione, materialiDelLavoro, type MaterialiDelLavoro } from '../lib/operazioniMagazzino'
-import { useImpostazioni } from '../lib/useImpostazioni'
+import { formattaData, formattaDataOra, formattaEuro } from '../lib/formato'
+import {
+  articoliDeiRapportini,
+  etichettaOperazione,
+  materialiDelLavoro,
+  type MaterialiDelLavoro,
+} from '../lib/operazioniMagazzino'
 import { Caricamento } from './SchermataSemplice'
 
 /**
  * Materiali usciti dal magazzino con il terminale per un lavoro: per articolo uscito, rientrato e netto con il valore, e le
- * operazioni. Il riepilogo economico li conta solo se nelle Impostazioni fanno fede i materiali del magazzino.
+ * operazioni. Entrano nel riepilogo economico insieme ai materiali dei rapportini; un articolo che compare in tutti e due si
+ * segnala, perché conterebbe due volte se fosse lo stesso materiale.
  */
 export function MaterialiMagazzino({ lavoroId }: { lavoroId: string }) {
   const [dati, setDati] = useState<MaterialiDelLavoro | null>(null)
+  const [suiRapportini, setSuiRapportini] = useState<Map<string, string[]>>(new Map())
   const [errore, setErrore] = useState('')
-  const impostazioni = useImpostazioni()
-  const fonte = impostazioni.stato === 'pronto' ? impostazioni.impostazioni.fonte_materiali : null
 
   useEffect(() => {
     let attivo = true
-    materialiDelLavoro(lavoroId).then(
-      (d) => attivo && setDati(d),
+    Promise.all([materialiDelLavoro(lavoroId), articoliDeiRapportini(lavoroId)]).then(
+      ([d, r]) => {
+        if (!attivo) return
+        setDati(d)
+        setSuiRapportini(r)
+      },
       (e: Error) => attivo && setErrore(e.message),
     )
     return () => {
@@ -28,6 +36,7 @@ export function MaterialiMagazzino({ lavoroId }: { lavoroId: string }) {
   }, [lavoroId])
 
   const vuoto = dati !== null && dati.operazioni.length === 0
+  const doppi = (dati?.materiali ?? []).filter((m) => m.netto > 0 && suiRapportini.has(m.articoloId))
 
   return (
     <section className="scheda">
@@ -88,9 +97,28 @@ export function MaterialiMagazzino({ lavoroId }: { lavoroId: string }) {
           </div>
           {dati.senzaPrezzo > 0 && (
             <p className="messaggio messaggio--avviso">
-              {dati.senzaPrezzo === 1 ? '1 riga è senza prezzo' : `${dati.senzaPrezzo} righe sono senza prezzo`} (all'uscita
-              l'articolo non aveva un costo): restano fuori dal valore. Apri l'operazione qui sotto per scrivere il prezzo.
+              {dati.senzaPrezzo === 1
+                ? "1 riga è senza prezzo, perché all'uscita l'articolo non aveva un costo d'acquisto: finché non ha un prezzo resta fuori dal valore."
+                : `${dati.senzaPrezzo} righe sono senza prezzo, perché all'uscita gli articoli non avevano un costo d'acquisto: finché non hanno un prezzo restano fuori dal valore.`}{' '}
+              Apri l'operazione qui sotto e scrivi il prezzo, oppure usa Prendi i prezzi di oggi.
             </p>
+          )}
+          {doppi.length > 0 && (
+            <div className="messaggio messaggio--avviso">
+              <p>
+                {doppi.length === 1 ? 'Questo articolo è' : 'Questi articoli sono'} anche sui rapportini del lavoro. Se è
+                lo stesso materiale conta due volte: toglilo dal rapportino o dall'operazione.
+              </p>
+              <ul className="elenco-semplice">
+                {doppi.map((m) => (
+                  <li key={m.articoloId}>
+                    <strong>{m.descrizione || m.codice}</strong>:{' '}
+                    {(suiRapportini.get(m.articoloId) ?? []).length === 1 ? 'rapportino del' : 'rapportini del'}{' '}
+                    {(suiRapportini.get(m.articoloId) ?? []).map((d) => formattaData(d)).join(', ')}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <details className="anteprima-extra materiali-magazzino__operazioni">
             <summary>
@@ -112,9 +140,9 @@ export function MaterialiMagazzino({ lavoroId }: { lavoroId: string }) {
         </>
       )}
       <p className="testo-tenue">
-        {fonte === 'magazzino'
-          ? 'Nel riepilogo economico del lavoro contano questi materiali, più le bolle consegnate in cantiere (Impostazioni, Materiali da fatturare).'
-          : 'Per ora il riepilogo economico del lavoro conta solo i materiali scritti sui rapportini, quindi questo elenco non entra nei conti. Con il prossimo aggiornamento conteranno tutti e due: il terminale per il materiale preso in magazzino, il rapportino per quello che non passa dal terminale (furgone, extra).'}
+        Questi materiali, uscite meno rientri, entrano nel riepilogo economico del lavoro insieme a quelli scritti sui
+        rapportini, che servono per il materiale non passato dal terminale (furgone di scorta, extra). Le operazioni ancora
+        da assegnare non contano finché non le assegni a un lavoro, in Magazzino, Uscite e rientri.
       </p>
     </section>
   )

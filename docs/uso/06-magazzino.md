@@ -311,7 +311,7 @@ Toccando una riga si apre l'operazione. In cima si cambiano **Cosa** (uscita o r
 - Un articolo dimenticato non si aggiunge qui: si registra un'altra operazione dal **Terminale**, anche dall'ufficio.
 - **Elimina l'operazione** toglie tutte le sue righe, dopo una conferma: non si può annullare.
 
-Nella scheda del lavoro la parte **Materiali dal magazzino** mostra cosa è uscito per quel lavoro: vedi [Cantieri e interventi](04-lavori.md#materiali-dal-magazzino).
+Nella scheda del lavoro la parte **Materiali dal magazzino** mostra cosa è uscito per quel lavoro: vedi [Cantieri e interventi](04-lavori.md#materiali-dal-magazzino). Uscite meno rientri entrano nei conti del lavoro e in **Da fatturare**, insieme ai materiali scritti sui rapportini; le operazioni da assegnare contano solo dopo l'assegnazione (vedi [Quali materiali contano](04-lavori.md#quali-materiali-contano)).
 
 ## Etichette
 
@@ -345,4 +345,4 @@ L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale
 
 ## Cosa arriva dopo
 
-- Fase 3: prestiti delle attrezzature dal terminale; materiali da fatturare presi da uscite, rientri e bolle; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.
+- Fase 3: bolle consegnate in cantiere collegate al lavoro dal rapportino ("vedi bolla"); prestiti delle attrezzature dal terminale; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.

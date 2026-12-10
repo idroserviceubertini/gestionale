@@ -2185,6 +2185,8 @@ export type Database = {
           lavoro_id: string | null
           materiali_da_magazzino: number | null
           materiali_da_rapportini: number | null
+          materiali_da_terminale: number | null
+          materiali_senza_prezzo: number | null
           modalita: string | null
           numero: number | null
           ore: number | null
@@ -2222,6 +2224,7 @@ export type Database = {
           incassato: number | null
           indirizzo: string | null
           lavoro_id: string | null
+          materiali_senza_prezzo: number | null
           modalita: string | null
           ore: number | null
           primo_non_fatturato: string | null

@@ -15,6 +15,7 @@ import {
 } from '../lib/fatture'
 import { formattaData, formattaEuro } from '../lib/formato'
 import { classeStato, etichettaStato, etichettaTipo, MODALITA, normalizzaCodiceCercato } from '../lib/lavori'
+import { contaDaAssegnare } from '../lib/operazioniMagazzino'
 
 type Stato =
   | { stato: 'caricamento' }
@@ -56,6 +57,7 @@ export function DaFatturare() {
   const [lettura, setLettura] = useState<Stato>({ stato: 'caricamento' })
   const [parametri, setParametri] = useSearchParams()
   const [scelti, setScelti] = useState<Set<string>>(new Set())
+  const [daAssegnare, setDaAssegnare] = useState(0)
   const naviga = useNavigate()
   const oggi = oggiInItalia()
 
@@ -69,6 +71,10 @@ export function DaFatturare() {
     caricaDaFatturare().then(
       (lavori) => attivo && setLettura({ stato: 'pronto', lavori }),
       (errore: Error) => attivo && setLettura({ stato: 'errore', messaggio: errore.message }),
+    )
+    contaDaAssegnare().then(
+      (numero) => attivo && setDaAssegnare(numero),
+      () => attivo && setDaAssegnare(0),
     )
     return () => {
       attivo = false
@@ -213,9 +219,20 @@ export function DaFatturare() {
         {lettura.stato === 'pronto' && lavori.length > 0 && (
           <>
             <p className="testo-tenue">
-              Importi IVA esclusa. Ci sono i lavori accettati con qualcosa ancora da fatturare: ore e materiali dei rapportini
-              registrati più gli extra, o per i lavori a preventivo il preventivo più gli extra, meno le fatture già registrate.
+              Importi IVA esclusa. Ci sono i lavori accettati con qualcosa ancora da fatturare: ore dei rapportini registrati,
+              materiali usciti dal magazzino con il terminale (meno i rientri) e scritti sui rapportini, più gli extra; per i
+              lavori a preventivo il preventivo più gli extra. Meno le fatture già registrate.
             </p>
+            {daAssegnare > 0 && (
+              <p className="messaggio messaggio--avviso">
+                {daAssegnare === 1
+                  ? "1 operazione del terminale è ancora da assegnare a un lavoro: finché non l'assegni non entra nei conti."
+                  : `${daAssegnare} operazioni del terminale sono ancora da assegnare a un lavoro: finché non le assegni non entrano nei conti.`}{' '}
+                <Link to="/magazzino/uscite?vista=da-assegnare">
+                  {daAssegnare === 1 ? 'Assegnala' : 'Assegnale'} in Uscite e rientri
+                </Link>
+              </p>
+            )}
             <div className="azioni azioni--elenco">
               <button
                 type="button"
@@ -292,6 +309,13 @@ export function DaFatturare() {
                               {etichettaTipo(l.tipo ?? '')}, {l.modalita === 'a_corpo' ? 'a preventivo' : 'a consuntivo'}
                               {l.comune && `, ${l.comune}`}
                             </span>
+                            {n(l.materiali_senza_prezzo) > 0 && (
+                              <span className="sotto sotto--avviso">
+                                {n(l.materiali_senza_prezzo) === 1
+                                  ? '1 riga di materiale senza prezzo, fuori dal conto'
+                                  : `${n(l.materiali_senza_prezzo)} righe di materiale senza prezzo, fuori dal conto`}
+                              </span>
+                            )}
                             {daVerificareLavoro > 0 && (
                               <span className="sotto sotto--avviso">
                                 {daVerificareLavoro === 1

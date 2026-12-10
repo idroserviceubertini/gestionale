@@ -10,12 +10,12 @@ Ci sono i lavori accettati (non quelli ancora in sopralluogo o preventivo) con q
 
 | Colonna | Cosa dice |
 | --- | --- |
-| Totale | A consuntivo: ore per la tariffa, materiali ed extra dei rapportini registrati. A preventivo: preventivo più extra. Sotto, di cosa è fatto |
+| Totale | A consuntivo: ore dei rapportini registrati per la tariffa, materiali (usciti con il terminale meno i rientri, più quelli scritti sui rapportini) ed extra. A preventivo: preventivo più extra. Sotto, di cosa è fatto |
 | Fatturato | La somma delle fatture registrate per il lavoro |
 | Resta da fatturare | Totale meno fatturato |
 | Rapportini da fatturare | Quanti rapportini registrati non sono ancora segnati fatturati, dal più vecchio, e da quanti giorni aspetta |
 
-In arancione, sotto il titolo, i rapportini ancora **da verificare**: i loro importi entrano nei conti solo dopo la verifica, quindi conviene verificarli prima di fatturare.
+In arancione, sotto il titolo, i rapportini ancora **da verificare**: i loro importi entrano nei conti solo dopo la verifica, quindi conviene verificarli prima di fatturare. Allo stesso modo sono segnalate le righe di materiale **senza prezzo**, che restano fuori dal conto finché non si scrive il prezzo. Sopra l'elenco, un avviso dice quante operazioni del terminale sono ancora da assegnare a un lavoro, con il collegamento a **Uscite e rientri**: finché non sono assegnate il loro materiale non entra nei conti. Quali materiali contano è spiegato in [Cantieri e interventi](04-lavori.md#quali-materiali-contano).
 
 L'ordine di partenza mette prima i lavori **chiusi**, per cui si può fare il saldo, e poi quelli con il rapportino da fatturare più vecchio. Si può ordinare anche dal più alto da fatturare o per cliente, e filtrare per stato (chiusi, ancora aperti, già fatturati con qualcosa in più, per esempio un extra arrivato dopo il saldo) e per modalità. In cima c'è quanto resta da fatturare in tutto; in fondo alla tabella i totali dei lavori elencati.
 

@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 10/12/2026 | Fase 3, blocco 3 parte 1, materiali del lavoro (pull request #24, 0.14.0, da provare): 2 decisioni nuove (regola delle bolle in cantiere di Manu, scelte della parte 1), 2 domande aperte per la parte 2, stato, prossimo passo, fasi e consegna aggiornati. |
 | 10/12/2026 | Pull request #23 provata da Manu e unita (0.13.0 online): stato, prossimo passo, fasi e consegna aggiornati. |
 | 10/12/2026 | Correzioni alla pull request #23 dopo la prova di Manu, fase 2 completata: 4 decisioni nuove, stato, prossimo passo, fasi e consegna aggiornati. |
 | 10/12/2026 | Fase 3, terminale TC22 parte 1b (pull request #23, 0.13.0, da provare): 1 decisione nuova, stato, prossimo passo, fasi e consegna aggiornati. |

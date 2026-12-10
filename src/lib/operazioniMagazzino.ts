@@ -273,6 +273,29 @@ export async function materialiDelLavoro(lavoroId: string): Promise<MaterialiDel
   }
 }
 
+/**
+ * Articoli scritti sui rapportini verificati del lavoro, con le date dei rapportini: servono a segnalare un articolo uscito
+ * anche dal terminale, che conterebbe due volte se fosse lo stesso materiale.
+ */
+export async function articoliDeiRapportini(lavoroId: string): Promise<Map<string, string[]>> {
+  const { data, error } = await supabase
+    .from('rapportini_materiali')
+    .select('articolo_id, rapportino:rapportini!inner(data, lavoro_id, stato)')
+    .eq('rapportino.lavoro_id', lavoroId)
+    .neq('rapportino.stato', 'da_verificare')
+    .not('articolo_id', 'is', null)
+    .limit(5000)
+  if (error) throw new Error(error.message)
+  const perArticolo = new Map<string, string[]>()
+  for (const r of data) {
+    if (!r.articolo_id) continue
+    const date = perArticolo.get(r.articolo_id) ?? []
+    if (r.rapportino.data && !date.includes(r.rapportino.data)) date.push(r.rapportino.data)
+    perArticolo.set(r.articolo_id, date)
+  }
+  return perArticolo
+}
+
 function arrotonda(n: number): number {
   return Math.round(n * 1000) / 1000
 }
