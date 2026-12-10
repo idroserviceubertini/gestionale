@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 10/12/2026 | Pull request #19 unita (0.10.0 online); migrazione che toglie Sospeso dai vincoli; stato e consegna aggiornati. |
 | 10/12/2026 | Correzioni dopo la prova del blocco 4 (pull request #19): 5 decisioni nuove (con la scelta delle persone nella mail al commercialista) (buono pasto da 8 ore, mail al commercialista, stato Sospeso tolto, testi delle fatture), stato, ore.md, requisiti.md, rapportini.md e modulo cartaceo (bozza 5) aggiornati. |
 | 09/12/2026 | Pull request #18 unita senza prova (0.9.0 online). Fase 2, blocco 4 (da fatturare, fatture e incassi, certificazioni, versione 0.10.0 in pull request #19): 4 decisioni nuove, stato e fasi aggiornati. |
 | 09/12/2026 | Fase 2, blocco 3 (assenze e mese delle ore per le buste paga, versione 0.9.0 in pull request): 3 decisioni nuove, stato, fasi e ore.md aggiornati con le regole ricavate dall'Excel di Martina. |
