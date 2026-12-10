@@ -1528,6 +1528,27 @@ a.scelta-carico:focus-visible {
 }
 
 /* Fattura elettronica: fornitore da aggiungere o collegare, file che non si caricano */
+.legenda-esiti {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.legenda-esiti .etichetta {
+  margin-right: 6px;
+}
+
+.selezione-fatture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 .scelta-fornitore {
   display: flex;
   flex-direction: column;

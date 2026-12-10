@@ -309,7 +309,7 @@ export function CarichiImporta() {
 
           <section className="scheda">
             <h2>Righe</h2>
-            <TabellaRigheCarico righe={anteprima.righe} />
+            <TabellaRigheCarico righe={anteprima.righe} legendaFattura={anteprima.tipo === 'fattura'} />
             {conteggi.daScegliere > 0 && (
               <p className="messaggio messaggio--avviso">Scegli la destinazione delle bolle senza destinazione.</p>
             )}

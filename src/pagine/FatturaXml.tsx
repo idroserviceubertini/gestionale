@@ -203,6 +203,8 @@ export function FatturaXml() {
   const [inCorso, setInCorso] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
   const [risultato, setRisultato] = useState<Risultato | null>(null)
+  /** Fatture spuntate nella tabella (posizione in `documenti`), da togliere dal carico. */
+  const [scelte, setScelte] = useState<Set<number>>(new Set())
 
   useAvvisoUscita(passo === 'anteprima')
 
@@ -241,6 +243,7 @@ export function FatturaXml() {
         const nuovo = { articoli, fornitori, codici }
         setContesto(nuovo)
         setDocumenti(letti)
+        setScelte(new Set())
         setPreparazione(await prepara(letti, nuovo))
         setPasso('anteprima')
       }
@@ -264,6 +267,35 @@ export function FatturaXml() {
       setErrore(`Fornitore non salvato: ${(e as Error).message}`)
     }
     setInCorso(false)
+  }
+
+  /** Toglie dal carico le fatture spuntate e rifà l'anteprima con le altre. */
+  async function togliScelte() {
+    if (!contesto || scelte.size === 0) return
+    const rimaste = documenti.filter((_, i) => !scelte.has(i))
+    setScelte(new Set())
+    if (rimaste.length === 0) {
+      ricomincia()
+      return
+    }
+    setErrore(null)
+    setInCorso(true)
+    try {
+      setDocumenti(rimaste)
+      setPreparazione(await prepara(rimaste, contesto))
+    } catch (e) {
+      setErrore(`Impossibile rifare l'anteprima: ${(e as Error).message}`)
+    }
+    setInCorso(false)
+  }
+
+  function scegli(indice: number, scelta: boolean) {
+    setScelte((prima) => {
+      const nuove = new Set(prima)
+      if (scelta) nuove.add(indice)
+      else nuove.delete(indice)
+      return nuove
+    })
   }
 
   const conteggi = useMemo(() => {
@@ -305,6 +337,7 @@ export function FatturaXml() {
   function ricomincia() {
     setPreparazione(null)
     setDocumenti([])
+    setScelte(new Set())
     setErroriFile([])
     setRisultato(null)
     setErrore(null)
@@ -407,10 +440,35 @@ export function FatturaXml() {
 
           <section className="scheda">
             <h2>Fatture</h2>
+            <div className="selezione-fatture">
+              <button
+                type="button"
+                className="pulsante pulsante--secondario"
+                onClick={() => void togliScelte()}
+                disabled={inCorso || scelte.size === 0}
+              >
+                Togli dal carico{scelte.size > 0 && ` (${scelte.size})`}
+              </button>
+              <span className="testo-tenue">
+                Spunta le fatture da non caricare, una per una o tutte con la casella in alto. Per riaverle scegli di nuovo i file.
+              </span>
+            </div>
             <div className="tabella-scorrevole">
               <table className="tabella tabella--compatta">
                 <thead>
                   <tr>
+                    <th className="colonna-spunta">
+                      <input
+                        type="checkbox"
+                        aria-label="Scegli tutte le fatture"
+                        title="Scegli tutte le fatture"
+                        checked={scelte.size > 0 && scelte.size === preparazione.fatture.length}
+                        onChange={(e) =>
+                          setScelte(e.target.checked ? new Set(preparazione.fatture.map((_, i) => i)) : new Set())
+                        }
+                        disabled={inCorso}
+                      />
+                    </th>
                     <th>Fornitore</th>
                     <th>Fattura</th>
                     <th className="numero">Imponibile</th>
@@ -421,7 +479,16 @@ export function FatturaXml() {
                 </thead>
                 <tbody>
                   {preparazione.fatture.map((f, i) => (
-                    <tr key={`${f.documento.file}-${i}`}>
+                    <tr key={`${f.documento.file}-${i}`} className={scelte.has(i) ? 'riga--selezionata' : undefined}>
+                      <td className="colonna-spunta">
+                        <input
+                          type="checkbox"
+                          aria-label={`Scegli la fattura ${f.documento.numero}`}
+                          checked={scelte.has(i)}
+                          onChange={(e) => scegli(i, e.target.checked)}
+                          disabled={inCorso}
+                        />
+                      </td>
                       <td>
                         <span className="forte">{f.abbinamento.fornitore?.denominazione ?? f.documento.fornitore.denominazione}</span>
                         {f.documento.fornitore.partitaIva && (
@@ -546,6 +613,7 @@ export function FatturaXml() {
               <TabellaRigheCarico
                 righe={preparazione.anteprima.righe}
                 intestazione="Nella fattura"
+                legendaFattura
                 etichetta={(r) => {
                   const o = preparazione.origini[r.numero - 2]
                   const f = preparazione.fatture[preparazione.indiciCaricate[o.fattura]]

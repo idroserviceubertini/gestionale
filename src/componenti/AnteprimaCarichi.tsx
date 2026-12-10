@@ -12,7 +12,11 @@ export function EsitoCarico({ riga }: { riga: RigaCarico }) {
     case 'carica':
       return <span className="etichetta etichetta--ok">Si carica</span>
     case 'costo':
-      return <span className="etichetta etichetta--ok">Costo</span>
+      return riga.aggiornaCosto ? (
+        <span className="etichetta etichetta--ok">Aggiorna il costo</span>
+      ) : (
+        <span className="etichetta">Riconosciuta</span>
+      )
     case 'da-abbinare':
       return <span className="etichetta etichetta--attesa">Da abbinare</span>
     case 'gia-caricata':
@@ -65,10 +69,12 @@ interface PropsRighe {
   /** Informazioni in più sotto la descrizione. */
   dettaglio?: (riga: RigaCarico) => ReactNode
   intestazione?: string
+  /** Fattura: la legenda degli esiti sopra la tabella. */
+  legendaFattura?: boolean
 }
 
 /** Le righe del carico con il filtro "Solo righe da controllare" e le pagine da 200. */
-export function TabellaRigheCarico({ righe, etichetta, dettaglio, intestazione = 'Nel file' }: PropsRighe) {
+export function TabellaRigheCarico({ righe, etichetta, dettaglio, intestazione = 'Nel file', legendaFattura = false }: PropsRighe) {
   const [mostrate, setMostrate] = useState(RIGHE_PER_PAGINA)
   const [soloDaControllare, setSoloDaControllare] = useState(false)
   // Da controllare: righe da abbinare, con avvisi o con errori.
@@ -76,6 +82,24 @@ export function TabellaRigheCarico({ righe, etichetta, dettaglio, intestazione =
 
   return (
     <>
+      {legendaFattura && (
+        <ul className="legenda-esiti testo-tenue">
+          <li>
+            <span className="etichetta etichetta--ok">Aggiorna il costo</span> articolo riconosciuto: caricando, il suo costo diventa
+            quello della riga (lo vedi nella tabella Costi).
+          </li>
+          <li>
+            <span className="etichetta">Riconosciuta</span> articolo riconosciuto, ma il costo non cambia: sotto c'è il perché.
+          </li>
+          <li>
+            <span className="etichetta etichetta--attesa">Da abbinare</span> articolo non riconosciuto: va in Da abbinare, dove scegli
+            l'articolo giusto o ne crei uno nuovo.
+          </li>
+          <li>
+            <span className="etichetta">Saltata</span> la riga non cambia niente (reso, costo zero).
+          </li>
+        </ul>
+      )}
       <label className="spunta">
         <input type="checkbox" checked={soloDaControllare} onChange={(e) => setSoloDaControllare(e.target.checked)} />
         Solo righe da controllare (da abbinare, con avvisi o con errori)
@@ -117,6 +141,7 @@ export function TabellaRigheCarico({ righe, etichetta, dettaglio, intestazione =
                 </td>
                 <td>
                   <EsitoCarico riga={r} />
+                  {r.notaCosto && <span className="sotto testo-tenue">{r.notaCosto}</span>}
                   {r.avvisi.map((a) => (
                     <span key={a} className="sotto sotto--avviso">
                       {a}
