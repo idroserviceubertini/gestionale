@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 10/12/2026 | Fattura elettronica provata con 6 fatture vere: correzioni alla lettura (codice Idroservice di Imeter, righe SC di Cardinale, DDT di EDIF, unità UN, fornitore simile proposto), 1 decisione nuova, Guida aggiornata. |
 | 10/12/2026 | Fase 3, primo blocco (fattura elettronica XML, versione 0.11.0 in pull request): 2 decisioni nuove, stato, fasi, bolle-e-fatture.md e procedura-carichi-ia.md aggiornati. |
 | 10/12/2026 | Pull request #19 unita (0.10.0 online); migrazione che toglie Sospeso dai vincoli; stato e consegna aggiornati. |
 | 10/12/2026 | Correzioni dopo la prova del blocco 4 (pull request #19): 5 decisioni nuove (con la scelta delle persone nella mail al commercialista) (buono pasto da 8 ore, mail al commercialista, stato Sospeso tolto, testi delle fatture), stato, ore.md, requisiti.md, rapportini.md e modulo cartaceo (bozza 5) aggiornati. |

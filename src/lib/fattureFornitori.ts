@@ -1,6 +1,6 @@
 import { aBlocchi, normalizzaPartitaIva } from './clienti'
 import { chiaveNumeroDdt, type DdtXml, type SoggettoFattura } from './fatturaElettronica'
-import { trovaFornitore, type Fornitore } from './fornitori'
+import { chiaveFornitore, trovaFornitore, type Fornitore } from './fornitori'
 import { supabase } from './supabase'
 
 // Quello che la fattura elettronica di un fornitore chiede al database: il fornitore dalla partita IVA, le bolle già
@@ -30,6 +30,20 @@ export function fornitoreDellaFattura<T extends Pick<Fornitore, 'id' | 'denomina
     return { fornitore: null, come: null, salvaPartitaIva: false, conflitto: perNome }
   if (perNome) return { fornitore: perNome, come: 'nome', salvaPartitaIva: !perNome.partita_iva && !!partitaIva, conflitto: null }
   return { fornitore: null, come: null, salvaPartitaIva: false, conflitto: null }
+}
+
+/**
+ * Il fornitore dell'elenco che probabilmente è quello della fattura, da proporre senza collegarlo: un nome che è l'inizio
+ * dell'altro ("Pesaresi" e "PESARESI RENATO S.R.L.", "Unicom" e "Un.I.Co.M. S.p.A. a socio unico"). Solo se è uno.
+ */
+export function fornitoreSimile<T extends Pick<Fornitore, 'denominazione'>>(fornitori: T[], denominazione: string): T | null {
+  const chiave = chiaveFornitore(denominazione)
+  if (chiave.length < 4) return null
+  const simili = fornitori.filter((f) => {
+    const altra = chiaveFornitore(f.denominazione)
+    return altra.length >= 4 && (chiave.startsWith(altra) || altra.startsWith(chiave))
+  })
+  return simili.length === 1 ? simili[0] : null
 }
 
 /** Aggiunge all'elenco il fornitore della fattura, con il nome e la partita IVA scritti lì. */

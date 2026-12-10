@@ -337,6 +337,33 @@ function arrotonda4(valore: number): number {
   return Math.round(valore * 10000) / 10000
 }
 
+/** Uno sconto o una maggiorazione vera: alcuni programmi scrivono il blocco anche con percentuale e importo a zero. */
+function scontoVero(el: Element): boolean {
+  return (numero(el, 'Percentuale') ?? 0) !== 0 || (numero(el, 'Importo') ?? 0) !== 0
+}
+
+/** Unisce i DDT ripetuti (alcuni programmi scrivono lo stesso DDT una volta per ogni riga). */
+function unisciDdt(elenco: DdtXml[]): DdtXml[] {
+  const perChiave = new Map<string, DdtXml>()
+  for (const d of elenco) {
+    const chiave = `${d.numero}|${d.data ?? ''}`
+    const gia = perChiave.get(chiave)
+    if (gia) gia.linee = [...new Set([...gia.linee, ...d.linee])]
+    else perChiave.set(chiave, { ...d, linee: [...d.linee] })
+  }
+  return [...perChiave.values()]
+}
+
+function unisciOrdini(elenco: OrdineXml[]): OrdineXml[] {
+  const perDocumento = new Map<string, OrdineXml>()
+  for (const o of elenco) {
+    const gia = perDocumento.get(o.documento)
+    if (gia) gia.linee = [...new Set([...gia.linee, ...o.linee])]
+    else perDocumento.set(o.documento, { ...o, linee: [...o.linee] })
+  }
+  return [...perDocumento.values()]
+}
+
 /** Le fatture del file: di solito una, ma un file può contenerne più di una (lotto) con lo stesso fornitore. */
 export function leggiFatturaXml(testoFile: string, file: string): DocumentoXml[] {
   const documento = new DOMParser().parseFromString(testoFile, 'application/xml')
@@ -371,7 +398,7 @@ export function leggiFatturaXml(testoFile: string, file: string): DocumentoXml[]
       const quantita = numero(r, 'Quantita')
       const prezzoUnitario = numero(r, 'PrezzoUnitario') ?? 0
       const prezzoTotale = numero(r, 'PrezzoTotale') ?? prezzoUnitario * (quantita ?? 1)
-      const conSconto = figli(r, 'ScontoMaggiorazione').length > 0
+      const conSconto = figli(r, 'ScontoMaggiorazione').some(scontoVero)
       return {
         numero: numero(r, 'NumeroLinea') ?? i + 1,
         tipoCessione: testo(r, 'TipoCessionePrestazione')?.toUpperCase() ?? null,
@@ -397,29 +424,49 @@ export function leggiFatturaXml(testoFile: string, file: string): DocumentoXml[]
       data: data.slice(0, 10),
       totale: numero(datiDocumento, 'ImportoTotaleDocumento'),
       imponibile: riepiloghi.some((v) => v !== null) ? riepiloghi.reduce<number>((s, v) => s + (v ?? 0), 0) : null,
-      scontoDocumento: figli(datiDocumento, 'ScontoMaggiorazione').length > 0,
-      ddt: figli(generali, 'DatiDDT')
-        .map((d) => ({ numero: testo(d, 'NumeroDDT') ?? '', data: testo(d, 'DataDDT')?.slice(0, 10) ?? null, linee: linee(d) }))
-        .filter((d) => d.numero),
-      ordini: figli(generali, 'DatiOrdineAcquisto')
-        .map((o) => ({ documento: (testo(o, 'IdDocumento') ?? '').replace(/\s+/g, ' '), linee: linee(o) }))
-        .filter((o) => o.documento),
+      scontoDocumento: figli(datiDocumento, 'ScontoMaggiorazione').some(scontoVero),
+      ddt: unisciDdt(
+        figli(generali, 'DatiDDT')
+          .map((d) => ({
+            numero: (testo(d, 'NumeroDDT') ?? '').replace(/\s+/g, ' '),
+            data: testo(d, 'DataDDT')?.slice(0, 10) ?? null,
+            linee: linee(d),
+          }))
+          .filter((d) => d.numero),
+      ),
+      ordini: unisciOrdini(
+        figli(generali, 'DatiOrdineAcquisto')
+          .map((o) => ({ documento: (testo(o, 'IdDocumento') ?? '').replace(/\s+/g, ' '), linee: linee(o) }))
+          .filter((o) => o.documento),
+      ),
       righe,
     }
   })
 }
 
-/** Le bolle (DDT) di una riga: quelle che la citano, o l'unica bolla della fattura se non cita righe. */
+/**
+ * La bolla (DDT) di una riga: quella che la cita; se nessuna la cita, l'unica bolla della fattura senza righe o, quando
+ * le bolle citano solo la prima riga del loro gruppo (come fa EDIF), l'ultima bolla citata prima di questa riga.
+ */
 export function ddtDellaRiga(documento: DocumentoXml, riga: number): DdtXml | undefined {
-  return (
-    documento.ddt.find((d) => d.linee.includes(riga)) ??
-    (documento.ddt.length === 1 && documento.ddt[0].linee.length === 0 ? documento.ddt[0] : undefined)
-  )
+  const citata = documento.ddt.find((d) => d.linee.includes(riga))
+  if (citata) return citata
+  if (documento.ddt.length === 1 && documento.ddt[0].linee.length === 0) return documento.ddt[0]
+  let precedente: DdtXml | undefined
+  let linea = -1
+  for (const d of documento.ddt)
+    for (const l of d.linee)
+      if (l < riga && l > linea) {
+        precedente = d
+        linea = l
+      }
+  return precedente
 }
 
 /** Riferimenti d'ordine di una bolla (spesso il cantiere, per esempio "CANTIERE MATELICA"). */
 export function ordiniDelDdt(documento: DocumentoXml, ddt: DdtXml): string[] {
-  const righe = new Set(ddt.linee.length > 0 ? ddt.linee : documento.righe.map((r) => r.numero))
+  const righe = new Set(documento.righe.filter((r) => ddtDellaRiga(documento, r.numero) === ddt).map((r) => r.numero))
+  for (const l of ddt.linee) righe.add(l)
   return [
     ...new Set(
       documento.ordini
@@ -439,7 +486,7 @@ export const MOTIVI_SALTO: Record<MotivoSalto, string> = {
   testo: 'Riga di testo, senza quantità né prezzo',
   spesa: 'Spesa (trasporto, incasso, imballo, RAEE, CONAI...)',
   sconto: 'Sconto, premio o abbuono',
-  esclusa: "Esclusa dall'IVA (natura N1): spese anticipate e simili",
+  esclusa: "Esclusa dall'IVA (natura N1): merce in omaggio o in sconto, spese anticipate",
 }
 
 function normale(t: string): string {
@@ -450,9 +497,21 @@ const INIZIO_SPESA =
   /^(spese|spesa|trasporto|trasporti|trasp\.?|porto|imballo|imballi|imballaggio|imballaggi|raee|conai|contributo|contrib\.?|eco ?contributo|bollo|bolli|cauzione|addebito|addebiti|diritto|diritti|incasso|rimborso|commissione|commissioni)\b/
 const PAROLE_SPESA = /\b(raee|conai|spese di trasporto|spese trasporto|spese d'incasso|spese incasso|spese bancarie)\b/
 
+/**
+ * Riga di sconto, premio o abbuono con l'importo in negativo. Alcuni programmi (Cardinale) scrivono SC anche sulle righe
+ * di materiale con il prezzo pieno: quelle restano righe normali.
+ */
+export function rigaDiSconto(riga: RigaXml): boolean {
+  return (
+    (riga.tipoCessione === 'SC' || riga.tipoCessione === 'PR' || riga.tipoCessione === 'AB') &&
+    riga.prezzoTotale <= 0 &&
+    riga.prezzoUnitario <= 0
+  )
+}
+
 /** Perché una riga non entra nel carico, o null se è una riga di materiale. */
 export function motivoSalto(riga: RigaXml, haCodice: boolean): MotivoSalto | null {
-  if (riga.tipoCessione === 'SC' || riga.tipoCessione === 'PR' || riga.tipoCessione === 'AB') return 'sconto'
+  if (rigaDiSconto(riga)) return 'sconto'
   if (riga.tipoCessione === 'AC') return 'spesa'
   if (riga.natura === 'N1') return 'esclusa'
   if (!riga.descrizione.trim()) return 'testo'
@@ -469,9 +528,10 @@ export function correggiCaratteri(t: string): string {
   return corretto.replace(/(\d)ø/g, '$1°')
 }
 
-export type ComeCodice = 'noto' | 'codice-articolo' | 'colonne' | 'spazi' | 'nessuno'
+export type ComeCodice = 'interno' | 'noto' | 'codice-articolo' | 'colonne' | 'spazi' | 'nessuno'
 
 export const COME_CODICE: Record<ComeCodice, string> = {
+  interno: 'Codice articolo di Idroservice scritto nella fattura',
   noto: 'Codice già noto, trovato nella descrizione',
   'codice-articolo': 'Codice articolo indicato nella fattura',
   colonne: 'Marca e codice dalle colonne della descrizione',
@@ -480,7 +540,10 @@ export const COME_CODICE: Record<ComeCodice, string> = {
 }
 
 export interface CodiceLetto {
+  /** Codice del fornitore. */
   codice: string | null
+  /** Codice articolo di Idroservice, quando il fornitore lo scrive nella fattura (Imeter, tipo ARTCLI). */
+  interno: string | null
   descrizione: string
   come: ComeCodice
 }
@@ -515,35 +578,49 @@ function codiceTraSpazi(descrizione: string): { codice: string; resto: string } 
 }
 
 const TIPI_EAN = /^(ean|ean13|ean-13|gtin|upc|barcode)$/i
+/** Tipi di codice con cui il fornitore indica il codice del cliente (ARTCLI = articolo del cliente). */
+const TIPI_CLIENTE = /cli|acquir|intern|buyer/i
 
 /**
- * Il codice del fornitore di una riga. `noti` sono i codici già noti di quel fornitore (chiave senza spazi → codice):
- * prima si cercano quelli, nei codici articolo della fattura e all'inizio della descrizione; poi il codice articolo
- * della fattura; poi le colonne fisse di EDIF; poi un codice staccato dalla descrizione con più spazi.
+ * Il codice del fornitore di una riga. Se il fornitore scrive il codice articolo di Idroservice (`interni`: codici degli
+ * articoli in magazzino, in minuscolo) vale quello. Poi `noti`, i codici già noti di quel fornitore (chiave senza spazi
+ * → codice), nei codici articolo della fattura e all'inizio della descrizione; poi il codice articolo della fattura;
+ * poi le colonne fisse di EDIF; poi un codice staccato dalla descrizione con più spazi.
  */
-export function leggiCodiceRiga(riga: RigaXml, noti: Map<string, string>): CodiceLetto {
+export function leggiCodiceRiga(riga: RigaXml, noti: Map<string, string>, interni: Set<string> = new Set()): CodiceLetto {
   const descrizione = pulisci(riga.descrizione)
+  const interno = riga.codici.find((c) => TIPI_CLIENTE.test(c.tipo) && interni.has(c.valore.toLowerCase()))
+  if (interno) {
+    const delFornitore = riga.codici.find((c) => c !== interno && !TIPI_EAN.test(c.tipo.trim()) && !TIPI_CLIENTE.test(c.tipo))
+    return { codice: delFornitore?.valore ?? null, interno: interno.valore, descrizione, come: 'interno' }
+  }
   for (const c of riga.codici) {
     const noto = noti.get(chiaveCodice(c.valore))
-    if (noto) return { codice: noto, descrizione, come: 'codice-articolo' }
+    if (noto) return { codice: noto, interno: null, descrizione, come: 'codice-articolo' }
   }
   const colonne = colonneFisse(riga.descrizione)
   if (colonne && noti.has(chiaveCodice(colonne.codice)))
-    return { codice: noti.get(chiaveCodice(colonne.codice)) ?? colonne.codice, descrizione: colonne.resto || descrizione, come: 'noto' }
+    return {
+      codice: noti.get(chiaveCodice(colonne.codice)) ?? colonne.codice,
+      interno: null,
+      descrizione: colonne.resto || descrizione,
+      come: 'noto',
+    }
   const parole = riga.descrizione.trim().split(/\s+/)
   for (const da of /^\d{1,4}$/.test(parole[0] ?? '') ? [0, 1] : [0]) {
     for (let n = Math.min(5, parole.length - da); n >= 1; n--) {
       const chiave = chiaveCodice(parole.slice(da, da + n).join(''))
       const noto = /\d/.test(chiave) ? noti.get(chiave) : undefined
-      if (noto) return { codice: noto, descrizione: pulisci(parole.slice(da + n).join(' ')) || descrizione, come: 'noto' }
+      if (noto)
+        return { codice: noto, interno: null, descrizione: pulisci(parole.slice(da + n).join(' ')) || descrizione, come: 'noto' }
     }
   }
   const scelto = riga.codici.find((c) => !TIPI_EAN.test(c.tipo.trim())) ?? riga.codici[0]
-  if (scelto) return { codice: scelto.valore, descrizione, come: 'codice-articolo' }
-  if (colonne) return { codice: colonne.codice, descrizione: colonne.resto || descrizione, come: 'colonne' }
+  if (scelto) return { codice: scelto.valore, interno: null, descrizione, come: 'codice-articolo' }
+  if (colonne) return { codice: colonne.codice, interno: null, descrizione: colonne.resto || descrizione, come: 'colonne' }
   const spazi = codiceTraSpazi(riga.descrizione)
-  if (spazi) return { codice: spazi.codice, descrizione: spazi.resto || descrizione, come: 'spazi' }
-  return { codice: null, descrizione, come: 'nessuno' }
+  if (spazi) return { codice: spazi.codice, interno: null, descrizione: spazi.resto || descrizione, come: 'spazi' }
+  return { codice: null, interno: null, descrizione, come: 'nessuno' }
 }
 
 // ---------------------------------------------------------------------------
@@ -570,8 +647,14 @@ export interface RigaSaltata {
   motivo: MotivoSalto
 }
 
-/** Righe del foglio Carichi per le fatture: la riga N del foglio (dopo le intestazioni) viene da origini[N - 2]. */
-export function foglioCarichi(fatture: FatturaDaCaricare[]): {
+/**
+ * Righe del foglio Carichi per le fatture: la riga N del foglio (dopo le intestazioni) viene da origini[N - 2].
+ * `interni` sono i codici degli articoli in magazzino, in minuscolo.
+ */
+export function foglioCarichi(
+  fatture: FatturaDaCaricare[],
+  interni: Set<string> = new Set(),
+): {
   file: FileLetto
   colonne: Map<CampoCarico, number>
   origini: OrigineRiga[]
@@ -583,8 +666,8 @@ export function foglioCarichi(fatture: FatturaDaCaricare[]): {
   const saltate: RigaSaltata[] = []
   fatture.forEach(({ documento, fornitore, noti }, fattura) => {
     for (const riga of documento.righe) {
-      const codice = leggiCodiceRiga(riga, noti)
-      const motivo = motivoSalto(riga, codice.codice !== null && codice.come !== 'spazi')
+      const codice = leggiCodiceRiga(riga, noti, interni)
+      const motivo = motivoSalto(riga, codice.interno !== null || (codice.codice !== null && codice.come !== 'spazi'))
       if (motivo) {
         saltate.push({ fattura, riga, motivo })
         continue
@@ -593,6 +676,7 @@ export function foglioCarichi(fatture: FatturaDaCaricare[]): {
         ['fornitore', fornitore],
         ['documento', `${fornitore} ${documento.numero}`],
         ['data', ddtDellaRiga(documento, riga.numero)?.data ?? documento.data],
+        ['codice', codice.interno ?? ''],
         ['codice_fornitore', codice.codice ?? ''],
         ['descrizione', codice.descrizione],
         ['unita_misura', riga.unita ?? ''],
@@ -606,9 +690,15 @@ export function foglioCarichi(fatture: FatturaDaCaricare[]): {
   return { file: { nome: 'Fatture elettroniche', righe }, colonne, origini, saltate }
 }
 
-/** "V1/000123" e "123" sono la stessa bolla se coincide anche la data: si confrontano le ultime cifre. */
+/**
+ * Chiavi per confrontare il numero di un DDT con quello di una bolla. `intera`: lettere e cifre. `cifre`: il numero vero e
+ * proprio, che con la stessa data basta: le ultime cifre ("V1/000123" e "BL/BAN/0000123" danno 123), oppure il primo
+ * numero se dopo c'è il magazzino ("5.092 MAG.001" dà 5092, come fa EDIF). Il punto delle migliaia non conta.
+ */
 export function chiaveNumeroDdt(numero: string): { intera: string; cifre: string } {
-  const intera = numero.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  const cifre = (/(\d+)\D*$/.exec(numero)?.[1] ?? '').replace(/^0+(?=\d)/, '')
-  return { intera: intera.replace(/^0+(?=\d)/, ''), cifre }
+  const pulito = numero.toUpperCase().trim().replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1')
+  const intera = pulito.replace(/[^A-Z0-9]/g, '').replace(/^0+(?=\d)/, '')
+  const parole = pulito.split(/\s+/)
+  const principale = parole.length > 1 && /^\d+$/.test(parole[0]) ? parole[0] : (/(\d+)\D*$/.exec(pulito)?.[1] ?? '')
+  return { intera, cifre: principale.replace(/^0+(?=\d)/, '') }
 }

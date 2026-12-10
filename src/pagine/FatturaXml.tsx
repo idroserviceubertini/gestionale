@@ -15,9 +15,11 @@ import {
   foglioCarichi,
   leggiFatturaXml,
   MOTIVI_SALTO,
+  motivoSalto,
   notaDiCredito,
   ordiniDelDdt,
   PARTITA_IVA_IDROSERVICE,
+  rigaDiSconto,
   testoXml,
   type DdtXml,
   type DocumentoXml,
@@ -31,6 +33,7 @@ import {
   bolleDelFornitore,
   documentiGiaInCoda,
   fornitoreDellaFattura,
+  fornitoreSimile,
   salvaPartitaIva,
   type BollaDelFornitore,
   type FornitoreDellaFattura,
@@ -114,7 +117,7 @@ async function prepara(documenti: DocumentoXml[], contesto: Contesto): Promise<P
         `La fattura è intestata alla partita IVA ${documento.committente.partitaIva ?? documento.committente.codiceFiscale ?? 'di un altro cliente'}, non a quella di Idroservice: controlla prima di caricarla.`,
       )
     if (documento.scontoDocumento) avvisi.push('Sconto su tutta la fattura: i costi delle righe non lo comprendono.')
-    if (documento.righe.some((r) => r.tipoCessione === 'SC' || r.tipoCessione === 'AB' || r.tipoCessione === 'PR'))
+    if (documento.righe.some(rigaDiSconto))
       avvisi.push('Sconti in righe a parte: i costi delle righe sono quelli prima dello sconto.')
     if (abbinamento.conflitto)
       avvisi.push(
@@ -144,12 +147,15 @@ async function prepara(documenti: DocumentoXml[], contesto: Contesto): Promise<P
   })
 
   const indiciCaricate = fatture.flatMap((f, i) => (f.stato === 'costi' ? [i] : []))
+  // Codici degli articoli di magazzino: alcuni fornitori (Imeter) scrivono nella fattura il codice articolo di Idroservice.
+  const interni = new Set(contesto.articoli.filter((a) => a.tipo === 'materiale').map((a) => a.codice.toLowerCase()))
   const { file, colonne, origini, saltate } = foglioCarichi(
     indiciCaricate.map((i) => {
       const f = fatture[i]
       const fornitore = f.abbinamento.fornitore as FornitoreElenco
       return { documento: f.documento, fornitore: fornitore.denominazione, noti: codiciNoti(contesto.codici, fornitore.id) }
     }),
+    interni,
   )
   for (const o of origini) fatture[indiciCaricate[o.fattura]].righe++
   for (const s of saltate) fatture[indiciCaricate[s.fattura]].saltate++
@@ -178,7 +184,9 @@ async function prepara(documenti: DocumentoXml[], contesto: Contesto): Promise<P
     f.ddt = f.documento.ddt.map((ddt) => ({
       ddt,
       ordini: ordiniDelDdt(f.documento, ddt),
-      righe: f.documento.righe.filter((r) => ddtDellaRiga(f.documento, r.numero) === ddt).length,
+      // Solo le righe di materiale: quelle di testo ("Rif. documento...") e le spese non contano.
+      righe: f.documento.righe.filter((r) => !motivoSalto(r, r.codici.length > 0) && ddtDellaRiga(f.documento, r.numero) === ddt)
+        .length,
       ...(elenco ? bollaDelDdt(ddt, elenco) : { bolla: null, dataDiversa: false }),
     }))
   }
@@ -430,6 +438,7 @@ export function FatturaXml() {
                           <SceltaFornitore
                             soggetto={f.documento.fornitore}
                             fornitori={fornitoriSenzaPartitaIva}
+                            simile={fornitoreSimile(fornitoriSenzaPartitaIva, f.documento.fornitore.denominazione)}
                             inCorso={inCorso}
                             onAggiungi={() => void aggiornaFornitori(() => aggiungiFornitore(f.documento.fornitore))}
                             onCollega={(id) => void aggiornaFornitori(() => salvaPartitaIva(id, f.documento.fornitore.partitaIva))}
@@ -707,17 +716,23 @@ function EsitoBolla({ stato, conFornitore }: { stato: StatoDdt; conFornitore: bo
 interface PropsScelta {
   soggetto: SoggettoFattura
   fornitori: FornitoreElenco[]
+  /** Fornitore dell'elenco con un nome simile: già scelto, ma si collega solo premendo Collega. */
+  simile: FornitoreElenco | null
   inCorso: boolean
   onAggiungi: () => void
   onCollega: (id: string) => void
 }
 
 /** Fornitore della fattura che non è nell'elenco: si aggiunge, o si collega a uno dell'elenco che non ha la partita IVA. */
-function SceltaFornitore({ soggetto, fornitori, inCorso, onAggiungi, onCollega }: PropsScelta) {
-  const [scelto, setScelto] = useState('')
+function SceltaFornitore({ soggetto, fornitori, simile, inCorso, onAggiungi, onCollega }: PropsScelta) {
+  const [scelto, setScelto] = useState(soggetto.partitaIva ? (simile?.id ?? '') : '')
   return (
     <div className="scelta-fornitore">
-      <span className="sotto sotto--avviso">Non è nell'elenco dei fornitori.</span>
+      <span className="sotto sotto--avviso">
+        {simile && soggetto.partitaIva
+          ? `Forse è ${simile.denominazione} dell'elenco: se è lui premi Collega, la partita IVA si salva nella sua scheda.`
+          : "Non è nell'elenco dei fornitori."}
+      </span>
       <button type="button" className="collegamento" disabled={inCorso || !soggetto.denominazione} onClick={onAggiungi}>
         Aggiungi ai fornitori
       </button>
