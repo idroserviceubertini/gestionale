@@ -197,11 +197,11 @@ export function classeStato(valore: string): string {
 /**
  * Stato con cui nasce un lavoro.
  * Dal caricamento di un rapportino: il cantiere nuovo è già in corso, l'intervento è già chiuso.
- * Creato a mano dall'ufficio: il cantiere parte dal sopralluogo, l'intervento è in corso.
+ * Creato a mano dall'ufficio: in corso, sia il cantiere sia l'intervento (decisione di Manu dell'11 dicembre 2026).
  */
 export function statoIniziale(tipo: string, origine: 'manuale' | 'rapportino' = 'manuale'): string {
   if (origine === 'rapportino') return tipo === 'intervento' ? 'chiuso' : 'in_corso'
-  return tipo === 'intervento' ? 'in_corso' : 'sopralluogo'
+  return 'in_corso'
 }
 
 // ---------------------------------------------------------------------------

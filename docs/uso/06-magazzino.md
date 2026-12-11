@@ -1,6 +1,6 @@
 # Magazzino
 
-La schermata **Magazzino** ha sei parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori**, **Bolle da foto**, **Da abbinare** e **Uscite e rientri**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Bolle da foto si caricano le foto delle bolle dei fornitori, che legge Claude, e aspettano quelle da verificare; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto; in Uscite e rientri ci sono le operazioni registrate dal terminale, con quelle da assegnare a un lavoro. Accanto a Bolle da foto, Da abbinare e Uscite e rientri c'è quante ne aspettano. I pulsanti stanno negli elenchi: aprendo un articolo, un'attrezzatura, un fornitore o un'operazione spariscono, e il collegamento sopra il titolo (per esempio **‹ Uscite e rientri**) riporta all'elenco. Negli elenchi e nelle schede si legge prima il nome dell'articolo, il codice è più piccolo accanto o sotto.
+La schermata **Magazzino** ha sette parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori**, **Bolle da foto**, **Bolle caricate**, **Da abbinare** e **Uscite e rientri**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Bolle da foto si caricano le foto delle bolle dei fornitori, che legge Claude, e aspettano quelle da verificare; in Bolle caricate c'è lo storico di tutte le bolle già entrate in magazzino; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto; in Uscite e rientri ci sono le operazioni registrate dal terminale, con quelle da assegnare a un lavoro. Accanto a Bolle da foto, Da abbinare e Uscite e rientri c'è quante ne aspettano. I pulsanti stanno negli elenchi: aprendo un articolo, un'attrezzatura, un fornitore o un'operazione spariscono, e il collegamento sopra il titolo (per esempio **‹ Uscite e rientri**) riporta all'elenco. Negli elenchi e nelle schede si legge prima il nome dell'articolo, il codice è più piccolo accanto o sotto.
 
 Dal terminale Zebra TC22 i tecnici registrano uscite e rientri di materiale e attrezzature leggendo le etichette (vedi [Il terminale di magazzino](#il-terminale-di-magazzino-tc22)). Dall'ufficio si preparano articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, si caricano le bolle dalle foto, le fatture dal file XML della fattura elettronica e bolle e fatture da un file Excel, si stampano le etichette e si controllano uscite e rientri del terminale (vedi [Uscite e rientri in ufficio](#uscite-e-rientri-in-ufficio)).
 
@@ -100,7 +100,7 @@ Lo stesso materiale può finire in magazzino due volte, per esempio una volta da
 
 Per i materiali, sotto la scheda ci sono la giacenza, la scorta minima, il valore al costo e lo storico dei movimenti.
 
-- La giacenza non si scrive a mano: si calcola da inventari, uscite e rientri del terminale, carichi da bolla (anche quelle consegnate in cantiere) e materiale preso da una bolla e scritto sul rapportino. Nello storico, **Uscita da rapportino** apre il rapportino che l'ha registrata.
+- La giacenza non si scrive a mano: si calcola da inventari, uscite e rientri del terminale, carichi da bolla (anche quelle consegnate in cantiere) e materiale preso da una bolla e scritto sul rapportino. Nello storico dei movimenti la **Data** è il giorno in cui il movimento è stato registrato nell'app: per un carico da bolla è il giorno in cui la bolla è stata caricata, non la data scritta sulla bolla (quella si vede nella scheda della bolla). **Uscita da rapportino** apre il rapportino che l'ha registrata; nei carichi, il numero della bolla apre la sua scheda in **Bolle caricate** e, per le bolle consegnate in cantiere, la colonna **Lavoro** apre il lavoro.
 - Per l'inventario si scrive la **Quantità contata** e si preme **Registra inventario**: l'app registra la differenza con la giacenza calcolata come movimento d'inventario, con la nota scritta.
 - Per l'inventario di tutto il magazzino si usa l'export: vedi sotto.
 
@@ -179,6 +179,15 @@ Altre cose utili:
 - Se la bolla è stata corretta e arriva una lettura nuova, la bolla resta com'è finché non premi **Mostra i dati letti**. **Riparti dalla lettura** toglie le correzioni fatte.
 - **Scarta** elimina la bolla con le sue foto, senza caricare niente: serve per una foto sbagliata o una bolla caricata due volte.
 - Se la foto non si legge si rifà la foto, oppure si scrivono le righe a mano guardando la carta.
+- Una bolla già caricata, riaperta da qui, ha il collegamento alla sua scheda in **Bolle caricate**.
+
+## Bolle caricate
+
+**Bolle caricate** è lo storico delle bolle entrate in magazzino, sia dalle foto sia dal foglio Carichi, dall'ultima caricata. Per ogni bolla si vedono numero e data scritti sulla bolla, fornitore, dove è stata consegnata (magazzino o il lavoro, che si apre con un clic), quante righe ha e quando è stata caricata. **Cerca** trova per numero, fornitore o lavoro (per esempio 2026/014).
+
+La scheda della bolla è solo da leggere: fornitore, numero e data, dove è stata consegnata, quando e come è stata caricata, le note e le righe con l'articolo (che si apre con un clic), la descrizione scritta sulla bolla, la quantità e il costo. Le righe che l'app non ha ancora riconosciuto sono segnate **Da abbinare**: non sono ancora entrate in giacenza. Se la bolla viene dalle foto, le foto sono a sinistra e **Rivedi la lettura delle foto** apre la lettura di Claude. Per le bolle consegnate in cantiere c'è anche l'elenco dei rapportini che usano il materiale della bolla.
+
+Per correggere una bolla già caricata non si modifica la scheda: si correggono le righe in **Da abbinare** o la giacenza con l'inventario.
 
 ## Fattura elettronica (XML)
 

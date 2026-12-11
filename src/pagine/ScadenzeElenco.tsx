@@ -220,7 +220,7 @@ export function ScadenzeElenco() {
                       <td className="solo-schermo-largo">
                         {s.origine === 'personale'
                           ? `Validità ${etichettaValidita(s.ricorrenza_mesi)}`
-                          : etichettaRicorrenza(s.ricorrenza_mesi)}
+                          : etichettaRicorrenza(s.ricorrenza_mesi, s.ricorrenza_settimane)}
                       </td>
                     </tr>
                   )

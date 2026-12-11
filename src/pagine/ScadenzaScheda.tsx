@@ -10,7 +10,8 @@ import { caricaEnti } from '../lib/documentiPersonale'
 import { formattaData, formattaDataOra } from '../lib/formato'
 import { caricaLavori, type LavoroElenco } from '../lib/lavori'
 import {
-  aggiungiMesi,
+  codiceRipetizione,
+  daCodiceRipetizione,
   caricaMezzi,
   caricaScadenza,
   caricaSuccessiva,
@@ -18,7 +19,7 @@ import {
   infoSituazione,
   oggiInTesto,
   quandoScade,
-  RICORRENZE,
+  prossimaScadenza,
   segnaFatta,
   situazione,
   tipiPerAmbito,
@@ -31,13 +32,14 @@ import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 import { useClienti } from '../lib/useClienti'
 import { useImpostazioni } from '../lib/useImpostazioni'
 import { useTipiScadenza } from '../lib/useTipiScadenza'
+import { SceltaRipetizione } from '../componenti/SceltaRipetizione'
 
 interface Modulo {
   tipo: string
   titolo: string
   data_scadenza: string
   giorni_preavviso: string
-  ricorrenza_mesi: string
+  ripetizione: string
   cliente_id: string
   lavoro_id: string
   mezzo_id: string
@@ -51,7 +53,7 @@ const CAMPI_MODULO: (keyof Modulo)[] = [
   'titolo',
   'data_scadenza',
   'giorni_preavviso',
-  'ricorrenza_mesi',
+  'ripetizione',
   'cliente_id',
   'lavoro_id',
   'mezzo_id',
@@ -66,7 +68,7 @@ function daScadenza(s: Scadenza): Modulo {
     titolo: s.titolo,
     data_scadenza: s.data_scadenza,
     giorni_preavviso: String(s.giorni_preavviso),
-    ricorrenza_mesi: s.ricorrenza_mesi ? String(s.ricorrenza_mesi) : '',
+    ripetizione: codiceRipetizione(s.ricorrenza_mesi, s.ricorrenza_settimane),
     cliente_id: s.cliente_id ?? '',
     lavoro_id: s.lavoro_id ?? '',
     mezzo_id: s.mezzo_id ?? '',
@@ -121,7 +123,7 @@ export function ScadenzaScheda() {
       titolo: '',
       data_scadenza: '',
       giorni_preavviso: '',
-      ricorrenza_mesi: '',
+      ripetizione: '',
       cliente_id: parametri.get('cliente') ?? '',
       lavoro_id: parametri.get('lavoro') ?? '',
       mezzo_id: mezzo,
@@ -186,7 +188,7 @@ export function ScadenzaScheda() {
     setModulo((attuale) => ({
       ...attuale,
       titolo: !attuale.titolo.trim() || attuale.titolo === titoloProposto ? titolo : attuale.titolo,
-      ricorrenza_mesi: t.ricorrenza_mesi ? String(t.ricorrenza_mesi) : '',
+      ripetizione: codiceRipetizione(t.ricorrenza_mesi, t.ricorrenza_settimane),
       giorni_preavviso: t.giorni_preavviso !== null ? String(t.giorni_preavviso) : '',
     }))
     setTitoloProposto(titolo)
@@ -214,7 +216,7 @@ export function ScadenzaScheda() {
       titolo: modulo.titolo.trim(),
       data_scadenza: modulo.data_scadenza,
       giorni_preavviso: preavviso ? Number(preavviso) : preavvisoPredefinito,
-      ricorrenza_mesi: modulo.ricorrenza_mesi ? Number(modulo.ricorrenza_mesi) : null,
+      ...daCodiceRipetizione(modulo.ripetizione),
       cliente_id: modulo.cliente_id || null,
       lavoro_id: modulo.lavoro_id || null,
       mezzo_id: modulo.mezzo_id || null,
@@ -368,17 +370,7 @@ export function ScadenzaScheda() {
           />
           <label className="campo">
             <span>Si ripete</span>
-            <select value={modulo.ricorrenza_mesi} onChange={(e) => cambia('ricorrenza_mesi', e.target.value)}>
-              <option value="">Una volta</option>
-              {RICORRENZE.map((m) => (
-                <option key={m} value={m}>
-                  {etichettaRicorrenza(m)}
-                </option>
-              ))}
-              {modulo.ricorrenza_mesi && !RICORRENZE.some((m) => String(m) === modulo.ricorrenza_mesi) && (
-                <option value={modulo.ricorrenza_mesi}>{etichettaRicorrenza(Number(modulo.ricorrenza_mesi))}</option>
-              )}
-            </select>
+            <SceltaRipetizione valore={modulo.ripetizione} onChange={(v) => cambia('ripetizione', v)} vuota="Una volta" />
             <small className="campo__aiuto">Se si ripete, quando la segni fatta l'app prepara la prossima.</small>
           </label>
         </Gruppo>
@@ -563,17 +555,18 @@ interface PropsSegnaFatta {
 
 /** Segna fatta con la data; se si ripete propone la prossima dalla data di scadenza più la ripetizione. */
 function SegnaFatta({ scadenza, bloccata, fatta }: PropsSegnaFatta) {
-  const proposta = scadenza.ricorrenza_mesi ? aggiungiMesi(scadenza.data_scadenza, scadenza.ricorrenza_mesi) : ''
+  const siRipete = Boolean(scadenza.ricorrenza_mesi || scadenza.ricorrenza_settimane)
+  const proposta = prossimaScadenza(scadenza.data_scadenza, scadenza.ricorrenza_mesi, scadenza.ricorrenza_settimane)
   const [fattaIl, setFattaIl] = useState(oggiInTesto())
-  const [preparaProssima, setPreparaProssima] = useState(Boolean(scadenza.ricorrenza_mesi))
+  const [preparaProssima, setPreparaProssima] = useState(siRipete)
   const [prossima, setProssima] = useState(proposta)
   const [inCorso, setInCorso] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
 
   useEffect(() => {
     setProssima(proposta)
-    setPreparaProssima(Boolean(scadenza.ricorrenza_mesi))
-  }, [proposta, scadenza.ricorrenza_mesi])
+    setPreparaProssima(siRipete)
+  }, [proposta, siRipete])
 
   const erroreProssima =
     preparaProssima && !prossima
@@ -612,8 +605,8 @@ function SegnaFatta({ scadenza, bloccata, fatta }: PropsSegnaFatta) {
             valore={prossima}
             onChange={setProssima}
             aiuto={
-              scadenza.ricorrenza_mesi
-                ? `Proposta dalla data di scadenza e dalla ripetizione (${etichettaRicorrenza(scadenza.ricorrenza_mesi).toLowerCase()}). Cambiala se serve.`
+              siRipete
+                ? `Proposta dalla data di scadenza e dalla ripetizione (${etichettaRicorrenza(scadenza.ricorrenza_mesi, scadenza.ricorrenza_settimane).toLowerCase()}). Cambiala se serve.`
                 : 'Questa scadenza non si ripete: scegli tu la data.'
             }
             errore={erroreProssima ?? undefined}

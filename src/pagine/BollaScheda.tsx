@@ -420,7 +420,15 @@ export function BollaScheda() {
                   Righe da abbinare: <strong>{risultato.coda}</strong>. Codici fornitore imparati: <strong>{risultato.codici}</strong>.
                 </p>
               ) : (
-                <p>Questa bolla è già stata caricata{bolla.caricata_il ? ` il ${formattaDataOra(bolla.caricata_il)}` : ''}.</p>
+                <p>
+                  Questa bolla è già stata caricata{bolla.caricata_il ? ` il ${formattaDataOra(bolla.caricata_il)}` : ''}.
+                  {bolla.bolla_id && (
+                    <>
+                      {' '}
+                      Righe e rapportini sono nella <Link to={`/magazzino/bolle-caricate/${bolla.bolla_id}`}>scheda della bolla caricata</Link>.
+                    </>
+                  )}
+                </p>
               )}
               {risultato && risultato.coda > 0 && (
                 <p>

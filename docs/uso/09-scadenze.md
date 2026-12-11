@@ -39,7 +39,7 @@ La Home mostra il riquadro **Scadenze da guardare** con le prime cinque scadute 
 | Cosa scade | Un titolo breve che si capisca da solo, per esempio "Assicurazione Doblò" o "Manutenzione caldaia Rossi" (obbligatorio). L'app lo propone dal tipo e dal mezzo; si cambia liberamente |
 | Data di scadenza | Il giorno entro cui va fatta (obbligatoria) |
 | Giorni di preavviso | Da quanti giorni prima diventa "in arrivo". Vuoto vale il numero delle Impostazioni (Anticipo degli avvisi, 30 giorni di partenza) |
-| Si ripete | Una volta, oppure ogni 1, 2, 3, 4 o 6 mesi, ogni anno o ogni 2, 3, 4, 5 o 10 anni |
+| Si ripete | Una volta, oppure ogni tot settimane (da 1 a 26), ogni tot mesi (da 1 a 11, o 18) o ogni tot anni (da 1 a 20) |
 | Collegata a | Mezzo, attrezzatura o strumento, cliente, lavoro: facoltativi, anche più di uno. Scegliendo un lavoro senza cliente, il cliente si prende dal lavoro. Le scadenze dell'azienda non hanno bisogno di collegamenti |
 | Ente | Chi rilascia, certifica o assicura: la compagnia assicurativa, l'ente certificatore (per esempio CEPAS), l'officina. Propone quelli già scritti |
 | Note | Quello che serve per farla: impianto, chi chiamare, numero di polizza |
@@ -48,7 +48,7 @@ Un contratto di manutenzione si segna così: tipo **Contratto di manutenzione**,
 
 ## Segnare fatta una scadenza
 
-Nella scheda, il riquadro **Segna fatta** chiede quando è stata fatta (di partenza oggi). Se la scadenza si ripete, **Prepara la prossima** è già spuntata e la data proposta è la data di scadenza più la ripetizione: per un'assicurazione annuale che scadeva l'8 dicembre 2026 la prossima è l'8 dicembre 2027. La data si può cambiare prima di confermare, per esempio per un tagliando fatto in ritardo o per lo scarico della tessera conducente, che va fatto ogni 28 giorni (la ripetizione proposta è mensile). Anche una scadenza che non si ripete può avere una prossima: spunta Prepara la prossima e scegli la data.
+Nella scheda, il riquadro **Segna fatta** chiede quando è stata fatta (di partenza oggi). Se la scadenza si ripete, **Prepara la prossima** è già spuntata e la data proposta è la data di scadenza più la ripetizione: per un'assicurazione annuale che scadeva l'8 dicembre 2026 la prossima è l'8 dicembre 2027. La data si può cambiare prima di confermare, per esempio per un tagliando fatto in ritardo. Per lo scarico della tessera conducente, che va fatto ogni 28 giorni, conviene la ripetizione **Ogni 4 settimane**. Anche una scadenza che non si ripete può avere una prossima: spunta Prepara la prossima e scegli la data.
 
 Con **Segna fatta** la scadenza passa tra le fatte e, se richiesto, l'app apre la scheda della prossima, uguale alla precedente (ente compreso) ma con la data nuova. Le due schede hanno il collegamento l'una all'altra (**Scadenza precedente** e **Prossima**), così resta lo storico.
 
@@ -68,7 +68,7 @@ La parte **Tipi** elenca i tipi di scadenza divisi per Azienda, Mezzi, Personale
 | --- | --- |
 | Nome | Come si legge nelle tendine e negli elenchi |
 | Di chi | Azienda, Mezzi, Personale, Clienti o Attrezzature. Si sceglie solo creando il tipo |
-| Si ripete | La ripetizione proposta nelle scadenze nuove di questo tipo. Per il **Personale** è la **validità**: dalla data del corso l'app calcola la scadenza (per esempio Preposto 2 anni, Primo soccorso 3 anni, RLS 1 anno, gli altri corsi 5 anni, Formazione generale non scade) |
+| Si ripete | La ripetizione proposta nelle scadenze nuove di questo tipo, in settimane, mesi o anni. Per il **Personale** è la **validità** (solo in mesi o anni): dalla data del corso l'app calcola la scadenza (per esempio Preposto 2 anni, Primo soccorso 3 anni, RLS 1 anno, gli altri corsi 5 anni, Formazione generale non scade) |
 | Giorni di preavviso | Il preavviso proposto; vuoto vale quello delle Impostazioni |
 | Note | Si leggono nella scheda quando si sceglie il tipo, per esempio "ogni 28 giorni" |
 | Attivo | Senza spunta il tipo non si propone più nelle scadenze nuove; quelle già fatte restano |
@@ -85,7 +85,7 @@ Il gestionale manda da solo una mail con le scadenze da guardare: quelle scadute
 
 | Cosa | Come funziona |
 | --- | --- |
-| Quando parte | Ogni quanti giorni e da che ora si sceglie in **Impostazioni**, riquadro **Avvisi delle scadenze via email**. Di partenza ogni giorno dalle 7:00. Il controllo si fa ogni ora, quindi la mail arriva entro l'ora dopo |
+| Quando parte | Solo se in **Impostazioni**, riquadro **Avvisi delle scadenze via email**, è spuntata **Avvisi automatici attivi**; lì si scelgono anche ogni quanti giorni e da che ora. Di partenza ogni giorno dalle 7:00. Il controllo si fa ogni ora, quindi la mail arriva entro l'ora dopo |
 | Se non c'è niente | Non parte: si riprova all'ora dopo |
 | A chi | Agli indirizzi scritti nelle Impostazioni, separati da virgola. Di partenza idroservicesrlubertini@gmail.com |
 | Da chi | Dall'indirizzo di prova di Resend (onboarding@resend.dev), finché il dominio dell'azienda non è verificato in Resend: fino ad allora la mail arriva solo all'indirizzo con cui è aperto l'account Resend. Se finisce nello spam, segnala che non è spam |

@@ -2287,7 +2287,7 @@ a.scelta-carico:focus-visible {
 
 .con-foto {
   display: grid;
-  grid-template-columns: minmax(360px, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(260px, 3fr) minmax(0, 9fr);
   gap: 24px;
   align-items: start;
 }
@@ -3242,4 +3242,27 @@ tr.da-controllare > td:first-child {
 
 .specchietto__cella--vuota {
   font-weight: 400;
+}
+
+/* Campo con un dato che manca ma non blocca il salvataggio (per esempio il prezzo di un materiale). */
+.tabella-modulo input.input-mancante,
+input.input-mancante {
+  border-color: var(--arancio);
+  background: var(--arancio-sfondo);
+}
+
+.tabella-modulo .colonna-spunta {
+  width: 32px;
+  text-align: center;
+}
+
+.tabella-modulo .colonna-spunta input {
+  width: auto;
+}
+
+.barra-scelte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }

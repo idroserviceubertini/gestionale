@@ -16,6 +16,7 @@ export interface VoceScadenza {
   giorni_preavviso: number
   /** Per le scadenze la ripetizione, per i documenti la validità del tipo. */
   ricorrenza_mesi: number | null
+  ricorrenza_settimane: number | null
   fatta: boolean
   fatta_il: string | null
   ente: string | null
@@ -40,6 +41,7 @@ export async function caricaVoci(tipi: TipoScadenza[], preavvisoPredefinito: num
     data_scadenza: s.data_scadenza,
     giorni_preavviso: s.giorni_preavviso,
     ricorrenza_mesi: s.ricorrenza_mesi,
+    ricorrenza_settimane: s.ricorrenza_settimane,
     fatta: s.fatta,
     fatta_il: s.fatta_il,
     ente: s.ente,
@@ -61,6 +63,7 @@ export async function caricaVoci(tipi: TipoScadenza[], preavvisoPredefinito: num
       data_scadenza: d.data_scadenza,
       giorni_preavviso: preavvisoDocumento(d, tipo, preavvisoPredefinito),
       ricorrenza_mesi: tipo?.ricorrenza_mesi ?? null,
+      ricorrenza_settimane: null,
       fatta: false,
       fatta_il: null,
       ente: d.ente,

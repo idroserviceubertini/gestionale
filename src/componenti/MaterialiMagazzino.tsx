@@ -141,8 +141,9 @@ export function MaterialiMagazzino({ lavoroId }: { lavoroId: string }) {
       )}
       <p className="testo-tenue">
         Questi materiali, uscite meno rientri, entrano nel riepilogo economico del lavoro insieme a quelli scritti sui
-        rapportini, che servono per il materiale non passato dal terminale (furgone di scorta, extra). Le operazioni ancora
-        da assegnare non contano finché non le assegni a un lavoro, in Magazzino, Uscite e rientri.
+        rapportini, che servono per il materiale non passato dal terminale (furgone di scorta, extra). Se al terminale il
+        tecnico ha scritto il nome del cantiere a mano invece di scegliere il lavoro, quell'uscita o rientro qui non compare
+        e non conta: compare dopo che l'ufficio la collega al lavoro, in Magazzino, Uscite e rientri.
       </p>
     </section>
   )
