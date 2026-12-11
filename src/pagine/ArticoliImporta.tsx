@@ -1,7 +1,7 @@
 import { useMemo, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
-import { caricaArticoli } from '../lib/articoli'
+import { caricaArticoli, indiceCodiciUniti } from '../lib/articoli'
 import { caricaCodiciFornitore } from '../lib/codiciFornitore'
 import { caricaFornitori, type FornitoreElenco } from '../lib/fornitori'
 import {
@@ -117,12 +117,13 @@ export function ArticoliImporta() {
     setErrore(null)
     setInCorso(true)
     try {
-      const [esistenti, elencoFornitori, codici, attrezzature, impostazioni] = await Promise.all([
+      const [esistenti, elencoFornitori, codici, attrezzature, impostazioni, codiciUniti] = await Promise.all([
         caricaArticoli(),
         caricaFornitori(),
         caricaCodiciFornitore(),
         supabase.from('attrezzature').select('codice'),
         supabase.from('impostazioni').select('ricarico_predefinito').single(),
+        indiceCodiciUniti(),
       ])
       if (attrezzature.error) throw new Error(attrezzature.error.message)
       if (impostazioni.error) throw new Error(impostazioni.error.message)
@@ -132,6 +133,7 @@ export function ArticoliImporta() {
           fornitori: elencoFornitori,
           codici,
           codiciAttrezzature: new Set(attrezzature.data.map((a) => a.codice.toLowerCase())),
+          codiciUniti,
           ricaricoPredefinito: impostazioni.data.ricarico_predefinito,
           migliaiaColPunto: !file.nome.toLowerCase().endsWith('.xlsx'),
         }),

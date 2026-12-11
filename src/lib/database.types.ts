@@ -90,8 +90,14 @@ export type Database = {
           chiave: string | null
           codice: string
           creato_il: string
+          descrizione: string | null
+          fattore: number | null
           fornitore_id: string
           id: string
+          ultimo_acquisto: string | null
+          ultimo_costo: number | null
+          ultimo_costo_il: string | null
+          unita_misura: string | null
         }
         ComputedFields: never
         Insert: {
@@ -100,8 +106,14 @@ export type Database = {
           chiave?: never
           codice: string
           creato_il?: string
+          descrizione?: string | null
+          fattore?: number | null
           fornitore_id: string
           id?: string
+          ultimo_acquisto?: string | null
+          ultimo_costo?: number | null
+          ultimo_costo_il?: string | null
+          unita_misura?: string | null
         }
         Update: {
           aggiornato_il?: string
@@ -109,8 +121,14 @@ export type Database = {
           chiave?: never
           codice?: string
           creato_il?: string
+          descrizione?: string | null
+          fattore?: number | null
           fornitore_id?: string
           id?: string
+          ultimo_acquisto?: string | null
+          ultimo_costo?: number | null
+          ultimo_costo_il?: string | null
+          unita_misura?: string | null
         }
         Relationships: [
           {
@@ -132,6 +150,101 @@ export type Database = {
             columns: ["fornitore_id"]
             isOneToOne: false
             referencedRelation: "fornitori"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      articoli_codici_produttore: {
+        Row: {
+          aggiornato_il: string
+          articolo_id: string
+          chiave: string | null
+          chiave_marca: string | null
+          codice: string
+          creato_il: string
+          id: string
+          marca: string
+        }
+        ComputedFields: never
+        Insert: {
+          aggiornato_il?: string
+          articolo_id: string
+          chiave?: never
+          chiave_marca?: never
+          codice: string
+          creato_il?: string
+          id?: string
+          marca: string
+        }
+        Update: {
+          aggiornato_il?: string
+          articolo_id?: string
+          chiave?: never
+          chiave_marca?: never
+          codice?: string
+          creato_il?: string
+          id?: string
+          marca?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articoli_codici_produttore_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "articoli"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articoli_codici_produttore_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "v_articoli"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      articoli_codici_uniti: {
+        Row: {
+          aggiornato_il: string
+          articolo_id: string
+          codice: string
+          creato_il: string
+          descrizione: string
+          id: string
+          unito_il: string
+        }
+        ComputedFields: never
+        Insert: {
+          aggiornato_il?: string
+          articolo_id: string
+          codice: string
+          creato_il?: string
+          descrizione: string
+          id?: string
+          unito_il?: string
+        }
+        Update: {
+          aggiornato_il?: string
+          articolo_id?: string
+          codice?: string
+          creato_il?: string
+          descrizione?: string
+          id?: string
+          unito_il?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articoli_codici_uniti_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "articoli"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articoli_codici_uniti_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "v_articoli"
             referencedColumns: ["id"]
           },
         ]
@@ -841,6 +954,7 @@ export type Database = {
           aggiornato_il: string
           attivo: boolean
           codice_esterno: string | null
+          codici_con_marca: boolean
           creato_il: string
           denominazione: string
           email: string | null
@@ -854,6 +968,7 @@ export type Database = {
           aggiornato_il?: string
           attivo?: boolean
           codice_esterno?: string | null
+          codici_con_marca?: boolean
           creato_il?: string
           denominazione: string
           email?: string | null
@@ -866,6 +981,7 @@ export type Database = {
           aggiornato_il?: string
           attivo?: boolean
           codice_esterno?: string | null
+          codici_con_marca?: boolean
           creato_il?: string
           denominazione?: string
           email?: string | null
@@ -2400,6 +2516,10 @@ export type Database = {
         Args: { p_articolo: string; p_riga: string }
         Returns: number
       }
+      abbina_riga_con_fattore: {
+        Args: { p_articolo: string; p_fattore: number; p_riga: string }
+        Returns: number
+      }
       assegna_operazioni: {
         Args: {
           p_lavoro: string
@@ -2412,6 +2532,15 @@ export type Database = {
       crea_articoli_da_righe: { Args: { p_righe: string[] }; Returns: Json }
       crea_articolo_da_riga: {
         Args: { p_descrizione: string; p_riga: string; p_unita_misura: string }
+        Returns: Json
+      }
+      crea_articolo_da_riga_con_fattore: {
+        Args: {
+          p_descrizione: string
+          p_fattore: number
+          p_riga: string
+          p_unita_misura: string
+        }
         Returns: Json
       }
       elimina_fattura: { Args: { p_id: string }; Returns: number }
@@ -2457,6 +2586,10 @@ export type Database = {
           byte: number
           file: number
         }[]
+      }
+      unisci_articoli: {
+        Args: { p_tieni: string; p_togli: string }
+        Returns: Json
       }
       unisci_fornitori: {
         Args: { p_nome: string; p_tieni: string; p_togli: string }

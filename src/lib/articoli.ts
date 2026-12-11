@@ -219,19 +219,87 @@ export async function aggiornaArticoli(ids: string[], modifiche: AggiornamentoAr
   }
 }
 
-/** Il codice è già usato da un altro articolo o da un'attrezzatura? */
+/**
+ * Il codice è già usato da un altro articolo, da un'attrezzatura o da un articolo unito a un altro (le sue etichette
+ * valgono ancora)? Il codice di un doppione unito a questo stesso articolo si può riprendere come codice principale.
+ */
 export async function codiceOccupato(codice: string, escludiId?: string): Promise<string | null> {
-  const [articoli, attrezzature] = await Promise.all([
-    supabase.from('articoli').select('id, descrizione').ilike('codice', codice.replace(/[\\%_]/g, '\\$&')),
-    supabase.from('attrezzature').select('id, descrizione').ilike('codice', codice.replace(/[\\%_]/g, '\\$&')),
+  const perLike = codice.replace(/[\\%_]/g, '\\$&')
+  const [articoli, attrezzature, uniti] = await Promise.all([
+    supabase.from('articoli').select('id, descrizione').ilike('codice', perLike),
+    supabase.from('attrezzature').select('id, descrizione').ilike('codice', perLike),
+    supabase.from('articoli_codici_uniti').select('articolo_id, articolo:articoli(codice, descrizione)').ilike('codice', perLike),
   ])
   if (articoli.error) throw new Error(articoli.error.message)
   if (attrezzature.error) throw new Error(attrezzature.error.message)
+  if (uniti.error) throw new Error(uniti.error.message)
   const articolo = articoli.data.find((a) => a.id !== escludiId)
   if (articolo) return `l'articolo "${articolo.descrizione}"`
   const attrezzatura = attrezzature.data.find((a) => a.id !== escludiId)
   if (attrezzatura) return `l'attrezzatura "${attrezzatura.descrizione}"`
+  const unito = uniti.data.find((u) => u.articolo_id !== escludiId)
+  if (unito) return `un articolo unito a ${unito.articolo ? `"${unito.articolo.descrizione}" (${unito.articolo.codice})` : 'un altro'}, e le sue etichette valgono ancora`
   return null
+}
+
+// ---------------------------------------------------------------------------
+// Articoli doppi
+// ---------------------------------------------------------------------------
+
+export type CodiceUnito = Riga<'articoli_codici_uniti'>
+
+/** I codici dei doppioni uniti a questo articolo: le loro etichette portano qui. */
+export async function caricaCodiciUniti(articoloId: string): Promise<CodiceUnito[]> {
+  const { data, error } = await supabase
+    .from('articoli_codici_uniti')
+    .select('*')
+    .eq('articolo_id', articoloId)
+    .order('unito_il', { ascending: false })
+  if (error) throw new Error(error.message)
+  return data
+}
+
+/** Tutti i codici uniti, codice in minuscolo → codice dell'articolo che è rimasto: per l'import degli articoli. */
+export async function indiceCodiciUniti(): Promise<Map<string, string>> {
+  const { data, error } = await supabase.from('articoli_codici_uniti').select('codice, articolo:articoli(codice)')
+  if (error) throw new Error(error.message)
+  return new Map(data.map((u) => [u.codice.toLowerCase(), u.articolo?.codice ?? '']))
+}
+
+/** Toglie un codice unito: le etichette con quel codice non si leggono più e il codice si può riusare. */
+export async function eliminaCodiceUnito(id: string): Promise<void> {
+  const { error } = await supabase.from('articoli_codici_uniti').delete().eq('id', id)
+  if (error) throw new Error(error.message)
+}
+
+export interface EsitoUnioneArticoli {
+  codice_unito: string
+  codici: number
+  movimenti: number
+  bolle: number
+  rapportini: number
+  extra: number
+  righe: number
+  uniti: number
+  /** Dalla 0.19.0: codici produttore passati. */
+  produttore?: number
+  costo_preso: boolean
+}
+
+/**
+ * Unisce due articoli: tutto quello di `togli` (codici fornitore, movimenti, righe di bolle e rapportini, extra, righe
+ * abbinate) passa a `tieni`, che tiene codice e descrizione; `togli` si elimina e il suo codice resta valido per le
+ * etichette. Il database si rifiuta per un materiale con una lavorazione e per unità di misura diverse.
+ */
+export async function unisciArticoli(tieni: string, togli: string): Promise<EsitoUnioneArticoli> {
+  const { data, error } = await supabase.rpc('unisci_articoli', { p_tieni: tieni, p_togli: togli })
+  if (error)
+    throw new Error(
+      /function .*unisci_articoli|schema cache/i.test(error.message)
+        ? 'nel database manca ancora la funzione per unire gli articoli: va applicata la migrazione.'
+        : error.message,
+    )
+  return data as unknown as EsitoUnioneArticoli
 }
 
 // ---------------------------------------------------------------------------

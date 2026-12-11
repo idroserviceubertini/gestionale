@@ -6,7 +6,7 @@ import { useImpostazioni } from '../lib/useImpostazioni'
 const FASI = [
   { nome: 'Fase 1: fondamenta', cosa: 'Accesso, clienti, cantieri e interventi, personale, magazzino', stato: 'Completata' },
   { nome: 'Fase 2: rapportini e ore', cosa: 'Rapportini, ore, conti del lavoro, lettura con IA, da fatturare, fatture', stato: 'Completata' },
-  { nome: 'Fase 3: magazzino', cosa: 'Fattura elettronica dei fornitori, terminale TC22, uscite e rientri, attrezzature, materiali del lavoro, bolle in cantiere', stato: 'In corso' },
+  { nome: 'Fase 3: magazzino', cosa: 'Fattura elettronica dei fornitori, terminale TC22, uscite e rientri, attrezzature, materiali del lavoro, bolle in cantiere, anagrafica degli articoli', stato: 'In corso' },
   { nome: 'Fase 4: scadenze e personale', cosa: 'Avvisi, calendario Google, database del personale', stato: 'Da iniziare' },
   { nome: 'Fase 5: integrazione e avvio', cosa: 'Import dei dati reali, inventario, prova con la carta', stato: 'Da iniziare' },
 ]
@@ -58,7 +58,7 @@ export function Home() {
 
         <section className="scheda">
           <h2>Prossima sessione</h2>
-          <p>Fase 3: l'anagrafica degli articoli (confezioni, codici del produttore, articoli doppi).</p>
+          <p>Fase 4: scadenze e personale, dopo le prove della fase 3.</p>
         </section>
       </div>
 

@@ -5,6 +5,7 @@ import { EtichettaIa } from '../componenti/EtichettaIa'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { caricaArticoli } from '../lib/articoli'
 import { caricaCodiciFornitore } from '../lib/codiciFornitore'
+import { caricaCodiciProduttore } from '../lib/codiciProduttore'
 import { caricaFornitori } from '../lib/fornitori'
 import {
   bolleGiaCaricate,
@@ -56,10 +57,11 @@ export function CarichiImporta() {
         throw new Error(
           `mancano le colonne ${mancanti.join(', ')}. Usa il foglio "Carichi" del file che scarichi con Esporta dal magazzino.`,
         )
-      const [articoli, fornitori, codici, elencoLavori, caricate] = await Promise.all([
+      const [articoli, fornitori, codici, produttori, elencoLavori, caricate] = await Promise.all([
         caricaArticoli(),
         caricaFornitori(),
         caricaCodiciFornitore(),
+        caricaCodiciProduttore(),
         caricaLavoriScelta(),
         tipo === 'bolle' ? bolleGiaCaricate(file, riga, colonne) : Promise.resolve(new Set<string>()),
       ])
@@ -67,7 +69,7 @@ export function CarichiImporta() {
         file,
         riga,
         colonne,
-        { articoli, fornitori, codici, lavori: elencoLavori, bolleCaricate: caricate },
+        { articoli, fornitori, codici, produttori, lavori: elencoLavori, bolleCaricate: caricate },
         tipo,
       )
       if (preparata.righe.length === 0) throw new Error('il foglio non ha righe sotto le intestazioni.')

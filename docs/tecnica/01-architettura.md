@@ -89,7 +89,7 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/personale/nuovo` e `/personale/<id>` | Scheda della persona, nuova o esistente, con i soprannomi | `src/pagine/PersonaScheda.tsx` |
 | `/terminale` | Terminale di magazzino: per il ruolo magazzino è l'unica schermata, a qualunque indirizzo; uscite e rientri di materiale e attrezzature, con il controllo dei gruppi al rientro; logica in `src/lib/terminale.ts` | `src/pagine/Terminale.tsx` |
 | `/magazzino` | Elenco degli articoli, con le schede delle parti del magazzino in cima (`src/componenti/SchedeMagazzino.tsx`) | `src/pagine/ArticoliElenco.tsx` |
-| `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, giacenza, inventario e movimenti | `src/pagine/ArticoloScheda.tsx` |
+| `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, codici fornitore con confezione e ultimo acquisto, codici produttore, etichette degli articoli uniti, giacenza, inventario e movimenti, unione con un doppione | `src/pagine/ArticoloScheda.tsx`, unione e codici uniti in `src/componenti/UnisciArticolo.tsx` (doppioni proposti con `src/lib/somiglianza.ts`) |
 | `/magazzino/importa` | Import degli articoli da Excel o CSV | `src/pagine/ArticoliImporta.tsx` |
 | `/magazzino/carica` | Scelta del caricamento: bolla o fattura, da foto o PDF (con l'IA), dal file XML della fattura elettronica o da file Excel (senza IA); etichetta in `src/componenti/EtichettaIa.tsx` | `src/pagine/CaricaDocumenti.tsx` |
 | `/magazzino/fattura-xml` | Fattura elettronica dei fornitori: file XML, .p7m o .zip, anteprima con fornitori, bolle della fattura, costi e righe, carico con `registra_carichi` | `src/pagine/FatturaXml.tsx`, lettura in `src/lib/fatturaElettronica.ts`, database in `src/lib/fattureFornitori.ts` |
@@ -202,14 +202,15 @@ Tutto nel browser, senza IA e senza Edge Function. `src/lib/fatturaElettronica.t
 
 La logica sta in `src/lib/`:
 
-- `articoli.ts`: tipi (materiale, lavorazione), unità di misura e loro sinonimi (NR e PZ diventano pz), lettura dei numeri all'italiana, calcolo di prezzo di vendita e ricarico, controlli, lettura di articoli e movimenti, inventario, controllo dei codici già usati;
+- `articoli.ts`: tipi (materiale, lavorazione), unità di misura e loro sinonimi (NR e PZ diventano pz), lettura dei numeri all'italiana, calcolo di prezzo di vendita e ricarico, controlli, lettura di articoli e movimenti, inventario, controllo dei codici già usati (anche quelli dei doppioni uniti), unione di due articoli e codici uniti;
 - `importArticoli.ts` ed `esportaArticoli.ts`: import con il codice come chiave e anteprima dei cambiamenti, export con le stesse intestazioni più una colonna di codici per fornitore e il foglio vuoto "Carichi";
-- `codiciFornitore.ts`: codici dei fornitori per articolo, confronto senza spazi e maiuscole, più codici in una cella separati da " / ";
-- `importCarichi.ts`: lettura del foglio Carichi, abbinamento delle righe (codice articolo, poi codice fornitore, altrimenti articolo nuovo), bolle, costi e scrittura;
+- `codiciFornitore.ts`: codici dei fornitori per articolo, confronto senza spazi e maiuscole, più codici in una cella separati da " / ", confezione del codice (`salvaConfezione`);
+- `codiciProduttore.ts`: codici produttore (marca + codice), ricerca nelle righe di bolle e fatture (`cercaProduttore`) e regola del riconoscimento automatico (`riconosciDaProduttore`: codice nel campo del codice fornitore, marca nella riga, un articolo solo);
+- `importCarichi.ts`: lettura del foglio Carichi, abbinamento delle righe (codice articolo, poi codice fornitore, poi marca e codice produttore, altrimenti Da abbinare), conversione delle confezioni con il fattore del codice fornitore, bolle, costi, ultimo acquisto dei codici (`acquisti`) e scrittura;
 - `codice128.ts` e il componente `Etichette.tsx`: codice a barre Code 128 (set C per le cifre in numero pari, B per il resto) e stampa delle etichette Dymo 89 x 36 mm con la stampa del browser;
 - `attrezzature.ts`: attrezzature, contenuto dei gruppi, uscite e rientri, chi ha riportato e cosa manca dopo l'ultimo rientro;
 - `fornitori.ts`: fornitori con il numero di articoli e confronto dei nomi.
-- `daAbbinare.ts` e `somiglianza.ts`: coda Da abbinare e articoli proposti. La somiglianza pesa le parole in comune per rarità (le misure e i codici di più), riconosce le abbreviazioni come inizio di parola e confronta descrizione, marca e codici fornitore; l'indice si calcola una volta per elenco di articoli. Le proposte per somiglianza restano sotto la soglia di quelle forti (70).
+- `daAbbinare.ts` e `somiglianza.ts`: coda Da abbinare e articoli proposti. La somiglianza pesa le parole in comune per rarità (le misure e i codici di più), riconosce le abbreviazioni come inizio di parola e confronta descrizione, marca e codici fornitore; l'indice si calcola una volta per elenco di articoli. Le proposte per somiglianza restano sotto la soglia di quelle forti (70). Se l'unità della riga è diversa da quella dell'articolo scelto, `DaAbbinare.tsx` chiede il fattore e chiama `abbina_riga_con_fattore` (o `crea_articolo_da_riga_con_fattore` per un articolo nuovo).
 
 Scelte da conoscere:
 
