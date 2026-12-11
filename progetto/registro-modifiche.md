@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 11/12/2026 | Correzioni dalle prove di Manu (0.24.0, pull request #35, unita; migrazioni `ripetizione_settimane` e `tessera_ogni_quattro_settimane` applicate dal connettore): 3 decisioni nuove, stato e consegna. |
 | 11/12/2026 | Fase 4, blocco 4, calendario Google (0.23.0, pull request #34, unita; migrazione `calendario_google` applicata dal connettore, Edge Function `calendario-scadenze` pubblicata, 94 eventi scritti): 1 decisione nuova, stato, fasi e consegna. Fase 4 costruita. |
 | 11/12/2026 | Fase 4, blocco 3, avvisi via email (0.22.0, pull request #33, unita; migrazione `avvisi_email` applicata dal connettore, Edge Function `avvisi-scadenze` pubblicata, avvisi accesi): 1 decisione nuova, stato, fasi e consegna. |
 | 11/12/2026 | Fase 4, blocco 2, scadenze per tutto (0.21.0, pull request #31, unita, da provare; migrazioni `scadenze_per_tutto`, `pulizie_numero_backup` e `documenti_da_assegnare` applicate dal connettore; dati veri di mezzi, scadenze e corsi caricati): 4 decisioni nuove, 2 domande chiuse, stato, fasi, consegna e `CLAUDE.md` (si lavora da un thread del progetto claude.ai). |

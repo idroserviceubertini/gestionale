@@ -53,15 +53,43 @@ export function tipiPerAmbito(tipi: TipoScadenza[], ambiti: readonly string[] = 
     .filter((g) => g.tipi.length > 0)
 }
 
-/** Ricorrenze proposte, in mesi. */
-export const RICORRENZE = [1, 2, 3, 4, 6, 12, 24, 36, 48, 60, 120] as const
+/** Ricorrenze proposte in mesi: da 1 a 11 mesi, 18 mesi, poi anni fino a 20. */
+export const RICORRENZE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24, 36, 48, 60, 72, 84, 96, 108, 120, 144, 180, 240] as const
 
-export function etichettaRicorrenza(mesi: number | null): string {
+/** Ricorrenze proposte in settimane (non per il personale). */
+export const RICORRENZE_SETTIMANE = [1, 2, 3, 4, 6, 8, 10, 12, 16, 26] as const
+
+/**
+ * La ripetizione in un solo valore per le tendine: "m12" ogni 12 mesi, "s2" ogni 2 settimane, "" una volta.
+ * Nel database sono due colonne, ricorrenza_mesi e ricorrenza_settimane, mai tutte e due.
+ */
+export function codiceRipetizione(mesi: number | null, settimane?: number | null): string {
+  if (settimane) return `s${settimane}`
+  if (mesi) return `m${mesi}`
+  return ''
+}
+
+export function daCodiceRipetizione(codice: string): { ricorrenza_mesi: number | null; ricorrenza_settimane: number | null } {
+  const n = Number(codice.slice(1))
+  if (codice.startsWith('s') && n > 0) return { ricorrenza_mesi: null, ricorrenza_settimane: n }
+  if (codice.startsWith('m') && n > 0) return { ricorrenza_mesi: n, ricorrenza_settimane: null }
+  return { ricorrenza_mesi: null, ricorrenza_settimane: null }
+}
+
+export function etichettaRicorrenza(mesi: number | null, settimane?: number | null): string {
+  if (settimane) return settimane === 1 ? 'Ogni settimana' : `Ogni ${settimane} settimane`
   if (!mesi) return 'Una volta'
   if (mesi === 1) return 'Ogni mese'
   if (mesi === 12) return 'Ogni anno'
   if (mesi % 12 === 0) return `Ogni ${mesi / 12} anni`
   return `Ogni ${mesi} mesi`
+}
+
+/** Data della prossima: dalla data di scadenza più la ripetizione. Vuota se non si ripete. */
+export function prossimaScadenza(data: string, mesi: number | null, settimane?: number | null): string {
+  if (settimane) return aggiungiGiorni(data, settimane * 7)
+  if (mesi) return aggiungiMesi(data, mesi)
+  return ''
 }
 
 /** Validità di un corso o documento: "5 anni", "1 anno", "6 mesi"; "Non scade" se vuota. */

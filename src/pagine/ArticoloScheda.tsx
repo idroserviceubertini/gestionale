@@ -1101,7 +1101,15 @@ function Giacenza({ articolo, onCambio }: { articolo: Articolo; onCambio: () => 
                       m.daAssegnare && <span className="etichetta etichetta--attesa">Da assegnare: {m.daAssegnare}</span>
                     )}
                   </td>
-                  <td>{[m.chi, m.note].filter(Boolean).join(' · ')}</td>
+                  <td>
+                    {m.bolla && (
+                      <>
+                        <Link to={`/magazzino/bolle-caricate/${m.bolla.id}`}>Bolla {m.bolla.numero}</Link>
+                        {m.note && ' '}
+                      </>
+                    )}
+                    {[m.chi, m.note].filter(Boolean).join(' · ')}
+                  </td>
                 </tr>
               ))}
             </tbody>

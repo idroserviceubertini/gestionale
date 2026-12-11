@@ -50,6 +50,8 @@ const CertificazioniElenco = lazy(() =>
 )
 const BolleDaFoto = lazy(() => import('./pagine/BolleDaFoto').then((modulo) => ({ default: modulo.BolleDaFoto })))
 const BollaScheda = lazy(() => import('./pagine/BollaScheda').then((modulo) => ({ default: modulo.BollaScheda })))
+const BolleCaricate = lazy(() => import('./pagine/BolleCaricate').then((modulo) => ({ default: modulo.BolleCaricate })))
+const BollaCaricataScheda = lazy(() => import('./pagine/BollaCaricataScheda').then((modulo) => ({ default: modulo.BollaCaricataScheda })))
 // Il terminale di magazzino: per il ruolo magazzino è l'unica schermata, per l'ufficio si apre da /terminale.
 const Terminale = lazy(() => import('./pagine/Terminale').then((modulo) => ({ default: modulo.Terminale })))
 const UsciteRientri = lazy(() => import('./pagine/UsciteRientri').then((modulo) => ({ default: modulo.UsciteRientri })))
@@ -168,6 +170,8 @@ function Instradamento() {
         <Route path="magazzino/carichi" element={<CarichiImporta />} />
         <Route path="magazzino/bolle" element={<BolleDaFoto />} />
         <Route path="magazzino/bolle/:id" element={<BollaScheda />} />
+        <Route path="magazzino/bolle-caricate" element={<BolleCaricate />} />
+        <Route path="magazzino/bolle-caricate/:id" element={<BollaCaricataScheda />} />
         <Route path="magazzino/da-abbinare" element={<DaAbbinare />} />
         <Route path="magazzino/uscite" element={<UsciteRientri />} />
         <Route path="magazzino/uscite/:id" element={<OperazioneScheda />} />

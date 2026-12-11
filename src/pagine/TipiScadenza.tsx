@@ -3,7 +3,8 @@ import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Campo } from '../componenti/Modulo'
 import { SchedeScadenze } from '../componenti/SchedeScadenze'
 import { Caricamento } from '../componenti/SchermataSemplice'
-import { AMBITI, caricaTipi, etichettaAmbito, etichettaRicorrenza, etichettaValidita, RICORRENZE, tipiPerAmbito, type TipoScadenza } from '../lib/scadenze'
+import { AMBITI, caricaTipi, etichettaAmbito, codiceRipetizione, daCodiceRipetizione, etichettaRicorrenza, etichettaValidita, tipiPerAmbito, type TipoScadenza } from '../lib/scadenze'
+import { SceltaRipetizione } from '../componenti/SceltaRipetizione'
 import { supabase } from '../lib/supabase'
 import { dimenticaTipi } from '../lib/useTipiScadenza'
 
@@ -11,20 +12,20 @@ interface Modulo {
   codice: string | null
   nome: string
   ambito: string
-  ricorrenza_mesi: string
+  ripetizione: string
   giorni_preavviso: string
   note: string
   attivo: boolean
 }
 
-const VUOTO: Modulo = { codice: null, nome: '', ambito: 'azienda', ricorrenza_mesi: '', giorni_preavviso: '', note: '', attivo: true }
+const VUOTO: Modulo = { codice: null, nome: '', ambito: 'azienda', ripetizione: '', giorni_preavviso: '', note: '', attivo: true }
 
 function daTipo(t: TipoScadenza): Modulo {
   return {
     codice: t.codice,
     nome: t.nome,
     ambito: t.ambito,
-    ricorrenza_mesi: t.ricorrenza_mesi ? String(t.ricorrenza_mesi) : '',
+    ripetizione: codiceRipetizione(t.ricorrenza_mesi, t.ricorrenza_settimane),
     giorni_preavviso: t.giorni_preavviso === null ? '' : String(t.giorni_preavviso),
     note: t.note ?? '',
     attivo: t.attivo,
@@ -67,7 +68,7 @@ export function TipiScadenza() {
     const dati = {
       nome: modulo.nome.trim(),
       ambito: modulo.ambito,
-      ricorrenza_mesi: modulo.ricorrenza_mesi ? Number(modulo.ricorrenza_mesi) : null,
+      ...daCodiceRipetizione(personale && modulo.ripetizione.startsWith('s') ? '' : modulo.ripetizione),
       giorni_preavviso: preavviso ? Number(preavviso) : null,
       note: modulo.note.trim() || null,
       attivo: modulo.attivo,
@@ -134,14 +135,12 @@ export function TipiScadenza() {
             </label>
             <label className="campo">
               <span>{personale ? 'Validità' : 'Si ripete'}</span>
-              <select value={modulo.ricorrenza_mesi} onChange={(e) => cambia('ricorrenza_mesi', e.target.value)}>
-                <option value="">{personale ? 'Non scade' : 'Una volta, o lo decidi ogni volta'}</option>
-                {RICORRENZE.map((m) => (
-                  <option key={m} value={m}>
-                    {personale ? etichettaValidita(m) : etichettaRicorrenza(m)}
-                  </option>
-                ))}
-              </select>
+              <SceltaRipetizione
+                valore={modulo.ripetizione}
+                onChange={(v) => cambia('ripetizione', v)}
+                vuota={personale ? 'Non scade' : 'Una volta, o lo decidi ogni volta'}
+                validita={personale}
+              />
               <small className="campo__aiuto">
                 {personale
                   ? 'Dalla data del corso o del documento l\'app propone la scadenza.'
@@ -223,7 +222,7 @@ export function TipiScadenza() {
                           {!t.attivo && <span className="etichetta etichetta--spazio">Non attivo</span>}
                           {t.note && <span className="sotto">{t.note}</span>}
                         </td>
-                        <td>{g.valore === 'personale' ? etichettaValidita(t.ricorrenza_mesi) : t.ricorrenza_mesi ? etichettaRicorrenza(t.ricorrenza_mesi) : <span className="testo-tenue">Da scegliere</span>}</td>
+                        <td>{g.valore === 'personale' ? etichettaValidita(t.ricorrenza_mesi) : t.ricorrenza_mesi || t.ricorrenza_settimane ? etichettaRicorrenza(t.ricorrenza_mesi, t.ricorrenza_settimane) : <span className="testo-tenue">Da scegliere</span>}</td>
                         <td className="numero">{t.giorni_preavviso === null ? <span className="testo-tenue">Impostazioni</span> : `${t.giorni_preavviso} gg`}</td>
                       </tr>
                     ))}

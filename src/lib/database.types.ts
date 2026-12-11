@@ -1975,6 +1975,7 @@ export type Database = {
           note: string | null
           precedente_id: string | null
           ricorrenza_mesi: number | null
+          ricorrenza_settimane: number | null
           tipo: string
           titolo: string
         }
@@ -1996,6 +1997,7 @@ export type Database = {
           note?: string | null
           precedente_id?: string | null
           ricorrenza_mesi?: number | null
+          ricorrenza_settimane?: number | null
           tipo: string
           titolo: string
         }
@@ -2016,6 +2018,7 @@ export type Database = {
           note?: string | null
           precedente_id?: string | null
           ricorrenza_mesi?: number | null
+          ricorrenza_settimane?: number | null
           tipo?: string
           titolo?: string
         }
@@ -2097,6 +2100,7 @@ export type Database = {
           note: string | null
           ordine: number
           ricorrenza_mesi: number | null
+          ricorrenza_settimane: number | null
         }
         ComputedFields: never
         Insert: {
@@ -2110,6 +2114,7 @@ export type Database = {
           note?: string | null
           ordine?: number
           ricorrenza_mesi?: number | null
+          ricorrenza_settimane?: number | null
         }
         Update: {
           aggiornato_il?: string
@@ -2122,6 +2127,7 @@ export type Database = {
           note?: string | null
           ordine?: number
           ricorrenza_mesi?: number | null
+          ricorrenza_settimane?: number | null
         }
         Relationships: []
       }

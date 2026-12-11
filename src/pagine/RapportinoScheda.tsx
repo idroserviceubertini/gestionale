@@ -633,6 +633,9 @@ export function RapportinoScheda() {
   // Righe delle bolle collegate e quanto ne usano gli altri rapportini, per i controlli e per riempire le righe.
   const [datiBolle, setDatiBolle] = useState<{ righe: Map<string, RigaBolla[]>; usi: UsoBolla[] }>({ righe: new Map(), usi: [] })
   const [sceltaBolla, setSceltaBolla] = useState<string | null>(null)
+  /** Righe dei materiali spuntate per collegarle tutte insieme alla stessa bolla. */
+  const [righeScelte, setRigheScelte] = useState<Set<string>>(new Set())
+  const [sceltaBollaInsieme, setSceltaBollaInsieme] = useState(false)
   const [nienteDallaBolla, setNienteDallaBolla] = useState<string | null>(null)
   const [modulo, setModulo] = useState<Modulo>(() => moduloNuovo(dataIniziale || oggiInItalia(), null))
   const [iniziale, setIniziale] = useState<Modulo>(modulo)
@@ -858,6 +861,7 @@ export function RapportinoScheda() {
   function togliRiga(elenco: 'squadra' | 'materiali' | 'extra', chiave: string) {
     setModulo((m) => ({ ...m, [elenco]: (m[elenco] as { chiave: string }[]).filter((r) => r.chiave !== chiave) }))
     setSegnalati((attuali) => attuali.filter((x) => !x.chiave.startsWith(`${elenco}:${chiave}`)))
+    if (elenco === 'materiali') spuntaRiga(chiave, false)
   }
 
   /** Classe per evidenziare un campo da controllare sulla foto (anche una riga intera, con il prefisso). */
@@ -944,6 +948,24 @@ export function RapportinoScheda() {
   function scegliBolla(chiave: string, b: BollaBreve | null) {
     cambiaRiga('materiali', chiave, { bolla: b })
     if (b) setSceltaBolla(null)
+  }
+
+  function spuntaRiga(chiave: string, spuntata: boolean) {
+    setRigheScelte((attuali) => {
+      const nuove = new Set(attuali)
+      if (spuntata) nuove.add(chiave)
+      else nuove.delete(chiave)
+      return nuove
+    })
+  }
+
+  /** Collega (o scollega, con null) alla stessa bolla tutte le righe spuntate. */
+  function scegliBollaInsieme(b: BollaBreve | null) {
+    setModulo((m) => ({ ...m, materiali: m.materiali.map((x) => (righeScelte.has(x.chiave) ? { ...x, bolla: b } : x)) }))
+    if (b) {
+      setSceltaBollaInsieme(false)
+      setRigheScelte(new Set())
+    }
   }
 
   /**
@@ -1182,7 +1204,7 @@ export function RapportinoScheda() {
   if (senzaPrezzo > 0) {
     avvisi.push({
       chiave: 'prezzo',
-      testo: `${senzaPrezzo === 1 ? 'Un materiale è' : `${senzaPrezzo} materiali sono`} senza prezzo: si può salvare, ma ${senzaPrezzo === 1 ? 'resta' : 'restano'} fuori dai conti finché non lo scrivi.`,
+      testo: `${senzaPrezzo === 1 ? 'Un materiale è' : `${senzaPrezzo} materiali sono`} senza prezzo (il campo è evidenziato in arancione): si può salvare, ma il costo non entra nei conti del lavoro finché non scrivi il prezzo.`,
     })
   }
   const daCollegare = magazzino ? 0 : modulo.materiali.filter((r) => !materialeVuoto(r) && r.bollaScritta && !r.bolla).length
@@ -1647,12 +1669,51 @@ export function RapportinoScheda() {
               <p className="campo--largo campo__spiegazione">
                 Materiale arrivato in cantiere con una bolla ("vedi bolla" sul foglio): collega la riga alla bolla caricata con
                 il pulsante Bolla. Quando salvi, quella quantità esce dal magazzino verso il lavoro e nel conto del lavoro conta
-                questa riga.
+                questa riga. Per collegare più righe alla stessa bolla, spuntale a sinistra e premi Collega le righe scelte a una bolla.
               </p>
+              {righeScelte.size > 0 && (
+                <div className="campo--largo barra-scelte">
+                  <span className="forte">{righeScelte.size === 1 ? '1 riga scelta' : `${righeScelte.size} righe scelte`}</span>
+                  <button type="button" className="pulsante pulsante--secondario" onClick={() => setSceltaBollaInsieme((x) => !x)}>
+                    Collega le righe scelte a una bolla
+                  </button>
+                  <button type="button" className="collegamento" onClick={() => (setRigheScelte(new Set()), setSceltaBollaInsieme(false))}>
+                    Togli la scelta
+                  </button>
+                </div>
+              )}
+              {righeScelte.size > 0 && sceltaBollaInsieme && (
+                <div className="campo--largo">
+                  <SceltaBolla
+                    bolle={bolle}
+                    lavoroId={lavoroId}
+                    scritta={modulo.materiali.find((x) => righeScelte.has(x.chiave) && x.bollaScritta)?.bollaScritta ?? ''}
+                    fornitore={modulo.materiali.find((x) => righeScelte.has(x.chiave) && x.fornitore)?.fornitore ?? ''}
+                    attuale={null}
+                    onScegli={scegliBollaInsieme}
+                    onScritta={(t) =>
+                      setModulo((m) => ({ ...m, materiali: m.materiali.map((x) => (righeScelte.has(x.chiave) ? { ...x, bollaScritta: t } : x)) }))
+                    }
+                    onChiudi={() => setSceltaBollaInsieme(false)}
+                  />
+                </div>
+              )}
               <div className="campo--largo tabella-scorrevole">
                 <table className="tabella tabella--compatta tabella-modulo">
                   <thead>
                     <tr>
+                      <th className="colonna-spunta">
+                        <input
+                          type="checkbox"
+                          aria-label="Scegli tutte le righe dei materiali"
+                          checked={righeScelte.size > 0 && modulo.materiali.every((x) => materialeVuoto(x) || righeScelte.has(x.chiave))}
+                          onChange={(e) =>
+                            setRigheScelte(
+                              e.target.checked ? new Set(modulo.materiali.filter((x) => !materialeVuoto(x)).map((x) => x.chiave)) : new Set(),
+                            )
+                          }
+                        />
+                      </th>
                       <th>Materiale</th>
                       <th>Quantità</th>
                       <th>Unità</th>
@@ -1689,6 +1750,14 @@ export function RapportinoScheda() {
                       return (
                         <Fragment key={r.chiave}>
                         <tr className={daControllare(`materiali:${r.chiave}`).trim() || undefined}>
+                          <td className="colonna-spunta">
+                            <input
+                              type="checkbox"
+                              aria-label={`Scegli la riga ${i + 1}`}
+                              checked={righeScelte.has(r.chiave)}
+                              onChange={(e) => spuntaRiga(r.chiave, e.target.checked)}
+                            />
+                          </td>
                           <td className="colonna-descrizione">
                             <CampoArticolo
                               etichetta={`Materiale, riga ${i + 1}`}
@@ -1780,6 +1849,7 @@ export function RapportinoScheda() {
                             <input
                               inputMode="decimal"
                               aria-label={`Prezzo unitario, riga ${i + 1}`}
+                              className={!materialeVuoto(r) && !r.prezzo.trim() ? 'input-mancante' : undefined}
                               value={r.prezzo}
                               placeholder={materialeVuoto(r) ? '' : 'Da scrivere'}
                               onChange={(e) => cambiaRiga('materiali', r.chiave, { prezzo: e.target.value })}
@@ -1802,7 +1872,7 @@ export function RapportinoScheda() {
                         </tr>
                         {sceltaBolla === r.chiave && (
                           <tr className="riga-scelta-bolla">
-                            <td colSpan={6}>
+                            <td colSpan={7}>
                               <SceltaBolla
                                 bolle={bolle}
                                 lavoroId={lavoroId}
@@ -1822,7 +1892,7 @@ export function RapportinoScheda() {
                   </tbody>
                   <tfoot>
                     <tr>
-                      <td colSpan={4} className="forte">
+                      <td colSpan={5} className="forte">
                         Totale materiali
                       </td>
                       <td className="numero forte non-a-capo">{formattaEuro(valoreMateriali)}</td>

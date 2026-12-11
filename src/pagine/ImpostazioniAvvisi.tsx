@@ -153,8 +153,11 @@ export function ImpostazioniAvvisi() {
           </p>
           <label className="spunta">
             <input type="checkbox" checked={modulo.attivi} onChange={(e) => cambia('attivi', e.target.checked)} />
-            <span>Manda la mail da sola</span>
+            <span>Avvisi automatici attivi</span>
           </label>
+          <p className="campo__aiuto">
+            Spuntata: l'app manda la mail da sola, con la frequenza e dall'ora scritte qui sotto. Non spuntata: non parte niente in automatico, solo la prova con il pulsante in fondo.
+          </p>
           <div className="gruppo__campi">
             <label className="campo">
               <span>Ogni quanti giorni</span>

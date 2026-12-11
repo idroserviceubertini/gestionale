@@ -38,7 +38,7 @@ Nelle pagine lunghe, scorrendo verso il basso compare in basso a destra un pulsa
 
 I numeri si scrivono con la virgola, per esempio 40,00. **Salva le impostazioni** si attiva quando cambi un valore.
 
-Il riquadro **Avvisi delle scadenze via email** regola la mail automatica delle scadenze: se parte da sola, ogni quanti giorni, da che ora, a chi e con quale mittente. **Manda una prova adesso** la manda subito con le impostazioni salvate. Il riquadro **Scadenze nel calendario Google** accende o spegne la copia delle scadenze nel calendario "Scadenze Idroservice", con l'ID del calendario e **Sincronizza adesso**. Il funzionamento di entrambi è spiegato in [Scadenze](09-scadenze.md).
+Il riquadro **Avvisi delle scadenze via email** regola la mail automatica delle scadenze: se parte da sola (**Avvisi automatici attivi**), ogni quanti giorni, da che ora, a chi e con quale mittente. **Manda una prova adesso** la manda subito con le impostazioni salvate. Il riquadro **Scadenze nel calendario Google** accende o spegne la copia delle scadenze nel calendario "Scadenze Idroservice", con l'ID del calendario e **Sincronizza adesso**. Il funzionamento di entrambi è spiegato in [Scadenze](09-scadenze.md).
 
 Il riquadro **Foto di rapportini e bolle** dice quante foto sono archiviate e quanto spazio occupano rispetto a 1 GB, con il dettaglio di rapportini e bolle, lo spazio del piano gratuito di Supabase. Quando ci si avvicina al limite si passa al piano a pagamento oppure si tolgono le foto più vecchie: i fogli di carta restano in ufficio.
 

@@ -30,7 +30,7 @@ Lo stato di partenza dipende da come nasce il lavoro:
 
 | Come nasce | Cantiere | Intervento |
 | --- | --- | --- |
-| Creato a mano dall'ufficio | Sopralluogo | In corso |
+| Creato a mano dall'ufficio | In corso | In corso |
 | Creato da un rapportino | In corso | Chiuso |
 
 ## La scheda del lavoro

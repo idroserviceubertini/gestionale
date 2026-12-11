@@ -32,7 +32,7 @@ Se la lettura non riesce (per esempio crediti dell'API finiti) o si interrompe, 
 
 ### Controllare e confermare
 
-Nella scheda le foto stanno a sinistra (sul telefono sopra), con **Ingrandisci** e **Riduci**; il link sotto ogni foto la apre a tutto schermo. Il modulo a destra si controlla campo per campo contro il foglio.
+Nella scheda le foto stanno in una colonna stretta a sinistra (sul telefono sopra), con **Ingrandisci** e **Riduci**; **Apri in una nuova scheda** (o il link sotto ogni foto, quando sono più di una) apre la foto in un'altra scheda del browser, comoda da affiancare o da ingrandire a tutto schermo. Il modulo a destra si controlla campo per campo contro il foglio.
 
 - Il riquadro arancione **Da controllare sulla foto** elenca, nell'ordine del modulo, i punti incerti: operai non riconosciuti, orari che non tornano, cifre ripassate, righe con un fornitore. I campi corrispondenti sono evidenziati in arancione e l'evidenza sparisce appena li correggi. I campi senza evidenza Claude li ha letti con sicurezza: basta un'occhiata veloce alla foto.
 - Se apri un rapportino mentre Claude lo sta ancora leggendo, il riquadro in alto lo dice e la scheda si compila da sola appena la lettura finisce. Se nel frattempo hai già corretto qualcosa, la scheda non lo sovrascrive: compare **Mostra i dati letti**, da usare solo se vuoi ripartire dalla lettura.
@@ -90,7 +90,7 @@ Dopo il salvataggio la pagina torna in cima e dice subito com'è andata: "Non ma
 
 L'operaio si sceglie dal personale: nell'elenco compare con i soprannomi che scrive sui rapportini, per esempio "Ste (Stefano Gobbi)". **Aggiungi operaio** aggiunge una riga con gli stessi orari di quella sopra, perché di solito la squadra entra ed esce insieme. La pausa è facoltativa. Una persona compare una sola volta: chi ha fatto due turni nella stessa giornata li scrive con la pausa.
 
-Il salvataggio si ferma solo se mancano la data, il lavoro o almeno un operaio con i suoi orari, se l'uscita è prima dell'entrata o se la pausa non sta tra entrata e uscita. Un materiale senza prezzo non ferma niente: il rapportino si salva, la riga resta fuori dai conti e compare tra i controlli finché non si scrive il prezzo.
+Il salvataggio si ferma solo se mancano la data, il lavoro o almeno un operaio con i suoi orari, se l'uscita è prima dell'entrata o se la pausa non sta tra entrata e uscita. Un materiale senza prezzo non ferma niente: il campo del prezzo è evidenziato in arancione, il rapportino si salva, il costo della riga non entra nei conti del lavoro e il rapportino compare tra i controlli finché non si scrive il prezzo.
 
 ### Il cantiere o intervento
 
@@ -111,6 +111,8 @@ Un rapportino diventa **fatturato** quando una fattura registrata lo blocca (ved
 ### Materiale arrivato con una bolla
 
 Il materiale consegnato direttamente in cantiere arriva con una bolla del fornitore, che l'ufficio carica come tutte le altre da **Magazzino**, **Carica bolle e fatture**: la bolla carica il magazzino. Il tecnico scrive sul rapportino il materiale usato con la quantità e "vedi bolla" con il numero. Nella scheda del rapportino ogni riga dei materiali ha il pulsante **Bolla**, che apre la scelta: le bolle con il numero scritto e quelle consegnate nel cantiere vengono prima, e si cerca per numero o fornitore tra le bolle dell'ultimo anno. Lì si corregge anche il numero scritto sul foglio. **Togli la bolla** stacca la riga dalla bolla.
+
+Per collegare la stessa bolla a più righe insieme, spunta le righe nella prima colonna dei materiali (la casella nell'intestazione le spunta tutte) e premi **Collega le righe scelte a una bolla**: la scelta è la stessa di prima e la bolla va su tutte le righe spuntate. **Togli la scelta** toglie le spunte.
 
 Sotto la riga collegata compare "Dalla bolla ... del ...", con alcuni controlli: l'articolo va scelto (senza articolo la quantità non esce dal magazzino), deve essere tra le righe della bolla, e la quantità usata, sommata a quella degli altri rapportini che citano la stessa bolla, non deve superare quella arrivata. Sono avvisi: il rapportino si salva lo stesso.
 

@@ -9,22 +9,24 @@ const SCHEDE = [
   { a: '/magazzino/attrezzature', etichetta: 'Attrezzature' },
   { a: '/magazzino/fornitori', etichetta: 'Fornitori' },
   { a: '/magazzino/bolle', etichetta: 'Bolle da foto' },
+  { a: '/magazzino/bolle-caricate', etichetta: 'Bolle caricate' },
   { a: '/magazzino/da-abbinare', etichetta: 'Da abbinare' },
   { a: '/magazzino/uscite', etichetta: 'Uscite e rientri' },
 ]
 
-/** Quale parte è aperta: attrezzature, fornitori, bolle, coda e uscite dal loro indirizzo, tutto il resto è articoli. */
+/** Quale parte è aperta: attrezzature, fornitori, bolle (prima le caricate, che iniziano allo stesso modo), coda e uscite dal loro indirizzo, tutto il resto è articoli. */
 function parteAttiva(percorso: string): string {
   if (percorso.startsWith('/magazzino/uscite')) return '/magazzino/uscite'
   if (percorso.startsWith('/magazzino/attrezzature')) return '/magazzino/attrezzature'
   if (percorso.startsWith('/magazzino/fornitori')) return '/magazzino/fornitori'
   if (percorso.startsWith('/magazzino/da-abbinare')) return '/magazzino/da-abbinare'
+  if (percorso.startsWith('/magazzino/bolle-caricate')) return '/magazzino/bolle-caricate'
   if (percorso.startsWith('/magazzino/bolle')) return '/magazzino/bolle'
   return '/magazzino'
 }
 
 /**
- * Le parti del magazzino: articoli, attrezzature, fornitori, bolle da foto da verificare, la coda delle righe da abbinare
+ * Le parti del magazzino: articoli, attrezzature, fornitori, bolle da foto da verificare, bolle caricate, la coda delle righe da abbinare
  * e le uscite e i rientri del terminale, con quante bolle, righe e operazioni da assegnare ci sono.
  * Cambiando `aggiorna` il numero si rilegge, per esempio dopo un abbinamento.
  */

@@ -362,6 +362,8 @@ export interface Movimento {
   operazione: string | null
   /** Uscita del materiale preso da una bolla e scritto sul rapportino: il rapportino da aprire. */
   rapportino: string | null
+  /** Per i carichi: la bolla da aprire in Magazzino, Bolle caricate, con il numero da mostrare. */
+  bolla: { id: string; numero: string } | null
   chi: string | null
   note: string | null
 }
@@ -375,7 +377,8 @@ export const ETICHETTE_MOVIMENTO: Record<Movimento['tipo'], string> = {
 
 /**
  * Uscite, rientri, rettifiche d'inventario e carichi da bolla di un articolo, dal più recente. Ogni bolla carica il
- * magazzino, anche quella consegnata in cantiere; le uscite dal rapportino portano al rapportino.
+ * magazzino, anche quella consegnata in cantiere; le uscite dal rapportino portano al rapportino. Il carico ha la data in
+ * cui la bolla è stata caricata nell'app (non la data scritta sulla bolla) e porta alla bolla e al lavoro del cantiere.
  */
 export async function caricaMovimenti(articoloId: string): Promise<Movimento[]> {
   const [movimenti, carichi] = await Promise.all([
@@ -389,7 +392,7 @@ export async function caricaMovimenti(articoloId: string): Promise<Movimento[]> 
       .limit(200),
     supabase
       .from('bolle_righe')
-      .select('id, quantita, creato_il, bolla:bolle!inner(numero, data, destinazione, fornitore:fornitori(denominazione), lavoro:lavori(codice))')
+      .select('id, quantita, creato_il, bolla:bolle!inner(id, numero, destinazione, fornitore:fornitori(denominazione), lavoro:lavori(id, codice, titolo))')
       .eq('articolo_id', articoloId)
       .order('creato_il', { ascending: false })
       .limit(200),
@@ -406,22 +409,24 @@ export async function caricaMovimenti(articoloId: string): Promise<Movimento[]> 
       daAssegnare: m.da_assegnare,
       operazione: (m.tipo === 'uscita' || m.tipo === 'rientro') && !m.rapportino_materiale_id ? (m.operazione_id ?? m.id) : null,
       rapportino: m.riga?.rapportino_id ?? null,
+      bolla: null,
       chi: m.persona ? [m.persona.nome, m.persona.cognome].filter(Boolean).join(' ') : null,
       note: m.note,
     })),
     ...carichi.data.map((c) => ({
       id: c.id,
-      quando: c.bolla.data,
+      quando: c.creato_il,
       tipo: 'carico' as const,
       quantita: c.quantita,
-      lavoro: null,
+      lavoro: c.bolla.destinazione === 'lavoro' ? c.bolla.lavoro : null,
       daAssegnare: null,
       operazione: null,
       rapportino: null,
+      bolla: { id: c.bolla.id, numero: c.bolla.numero },
       chi: null,
-      note:
-        `Bolla ${c.bolla.numero}${c.bolla.fornitore ? ` di ${c.bolla.fornitore.denominazione}` : ''}` +
-        (c.bolla.destinazione === 'lavoro' ? `, consegnata in cantiere${c.bolla.lavoro?.codice ? ` (${c.bolla.lavoro.codice})` : ''}` : ''),
+      note: [c.bolla.fornitore && `di ${c.bolla.fornitore.denominazione}`, c.bolla.destinazione === 'lavoro' && 'consegnata in cantiere']
+        .filter(Boolean)
+        .join(', '),
     })),
   ]
   return elenco.sort((a, b) => b.quando.localeCompare(a.quando))

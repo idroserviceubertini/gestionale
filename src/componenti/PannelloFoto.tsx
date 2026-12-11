@@ -7,6 +7,11 @@ export function PannelloFoto({ indirizzi, di }: { indirizzi: string[]; di: strin
     <aside className="pannello-foto" aria-label={`Foto ${di}`}>
       <div className="pannello-foto__barra">
         <span className="forte">{indirizzi.length === 1 ? 'Foto' : `${indirizzi.length} foto`}</span>
+        {indirizzi.length === 1 && (
+          <a href={indirizzi[0]} target="_blank" rel="noopener noreferrer">
+            Apri in una nuova scheda
+          </a>
+        )}
         <span>
           <button type="button" className="collegamento" disabled={zoom <= 1} onClick={() => setZoom((z) => Math.max(1, z - 0.5))}>
             Riduci
@@ -22,7 +27,7 @@ export function PannelloFoto({ indirizzi, di }: { indirizzi: string[]; di: strin
             <img src={u} alt={`Foto ${i + 1} ${di}`} style={{ width: `${zoom * 100}%` }} />
             <figcaption>
               <a href={u} target="_blank" rel="noopener noreferrer">
-                Foto {i + 1}: apri a tutto schermo
+                Foto {i + 1}: apri in una nuova scheda
               </a>
             </figcaption>
           </figure>
