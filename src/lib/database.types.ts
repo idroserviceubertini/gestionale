@@ -1002,6 +1002,10 @@ export type Database = {
           avvisi_ora: number
           avvisi_ultimo_esito: string | null
           avvisi_ultimo_invio: string | null
+          calendario_attivo: boolean
+          calendario_id: string | null
+          calendario_ultima_sincronizzazione: string | null
+          calendario_ultimo_esito: string | null
           email_commercialista: string | null
           giorni_preavviso_predefiniti: number
           id: boolean
@@ -1021,6 +1025,10 @@ export type Database = {
           avvisi_ora?: number
           avvisi_ultimo_esito?: string | null
           avvisi_ultimo_invio?: string | null
+          calendario_attivo?: boolean
+          calendario_id?: string | null
+          calendario_ultima_sincronizzazione?: string | null
+          calendario_ultimo_esito?: string | null
           email_commercialista?: string | null
           giorni_preavviso_predefiniti?: number
           id?: boolean
@@ -1039,6 +1047,10 @@ export type Database = {
           avvisi_ora?: number
           avvisi_ultimo_esito?: string | null
           avvisi_ultimo_invio?: string | null
+          calendario_attivo?: boolean
+          calendario_id?: string | null
+          calendario_ultima_sincronizzazione?: string | null
+          calendario_ultimo_esito?: string | null
           email_commercialista?: string | null
           giorni_preavviso_predefiniti?: number
           id?: boolean

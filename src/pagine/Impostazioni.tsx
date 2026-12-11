@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 import { useImpostazioni, type Impostazioni as DatiImpostazioni } from '../lib/useImpostazioni'
 import { ImpostazioniAvvisi } from './ImpostazioniAvvisi'
+import { ImpostazioniCalendario } from './ImpostazioniCalendario'
 import { ImpostazioniCampi } from './ImpostazioniCampi'
 
 type Modello = (typeof MODELLI_LETTURA)[number]['valore']
@@ -229,6 +230,8 @@ export function Impostazioni() {
       </section>
 
       <ImpostazioniAvvisi />
+
+      <ImpostazioniCalendario />
 
       <section className="scheda scheda--stretta">
         <h2>Foto di rapportini e bolle</h2>

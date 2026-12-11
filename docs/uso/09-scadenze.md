@@ -94,4 +94,10 @@ Il gestionale manda da solo una mail con le scadenze da guardare: quelle scadute
 
 Sotto i pulsanti l'app dice se gli avvisi sono attivi, quando è partita l'ultima mail programmata e l'esito dell'ultimo invio, compresi gli errori (per esempio la chiave di Resend mancante).
 
-Il calendario Google arriva nel prossimo blocco.
+## Calendario Google
+
+Le scadenze aperte compaiono anche nel calendario Google **Scadenze Idroservice** dell'account dell'azienda: un evento di tutto il giorno per ogni scadenza, alla data di scadenza, con il titolo della scadenza; nella descrizione ci sono di chi è, il tipo, l'ente e il collegamento alla scheda nel gestionale. Per i corsi e le visite c'è solo l'ultimo di ogni persona e tipo.
+
+Il gestionale aggiorna il calendario da solo ogni 15 minuti: una scadenza nuova o cambiata si aggiorna, una scadenza fatta o rinnovata sparisce (resta la prossima, se si ripete). Non serve toccare il calendario: le modifiche fatte a mano su questi eventi si perdono al giro dopo, mentre gli eventi aggiunti a mano non vengono toccati.
+
+Il calendario si può condividere con chi lo deve vedere (per esempio Francesco e Simone) dalle impostazioni del calendario in Google Calendar, con il permesso di vedere tutti i dettagli. In **Impostazioni**, riquadro **Scadenze nel calendario Google**, si spegne o si riaccende l'aggiornamento, si cambia l'ID del calendario e con **Sincronizza adesso** lo si aggiorna subito; sotto c'è l'esito dell'ultimo aggiornamento.

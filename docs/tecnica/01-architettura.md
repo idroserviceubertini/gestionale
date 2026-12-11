@@ -36,7 +36,7 @@ src/
   pagine/              un file per schermata
   lib/                 collegamento a Supabase, gestione dell'accesso, tipi del database, formati
 supabase/migrations/   modifiche al database, in ordine di applicazione
-supabase/functions/    Edge Functions di Supabase: leggi-rapportino e leggi-bolla (lettura delle foto con Claude), avvisi-scadenze (mail delle scadenze con Resend)
+supabase/functions/    Edge Functions di Supabase: leggi-rapportino e leggi-bolla (lettura delle foto con Claude), avvisi-scadenze (mail delle scadenze con Resend), calendario-scadenze (scadenze nel calendario Google)
 index.html             pagina di partenza
 wrangler.jsonc         configurazione di Cloudflare
 CLAUDE.md              regole per le sessioni di sviluppo con Claude
@@ -247,3 +247,10 @@ I link tra file `.md` funzionano sia su GitHub sia nell'app. La Guida si scarica
 ## Avvisi delle scadenze via email
 
 Edge Function `avvisi-scadenze` (`supabase/functions/avvisi-scadenze/`), pubblicata con `verify_jwt` disattivo perché la chiama pg_cron: i controlli sono nel codice. Ogni ora, al minuto 5, il job `avvisi-scadenze` di pg_cron esegue `private.chiama_avvisi_scadenze()`, che fa una POST con pg_net e l'intestazione `x-avvisi-gettone` (gettone casuale in `private.avvisi_gettone`, mai mostrato); la funzione lo verifica con `token_avvisi_valido` (solo `service_role`). La mail parte se `impostazioni.avvisi_attivi`, se l'ora italiana è almeno `avvisi_ora`, se dal giorno di `avvisi_ultimo_invio` sono passati `avvisi_ogni_giorni` giorni e se `v_calendario_scadenze` ha righe con `data_avviso` fino a oggi. Dall'app (`src/pagine/ImpostazioniAvvisi.tsx`) la prova si chiama con `{ prova: true }` e il token dell'utente: la funzione controlla che il profilo sia `ufficio`, manda sempre e non cambia `avvisi_ultimo_invio`. L'invio usa l'API di Resend (`RESEND_API_KEY` nei segreti delle Edge Functions); mittente `avvisi_mittente` o `onboarding@resend.dev`. L'esito va in `avvisi_ultimo_esito`, mostrato nelle Impostazioni. Le risposte delle chiamate di pg_net restano per qualche ora in `net._http_response`, utile per capire un invio mancato.
+
+## Scadenze nel calendario Google
+
+Edge Function `calendario-scadenze` (`supabase/functions/calendario-scadenze/`), stesso schema degli avvisi: `verify_jwt` disattivo, job `calendario-scadenze` di pg_cron ogni 15 minuti che esegue `private.chiama_calendario_scadenze()` con lo stesso gettone, oppure **Sincronizza adesso** in `src/pagine/ImpostazioniCalendario.tsx` con l'accesso dell'ufficio. L'accesso a Google è un account di servizio del progetto Google Cloud "Gestionale Idroservice" (account Google di Idroservice, senza fatturazione): il file JSON della chiave sta nel segreto `GOOGLE_SERVICE_ACCOUNT`, la funzione firma un JWT RS256 con `crypto.subtle` e lo scambia con un token (ambito `calendar.events`). Il calendario "Scadenze Idroservice" è dell'account Google di Idroservice ed è condiviso con l'account di servizio con il permesso di modificare gli eventi; il suo ID è in `impostazioni.calendario_id`.
+
+A ogni giro la funzione legge tutte le righe di `v_calendario_scadenze` e gli eventi del calendario con la proprietà privata `gestionale=1`, poi allinea: crea gli eventi che mancano, riscrive quelli con l'impronta (SHA-256 di titolo, descrizione e data, nella proprietà privata `impronta`) diversa, toglie quelli la cui chiave (`origine:id`) non c'è più e gli eventuali doppioni. Gli eventi sono di tutto il giorno, "liberi" (`transparency: transparent`), senza promemoria propri: gli avvisi sono la mail. L'esito va in `impostazioni.calendario_ultimo_esito` e, se riuscito, l'ora in `calendario_ultima_sincronizzazione`. Per rifare tutto da capo basta cancellare gli eventi dal calendario: il giro dopo li ricrea.
+
