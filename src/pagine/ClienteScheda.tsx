@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { CampiPersonalizzati } from '../componenti/CampiPersonalizzati'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
+import { ScadenzeCollegate } from '../componenti/ScadenzeCollegate'
 import { Campo, Gruppo } from '../componenti/Modulo'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import {
@@ -405,6 +406,7 @@ export function ClienteScheda() {
       </form>
 
       {cliente && <LavoriEFatture clienteId={cliente.id} />}
+      {cliente && <ScadenzeCollegate filtro={{ cliente_id: cliente.id }} nuova={`cliente=${cliente.id}`} />}
     </>
   )
 }

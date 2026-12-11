@@ -1581,6 +1581,13 @@ export type Database = {
             referencedRelation: "personale"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "prestiti_attrezzature_riportato_da_fkey"
+            columns: ["riportato_da"]
+            isOneToOne: false
+            referencedRelation: "personale"
+            referencedColumns: ["id"]
+          },
         ]
       }
       profili: {
@@ -1925,6 +1932,7 @@ export type Database = {
           lavoro_id: string | null
           mezzo_id: string | null
           note: string | null
+          precedente_id: string | null
           ricorrenza_mesi: number | null
           tipo: string
           titolo: string
@@ -1944,6 +1952,7 @@ export type Database = {
           lavoro_id?: string | null
           mezzo_id?: string | null
           note?: string | null
+          precedente_id?: string | null
           ricorrenza_mesi?: number | null
           tipo: string
           titolo: string
@@ -1962,6 +1971,7 @@ export type Database = {
           lavoro_id?: string | null
           mezzo_id?: string | null
           note?: string | null
+          precedente_id?: string | null
           ricorrenza_mesi?: number | null
           tipo?: string
           titolo?: string
@@ -2014,6 +2024,13 @@ export type Database = {
             columns: ["mezzo_id"]
             isOneToOne: false
             referencedRelation: "mezzi"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scadenze_precedente_id_fkey"
+            columns: ["precedente_id"]
+            isOneToOne: false
+            referencedRelation: "scadenze"
             referencedColumns: ["id"]
           },
         ]
@@ -2564,6 +2581,10 @@ export type Database = {
           p_lavori_incassati: boolean
         }
         Returns: Json
+      }
+      segna_scadenza_fatta: {
+        Args: { p_fatta_il: string; p_prossima?: string; p_scadenza: string }
+        Returns: string
       }
       spazio_foto: {
         Args: Record<PropertyKey, never>
