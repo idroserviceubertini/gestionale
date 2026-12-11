@@ -4,12 +4,13 @@ const SCHEDE = [
   { a: '/personale', etichetta: 'Personale' },
   { a: '/personale/ore', etichetta: 'Ore' },
   { a: '/personale/assenze', etichetta: 'Assenze' },
+  { a: '/personale/corsi', etichetta: 'Corsi e visite' },
   { a: '/personale/mese', etichetta: 'Mese per le paghe' },
 ]
 
 /**
  * Le parti di Ore e personale: l'anagrafica delle persone, le ore (con quelle d'ufficio e il riepilogo dell'anno),
- * le assenze (ferie, permessi, malattia…) e il mese per le buste paga, con l'Excel per Martina.
+ * le assenze (ferie, permessi, malattia…), corsi e visite con le scadenze e il mese per le buste paga, con l'Excel per Martina.
  */
 export function SchedePersonale() {
   const { pathname } = useLocation()

@@ -1,21 +1,28 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { formattaData } from '../lib/formato'
-import { caricaScadenze, daGuardare, infoSituazione, oggiInTesto, quandoScade, situazione, type ScadenzaCompleta } from '../lib/scadenze'
+import { infoSituazione, oggiInTesto, quandoScade, situazione } from '../lib/scadenze'
+import { useImpostazioni } from '../lib/useImpostazioni'
+import { useTipiScadenza } from '../lib/useTipiScadenza'
+import { caricaVoci, vociDaGuardare, type VoceScadenza } from '../lib/vociScadenza'
 
 const MASSIMO = 5
 
-/** Riquadro della Home: scadenze scadute o dentro il preavviso, dalla più vicina. */
+/** Riquadro della Home: scadenze (anche del personale) scadute o dentro il preavviso, dalla più vicina. */
 export function ScadenzeHome() {
-  const [scadenze, setScadenze] = useState<ScadenzaCompleta[] | null>(null)
+  const [scadenze, setScadenze] = useState<VoceScadenza[] | null>(null)
   const [errore, setErrore] = useState<string | null>(null)
+  const tipi = useTipiScadenza()
+  const impostazioni = useImpostazioni()
+  const preavviso = impostazioni.stato === 'pronto' ? impostazioni.impostazioni.giorni_preavviso_predefiniti : null
 
   useEffect(() => {
-    caricaScadenze().then(
-      (s) => setScadenze(daGuardare(s)),
+    if (!tipi || preavviso === null) return
+    caricaVoci(tipi, preavviso).then(
+      (s) => setScadenze(vociDaGuardare(s)),
       (e: Error) => setErrore(e.message),
     )
-  }, [])
+  }, [tipi, preavviso])
 
   const oggi = oggiInTesto()
   return (
@@ -29,10 +36,10 @@ export function ScadenzeHome() {
           {scadenze.slice(0, MASSIMO).map((s) => {
             const info = infoSituazione(situazione(s, oggi))
             return (
-              <li key={s.id}>
-                <span className={info.classe}>{info.etichetta}</span>{' '}
-                <Link to={`/scadenze/${s.id}`}>{s.titolo}</Link>{' '}
+              <li key={s.chiave}>
+                <span className={info.classe}>{info.etichetta}</span> <Link to={s.indirizzo}>{s.titolo}</Link>{' '}
                 <span className="testo-tenue">
+                  {s.collegamento && `${s.collegamento}, `}
                   {formattaData(s.data_scadenza)}, {quandoScade(s, oggi)}
                 </span>
               </li>

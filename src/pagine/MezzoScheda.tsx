@@ -23,7 +23,7 @@ function daMezzo(m: Mezzo): Modulo {
 
 type Lettura = { stato: 'caricamento' } | { stato: 'pronto'; mezzo: Mezzo | null; altri: Mezzo[] } | { stato: 'errore'; messaggio: string }
 
-/** Scheda del furgone: targa, descrizione, note e le sue scadenze. */
+/** Scheda del mezzo: targa, descrizione, note e le sue scadenze. */
 export function MezzoScheda() {
   const { id } = useParams()
   const nuovo = id === undefined
@@ -36,7 +36,7 @@ export function MezzoScheda() {
   const [provato, setProvato] = useState(false)
   const [inCorso, setInCorso] = useState(false)
   const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(
-    appenaCreato ? { tipo: 'ok', testo: 'Furgone salvato. Ora aggiungi le sue scadenze.' } : null,
+    appenaCreato ? { tipo: 'ok', testo: 'Mezzo salvato. Ora aggiungi le sue scadenze.' } : null,
   )
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export function MezzoScheda() {
           return
         }
         const mezzo = mezzi.find((m) => m.id === id)
-        if (!mezzo) return setLettura({ stato: 'errore', messaggio: 'Furgone non trovato.' })
+        if (!mezzo) return setLettura({ stato: 'errore', messaggio: 'Mezzo non trovato.' })
         setLettura({ stato: 'pronto', mezzo, altri: mezzi.filter((m) => m.id !== id) })
         setModulo(daMezzo(mezzo))
         setIniziale(daMezzo(mezzo))
@@ -76,7 +76,7 @@ export function MezzoScheda() {
   const erroreTarga = !targa
     ? 'Scrivi la targa.'
     : altri.some((m) => m.targa === targa)
-      ? `C'è già un furgone con la targa ${targa}.`
+      ? `C'è già un mezzo con la targa ${targa}.`
       : undefined
 
   async function salva(evento: FormEvent<HTMLFormElement>) {
@@ -91,7 +91,7 @@ export function MezzoScheda() {
       setInCorso(false)
       if (error) return setEsito({ tipo: 'errore', testo: `Salvataggio non riuscito: ${error.message}` })
       setIniziale(modulo)
-      naviga(`/scadenze/furgoni/${data.id}`, { replace: true, state: { salvato: true } })
+      naviga(`/scadenze/mezzi/${data.id}`, { replace: true, state: { salvato: true } })
       return
     }
     const { data, error } = await supabase.from('mezzi').update(dati).eq('id', id).select('*').single()
@@ -114,7 +114,7 @@ export function MezzoScheda() {
     setLettura({ stato: 'pronto', mezzo: data, altri })
     setEsito({
       tipo: 'ok',
-      testo: attivo ? 'Furgone riattivato.' : 'Furgone disattivato: non si propone più nelle scadenze nuove. Le sue scadenze restano.',
+      testo: attivo ? 'Mezzo riattivato.' : 'Mezzo disattivato: non si propone più nelle scadenze nuove. Le sue scadenze restano.',
     })
   }
 
@@ -122,12 +122,12 @@ export function MezzoScheda() {
   if (lettura.stato === 'errore') {
     return (
       <>
-        <IntestazionePagina titolo="Furgone" guida="uso/09-scadenze" />
+        <IntestazionePagina titolo="Mezzo" guida="uso/09-scadenze" />
         <p className="messaggio messaggio--errore" role="alert">
           {lettura.messaggio}
         </p>
         <p>
-          <Link to="/scadenze/furgoni">Torna ai furgoni</Link>
+          <Link to="/scadenze/mezzi">Torna ai mezzi</Link>
         </p>
       </>
     )
@@ -138,10 +138,10 @@ export function MezzoScheda() {
   return (
     <>
       <p className="briciole">
-        <Link to="/scadenze/furgoni">Furgoni</Link>
+        <Link to="/scadenze/mezzi">Mezzi</Link>
       </p>
       <IntestazionePagina
-        titolo={nuovo ? 'Nuovo furgone' : [mezzo?.targa, mezzo?.descrizione].filter(Boolean).join(' ')}
+        titolo={nuovo ? 'Nuovo mezzo' : [mezzo?.targa, mezzo?.descrizione].filter(Boolean).join(' ')}
         guida="uso/09-scadenze"
       >
         {mezzo && (
@@ -151,10 +151,10 @@ export function MezzoScheda() {
         )}
       </IntestazionePagina>
 
-      {mezzo && !mezzo.attivo && <p className="messaggio messaggio--avviso">Furgone non attivo.</p>}
+      {mezzo && !mezzo.attivo && <p className="messaggio messaggio--avviso">Mezzo non attivo.</p>}
 
       <form className="scheda modulo-cliente" onSubmit={(e) => void salva(e)} noValidate>
-        <Gruppo titolo="Dati del furgone">
+        <Gruppo titolo="Dati del mezzo">
           <Campo
             etichetta="Targa"
             obbligatorio="obbligatoria"
@@ -188,7 +188,7 @@ export function MezzoScheda() {
 
         <div className="modulo-cliente__azioni">
           <button type="submit" className="pulsante pulsante--primario" disabled={inCorso || (!nuovo && !modificato)}>
-            {inCorso ? 'Salvataggio in corso' : nuovo ? 'Salva il furgone' : 'Salva le modifiche'}
+            {inCorso ? 'Salvataggio in corso' : nuovo ? 'Salva il mezzo' : 'Salva le modifiche'}
           </button>
           {!nuovo && modificato && (
             <button type="button" className="pulsante pulsante--secondario" onClick={() => setModulo(iniziale)} disabled={inCorso}>
@@ -196,7 +196,7 @@ export function MezzoScheda() {
             </button>
           )}
           {nuovo && (
-            <Link to="/scadenze/furgoni" className="pulsante pulsante--secondario">
+            <Link to="/scadenze/mezzi" className="pulsante pulsante--secondario">
               Annulla
             </Link>
           )}
@@ -208,7 +208,7 @@ export function MezzoScheda() {
         )}
       </form>
 
-      {mezzo && <ScadenzeCollegate filtro={{ mezzo_id: mezzo.id }} nuova={`mezzo=${mezzo.id}`} titolo="Scadenze del furgone" />}
+      {mezzo && <ScadenzeCollegate filtro={{ mezzo_id: mezzo.id }} nuova={`mezzo=${mezzo.id}`} titolo="Scadenze del mezzo" />}
     </>
   )
 }

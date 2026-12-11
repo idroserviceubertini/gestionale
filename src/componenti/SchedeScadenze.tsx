@@ -2,13 +2,14 @@ import { Link, useLocation } from 'react-router'
 
 const SCHEDE = [
   { a: '/scadenze', etichetta: 'Scadenze' },
-  { a: '/scadenze/furgoni', etichetta: 'Furgoni' },
+  { a: '/scadenze/mezzi', etichetta: 'Mezzi' },
+  { a: '/scadenze/tipi', etichetta: 'Tipi' },
 ]
 
-/** Le parti di Scadenze: l'elenco delle scadenze e i furgoni con le loro. */
+/** Le parti di Scadenze: l'elenco delle scadenze, i mezzi con le loro e i tipi di scadenza. */
 export function SchedeScadenze() {
   const { pathname } = useLocation()
-  const attiva = pathname.startsWith('/scadenze/furgoni') ? '/scadenze/furgoni' : '/scadenze'
+  const attiva = SCHEDE.slice(1).find((s) => pathname.startsWith(s.a))?.a ?? '/scadenze'
   return (
     <nav className="schede-filtro schede-sezione" aria-label="Parti di scadenze">
       {SCHEDE.map((s) => (

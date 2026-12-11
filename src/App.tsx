@@ -4,25 +4,31 @@ import { Layout } from './componenti/Layout'
 import { Caricamento, SchermataSemplice } from './componenti/SchermataSemplice'
 import { FornitoreAccesso, useAccesso } from './lib/auth'
 import { Accesso } from './pagine/Accesso'
-import { ClienteScheda } from './pagine/ClienteScheda'
-import { ClientiElenco } from './pagine/ClientiElenco'
-import { CaricaDocumenti } from './pagine/CaricaDocumenti'
-import { DaAbbinare } from './pagine/DaAbbinare'
-import { ArticoliElenco } from './pagine/ArticoliElenco'
-import { ArticoloScheda } from './pagine/ArticoloScheda'
-import { AttrezzatureElenco } from './pagine/AttrezzatureElenco'
-import { AttrezzaturaScheda } from './pagine/AttrezzaturaScheda'
-import { FornitoreScheda } from './pagine/FornitoreScheda'
-import { FornitoriElenco } from './pagine/FornitoriElenco'
 import { Home } from './pagine/Home'
-import { Impostazioni } from './pagine/Impostazioni'
-import { LavoriElenco } from './pagine/LavoriElenco'
-import { LavoroScheda } from './pagine/LavoroScheda'
-import { PersonaleElenco } from './pagine/PersonaleElenco'
-import { PersonaScheda } from './pagine/PersonaScheda'
 import { ReimpostaPassword } from './pagine/ReimpostaPassword'
 import { NonAbilitato, NonTrovata } from './pagine/Stati'
 
+// Ogni schermata si scarica quando si apre (la Suspense è nel Layout): il pacchetto iniziale resta leggero.
+const ClienteScheda = lazy(() => import('./pagine/ClienteScheda').then((modulo) => ({ default: modulo.ClienteScheda })))
+const ClientiElenco = lazy(() => import('./pagine/ClientiElenco').then((modulo) => ({ default: modulo.ClientiElenco })))
+const CaricaDocumenti = lazy(() => import('./pagine/CaricaDocumenti').then((modulo) => ({ default: modulo.CaricaDocumenti })))
+const DaAbbinare = lazy(() => import('./pagine/DaAbbinare').then((modulo) => ({ default: modulo.DaAbbinare })))
+const ArticoliElenco = lazy(() => import('./pagine/ArticoliElenco').then((modulo) => ({ default: modulo.ArticoliElenco })))
+const ArticoloScheda = lazy(() => import('./pagine/ArticoloScheda').then((modulo) => ({ default: modulo.ArticoloScheda })))
+const AttrezzatureElenco = lazy(() => import('./pagine/AttrezzatureElenco').then((modulo) => ({ default: modulo.AttrezzatureElenco })))
+const AttrezzaturaScheda = lazy(() => import('./pagine/AttrezzaturaScheda').then((modulo) => ({ default: modulo.AttrezzaturaScheda })))
+const FornitoreScheda = lazy(() => import('./pagine/FornitoreScheda').then((modulo) => ({ default: modulo.FornitoreScheda })))
+const FornitoriElenco = lazy(() => import('./pagine/FornitoriElenco').then((modulo) => ({ default: modulo.FornitoriElenco })))
+const Impostazioni = lazy(() => import('./pagine/Impostazioni').then((modulo) => ({ default: modulo.Impostazioni })))
+const LavoriElenco = lazy(() => import('./pagine/LavoriElenco').then((modulo) => ({ default: modulo.LavoriElenco })))
+const LavoroScheda = lazy(() => import('./pagine/LavoroScheda').then((modulo) => ({ default: modulo.LavoroScheda })))
+const PersonaleElenco = lazy(() => import('./pagine/PersonaleElenco').then((modulo) => ({ default: modulo.PersonaleElenco })))
+const PersonaScheda = lazy(() => import('./pagine/PersonaScheda').then((modulo) => ({ default: modulo.PersonaScheda })))
+const TipiScadenza = lazy(() => import('./pagine/TipiScadenza').then((modulo) => ({ default: modulo.TipiScadenza })))
+const CorsiPersonale = lazy(() => import('./pagine/CorsiPersonale').then((modulo) => ({ default: modulo.CorsiPersonale })))
+const DocumentoPersonaleScheda = lazy(() =>
+  import('./pagine/DocumentoPersonaleScheda').then((modulo) => ({ default: modulo.DocumentoPersonaleScheda })),
+)
 // La Guida porta con sé il lettore Markdown e tutti i testi: si scarica solo quando la si apre.
 const Guida = lazy(() => import('./pagine/Guida').then((modulo) => ({ default: modulo.Guida })))
 // Anche l'import porta con sé le librerie per leggere Excel e CSV.
@@ -124,224 +130,47 @@ function Instradamento() {
         <Route index element={<Home />} />
         <Route path="clienti" element={<ClientiElenco />} />
         <Route path="clienti/nuovo" element={<ClienteScheda />} />
-        <Route
-          path="clienti/importa"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <ClientiImporta />
-            </Suspense>
-          }
-        />
+        <Route path="clienti/importa" element={<ClientiImporta />} />
         <Route path="clienti/:id" element={<ClienteScheda />} />
         <Route path="lavori" element={<LavoriElenco />} />
         <Route path="lavori/nuovo" element={<LavoroScheda />} />
         <Route path="lavori/:id" element={<LavoroScheda />} />
-        <Route
-          path="rapportini"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <RapportiniElenco />
-            </Suspense>
-          }
-        />
-        <Route
-          path="rapportini/nuovo"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <RapportinoScheda />
-            </Suspense>
-          }
-        />
-        <Route
-          path="rapportini/da-foto"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <RapportinoDaFoto />
-            </Suspense>
-          }
-        />
-        <Route
-          path="rapportini/:id"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <RapportinoScheda />
-            </Suspense>
-          }
-        />
-        <Route
-          path="da-fatturare"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <DaFatturare />
-            </Suspense>
-          }
-        />
-        <Route
-          path="da-fatturare/fatture"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <FattureElenco />
-            </Suspense>
-          }
-        />
-        <Route
-          path="da-fatturare/fatture/nuova"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <FatturaScheda />
-            </Suspense>
-          }
-        />
-        <Route
-          path="da-fatturare/fatture/:id"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <FatturaScheda />
-            </Suspense>
-          }
-        />
-        <Route
-          path="certificazioni"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <CertificazioniElenco />
-            </Suspense>
-          }
-        />
-        <Route
-          path="scadenze"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <ScadenzeElenco />
-            </Suspense>
-          }
-        />
-        <Route
-          path="scadenze/nuova"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <ScadenzaScheda />
-            </Suspense>
-          }
-        />
-        <Route
-          path="scadenze/furgoni"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <MezziElenco />
-            </Suspense>
-          }
-        />
-        <Route
-          path="scadenze/furgoni/nuovo"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <MezzoScheda />
-            </Suspense>
-          }
-        />
-        <Route
-          path="scadenze/furgoni/:id"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <MezzoScheda />
-            </Suspense>
-          }
-        />
-        <Route
-          path="scadenze/:id"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <ScadenzaScheda />
-            </Suspense>
-          }
-        />
+        <Route path="rapportini" element={<RapportiniElenco />} />
+        <Route path="rapportini/nuovo" element={<RapportinoScheda />} />
+        <Route path="rapportini/da-foto" element={<RapportinoDaFoto />} />
+        <Route path="rapportini/:id" element={<RapportinoScheda />} />
+        <Route path="da-fatturare" element={<DaFatturare />} />
+        <Route path="da-fatturare/fatture" element={<FattureElenco />} />
+        <Route path="da-fatturare/fatture/nuova" element={<FatturaScheda />} />
+        <Route path="da-fatturare/fatture/:id" element={<FatturaScheda />} />
+        <Route path="certificazioni" element={<CertificazioniElenco />} />
+        <Route path="scadenze" element={<ScadenzeElenco />} />
+        <Route path="scadenze/nuova" element={<ScadenzaScheda />} />
+        <Route path="scadenze/mezzi" element={<MezziElenco />} />
+        <Route path="scadenze/furgoni/*" element={<Navigate to="/scadenze/mezzi" replace />} />
+        <Route path="scadenze/mezzi/nuovo" element={<MezzoScheda />} />
+        <Route path="scadenze/mezzi/:id" element={<MezzoScheda />} />
+        <Route path="scadenze/tipi" element={<TipiScadenza />} />
+        <Route path="scadenze/:id" element={<ScadenzaScheda />} />
         <Route path="personale" element={<PersonaleElenco />} />
-        <Route
-          path="personale/ore"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <OreElenco />
-            </Suspense>
-          }
-        />
-        <Route
-          path="personale/assenze"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <AssenzeElenco />
-            </Suspense>
-          }
-        />
-        <Route
-          path="personale/mese"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <OreMese />
-            </Suspense>
-          }
-        />
+        <Route path="personale/ore" element={<OreElenco />} />
+        <Route path="personale/assenze" element={<AssenzeElenco />} />
+        <Route path="personale/mese" element={<OreMese />} />
+        <Route path="personale/corsi" element={<CorsiPersonale />} />
+        <Route path="personale/documenti/nuovo" element={<DocumentoPersonaleScheda />} />
+        <Route path="personale/documenti/:id" element={<DocumentoPersonaleScheda />} />
         <Route path="personale/nuovo" element={<PersonaScheda />} />
         <Route path="personale/:id" element={<PersonaScheda />} />
         <Route path="magazzino" element={<ArticoliElenco />} />
-        <Route
-          path="magazzino/importa"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <ArticoliImporta />
-            </Suspense>
-          }
-        />
+        <Route path="magazzino/importa" element={<ArticoliImporta />} />
         <Route path="magazzino/carica" element={<CaricaDocumenti />} />
-        <Route
-          path="magazzino/fattura-xml"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <FatturaXml />
-            </Suspense>
-          }
-        />
-        <Route
-          path="magazzino/carichi"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <CarichiImporta />
-            </Suspense>
-          }
-        />
-        <Route
-          path="magazzino/bolle"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <BolleDaFoto />
-            </Suspense>
-          }
-        />
-        <Route
-          path="magazzino/bolle/:id"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <BollaScheda />
-            </Suspense>
-          }
-        />
+        <Route path="magazzino/fattura-xml" element={<FatturaXml />} />
+        <Route path="magazzino/carichi" element={<CarichiImporta />} />
+        <Route path="magazzino/bolle" element={<BolleDaFoto />} />
+        <Route path="magazzino/bolle/:id" element={<BollaScheda />} />
         <Route path="magazzino/da-abbinare" element={<DaAbbinare />} />
-        <Route
-          path="magazzino/uscite"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <UsciteRientri />
-            </Suspense>
-          }
-        />
-        <Route
-          path="magazzino/uscite/:id"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <OperazioneScheda />
-            </Suspense>
-          }
-        />
+        <Route path="magazzino/uscite" element={<UsciteRientri />} />
+        <Route path="magazzino/uscite/:id" element={<OperazioneScheda />} />
         <Route path="magazzino/articoli/nuovo" element={<ArticoloScheda />} />
         <Route path="magazzino/articoli/:id" element={<ArticoloScheda />} />
         <Route path="magazzino/attrezzature" element={<AttrezzatureElenco />} />
@@ -351,14 +180,7 @@ function Instradamento() {
         <Route path="magazzino/fornitori/nuovo" element={<FornitoreScheda />} />
         <Route path="magazzino/fornitori/:id" element={<FornitoreScheda />} />
         <Route path="impostazioni" element={<Impostazioni />} />
-        <Route
-          path="guida/*"
-          element={
-            <Suspense fallback={<Caricamento />}>
-              <Guida />
-            </Suspense>
-          }
-        />
+        <Route path="guida/*" element={<Guida />} />
         <Route path="*" element={<NonTrovata />} />
       </Route>
     </Routes>

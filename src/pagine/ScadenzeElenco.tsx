@@ -5,20 +5,12 @@ import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { SchedeScadenze } from '../componenti/SchedeScadenze'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { formattaData } from '../lib/formato'
-import {
-  caricaScadenze,
-  collegamentoInTesto,
-  etichettaRicorrenza,
-  etichettaTipoScadenza,
-  infoSituazione,
-  oggiInTesto,
-  quandoScade,
-  situazione,
-  TIPI_SCADENZA,
-  type ScadenzaCompleta,
-} from '../lib/scadenze'
+import { AMBITI, etichettaRicorrenza, etichettaValidita, infoSituazione, nomeTipo, oggiInTesto, quandoScade, situazione, tipiPerAmbito } from '../lib/scadenze'
+import { useImpostazioni } from '../lib/useImpostazioni'
+import { useTipiScadenza } from '../lib/useTipiScadenza'
+import { caricaVoci, type VoceScadenza } from '../lib/vociScadenza'
 
-type Lettura = { stato: 'caricamento' } | { stato: 'pronto'; scadenze: ScadenzaCompleta[] } | { stato: 'errore'; messaggio: string }
+type Lettura = { stato: 'caricamento' } | { stato: 'pronto'; scadenze: VoceScadenza[] } | { stato: 'errore'; messaggio: string }
 
 const VISTE = [
   { valore: 'da-guardare', etichetta: 'Da guardare' },
@@ -33,14 +25,19 @@ export function ScadenzeElenco() {
   const naviga = useNavigate()
   const ricerca = parametri.get('q') ?? ''
   const tipo = parametri.get('tipo') ?? ''
+  const ambito = parametri.get('ambito') ?? ''
   const vistaScelta = parametri.get('vista') as Vista | null
+  const tipi = useTipiScadenza()
+  const impostazioni = useImpostazioni()
+  const preavviso = impostazioni.stato === 'pronto' ? impostazioni.impostazioni.giorni_preavviso_predefiniti : null
 
   useEffect(() => {
-    caricaScadenze().then(
+    if (!tipi || preavviso === null) return
+    caricaVoci(tipi, preavviso).then(
       (scadenze) => setLettura({ stato: 'pronto', scadenze }),
       (errore: Error) => setLettura({ stato: 'errore', messaggio: errore.message }),
     )
-  }, [])
+  }, [tipi, preavviso])
 
   function cambiaParametro(nome: string, valore: string) {
     setParametri(
@@ -71,13 +68,14 @@ export function ScadenzeElenco() {
       if (vista === 'da-guardare' && v !== 'scaduta' && v !== 'avviso') return false
       if (vista === 'aperte' && v === 'fatta') return false
       if (vista === 'fatte' && v !== 'fatta') return false
+      if (ambito && s.ambito !== ambito) return false
       if (tipo && s.tipo !== tipo) return false
-      const testo = [s.titolo, etichettaTipoScadenza(s.tipo), collegamentoInTesto(s), s.note].filter(Boolean).join(' ').toLowerCase()
+      const testo = [s.titolo, nomeTipo(tipi, s.tipo), s.collegamento, s.ente, s.note].filter(Boolean).join(' ').toLowerCase()
       return parole.every((p) => testo.includes(p))
     })
     // Le fatte dalla più recente, le altre dalla più vicina.
     return vista === 'fatte' ? elenco.reverse() : elenco
-  }, [scadenze, oggi, vista, tipo, ricerca])
+  }, [scadenze, oggi, vista, ambito, tipo, ricerca, tipi])
 
   return (
     <>
@@ -91,8 +89,9 @@ export function ScadenzeElenco() {
 
       <section className="scheda">
         <p className="testo-tenue">
-          Manutenzioni dei clienti, contratti, controlli F-gas, furgoni, tarature e garanzie. Una scadenza è <strong>in arrivo</strong>{' '}
-          quando entra nei giorni di preavviso. Quando è fatta, segnala come fatta: se si ripete, l'app prepara la prossima.
+          Azienda, mezzi, personale, clienti e attrezzature. Una scadenza è <strong>in arrivo</strong> quando entra nei giorni di
+          preavviso. Quando è fatta, segnala come fatta: se si ripete, l'app prepara la prossima. Corsi, patentini e visite si
+          rinnovano dalla scheda del documento, in Ore e personale.
         </p>
 
         <nav className="schede-filtro" aria-label="Quali scadenze">
@@ -116,19 +115,40 @@ export function ScadenzeElenco() {
               <span>Cerca</span>
               <input
                 type="search"
-                placeholder="Cosa, cliente, lavoro, targa, note"
+                placeholder="Cosa, persona, cliente, targa, ente, note"
                 value={ricerca}
                 onChange={(e) => cambiaParametro('q', e.target.value)}
               />
             </label>
             <label className="campo">
+              <span>Di chi</span>
+              <select
+                value={ambito}
+                onChange={(e) => {
+                  cambiaParametro('ambito', e.target.value)
+                  cambiaParametro('tipo', '')
+                }}
+              >
+                <option value="">Tutto</option>
+                {AMBITI.map((a) => (
+                  <option key={a.valore} value={a.valore}>
+                    {a.etichetta}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="campo">
               <span>Tipo</span>
               <select value={tipo} onChange={(e) => cambiaParametro('tipo', e.target.value)}>
                 <option value="">Tutti i tipi</option>
-                {TIPI_SCADENZA.map((t) => (
-                  <option key={t.valore} value={t.valore}>
-                    {t.etichetta}
-                  </option>
+                {tipiPerAmbito(tipi ?? [], ambito ? [ambito] : undefined).map((g) => (
+                  <optgroup key={g.valore} label={g.etichetta}>
+                    {g.tipi.map((t) => (
+                      <option key={t.codice} value={t.codice}>
+                        {t.nome}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </label>
@@ -154,7 +174,10 @@ export function ScadenzeElenco() {
         )}
         {lettura.stato === 'pronto' && scadenze.length === 0 && (
           <div className="vuoto">
-            <p>Non ci sono ancora scadenze. Aggiungile con Nuova scadenza, o dalla scheda di un furgone, di un cliente o di un lavoro.</p>
+            <p>
+              Non ci sono ancora scadenze. Aggiungile con Nuova scadenza, o dalla scheda di un mezzo, di un cliente, di un lavoro o di
+              una persona.
+            </p>
           </div>
         )}
         {lettura.stato === 'pronto' && scadenze.length > 0 && visibili.length === 0 && (
@@ -169,7 +192,7 @@ export function ScadenzeElenco() {
                 <tr>
                   <th>Scadenza</th>
                   <th>Cosa</th>
-                  <th>Collegata a</th>
+                  <th>Di chi</th>
                   <th className="solo-schermo-largo">Ripetizione</th>
                 </tr>
               </thead>
@@ -177,7 +200,7 @@ export function ScadenzeElenco() {
                 {visibili.map((s) => {
                   const info = infoSituazione(situazione(s, oggi))
                   return (
-                    <tr key={s.id} className={s.fatta ? 'riga--archiviata' : undefined} onClick={() => naviga(`/scadenze/${s.id}`)}>
+                    <tr key={s.chiave} className={s.fatta ? 'riga--archiviata' : undefined} onClick={() => naviga(s.indirizzo)}>
                       <td className="non-a-capo">
                         <span className="forte">{formattaData(s.data_scadenza)}</span>
                         <span className="sotto">
@@ -185,13 +208,20 @@ export function ScadenzeElenco() {
                         </span>
                       </td>
                       <td>
-                        <Link to={`/scadenze/${s.id}`} className="collegamento-riga" onClick={(e) => e.stopPropagation()}>
+                        <Link to={s.indirizzo} className="collegamento-riga" onClick={(e) => e.stopPropagation()}>
                           {s.titolo}
                         </Link>
-                        <span className="sotto">{etichettaTipoScadenza(s.tipo)}</span>
+                        <span className="sotto">
+                          {nomeTipo(tipi, s.tipo)}
+                          {s.ente && ` · ${s.ente}`}
+                        </span>
                       </td>
-                      <td>{collegamentoInTesto(s) || <span className="testo-tenue">Nessun collegamento</span>}</td>
-                      <td className="solo-schermo-largo">{etichettaRicorrenza(s.ricorrenza_mesi)}</td>
+                      <td>{s.collegamento || <span className="testo-tenue">Azienda</span>}</td>
+                      <td className="solo-schermo-largo">
+                        {s.origine === 'personale'
+                          ? `Validità ${etichettaValidita(s.ricorrenza_mesi)}`
+                          : etichettaRicorrenza(s.ricorrenza_mesi)}
+                      </td>
                     </tr>
                   )
                 })}
