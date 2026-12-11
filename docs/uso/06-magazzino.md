@@ -11,6 +11,7 @@ Ogni articolo e ogni attrezzatura ha un codice: quello stampato sull'etichetta i
 - Il codice è unico: lo stesso codice non può stare su due articoli, e nemmeno su un articolo e un'attrezzatura, altrimenti il terminale non saprebbe cosa ha letto. Maiuscole e minuscole non contano.
 - Un articolo nuovo senza codice prende il numero di 8 cifre che segue quelli di Levante, dal 12973698 in poi; i numeri già usati si saltano. Finché si creano articoli anche in Levante i due programmi possono dare lo stesso numero a cose diverse: l'app non accetta due codici uguali, ma conviene creare gli articoli in un posto solo.
 - Negli import fa fede il codice: se in un file un articolo ha un nome diverso ma lo stesso codice, è lo stesso articolo e l'anteprima segnala il cambio di nome.
+- Quando due articoli doppi si uniscono, il codice di quello che sparisce resta valido: le sue etichette portano all'articolo rimasto e nessun articolo o attrezzatura nuova può prendere quel codice (vedi [Unire due articoli doppi](#unire-due-articoli-doppi)).
 
 ## Gli articoli
 
@@ -72,6 +73,16 @@ Lo stesso materiale si compra da più fornitori e ognuno lo chiama con il suo co
 - Spazi e maiuscole non contano: "his 123 45" e "HIS12345" sono lo stesso codice.
 - Per ogni fornitore un codice porta a un solo articolo. Se lo aggiungi a un secondo articolo, l'app dice a quale è già assegnato.
 - I codici si aggiungono anche con l'import (colonne "Codici EDIF", "Codici AEF"…) e si imparano abbinando le righe di bolle e fatture: vedi sotto.
+
+### Unire due articoli doppi
+
+Lo stesso materiale può finire in magazzino due volte, per esempio una volta da Levante e una da una bolla, o con due descrizioni diverse. In fondo alla scheda di uno dei due c'è **Unisci a un altro articolo**: **Cerca il doppione** mostra gli articoli più simili (con le parole in comune) e una ricerca per codice, descrizione, marca o codice fornitore. Scelto l'altro, una tabella mette a confronto i due articoli; si sceglie **Quale tenere**, si preme **Unisci gli articoli** e si conferma.
+
+- Resta l'articolo scelto, con il suo codice, la descrizione e il ricarico. Il costo è il più recente dei due; marca, fornitore abituale, ubicazione e scorta minima si prendono dall'altro se mancano; le note si uniscono, con una riga che ricorda l'unione.
+- Passano all'articolo che resta giacenza e movimenti (inventari, uscite e rientri), righe delle bolle, righe dei rapportini ed extra, codici dei fornitori e righe già abbinate in Da abbinare. L'altro articolo sparisce.
+- Le etichette dell'articolo che sparisce valgono ancora: il terminale le legge come l'articolo che resta. Nella scheda, **Etichette di articoli uniti** elenca questi codici; quando le etichette sugli scaffali sono state sostituite, **Togli** li leva e il codice torna libero.
+- Non si uniscono un materiale e una lavorazione, né due articoli con unità di misura diverse (per esempio pz e m), perché le giacenze non si possono sommare: se sono davvero lo stesso articolo, prima si corregge l'unità e la quantità di uno dei due.
+- L'unione non si può annullare. Un export fatto prima dell'unione, se reimportato, segnala come errore le righe con il codice dell'articolo sparito.
 
 ### Giacenza e inventario
 

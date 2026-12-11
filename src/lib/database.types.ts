@@ -136,6 +136,52 @@ export type Database = {
           },
         ]
       }
+      articoli_codici_uniti: {
+        Row: {
+          aggiornato_il: string
+          articolo_id: string
+          codice: string
+          creato_il: string
+          descrizione: string
+          id: string
+          unito_il: string
+        }
+        ComputedFields: never
+        Insert: {
+          aggiornato_il?: string
+          articolo_id: string
+          codice: string
+          creato_il?: string
+          descrizione: string
+          id?: string
+          unito_il?: string
+        }
+        Update: {
+          aggiornato_il?: string
+          articolo_id?: string
+          codice?: string
+          creato_il?: string
+          descrizione?: string
+          id?: string
+          unito_il?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articoli_codici_uniti_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "articoli"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articoli_codici_uniti_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "v_articoli"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assenze: {
         Row: {
           aggiornato_il: string
@@ -1374,31 +1420,52 @@ export type Database = {
       }
       prestiti_attrezzature: {
         Row: {
+          aggiornato_il: string
           attrezzatura_id: string
+          da_assegnare: string | null
           id: string
           lavoro_id: string | null
+          mancanti: string | null
+          mancanti_ritrovati_il: string | null
           note: string | null
+          operazione_id: string | null
+          operazione_rientro_id: string | null
           personale_id: string
           preso_il: string
+          riportato_da: string | null
           riportato_il: string | null
         }
         ComputedFields: never
         Insert: {
+          aggiornato_il?: string
           attrezzatura_id: string
+          da_assegnare?: string | null
           id?: string
           lavoro_id?: string | null
+          mancanti?: string | null
+          mancanti_ritrovati_il?: string | null
           note?: string | null
+          operazione_id?: string | null
+          operazione_rientro_id?: string | null
           personale_id: string
           preso_il?: string
+          riportato_da?: string | null
           riportato_il?: string | null
         }
         Update: {
+          aggiornato_il?: string
           attrezzatura_id?: string
+          da_assegnare?: string | null
           id?: string
           lavoro_id?: string | null
+          mancanti?: string | null
+          mancanti_ritrovati_il?: string | null
           note?: string | null
+          operazione_id?: string | null
+          operazione_rientro_id?: string | null
           personale_id?: string
           preso_il?: string
+          riportato_da?: string | null
           riportato_il?: string | null
         }
         Relationships: [
@@ -2429,6 +2496,10 @@ export type Database = {
           byte: number
           file: number
         }[]
+      }
+      unisci_articoli: {
+        Args: { p_tieni: string; p_togli: string }
+        Returns: Json
       }
       unisci_fornitori: {
         Args: { p_nome: string; p_tieni: string; p_togli: string }

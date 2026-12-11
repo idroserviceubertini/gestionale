@@ -1576,6 +1576,15 @@ a.scelta-carico:focus-visible {
   gap: 4px 20px;
 }
 
+.unisci-articolo .scelta-cliente__risultati {
+  margin-bottom: 12px;
+}
+
+.unisci-articolo .tabella th[scope='row'] {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .unisci-fornitore__nome legend {
   font-size: 14px;
   font-weight: 600;

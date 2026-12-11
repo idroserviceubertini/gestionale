@@ -89,7 +89,7 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/personale/nuovo` e `/personale/<id>` | Scheda della persona, nuova o esistente, con i soprannomi | `src/pagine/PersonaScheda.tsx` |
 | `/terminale` | Terminale di magazzino: per il ruolo magazzino è l'unica schermata, a qualunque indirizzo; logica in `src/lib/terminale.ts` | `src/pagine/Terminale.tsx` |
 | `/magazzino` | Elenco degli articoli, con le schede delle parti del magazzino in cima (`src/componenti/SchedeMagazzino.tsx`) | `src/pagine/ArticoliElenco.tsx` |
-| `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, giacenza, inventario e movimenti | `src/pagine/ArticoloScheda.tsx` |
+| `/magazzino/articoli/nuovo` e `/magazzino/articoli/<id>` | Scheda dell'articolo con prezzi collegati, codici fornitore, etichette degli articoli uniti, giacenza, inventario e movimenti, unione con un doppione | `src/pagine/ArticoloScheda.tsx`, unione e codici uniti in `src/componenti/UnisciArticolo.tsx` (doppioni proposti con `src/lib/somiglianza.ts`) |
 | `/magazzino/importa` | Import degli articoli da Excel o CSV | `src/pagine/ArticoliImporta.tsx` |
 | `/magazzino/carica` | Scelta del caricamento: bolla o fattura, da foto o PDF (con l'IA), dal file XML della fattura elettronica o da file Excel (senza IA); etichetta in `src/componenti/EtichettaIa.tsx` | `src/pagine/CaricaDocumenti.tsx` |
 | `/magazzino/fattura-xml` | Fattura elettronica dei fornitori: file XML, .p7m o .zip, anteprima con fornitori, bolle della fattura, costi e righe, carico con `registra_carichi` | `src/pagine/FatturaXml.tsx`, lettura in `src/lib/fatturaElettronica.ts`, database in `src/lib/fattureFornitori.ts` |
@@ -202,7 +202,7 @@ Tutto nel browser, senza IA e senza Edge Function. `src/lib/fatturaElettronica.t
 
 La logica sta in `src/lib/`:
 
-- `articoli.ts`: tipi (materiale, lavorazione), unità di misura e loro sinonimi (NR e PZ diventano pz), lettura dei numeri all'italiana, calcolo di prezzo di vendita e ricarico, controlli, lettura di articoli e movimenti, inventario, controllo dei codici già usati;
+- `articoli.ts`: tipi (materiale, lavorazione), unità di misura e loro sinonimi (NR e PZ diventano pz), lettura dei numeri all'italiana, calcolo di prezzo di vendita e ricarico, controlli, lettura di articoli e movimenti, inventario, controllo dei codici già usati (anche quelli dei doppioni uniti), unione di due articoli e codici uniti;
 - `importArticoli.ts` ed `esportaArticoli.ts`: import con il codice come chiave e anteprima dei cambiamenti, export con le stesse intestazioni più una colonna di codici per fornitore e il foglio vuoto "Carichi";
 - `codiciFornitore.ts`: codici dei fornitori per articolo, confronto senza spazi e maiuscole, più codici in una cella separati da " / ";
 - `importCarichi.ts`: lettura del foglio Carichi, abbinamento delle righe (codice articolo, poi codice fornitore, altrimenti articolo nuovo), bolle, costi e scrittura;

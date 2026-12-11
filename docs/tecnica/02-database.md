@@ -37,6 +37,7 @@ Ogni modifica alla struttura è un file SQL in `supabase/migrations/`, applicato
 | 20261210170553 | materiali_lavoro | Materiali del lavoro con la regola del 10 dicembre: `v_lavori_consuntivo` ricreata con `valore_materiali` = rapportini + terminale (uscite meno rientri, senza le bolle in cantiere), senza più leggere `impostazioni.fonte_materiali`; in fondo `materiali_da_terminale` e `materiali_senza_prezzo`; `v_lavori_da_fatturare` con `materiali_senza_prezzo` in fondo; commenti su `v_materiali_lavoro` e `fonte_materiali` (non usata, da togliere dopo la pubblicazione della 0.14.0). Solo viste: compatibile con la versione online. Applicata dal connettore |
 | 20261210230000 | bolle_dal_rapportino | Bolle consegnate in cantiere collegate dal rapportino: `rapportini_materiali.bolla_id` (con indice) e `bolla_scritta` (numero scritto sul foglio, al massimo 60 caratteri); `movimenti_magazzino.rapportino_materiale_id` (unico, cancellazione a cascata con la riga); `v_articoli` con la giacenza da tutte le bolle, anche quelle consegnate in cantiere; `v_materiali_lavoro` e `v_operazioni_magazzino` senza le uscite create dai rapportini; `v_lavori_da_fatturare` con `bolle_da_collegare` in fondo; `salva_rapportino` che salva bolla e numero scritto e crea le uscite. Compatibile con la versione online. Il connettore chiedeva una conferma che non arrivava: lanciata da Manu nello SQL Editor il 10 dicembre con lo script `sql/2026-12-10-bolle_dal_rapportino.sql` dei file del progetto, con la registrazione in `supabase_migrations.schema_migrations`; verificata, tipi rigenerati |
 | 20261210233000 | togli_fonte_materiali | Toglie `impostazioni.fonte_materiali` (e il suo controllo sui valori), secondo passaggio della rimozione: dalla 0.14.0 non la legge nessuna vista o funzione e la 0.15.0 non la scrive. Lanciata da Manu nello SQL Editor il 10 dicembre (script `sql/2026-12-10-togli_fonte_materiali.sql`): verificata, tipi rigenerati, Advisors senza avvisi nuovi |
+| 20261210225446 | unisci_articoli | Unione degli articoli doppi: tabella `articoli_codici_uniti` (codici dei doppioni uniti, che le etichette continuano a usare; unici senza badare alle maiuscole, letti anche dal ruolo magazzino); `private.codice_magazzino_unico` controlla anche questi codici (e li toglie quando l'articolo rimasto riprende quel codice come principale), `private.assegna_codice_articolo` li salta; funzione `unisci_articoli(p_tieni, p_togli)`. Applicata dal connettore l'11 dicembre (versione registrata 20261210225446, prima di `bolle_dal_rapportino` perché quella ha una versione scelta a mano): solo aggiunte, compatibile con la versione online |
 | 20261209110311 | rapportini_stato_lettura | Stato della lettura dalle foto, che ora continua in sottofondo: `rapportini.lettura_stato` (`in_corso`, `fatta`, `errore`), `lettura_errore` (messaggio per l'ufficio) e `lettura_iniziata_il`; le letture già salvate passano a `fatta`. Applicata dal connettore |
 
 Una migrazione già applicata non si modifica mai: si scrive una migrazione nuova. La procedura è in [Sviluppo](04-sviluppo.md).
@@ -61,6 +62,12 @@ Articoli e attrezzature hanno un codice, quello dell'etichetta letto dal termina
 - il trigger `articoli_codice_automatico` (funzione `private.assegna_codice_articolo`) fa lo stesso per gli articoli con il numero di 8 cifre che segue quelli di Levante, dalla sequenza `private.codici_articoli` che parte da 12973698. Il suo nome viene prima di `articoli_codice_unico`: i trigger dello stesso momento partono in ordine alfabetico, quindi il controllo dei doppioni vede già il codice assegnato.
 
 I codici dei fornitori stanno in `articoli_codici_fornitore`: un articolo ne ha quanti servono, anche più di uno per fornitore. La colonna calcolata `chiave` è il codice senza spazi e in maiuscolo, e il vincolo `articoli_codici_fornitore_unico` su (`fornitore_id`, `chiave`) fa sì che per ogni fornitore un codice porti a un solo articolo. Per EDIF il codice comprende la marca (per esempio HIS 1234567), come nella fattura.
+
+### Articoli doppi
+
+Un doppione si unisce all'articolo giusto con **`unisci_articoli(p_tieni, p_togli)`** (solo ufficio, `security invoker`, tutto in una transazione). Si ferma con un messaggio se i due articoli sono uno materiale e uno lavorazione o se hanno unità di misura diverse (le giacenze non si sommerebbero). Sposta su `p_tieni` codici fornitore (il vincolo unico su fornitore e chiave è già globale, quindi non ci sono doppioni), movimenti di magazzino, righe di bolla, righe dei rapportini, extra, righe di `righe_da_abbinare` e codici uniti; tiene codice, descrizione, unità e ricarico di `p_tieni`, prende il costo più recente dei due (per `costo_aggiornato_il`), completa marca, fornitore, ubicazione, scorta minima e codice esterno se mancano, unisce le note con la riga "Unito con ... il ...". Poi elimina `p_togli` e ne scrive il codice in **`articoli_codici_uniti`** (`articolo_id`, `codice`, `descrizione` del doppione, `unito_il`). Restituisce i conteggi, `codice_unito` e `costo_preso`.
+
+Un codice unito resta un'etichetta valida: il terminale lo cerca per ultimo (`cercaCodice` in `src/lib/terminale.ts`, dopo articoli, attrezzature e codici fornitore) e lo tratta come l'articolo rimasto. Il trigger `articoli_codici_uniti_codice_unico` e `private.codice_magazzino_unico` impediscono che lo stesso codice stia anche su un articolo o un'attrezzatura; se l'articolo rimasto riprende quel codice come principale, la riga dei codici uniti si cancella da sola. L'import degli articoli segnala come errore una riga con un codice unito. L'ufficio può togliere un codice unito dalla scheda dell'articolo quando le etichette vecchie non servono più.
 
 ## Bolle, fatture e coda da abbinare
 
@@ -138,12 +145,12 @@ Ogni lavoro ha `anno` e `progressivo`, e la colonna calcolata `codice` li mostra
 | Cantieri e interventi | `lavori` (il cliente, cioè chi paga, in `cliente_id`) |
 | Fatture e incassi | `fatture`, `fatture_lavori`. Solo il registro: le fatture si emettono con il programma di fatturazione |
 | Rapportini e ore | `rapportini`, `ore`, `rapportini_materiali`, `voci_extra` |
-| Articoli e fornitori | `fornitori`, `articoli` (materiali e lavorazioni, con costo netto e ricarico proprio), `articoli_codici_fornitore` (codici dei fornitori per articolo) |
+| Articoli e fornitori | `fornitori`, `articoli` (materiali e lavorazioni, con costo netto e ricarico proprio), `articoli_codici_fornitore` (codici dei fornitori per articolo), `articoli_codici_uniti` (codici dei doppioni uniti, validi sulle etichette) |
 | Magazzino | `bolle`, `bolle_righe`, `righe_da_abbinare` (coda delle righe non riconosciute), `movimenti_magazzino` |
 | Attrezzature e mezzi | `attrezzature` (singole o gruppi), `attrezzature_contenuto` (cosa contiene un gruppo), `prestiti_attrezzature`, `mezzi` |
 | Certificazioni e scadenze | `certificazioni` (anche pratiche come l'estensione della garanzia; `variante` è il tipo di impianto, il generatore o il prodotto, `requisiti` le spunte di cosa c'è per rilasciarla), `documenti_lavoro` (link a Drive con titolo), `scadenze` |
 
-In tutto 31 tabelle. Commenti su tabelle e colonne principali sono nel file della migrazione `schema_iniziale`.
+In tutto 32 tabelle. Commenti su tabelle e colonne principali sono nel file della migrazione `schema_iniziale`.
 
 ## Viste
 
@@ -189,7 +196,7 @@ La Row Level Security è attiva su tutte le tabelle. Il progetto ha anche l'opzi
 | --- | --- | --- | --- |
 | `ufficio_tutto` | Tutte le tabelle | Ufficio | Tutto (`righe_da_abbinare` ha solo questa: il magazzino non la vede) |
 | `profilo_proprio` | `profili` | Chiunque sia collegato | Leggere il proprio profilo |
-| `magazzino_legge` | `articoli` attivi, `articoli_codici_fornitore`, `bolle`, `bolle_righe`, `lavori` accettati o in corso, `personale` attivo e interno, `personale_alias`, `attrezzature` attive, `attrezzature_contenuto`, `prestiti_attrezzature`, `impostazioni` | Magazzino | Leggere |
+| `magazzino_legge` | `articoli` attivi, `articoli_codici_fornitore`, `articoli_codici_uniti`, `bolle`, `bolle_righe`, `lavori` accettati o in corso, `personale` attivo e interno, `personale_alias`, `attrezzature` attive, `attrezzature_contenuto`, `prestiti_attrezzature`, `impostazioni` | Magazzino | Leggere |
 | `magazzino_registra` | `movimenti_magazzino` | Magazzino | Inserire uscite e rientri |
 | `magazzino_presta` | `prestiti_attrezzature` | Magazzino | Inserire prestiti |
 | `magazzino_restituisce` | `prestiti_attrezzature` non ancora riportati | Magazzino | Registrare la restituzione |

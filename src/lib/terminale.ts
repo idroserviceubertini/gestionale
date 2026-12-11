@@ -129,7 +129,8 @@ function articoloLetto(a: ArticoloDb): ArticoloLetto {
 /**
  * Cosa corrisponde a un codice letto: prima il codice dell'etichetta di un articolo (senza badare alle maiuscole), poi
  * un'attrezzatura, poi i codici con cui i fornitori chiamano gli articoli (anche il codice a barre del produttore, se è
- * stato salvato così). Le lavorazioni non escono dal magazzino.
+ * stato salvato così), infine l'etichetta di un doppione unito a un altro articolo. Le lavorazioni non escono dal
+ * magazzino.
  */
 export async function cercaCodice(testo: string): Promise<EsitoLettura> {
   const codice = pulisciCodice(testo)
@@ -159,6 +160,20 @@ export async function cercaCodice(testo: string): Promise<EsitoLettura> {
   for (const c of codiciFornitore) if (c.articolo) trovati.set(c.articolo.id, articoloLetto(c.articolo))
   if (trovati.size === 1) return { tipo: 'articolo', articolo: [...trovati.values()][0] }
   if (trovati.size > 1) return { tipo: 'scelta', articoli: [...trovati.values()] }
+
+  // L'etichetta di un doppione unito a un altro articolo: vale come l'articolo che è rimasto.
+  const { data: uniti, error: erroreUniti } = await supabase
+    .from('articoli_codici_uniti')
+    .select('articolo:articoli!inner(id, codice, descrizione, unita_misura, tipo, attivo)')
+    .ilike('codice', perLike(codice))
+    .eq('articolo.attivo', true)
+    .limit(1)
+  if (erroreUniti) throw new Error(erroreUniti.message)
+  const unito = uniti[0]?.articolo
+  if (unito) {
+    if (unito.tipo !== 'materiale') return { tipo: 'lavorazione', codice: unito.codice, descrizione: unito.descrizione }
+    return { tipo: 'articolo', articolo: articoloLetto(unito) }
+  }
   return { tipo: 'sconosciuto', codice }
 }
 

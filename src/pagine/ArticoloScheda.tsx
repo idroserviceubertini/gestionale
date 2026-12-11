@@ -4,6 +4,7 @@ import { useStampaEtichette } from '../componenti/Etichette'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Campo, Gruppo } from '../componenti/Modulo'
 import { Caricamento } from '../componenti/SchermataSemplice'
+import { CodiciUniti, UnisciArticolo } from '../componenti/UnisciArticolo'
 import {
   caricaArticolo,
   caricaMovimenti,
@@ -144,7 +145,8 @@ export function ArticoloScheda() {
   const nuovo = id === undefined
   const naviga = useNavigate()
   const posizione = useLocation()
-  const appenaCreato = (posizione.state as { salvato?: boolean } | null)?.salvato === true
+  const statoArrivo = posizione.state as { salvato?: boolean; esito?: string } | null
+  const appenaCreato = statoArrivo?.salvato === true
   const impostazioni = useImpostazioni()
   const predefinito = impostazioni.stato === 'pronto' ? impostazioni.impostazioni.ricarico_predefinito : null
   const [lettura, setLettura] = useState<Lettura>({ stato: 'caricamento' })
@@ -152,8 +154,16 @@ export function ArticoloScheda() {
   const [iniziale, setIniziale] = useState<Modulo>(MODULO_VUOTO)
   const [inCorso, setInCorso] = useState(false)
   const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(
-    appenaCreato ? { tipo: 'ok', testo: 'Articolo salvato.' } : null,
+    appenaCreato ? { tipo: 'ok', testo: 'Articolo salvato.' } : statoArrivo?.esito ? { tipo: 'ok', testo: statoArrivo.esito } : null,
   )
+  const [unione, setUnione] = useState<string | null>(null)
+  // Cresce dopo un'unione fatta qui: codici, etichette unite e movimenti si rileggono.
+  const [versione, setVersione] = useState(0)
+
+  // Dopo l'unione con un altro articolo si arriva qui con l'esito (la pagina può essere la stessa, con un altro id).
+  useEffect(() => {
+    setUnione(statoArrivo?.esito ?? null)
+  }, [posizione.key])
 
   const leggi = useCallback(async () => {
     const [articolo, fornitori] = await Promise.all([nuovo ? Promise.resolve(null) : caricaArticolo(id), caricaFornitori()])
@@ -352,6 +362,12 @@ export function ArticoloScheda() {
       </IntestazionePagina>
 
 
+      {unione && (
+        <p className="messaggio messaggio--ok" role="status">
+          {unione}
+        </p>
+      )}
+
       {articolo && !articolo.attivo && (
         <p className="messaggio messaggio--avviso">Articolo non attivo: si consulta ma non compare nell'elenco.</p>
       )}
@@ -535,14 +551,40 @@ export function ArticoloScheda() {
 
       {etichette.elemento}
 
-      {articolo && articolo.tipo === 'materiale' && <CodiciFornitore articolo={articolo} fornitori={fornitori} />}
+      {articolo && articolo.tipo === 'materiale' && (
+        <CodiciFornitore key={`codici-${articolo.id}-${versione}`} articolo={articolo} fornitori={fornitori} />
+      )}
+
+      {articolo && <CodiciUniti key={`uniti-${articolo.id}-${versione}`} articolo={articolo} />}
 
       {articolo && articolo.tipo === 'materiale' && (
         <Giacenza
+          key={`giacenza-${articolo.id}-${versione}`}
           articolo={articolo}
           onCambio={async () => {
             const aggiornato = await caricaArticolo(articolo.id)
             if (aggiornato) setLettura({ stato: 'pronto', articolo: aggiornato, fornitori })
+          }}
+        />
+      )}
+
+      {articolo && (
+        <UnisciArticolo
+          key={articolo.id}
+          articolo={articolo}
+          fornitori={fornitori}
+          unito={(tieni, testo) => {
+            window.scrollTo({ top: 0 })
+            if (tieni === articolo.id) {
+              setUnione(testo)
+              setVersione((v) => v + 1)
+              void caricaArticolo(articolo.id).then((aggiornato) => {
+                if (!aggiornato) return
+                setLettura({ stato: 'pronto', articolo: aggiornato, fornitori })
+                setModulo(daArticolo(aggiornato))
+                setIniziale(daArticolo(aggiornato))
+              })
+            } else naviga(`/magazzino/articoli/${tieni}`, { replace: true, state: { esito: testo } })
           }}
         />
       )}

@@ -219,6 +219,8 @@ interface Contesto {
   /** I codici fornitore già presenti. */
   codici: CodiceFornitore[]
   codiciAttrezzature: Set<string>
+  /** Codici dei doppioni uniti a un altro articolo, in minuscolo → codice dell'articolo che è rimasto. */
+  codiciUniti: Map<string, string>
   ricaricoPredefinito: number | null
   /** Nei CSV "1.250" vale milleduecentocinquanta; negli .xlsx i numeri arrivano già con il punto decimale. */
   migliaiaColPunto: boolean
@@ -285,6 +287,12 @@ export function preparaRigheArticoli(
     if (primaVolta !== undefined) return { ...base, errore: `Codice ripetuto: è già alla riga ${primaVolta}.` }
     giaVisti.set(chiave, numero)
     if (contesto.codiciAttrezzature.has(chiave)) return { ...base, errore: "Codice già usato da un'attrezzatura." }
+    const unitoA = contesto.codiciUniti.get(chiave)
+    if (unitoA !== undefined && !perCodice.has(chiave))
+      return {
+        ...base,
+        errore: `Codice di un articolo unito a ${unitoA || 'un altro'}: le sue etichette valgono ancora per quello. Scrivi ${unitoA || 'il codice di quello'} o togli la riga.`,
+      }
 
     const esistente = perCodice.get(chiave) ?? null
     const descrizione = pulisciTesto(testo('descrizione'))
