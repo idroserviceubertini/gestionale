@@ -1465,6 +1465,13 @@ export type Database = {
             referencedRelation: "personale"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "prestiti_attrezzature_riportato_da_fkey"
+            columns: ["riportato_da"]
+            isOneToOne: false
+            referencedRelation: "personale"
+            referencedColumns: ["id"]
+          },
         ]
       }
       profili: {
