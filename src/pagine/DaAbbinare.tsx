@@ -5,8 +5,9 @@ import { ControlliElenco } from '../componenti/ControlliElenco'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
-import { caricaArticoli, euro, normalizzaUnita, numeroInTesto, UNITA_MISURA, type Articolo } from '../lib/articoli'
+import { caricaArticoli, euro, leggiNumero, normalizzaUnita, numeroInTesto, UNITA_MISURA, type Articolo } from '../lib/articoli'
 import { caricaCodiciFornitore, type CodiceFornitore } from '../lib/codiciFornitore'
+import { caricaCodiciProduttore, indiceProduttore, type IndiceProduttore } from '../lib/codiciProduttore'
 import {
   abbina,
   caricaDaAbbinare,
@@ -24,7 +25,7 @@ import {
 
 type Stato =
   | { stato: 'caricamento' }
-  | { stato: 'pronto'; righe: RigaDaAbbinare[]; articoli: Articolo[]; codici: CodiceFornitore[] }
+  | { stato: 'pronto'; righe: RigaDaAbbinare[]; articoli: Articolo[]; codici: CodiceFornitore[]; produttori: IndiceProduttore }
   | { stato: 'errore'; messaggio: string }
 
 type Esito = { tipo: 'ok' | 'errore'; testo: string; articoloId?: string; creati?: DatiEtichetta[] }
@@ -43,8 +44,9 @@ export function DaAbbinare() {
   const etichette = useStampaEtichette()
 
   const carica = useCallback(() => {
-    Promise.all([caricaDaAbbinare(), caricaArticoli(), caricaCodiciFornitore()]).then(
-      ([righe, articoli, codici]) => setLettura({ stato: 'pronto', righe, articoli, codici }),
+    Promise.all([caricaDaAbbinare(), caricaArticoli(), caricaCodiciFornitore(), caricaCodiciProduttore()]).then(
+      ([righe, articoli, codici, produttori]) =>
+        setLettura({ stato: 'pronto', righe, articoli, codici, produttori: indiceProduttore(produttori) }),
       (errore: Error) => setLettura({ stato: 'errore', messaggio: errore.message }),
     )
   }, [])
@@ -55,7 +57,7 @@ export function DaAbbinare() {
   // Le proposte si calcolano una volta per gruppo: servono all'elenco, al pannello e a "Seleziona tutte".
   const proposte = useMemo(
     () =>
-      new Map(lettura.stato === 'pronto' ? gruppi.map((g) => [g.chiave, candidati(g, lettura.articoli, lettura.codici)]) : []),
+      new Map(lettura.stato === 'pronto' ? gruppi.map((g) => [g.chiave, candidati(g, lettura.articoli, lettura.codici, 8, lettura.produttori)]) : []),
     [gruppi, lettura],
   )
   const forte = (g: GruppoDaAbbinare) => (proposte.get(g.chiave)?.[0]?.punteggio ?? 0) >= PROPOSTA_FORTE
@@ -324,10 +326,37 @@ function RigaGruppo({ posizione, gruppo, proposti, selezionato, seleziona, apert
   )
 }
 
+/** In quale elenco del pannello si è scelto l'articolo: lì compare la domanda sul fattore. */
+type Elenco = 'proposti' | 'trovati'
+
+/** Il fattore scritto: un numero più grande di zero, altrimenti null. */
+function fattoreScritto(testo: string): number | null {
+  const n = leggiNumero(testo, false)
+  return n !== null && Number.isFinite(n) && n > 0 ? n : null
+}
+
+/** "3 sf diventano 30 pz; 2,50 € a sf diventa 0,25 € a pz": l'effetto del fattore sulla prima riga del gruppo. */
+function esempioConversione(gruppo: GruppoDaAbbinare, unitaRiga: string, unitaArticolo: string, fattore: number): string {
+  const righe = gruppo.righe.filter((r) => normalizzaUnita(r.unita_misura) === unitaRiga)
+  const conQuantita = righe.find((r) => r.quantita !== null)
+  const conCosto = righe.find((r) => r.costo_unitario !== null)
+  const parti: string[] = []
+  if (conQuantita?.quantita != null)
+    parti.push(`${numeroInTesto(conQuantita.quantita, 0, 3)} ${unitaRiga} diventano ${numeroInTesto(conQuantita.quantita * fattore, 0, 3)} ${unitaArticolo}`)
+  if (conCosto?.costo_unitario != null)
+    parti.push(`${euro(conCosto.costo_unitario)} a ${unitaRiga} diventa ${euro(conCosto.costo_unitario / fattore)} a ${unitaArticolo}`)
+  return parti.length > 0 ? `Per esempio ${parti.join('; ')}.` : ''
+}
+
 function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPannello) {
+  const unitaRiga = normalizzaUnita(gruppo.unita)
   const [ricerca, setRicerca] = useState('')
   const [descrizione, setDescrizione] = useState(gruppo.descrizione)
-  const [unita, setUnita] = useState(normalizzaUnita(gruppo.unita) ?? 'pz')
+  const [unita, setUnita] = useState(unitaRiga ?? 'pz')
+  const [fattoreNuovo, setFattoreNuovo] = useState('')
+  // Articolo scelto con un'unità diversa da quella della riga: prima di abbinare si chiede il fattore.
+  const [daConvertire, setDaConvertire] = useState<{ articolo: Articolo; elenco: Elenco } | null>(null)
+  const [fattore, setFattore] = useState('')
   const [inCorso, setInCorso] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
 
@@ -346,21 +375,90 @@ function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPann
     }
   }
 
-  const scegli = (a: Articolo) =>
+  const conversione = (f: number | null, unitaArticolo: string) =>
+    f && unitaRiga ? ` Convertite con 1 ${unitaRiga} = ${numeroInTesto(f, 0, 4)} ${unitaArticolo}: dalla prossima volta l'app lo fa da sola.` : ''
+
+  const abbinaA = (a: Articolo, f: number | null) =>
     void esegui(async () => {
-      const n = await abbina(primaRiga, a.id)
-      return { tipo: 'ok', testo: `Abbinate ${quante(n)} a ${a.codice} ${a.descrizione}.` }
+      const n = await abbina(primaRiga, a.id, f)
+      return { tipo: 'ok', testo: `Abbinate ${quante(n)} a ${a.codice} ${a.descrizione}.${conversione(f, a.unita_misura)}` }
     })
+
+  const scegli = (a: Articolo, elenco: Elenco) => {
+    const unitaArticolo = normalizzaUnita(a.unita_misura)
+    if (unitaRiga && unitaArticolo && unitaRiga !== unitaArticolo) {
+      setErrore(null)
+      setFattore('')
+      setDaConvertire({ articolo: a, elenco })
+      return
+    }
+    abbinaA(a, null)
+  }
+
+  // Articolo nuovo in un'unità diversa da quella della riga: il fattore (facoltativo) converte le righe.
+  const unitaDiversaNuovo = !!unitaRiga && normalizzaUnita(unita) !== unitaRiga
+  const fattoreNuovoValore = unitaDiversaNuovo ? fattoreScritto(fattoreNuovo) : null
+  const fattoreNuovoSbagliato = unitaDiversaNuovo && fattoreNuovo.trim() !== '' && fattoreNuovoValore === null
 
   const crea = () =>
     void esegui(async () => {
-      const nuovo = await creaEAbbina(primaRiga, descrizione, unita)
+      const nuovo = await creaEAbbina(primaRiga, descrizione, unita, fattoreNuovoValore)
       return {
         tipo: 'ok',
-        testo: `Creato l'articolo ${nuovo.codice} ${descrizione.trim()} e abbinate ${quante(nuovo.righe)}.`,
+        testo: `Creato l'articolo ${nuovo.codice} ${descrizione.trim()} e abbinate ${quante(nuovo.righe)}.${conversione(fattoreNuovoValore, unita)}`,
         articoloId: nuovo.id,
       }
     })
+
+  const fattoreValore = fattoreScritto(fattore)
+  const pannelloConversione = (articolo: Articolo) => {
+    const unitaArticolo = normalizzaUnita(articolo.unita_misura) ?? articolo.unita_misura
+    return (
+      <div className="conversione-unita" role="group" aria-label="Unità diverse">
+        <p>
+          <strong>Unità diverse:</strong> la riga è in {unitaRiga}, questo articolo è in {unitaArticolo}. Se il fornitore vende a
+          confezioni, scrivi quanti {unitaArticolo} ci sono in 1 {unitaRiga}: l'app converte quantità e costi e lo ricorda per le
+          prossime bolle e fatture.
+        </p>
+        <label className="campo campo--fattore">
+          <span>
+            1 {unitaRiga} = quanti {unitaArticolo}?
+          </span>
+          <input
+            inputMode="decimal"
+            value={fattore}
+            onChange={(e) => setFattore(e.target.value)}
+            aria-invalid={fattore.trim() !== '' && fattoreValore === null}
+            autoFocus
+          />
+        </label>
+        {fattore.trim() !== '' && fattoreValore === null && (
+          <p className="campo__errore" role="alert">
+            Scrivi un numero più grande di zero, per esempio 10.
+          </p>
+        )}
+        {fattoreValore !== null && unitaRiga && (
+          <p className="testo-tenue">{esempioConversione(gruppo, unitaRiga, unitaArticolo, fattoreValore)}</p>
+        )}
+        <div className="azioni">
+          <button
+            type="button"
+            className="pulsante pulsante--primario"
+            onClick={() => abbinaA(articolo, fattoreValore)}
+            disabled={inCorso || fattoreValore === null}
+          >
+            Abbina con la conversione
+          </button>
+          <button type="button" className="pulsante pulsante--secondario" onClick={() => abbinaA(articolo, null)} disabled={inCorso}>
+            Abbina senza conversione
+          </button>
+          <button type="button" className="collegamento" onClick={() => setDaConvertire(null)} disabled={inCorso}>
+            Annulla
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   const scartaGruppo = () =>
     void esegui(async () => {
@@ -368,11 +466,11 @@ function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPann
       return { tipo: 'ok', testo: `Scartate ${quante(gruppo.righe.length)}: non entrano in magazzino e non cambiano costi.` }
     })
 
-  const elencoArticoli = (elenco: { articolo: Articolo; motivo?: string }[]) => (
+  const elencoArticoli = (elenco: { articolo: Articolo; motivo?: string }[], quale: Elenco) => (
     <ul className="elenco-semplice">
       {elenco.map(({ articolo, motivo }) => (
         <li key={articolo.id}>
-          <button type="button" className="pulsante pulsante--secondario" onClick={() => scegli(articolo)} disabled={inCorso}>
+          <button type="button" className="pulsante pulsante--secondario" onClick={() => scegli(articolo, quale)} disabled={inCorso}>
             È questo
           </button>{' '}
           <span className="forte">{articolo.descrizione}</span> <span className="testo-tenue codice">{articolo.codice}</span>
@@ -382,6 +480,7 @@ function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPann
             {articolo.fornitore && ` · ${articolo.fornitore}`}
             {motivo && ` · ${motivo}`}
           </span>
+          {daConvertire?.articolo.id === articolo.id && daConvertire.elenco === quale && pannelloConversione(articolo)}
         </li>
       ))}
     </ul>
@@ -398,7 +497,7 @@ function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPann
       {proposti.length > 0 ? (
         <>
           <p className="testo-tenue">Dal più simile alla riga: accanto a ognuno, le parole e le misure in comune.</p>
-          {elencoArticoli(proposti)}
+          {elencoArticoli(proposti, 'proposti')}
         </>
       ) : (
         <p className="testo-tenue">Nessun articolo simile: cercalo o creane uno nuovo.</p>
@@ -408,7 +507,7 @@ function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPann
         <span>Cerca un altro articolo (i risultati partono dai più simili alla riga)</span>
         <input type="search" placeholder="Codice, descrizione, codice fornitore" value={ricerca} onChange={(e) => setRicerca(e.target.value)} />
       </label>
-      {ricerca.trim() && (trovati.length > 0 ? elencoArticoli(trovati.map((articolo) => ({ articolo }))) : <p className="testo-tenue">Nessun articolo trovato.</p>)}
+      {ricerca.trim() && (trovati.length > 0 ? elencoArticoli(trovati.map((articolo) => ({ articolo })), 'trovati') : <p className="testo-tenue">Nessun articolo trovato.</p>)}
 
       <h3>Oppure crea un articolo nuovo</h3>
       <p className="testo-tenue">
@@ -425,6 +524,9 @@ function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPann
           <span>Unità</span>
           <select value={unita} onChange={(e) => setUnita(e.target.value)}>
             {!UNITA_MISURA.some((u) => u.valore === unita) && <option value={unita}>{unita}</option>}
+            {unitaRiga && unitaRiga !== unita && !UNITA_MISURA.some((u) => u.valore === unitaRiga) && (
+              <option value={unitaRiga}>{unitaRiga}</option>
+            )}
             {UNITA_MISURA.map((u) => (
               <option key={u.valore} value={u.valore}>
                 {u.etichetta}
@@ -432,12 +534,39 @@ function PannelloAbbina({ gruppo, proposti, articoli, codici, fatto }: PropsPann
             ))}
           </select>
         </label>
+        {unitaDiversaNuovo && (
+          <label className="campo campo--fattore">
+            <span>
+              1 {unitaRiga} = quanti {unita}?
+            </span>
+            <input
+              inputMode="decimal"
+              value={fattoreNuovo}
+              onChange={(e) => setFattoreNuovo(e.target.value)}
+              aria-invalid={fattoreNuovoSbagliato}
+            />
+          </label>
+        )}
       </div>
+      {unitaDiversaNuovo && (
+        <p className={fattoreNuovoSbagliato ? 'campo__errore' : 'testo-tenue'} role={fattoreNuovoSbagliato ? 'alert' : undefined}>
+          {fattoreNuovoSbagliato
+            ? 'Scrivi un numero più grande di zero, per esempio 10.'
+            : fattoreNuovoValore !== null && unitaRiga
+              ? esempioConversione(gruppo, unitaRiga, unita, fattoreNuovoValore)
+              : `La riga è in ${unitaRiga}: se il fornitore vende a confezioni, scrivi quanti ${unita} ci sono in 1 ${unitaRiga} e l'app converte quantità e costi. Lascia vuoto se la quantità è già in ${unita}.`}
+        </p>
+      )}
       <div className="azioni">
         <button type="button" className="pulsante pulsante--secondario" onClick={scartaGruppo} disabled={inCorso}>
           Non è materiale: scarta
         </button>
-        <button type="button" className="pulsante pulsante--primario" onClick={crea} disabled={inCorso || !descrizione.trim()}>
+        <button
+          type="button"
+          className="pulsante pulsante--primario"
+          onClick={crea}
+          disabled={inCorso || !descrizione.trim() || fattoreNuovoSbagliato}
+        >
           {inCorso ? 'Un momento' : 'Crea articolo nuovo'}
         </button>
       </div>

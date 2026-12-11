@@ -4,6 +4,7 @@ import { useStampaEtichette } from '../componenti/Etichette'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Campo, Gruppo } from '../componenti/Modulo'
 import { Caricamento } from '../componenti/SchermataSemplice'
+import { CodiciUniti, UnisciArticolo } from '../componenti/UnisciArticolo'
 import {
   caricaArticolo,
   caricaMovimenti,
@@ -30,8 +31,17 @@ import {
   aggiungiCodiceFornitore,
   caricaCodiciArticolo,
   eliminaCodiceFornitore,
+  salvaConfezione,
   type CodiceFornitore,
 } from '../lib/codiciFornitore'
+import {
+  aggiungiCodiceProduttore,
+  caricaCodiciProduttore,
+  caricaCodiciProduttoreArticolo,
+  eliminaCodiceProduttore,
+  marcheNote,
+  type CodiceProduttore,
+} from '../lib/codiciProduttore'
 import { formattaData, formattaDataOra } from '../lib/formato'
 import { caricaFornitori, type FornitoreElenco } from '../lib/fornitori'
 import { supabase } from '../lib/supabase'
@@ -144,7 +154,8 @@ export function ArticoloScheda() {
   const nuovo = id === undefined
   const naviga = useNavigate()
   const posizione = useLocation()
-  const appenaCreato = (posizione.state as { salvato?: boolean } | null)?.salvato === true
+  const statoArrivo = posizione.state as { salvato?: boolean; esito?: string } | null
+  const appenaCreato = statoArrivo?.salvato === true
   const impostazioni = useImpostazioni()
   const predefinito = impostazioni.stato === 'pronto' ? impostazioni.impostazioni.ricarico_predefinito : null
   const [lettura, setLettura] = useState<Lettura>({ stato: 'caricamento' })
@@ -152,8 +163,16 @@ export function ArticoloScheda() {
   const [iniziale, setIniziale] = useState<Modulo>(MODULO_VUOTO)
   const [inCorso, setInCorso] = useState(false)
   const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(
-    appenaCreato ? { tipo: 'ok', testo: 'Articolo salvato.' } : null,
+    appenaCreato ? { tipo: 'ok', testo: 'Articolo salvato.' } : statoArrivo?.esito ? { tipo: 'ok', testo: statoArrivo.esito } : null,
   )
+  const [unione, setUnione] = useState<string | null>(null)
+  // Cresce dopo un'unione fatta qui: codici, etichette unite e movimenti si rileggono.
+  const [versione, setVersione] = useState(0)
+
+  // Dopo l'unione con un altro articolo si arriva qui con l'esito (la pagina può essere la stessa, con un altro id).
+  useEffect(() => {
+    setUnione(statoArrivo?.esito ?? null)
+  }, [posizione.key])
 
   const leggi = useCallback(async () => {
     const [articolo, fornitori] = await Promise.all([nuovo ? Promise.resolve(null) : caricaArticolo(id), caricaFornitori()])
@@ -352,6 +371,12 @@ export function ArticoloScheda() {
       </IntestazionePagina>
 
 
+      {unione && (
+        <p className="messaggio messaggio--ok" role="status">
+          {unione}
+        </p>
+      )}
+
       {articolo && !articolo.attivo && (
         <p className="messaggio messaggio--avviso">Articolo non attivo: si consulta ma non compare nell'elenco.</p>
       )}
@@ -535,14 +560,42 @@ export function ArticoloScheda() {
 
       {etichette.elemento}
 
-      {articolo && articolo.tipo === 'materiale' && <CodiciFornitore articolo={articolo} fornitori={fornitori} />}
+      {articolo && articolo.tipo === 'materiale' && (
+        <CodiciFornitore key={`codici-${articolo.id}-${versione}`} articolo={articolo} fornitori={fornitori} />
+      )}
+
+      {articolo && articolo.tipo === 'materiale' && <CodiciProduttore key={`produttore-${articolo.id}-${versione}`} articolo={articolo} />}
+
+      {articolo && <CodiciUniti key={`uniti-${articolo.id}-${versione}`} articolo={articolo} />}
 
       {articolo && articolo.tipo === 'materiale' && (
         <Giacenza
+          key={`giacenza-${articolo.id}-${versione}`}
           articolo={articolo}
           onCambio={async () => {
             const aggiornato = await caricaArticolo(articolo.id)
             if (aggiornato) setLettura({ stato: 'pronto', articolo: aggiornato, fornitori })
+          }}
+        />
+      )}
+
+      {articolo && (
+        <UnisciArticolo
+          key={articolo.id}
+          articolo={articolo}
+          fornitori={fornitori}
+          unito={(tieni, testo) => {
+            window.scrollTo({ top: 0 })
+            if (tieni === articolo.id) {
+              setUnione(testo)
+              setVersione((v) => v + 1)
+              void caricaArticolo(articolo.id).then((aggiornato) => {
+                if (!aggiornato) return
+                setLettura({ stato: 'pronto', articolo: aggiornato, fornitori })
+                setModulo(daArticolo(aggiornato))
+                setIniziale(daArticolo(aggiornato))
+              })
+            } else naviga(`/magazzino/articoli/${tieni}`, { replace: true, state: { esito: testo } })
           }}
         />
       )}
@@ -601,7 +654,9 @@ function CodiciFornitore({ articolo, fornitori }: { articolo: Articolo; fornitor
       <h2>Codici fornitore</h2>
       <p className="testo-tenue">
         Il codice con cui ogni fornitore chiama questo articolo, anche più di uno: con questi l'app riconosce l'articolo nelle
-        bolle e nelle fatture. Per EDIF scrivi anche la marca, per esempio HIS 1234567. Spazi e maiuscole non contano.
+        bolle e nelle fatture. Per EDIF scrivi anche la marca, per esempio HIS 1234567. Spazi e maiuscole non contano. Se un
+        fornitore lo vende a confezioni (per esempio 1 sf = 10 {articolo.unita_misura}), scrivilo con Confezione: l'app converte
+        quantità e costi da sola.
       </p>
       {errore && (
         <p className="messaggio messaggio--errore" role="alert">
@@ -610,30 +665,37 @@ function CodiciFornitore({ articolo, fornitori }: { articolo: Articolo; fornitor
       )}
       {codici === null && !errore && <Caricamento />}
       {codici && codici.length > 0 && (
-        <table className="tabella tabella--compatta">
-          <thead>
-            <tr>
-              <th>Fornitore</th>
-              <th>Codice</th>
-              <th>
-                <span className="nascosto">Azioni</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {codici.map((c) => (
-              <tr key={c.id}>
-                <td>{nomi.get(c.fornitore_id) ?? ''}</td>
-                <td className="codice">{c.codice}</td>
-                <td>
-                  <button type="button" className="collegamento" disabled={inCorso} onClick={() => void togli(c)}>
-                    Togli
-                  </button>
-                </td>
+        <div className="tabella-scorrevole">
+          <table className="tabella tabella--compatta">
+            <thead>
+              <tr>
+                <th>Fornitore</th>
+                <th>Codice</th>
+                <th>Confezione</th>
+                <th>Ultimo acquisto</th>
+                <th>
+                  <span className="nascosto">Azioni</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {codici.map((c) => (
+                <RigaCodiceFornitore
+                  key={c.id}
+                  codice={c}
+                  fornitore={nomi.get(c.fornitore_id) ?? ''}
+                  articolo={articolo}
+                  inCorso={inCorso}
+                  togli={() => void togli(c)}
+                  salvato={(nuovo, testo) => {
+                    setCodici((elenco) => (elenco ?? []).map((x) => (x.id === nuovo.id ? nuovo : x)))
+                    setEsito({ tipo: 'ok', testo })
+                  }}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {codici && codici.length === 0 && <p className="testo-tenue">Nessun codice fornitore.</p>}
       <form className="riga-aggiunta riga-aggiunta--inventario" onSubmit={(e) => void aggiungi(e)} noValidate>
@@ -664,6 +726,245 @@ function CodiciFornitore({ articolo, fornitori }: { articolo: Articolo; fornitor
         </p>
       )}
     </section>
+  )
+}
+
+/** Marca e codice del produttore: uguali da qualsiasi fornitore, riconoscono l'articolo anche con un fornitore nuovo. */
+function CodiciProduttore({ articolo }: { articolo: Articolo }) {
+  const [codici, setCodici] = useState<CodiceProduttore[] | null>(null)
+  const [marche, setMarche] = useState<string[]>([])
+  const [errore, setErrore] = useState<string | null>(null)
+  const [marca, setMarca] = useState('')
+  const [codice, setCodice] = useState('')
+  const [inCorso, setInCorso] = useState(false)
+  const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
+
+  useEffect(() => {
+    caricaCodiciProduttoreArticolo(articolo.id).then(setCodici, (e: Error) => setErrore(e.message))
+    // Le marche già usate, per scriverle sempre allo stesso modo. Se non si leggono si scrive a mano.
+    caricaCodiciProduttore().then(
+      (tutti) => setMarche(marcheNote(tutti)),
+      () => setMarche([]),
+    )
+  }, [articolo.id])
+
+  async function aggiungi(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    setInCorso(true)
+    setEsito(null)
+    try {
+      const nuovo = await aggiungiCodiceProduttore(articolo.id, marca, codice)
+      setCodici((c) => [...(c ?? []), nuovo])
+      setCodice('')
+      setEsito({ tipo: 'ok', testo: `Codice produttore ${nuovo.marca} ${nuovo.codice} aggiunto.` })
+    } catch (e) {
+      setEsito({ tipo: 'errore', testo: (e as Error).message })
+    }
+    setInCorso(false)
+  }
+
+  async function togli(c: CodiceProduttore) {
+    setInCorso(true)
+    setEsito(null)
+    try {
+      await eliminaCodiceProduttore(c.id)
+      setCodici((elenco) => (elenco ?? []).filter((x) => x.id !== c.id))
+      setEsito({ tipo: 'ok', testo: `Codice produttore ${c.marca} ${c.codice} tolto.` })
+    } catch (e) {
+      setEsito({ tipo: 'errore', testo: `Codice non tolto: ${(e as Error).message}` })
+    }
+    setInCorso(false)
+  }
+
+  return (
+    <section className="scheda">
+      <h2>Codici produttore</h2>
+      <p className="testo-tenue">
+        Marca e codice con cui la casa produttrice chiama questo articolo (per esempio GEWISS GW44206): sono uguali da
+        qualsiasi fornitore, così l'app riconosce l'articolo anche nella prima bolla o fattura di un fornitore nuovo. Quelli
+        di EDIF si aggiungono da soli dai suoi codici, con la sigla della marca.
+      </p>
+      {errore && (
+        <p className="messaggio messaggio--errore" role="alert">
+          Impossibile leggere i codici produttore: {errore}
+        </p>
+      )}
+      {codici === null && !errore && <Caricamento />}
+      {codici && codici.length > 0 && (
+        <table className="tabella tabella--compatta">
+          <thead>
+            <tr>
+              <th>Marca</th>
+              <th>Codice</th>
+              <th>
+                <span className="nascosto">Azioni</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {codici.map((c) => (
+              <tr key={c.id}>
+                <td>{c.marca}</td>
+                <td className="codice">{c.codice}</td>
+                <td>
+                  <button type="button" className="collegamento" disabled={inCorso} onClick={() => void togli(c)}>
+                    Togli
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {codici && codici.length === 0 && <p className="testo-tenue">Nessun codice produttore.</p>}
+      <form className="riga-aggiunta riga-aggiunta--inventario" onSubmit={(e) => void aggiungi(e)} noValidate>
+        <label className="campo">
+          <span>Marca</span>
+          <input value={marca} list={`marche-${articolo.id}`} placeholder="GEWISS" onChange={(e) => setMarca(e.target.value)} />
+          <datalist id={`marche-${articolo.id}`}>
+            {marche.map((m) => (
+              <option key={m} value={m} />
+            ))}
+          </datalist>
+        </label>
+        <label className="campo">
+          <span>Codice del produttore</span>
+          <input value={codice} onChange={(e) => setCodice(e.target.value)} />
+        </label>
+        <button type="submit" className="pulsante pulsante--secondario" disabled={inCorso || !codice.trim() || !marca.trim()}>
+          Aggiungi
+        </button>
+      </form>
+      {esito && (
+        <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
+          {esito.testo}
+        </p>
+      )}
+    </section>
+  )
+}
+
+interface PropsRigaCodice {
+  codice: CodiceFornitore
+  fornitore: string
+  articolo: Articolo
+  inCorso: boolean
+  togli: () => void
+  salvato: (codice: CodiceFornitore, testo: string) => void
+}
+
+/** Un codice del fornitore: confezione (1 sf = 10 pz) modificabile, descrizione del fornitore e ultimo acquisto. */
+function RigaCodiceFornitore({ codice: c, fornitore, articolo, inCorso, togli, salvato }: PropsRigaCodice) {
+  const [aperta, setAperta] = useState(false)
+  const [unita, setUnita] = useState(c.unita_misura ?? '')
+  const [fattore, setFattore] = useState(c.fattore === null ? '' : numeroInTesto(c.fattore, 0, 4))
+  const [errore, setErrore] = useState<string | null>(null)
+  const [salvataggio, setSalvataggio] = useState(false)
+  const unitaArticolo = normalizzaUnita(articolo.unita_misura) ?? articolo.unita_misura
+
+  function apri() {
+    setUnita(c.unita_misura ?? '')
+    setFattore(c.fattore === null ? '' : numeroInTesto(c.fattore, 0, 4))
+    setErrore(null)
+    setAperta(true)
+  }
+
+  async function salva(togliConfezione: boolean) {
+    setErrore(null)
+    let u: string | null = null
+    let f: number | null = null
+    if (!togliConfezione) {
+      u = normalizzaUnita(unita)
+      f = leggiNumero(fattore, false)
+      if (!u) return setErrore('Scrivi l\'unità del fornitore, per esempio sf o conf.')
+      if (u === unitaArticolo) return setErrore(`L'articolo è già in ${unitaArticolo}: la confezione serve solo se il fornitore vende in un'altra unità.`)
+      if (f === null || !Number.isFinite(f) || f <= 0) return setErrore(`Scrivi quanti ${unitaArticolo} ci sono in 1 ${u}, per esempio 10.`)
+    }
+    setSalvataggio(true)
+    try {
+      const nuovo = await salvaConfezione(c.id, u, f)
+      setAperta(false)
+      salvato(
+        nuovo,
+        u && f
+          ? `Codice ${c.codice}: 1 ${u} = ${numeroInTesto(f, 0, 4)} ${unitaArticolo}. Dalla prossima bolla o fattura l'app converte da sola.`
+          : `Codice ${c.codice}: niente confezione, quantità e costi restano come sul documento.`,
+      )
+    } catch (e) {
+      setErrore((e as Error).message)
+    }
+    setSalvataggio(false)
+  }
+
+  return (
+    <>
+      <tr>
+        <td>{fornitore}</td>
+        <td>
+          <span className="codice">{c.codice}</span>
+          {c.descrizione && <span className="sotto testo-tenue">{c.descrizione}</span>}
+        </td>
+        <td className="non-a-capo">
+          {c.unita_misura && c.fattore ? `1 ${c.unita_misura} = ${numeroInTesto(c.fattore, 0, 4)} ${unitaArticolo}` : <span className="testo-tenue">No</span>}
+        </td>
+        <td>
+          {c.ultimo_acquisto && formattaData(c.ultimo_acquisto)}
+          {c.ultimo_costo !== null && c.ultimo_costo_il && (
+            <span className="sotto testo-tenue">
+              {euro(c.ultimo_costo)} a {unitaArticolo}, fattura del {formattaData(c.ultimo_costo_il)}
+            </span>
+          )}
+        </td>
+        <td className="non-a-capo">
+          <button type="button" className="collegamento" disabled={inCorso || salvataggio} onClick={aperta ? () => setAperta(false) : apri}>
+            {aperta ? 'Chiudi' : 'Confezione'}
+          </button>{' '}
+          <button type="button" className="collegamento" disabled={inCorso || salvataggio} onClick={togli}>
+            Togli
+          </button>
+        </td>
+      </tr>
+      {aperta && (
+        <tr>
+          <td colSpan={5}>
+            <div className="conversione-unita">
+              <p>
+                Se {fornitore || 'il fornitore'} vende questo articolo in un'altra unità, scrivi quale e quante {unitaArticolo} ci sono in
+                una. Caricando bolle e fatture con il codice {c.codice}, le quantità si moltiplicano e i costi si dividono per questo numero.
+              </p>
+              <div className="filtri">
+                <label className="campo campo--fattore">
+                  <span>Unità del fornitore</span>
+                  <input value={unita} placeholder="sf" onChange={(e) => setUnita(e.target.value)} />
+                </label>
+                <label className="campo campo--fattore">
+                  <span>Quanti {unitaArticolo} in una</span>
+                  <input inputMode="decimal" value={fattore} placeholder="10" onChange={(e) => setFattore(e.target.value)} />
+                </label>
+              </div>
+              {errore && (
+                <p className="campo__errore" role="alert">
+                  {errore}
+                </p>
+              )}
+              <div className="azioni">
+                <button type="button" className="pulsante pulsante--primario" disabled={salvataggio} onClick={() => void salva(false)}>
+                  {salvataggio ? 'Un momento' : 'Salva la confezione'}
+                </button>
+                {c.fattore !== null && (
+                  <button type="button" className="pulsante pulsante--secondario" disabled={salvataggio} onClick={() => void salva(true)}>
+                    Togli la confezione
+                  </button>
+                )}
+                <button type="button" className="collegamento" disabled={salvataggio} onClick={() => setAperta(false)}>
+                  Annulla
+                </button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
   )
 }
 

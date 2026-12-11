@@ -1576,6 +1576,15 @@ a.scelta-carico:focus-visible {
   gap: 4px 20px;
 }
 
+.unisci-articolo .scelta-cliente__risultati {
+  margin-bottom: 12px;
+}
+
+.unisci-articolo .tabella th[scope='row'] {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .unisci-fornitore__nome legend {
   font-size: 14px;
   font-weight: 600;
@@ -2013,6 +2022,28 @@ a.scelta-carico:focus-visible {
 .pannello-abbina h3 {
   margin: 8px 0 0;
   font-size: 15px;
+}
+
+/* Articolo scelto in un'unità diversa da quella della riga: si chiede il fattore di conversione. */
+.conversione-unita {
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border-radius: var(--raggio-piccolo);
+  background: var(--arancio-sfondo);
+  display: grid;
+  gap: 8px;
+}
+
+.conversione-unita p {
+  margin: 0;
+}
+
+.conversione-unita .azioni {
+  margin-top: 0;
+}
+
+.campo--fattore {
+  max-width: 200px;
 }
 
 .elenco-semplice {

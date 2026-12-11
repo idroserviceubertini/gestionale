@@ -5,6 +5,7 @@ import { EtichettaIa } from '../componenti/EtichettaIa'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { caricaArticoli, euro, type Articolo } from '../lib/articoli'
 import { caricaCodiciFornitore, chiaveCodice, type CodiceFornitore } from '../lib/codiciFornitore'
+import { caricaCodiciProduttore, type CodiceProduttore } from '../lib/codiciProduttore'
 import {
   aggiornaCosti,
   COME_CODICE,
@@ -56,6 +57,7 @@ interface Contesto {
   articoli: Articolo[]
   fornitori: FornitoreElenco[]
   codici: CodiceFornitore[]
+  produttori: CodiceProduttore[]
 }
 
 type StatoFattura = 'costi' | 'nota-credito' | 'altro-tipo' | 'doppione' | 'senza-fornitore'
@@ -239,8 +241,13 @@ export function FatturaXml() {
         setErrore(errori.length === 1 ? `Il file non si carica: ${errori[0].errore}.` : 'Nessuna fattura leggibile nei file scelti.')
         setPasso('file')
       } else {
-        const [articoli, fornitori, codici] = await Promise.all([caricaArticoli(), caricaFornitori(), caricaCodiciFornitore()])
-        const nuovo = { articoli, fornitori, codici }
+        const [articoli, fornitori, codici, produttori] = await Promise.all([
+          caricaArticoli(),
+          caricaFornitori(),
+          caricaCodiciFornitore(),
+          caricaCodiciProduttore(),
+        ])
+        const nuovo = { articoli, fornitori, codici, produttori }
         setContesto(nuovo)
         setDocumenti(letti)
         setScelte(new Set())

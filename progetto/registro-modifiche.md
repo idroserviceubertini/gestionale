@@ -6,6 +6,10 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 11/12/2026 | Unita in `main` la pull request #26 (0.16.0) dentro il ramo della #27: conflitti di versione, stato, decisioni, fasi e registro risolti tenendo entrambe le parti. |
+| 11/12/2026 | Fase 3, blocco 4 parte 3, codici produttore (0.19.0, stessa pull request #27, migrazione `codici_produttore` applicata dal connettore, da provare): 1 decisione nuova, stato, fasi, prossimo passo e consegna aggiornati. |
+| 11/12/2026 | Fase 3, blocco 4 parte 2, confezioni sul codice del fornitore (0.18.0, stessa pull request #27, migrazione `confezioni_fornitore` applicata dal connettore, da provare): 1 decisione nuova, consegna aggiornata. |
+| 11/12/2026 | Fase 3, blocco 4 parte 1, unione degli articoli doppi (0.17.0, migrazione `unisci_articoli` applicata dal connettore, da provare): 1 decisione nuova, piano del blocco in tre parti. |
 | 10/12/2026 | Fase 3, blocco 2 parte 2, attrezzature dal terminale (pull request #26, 0.16.0, migrazione applicata dal connettore, da provare): 1 decisione nuova, stato, fasi e consegna aggiornati. |
 | 10/12/2026 | Pull request #24 unita da Manu: 0.15.0 online, da provare l'11 dicembre. Migrazione `togli_fonte_materiali` lanciata da Manu e verificata (pull request #25); stato, fasi e prossimo passo aggiornati. |
 | 10/12/2026 | Fase 3, blocco 3 parte 2, bolle in cantiere dal rapportino (stessa pull request #24, 0.15.0, migrazione lanciata da Manu nello SQL Editor, da provare): 1 decisione nuova, stato, fasi e consegna aggiornati. |

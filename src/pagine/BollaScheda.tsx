@@ -4,8 +4,9 @@ import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Gruppo } from '../componenti/Modulo'
 import { PannelloFoto } from '../componenti/PannelloFoto'
 import { Caricamento } from '../componenti/SchermataSemplice'
-import { caricaArticoli, type Articolo } from '../lib/articoli'
+import { caricaArticoli, numeroInTesto, type Articolo } from '../lib/articoli'
 import { caricaCodiciFornitore, type CodiceFornitore } from '../lib/codiciFornitore'
+import { caricaCodiciProduttore, type CodiceProduttore } from '../lib/codiciProduttore'
 import { formattaDataOra } from '../lib/formato'
 import { caricaFornitori, trovaFornitore, type FornitoreElenco } from '../lib/fornitori'
 import {
@@ -44,6 +45,7 @@ interface Dati {
   articoli: Articolo[]
   fornitori: FornitoreElenco[]
   codici: CodiceFornitore[]
+  produttori: CodiceProduttore[]
   lavori: LavoroElenco[]
 }
 
@@ -141,8 +143,8 @@ export function BollaScheda() {
 
   useEffect(() => {
     let attivo = true
-    Promise.all([caricaArticoli(), caricaFornitori(), caricaCodiciFornitore(), caricaLavori()]).then(
-      ([articoli, fornitori, codici, lavori]) => attivo && setDati({ articoli, fornitori, codici, lavori }),
+    Promise.all([caricaArticoli(), caricaFornitori(), caricaCodiciFornitore(), caricaCodiciProduttore(), caricaLavori()]).then(
+      ([articoli, fornitori, codici, produttori, lavori]) => attivo && setDati({ articoli, fornitori, codici, produttori, lavori }),
       (e: Error) => attivo && setErrore(`Impossibile leggere il magazzino: ${e.message}`),
     )
     return () => {
@@ -229,7 +231,14 @@ export function BollaScheda() {
       file,
       riga,
       colonne,
-      { articoli: dati.articoli, fornitori: dati.fornitori, codici: dati.codici, lavori: dati.lavori, bolleCaricate: caricate },
+      {
+        articoli: dati.articoli,
+        fornitori: dati.fornitori,
+        codici: dati.codici,
+        produttori: dati.produttori,
+        lavori: dati.lavori,
+        bolleCaricate: caricate,
+      },
       'bolle',
     )
   }, [dati, fornitore, modulo, giaRegistrata, chiaveBolla])
@@ -659,7 +668,8 @@ export function BollaScheda() {
                           const esito = esiti.get(r.chiave)
                           const dubbiQui = dubbiRiga(r)
                           const unitaDiversa = esito?.esito === 'carica' && esito.avvisi.some((a) => a.startsWith('Unità diversa'))
-                          const segnalata = dubbiQui.length > 0 || r.stampata !== null || !r.quantita.trim() || unitaDiversa
+                          const daProduttore = esito?.esito === 'carica' && esito.come === 'Per codice produttore'
+                          const segnalata = dubbiQui.length > 0 || r.stampata !== null || !r.quantita.trim() || unitaDiversa || daProduttore
                           return (
                             <tr key={r.chiave} className={segnalata ? 'da-controllare' : undefined}>
                               <td className="colonna-codice">
@@ -790,6 +800,11 @@ function EsitoRiga({ esito }: { esito: RigaCarico | undefined }) {
               </>
             )}
           </span>
+          {esito.conversione && esito.quantita !== null && (
+            <span className="sotto">
+              Si carica come {numeroInTesto(esito.quantita, 0, 3)} {esito.unita}. {esito.conversione}
+            </span>
+          )}
           {esito.avvisi.map((a) => (
             <span key={a} className="sotto sotto--avviso">
               {a}
