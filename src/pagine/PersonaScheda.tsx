@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
+import { DocumentiPersona } from '../componenti/DocumentiPersona'
 import { Campo, Gruppo } from '../componenti/Modulo'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { emailValida, normalizzaEmail, normalizzaTelefono, pulisciTesto } from '../lib/clienti'
@@ -328,10 +329,12 @@ export function PersonaScheda() {
         {persona && (
           <p className="testo-tenue">
             Creata il {formattaDataOra(persona.creato_il)}, ultima modifica il {formattaDataOra(persona.aggiornato_il)}. Le ore
-            sono nella scheda Ore; documenti e DPI arrivano nella fase 4.
+            sono nella scheda Ore.
           </p>
         )}
       </form>
+
+      {persona && <DocumentiPersona personaleId={persona.id} />}
     </>
   )
 }

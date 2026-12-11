@@ -3,6 +3,8 @@ import { supabase, type Riga } from './supabase'
 export type Scadenza = Riga<'scadenze'>
 export type Mezzo = Riga<'mezzi'>
 
+const confronto = new Intl.Collator('it', { sensitivity: 'base', numeric: true })
+
 /** Scadenza con quello a cui è collegata, per elenchi e schede. */
 export type ScadenzaCompleta = Scadenza & {
   cliente: { id: string; denominazione: string } | null
@@ -11,31 +13,48 @@ export type ScadenzaCompleta = Scadenza & {
   attrezzatura: { id: string; codice: string; descrizione: string } | null
 }
 
-/** Tipi di scadenza, nell'ordine in cui si propongono. `mezzo` dice che di solito riguardano un furgone. */
-export const TIPI_SCADENZA = [
-  { valore: 'manutenzione_cliente', etichetta: 'Manutenzione del cliente' },
-  { valore: 'contratto_manutenzione', etichetta: 'Contratto di manutenzione' },
-  { valore: 'controllo_f_gas', etichetta: 'Controllo F-gas' },
-  { valore: 'mezzo_tagliando', etichetta: 'Furgone: tagliando', mezzo: true },
-  { valore: 'mezzo_revisione', etichetta: 'Furgone: revisione', mezzo: true },
-  { valore: 'mezzo_assicurazione', etichetta: 'Furgone: assicurazione', mezzo: true },
-  { valore: 'mezzo_bollo', etichetta: 'Furgone: bollo', mezzo: true },
-  { valore: 'mezzo_gomme', etichetta: 'Furgone: gomme', mezzo: true },
-  { valore: 'taratura_strumento', etichetta: 'Taratura di uno strumento' },
-  { valore: 'garanzia', etichetta: 'Garanzia' },
-  { valore: 'altro', etichetta: 'Altro' },
-] as const
+export type TipoScadenza = Riga<'tipi_scadenza'>
 
-export function etichettaTipoScadenza(valore: string): string {
-  return TIPI_SCADENZA.find((t) => t.valore === valore)?.etichetta ?? valore
+/** Ambiti dei tipi di scadenza, nell'ordine in cui si mostrano. */
+export const AMBITI = [
+  { valore: 'azienda', etichetta: 'Azienda' },
+  { valore: 'mezzo', etichetta: 'Mezzi' },
+  { valore: 'personale', etichetta: 'Personale' },
+  { valore: 'cliente', etichetta: 'Clienti' },
+  { valore: 'attrezzatura', etichetta: 'Attrezzature' },
+] as const
+export type Ambito = (typeof AMBITI)[number]['valore']
+
+export function etichettaAmbito(valore: string): string {
+  return AMBITI.find((a) => a.valore === valore)?.etichetta ?? valore
 }
 
-export function eTipoFurgone(valore: string): boolean {
-  return valore.startsWith('mezzo_')
+const ordineAmbiti = new Map<string, number>(AMBITI.map((a, i) => [a.valore, i]))
+
+/** Tutti i tipi, per ambito e ordine. */
+export async function caricaTipi(): Promise<TipoScadenza[]> {
+  const { data, error } = await supabase.from('tipi_scadenza').select('*')
+  if (error) throw new Error(error.message)
+  return data.sort(
+    (a, b) =>
+      (ordineAmbiti.get(a.ambito) ?? 9) - (ordineAmbiti.get(b.ambito) ?? 9) || a.ordine - b.ordine || confronto.compare(a.nome, b.nome),
+  )
+}
+
+/** Nome del tipo dal codice; il codice stesso se il tipo non c'è. */
+export function nomeTipo(tipi: TipoScadenza[] | null, codice: string): string {
+  return tipi?.find((t) => t.codice === codice)?.nome ?? codice
+}
+
+/** I tipi divisi per ambito, nell'ordine di AMBITI, per le tendine con i gruppi. */
+export function tipiPerAmbito(tipi: TipoScadenza[], ambiti: readonly string[] = AMBITI.map((a) => a.valore)) {
+  return AMBITI.filter((a) => ambiti.includes(a.valore))
+    .map((a) => ({ ...a, tipi: tipi.filter((t) => t.ambito === a.valore) }))
+    .filter((g) => g.tipi.length > 0)
 }
 
 /** Ricorrenze proposte, in mesi. */
-export const RICORRENZE = [1, 2, 3, 4, 6, 12, 24, 36, 48, 60] as const
+export const RICORRENZE = [1, 2, 3, 4, 6, 12, 24, 36, 48, 60, 120] as const
 
 export function etichettaRicorrenza(mesi: number | null): string {
   if (!mesi) return 'Una volta'
@@ -43,6 +62,14 @@ export function etichettaRicorrenza(mesi: number | null): string {
   if (mesi === 12) return 'Ogni anno'
   if (mesi % 12 === 0) return `Ogni ${mesi / 12} anni`
   return `Ogni ${mesi} mesi`
+}
+
+/** Validità di un corso o documento: "5 anni", "1 anno", "6 mesi"; "Non scade" se vuota. */
+export function etichettaValidita(mesi: number | null): string {
+  if (!mesi) return 'Non scade'
+  if (mesi === 12) return '1 anno'
+  if (mesi % 12 === 0) return `${mesi / 12} anni`
+  return mesi === 1 ? '1 mese' : `${mesi} mesi`
 }
 
 // ---------------------------------------------------------------------------
@@ -122,7 +149,7 @@ export function quandoScade(s: Pick<Scadenza, 'fatta' | 'data_scadenza' | 'fatta
   return `scaduta da ${-giorni} giorni`
 }
 
-/** A cosa è collegata, in breve: furgone, cliente, lavoro, attrezzatura. */
+/** A cosa è collegata, in breve: mezzo, cliente, lavoro, attrezzatura. */
 export function collegamentoInTesto(s: ScadenzaCompleta): string {
   return [
     s.mezzo && [s.mezzo.targa, s.mezzo.descrizione].filter(Boolean).join(' '),
@@ -143,7 +170,7 @@ const CAMPI =
 
 export type FiltroCollegamento = { cliente_id?: string; lavoro_id?: string; mezzo_id?: string; attrezzatura_id?: string }
 
-/** Le scadenze, dalla più vicina; con un filtro solo quelle collegate a un cliente, un lavoro, un furgone o un'attrezzatura. */
+/** Le scadenze, dalla più vicina; con un filtro solo quelle collegate a un cliente, un lavoro, un mezzo o un'attrezzatura. */
 export async function caricaScadenze(filtro: FiltroCollegamento = {}): Promise<ScadenzaCompleta[]> {
   let richiesta = supabase.from('scadenze').select(CAMPI)
   for (const [colonna, valore] of Object.entries(filtro)) {
@@ -192,9 +219,7 @@ export async function segnaFatta(id: string, fattaIl: string, prossima: string |
   return data ?? null
 }
 
-const confronto = new Intl.Collator('it', { sensitivity: 'base', numeric: true })
-
-/** Tutti i furgoni, per targa. */
+/** Tutti i mezzi, per targa. */
 export async function caricaMezzi(): Promise<Mezzo[]> {
   const { data, error } = await supabase.from('mezzi').select('*')
   if (error) throw new Error(error.message)

@@ -1047,7 +1047,6 @@ export type Database = {
           modalita: string
           nomi_rapportini: string[]
           note: string | null
-          numero: number
           progressivo: number
           provincia: string | null
           stato: string
@@ -1072,7 +1071,6 @@ export type Database = {
           modalita?: string
           nomi_rapportini?: string[]
           note?: string | null
-          numero?: never
           progressivo?: number
           provincia?: string | null
           stato: string
@@ -1096,7 +1094,6 @@ export type Database = {
           modalita?: string
           nomi_rapportini?: string[]
           note?: string | null
-          numero?: never
           progressivo?: number
           provincia?: string | null
           stato?: string
@@ -1443,7 +1440,8 @@ export type Database = {
           creato_il: string
           data_conseguimento: string | null
           data_scadenza: string | null
-          descrizione: string
+          descrizione: string | null
+          ente: string | null
           file_url: string | null
           giorni_preavviso: number | null
           id: string
@@ -1457,7 +1455,8 @@ export type Database = {
           creato_il?: string
           data_conseguimento?: string | null
           data_scadenza?: string | null
-          descrizione: string
+          descrizione?: string | null
+          ente?: string | null
           file_url?: string | null
           giorni_preavviso?: number | null
           id?: string
@@ -1470,7 +1469,8 @@ export type Database = {
           creato_il?: string
           data_conseguimento?: string | null
           data_scadenza?: string | null
-          descrizione?: string
+          descrizione?: string | null
+          ente?: string | null
           file_url?: string | null
           giorni_preavviso?: number | null
           id?: string
@@ -1485,6 +1485,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "personale"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "personale_documenti_tipo_fkey"
+            columns: ["tipo"]
+            isOneToOne: false
+            referencedRelation: "tipi_scadenza"
+            referencedColumns: ["codice"]
           },
         ]
       }
@@ -1925,6 +1932,7 @@ export type Database = {
           cliente_id: string | null
           creato_il: string
           data_scadenza: string
+          ente: string | null
           fatta: boolean
           fatta_il: string | null
           giorni_preavviso: number
@@ -1945,6 +1953,7 @@ export type Database = {
           cliente_id?: string | null
           creato_il?: string
           data_scadenza: string
+          ente?: string | null
           fatta?: boolean
           fatta_il?: string | null
           giorni_preavviso?: number
@@ -1964,6 +1973,7 @@ export type Database = {
           cliente_id?: string | null
           creato_il?: string
           data_scadenza?: string
+          ente?: string | null
           fatta?: boolean
           fatta_il?: string | null
           giorni_preavviso?: number
@@ -2033,7 +2043,54 @@ export type Database = {
             referencedRelation: "scadenze"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "scadenze_tipo_fkey"
+            columns: ["tipo"]
+            isOneToOne: false
+            referencedRelation: "tipi_scadenza"
+            referencedColumns: ["codice"]
+          },
         ]
+      }
+      tipi_scadenza: {
+        Row: {
+          aggiornato_il: string
+          ambito: string
+          attivo: boolean
+          codice: string
+          creato_il: string
+          giorni_preavviso: number | null
+          nome: string
+          note: string | null
+          ordine: number
+          ricorrenza_mesi: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          aggiornato_il?: string
+          ambito: string
+          attivo?: boolean
+          codice?: string
+          creato_il?: string
+          giorni_preavviso?: number | null
+          nome: string
+          note?: string | null
+          ordine?: number
+          ricorrenza_mesi?: number | null
+        }
+        Update: {
+          aggiornato_il?: string
+          ambito?: string
+          attivo?: boolean
+          codice?: string
+          creato_il?: string
+          giorni_preavviso?: number | null
+          nome?: string
+          note?: string | null
+          ordine?: number
+          ricorrenza_mesi?: number | null
+        }
+        Relationships: []
       }
       voci_extra: {
         Row: {
@@ -2188,16 +2245,19 @@ export type Database = {
       }
       v_calendario_scadenze: {
         Row: {
+          ambito: string | null
           attrezzatura_id: string | null
           cliente_id: string | null
           data_avviso: string | null
           data_scadenza: string | null
+          ente: string | null
           id: string | null
           lavoro_id: string | null
           mezzo_id: string | null
           origine: string | null
           personale_id: string | null
           tipo: string | null
+          tipo_nome: string | null
           titolo: string | null
         }
         ComputedFields: never
@@ -2211,8 +2271,8 @@ export type Database = {
           data: string | null
           file_url: string | null
           id: string | null
+          lavoro_codice: string | null
           lavoro_id: string | null
-          lavoro_numero: number | null
           lavoro_stato: string | null
           lavoro_titolo: string | null
           note: string | null
@@ -2269,7 +2329,6 @@ export type Database = {
           materiali_da_magazzino: number | null
           materiali_da_rapportini: number | null
           modalita: string | null
-          numero: number | null
           ore: number | null
           residuo_da_fatturare: number | null
           scostamento_dal_preventivo: number | null
@@ -2362,7 +2421,6 @@ export type Database = {
           materiali_da_terminale: number | null
           materiali_senza_prezzo: number | null
           modalita: string | null
-          numero: number | null
           ore: number | null
           residuo_da_fatturare: number | null
           scostamento_dal_preventivo: number | null

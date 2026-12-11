@@ -6,6 +6,7 @@ import { SceltaCliente } from '../componenti/SceltaCliente'
 import { SceltaLavoro } from '../componenti/SceltaLavoro'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { caricaAttrezzature, type AttrezzaturaElenco } from '../lib/attrezzature'
+import { caricaEnti } from '../lib/documentiPersonale'
 import { formattaData, formattaDataOra } from '../lib/formato'
 import { caricaLavori, type LavoroElenco } from '../lib/lavori'
 import {
@@ -13,7 +14,6 @@ import {
   caricaMezzi,
   caricaScadenza,
   caricaSuccessiva,
-  eTipoFurgone,
   etichettaRicorrenza,
   infoSituazione,
   oggiInTesto,
@@ -21,7 +21,7 @@ import {
   RICORRENZE,
   segnaFatta,
   situazione,
-  TIPI_SCADENZA,
+  tipiPerAmbito,
   type Mezzo,
   type Scadenza,
   type ScadenzaCompleta,
@@ -30,6 +30,7 @@ import { supabase } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 import { useClienti } from '../lib/useClienti'
 import { useImpostazioni } from '../lib/useImpostazioni'
+import { useTipiScadenza } from '../lib/useTipiScadenza'
 
 interface Modulo {
   tipo: string
@@ -41,6 +42,7 @@ interface Modulo {
   lavoro_id: string
   mezzo_id: string
   attrezzatura_id: string
+  ente: string
   note: string
 }
 
@@ -54,6 +56,7 @@ const CAMPI_MODULO: (keyof Modulo)[] = [
   'lavoro_id',
   'mezzo_id',
   'attrezzatura_id',
+  'ente',
   'note',
 ]
 
@@ -68,6 +71,7 @@ function daScadenza(s: Scadenza): Modulo {
     lavoro_id: s.lavoro_id ?? '',
     mezzo_id: s.mezzo_id ?? '',
     attrezzatura_id: s.attrezzatura_id ?? '',
+    ente: s.ente ?? '',
     note: s.note ?? '',
   }
 }
@@ -102,11 +106,18 @@ export function ScadenzaScheda() {
     statoArrivo?.esito ? { tipo: 'ok', testo: statoArrivo.esito } : null,
   )
   const [confermaElimina, setConfermaElimina] = useState(false)
+  const tipi = useTipiScadenza()
+  const [enti, setEnti] = useState<string[]>([])
+  // Il titolo proposto dall'app: si aggiorna cambiando tipo o mezzo finché chi scrive non lo cambia a mano.
+  const [titoloProposto, setTitoloProposto] = useState('')
 
   function moduloNuovo(): Modulo {
     const mezzo = parametri.get('mezzo') ?? ''
+    const perCliente = parametri.get('cliente') || parametri.get('lavoro')
     return {
-      tipo: parametri.get('tipo') ?? (mezzo ? 'mezzo_tagliando' : parametri.get('attrezzatura') ? 'taratura_strumento' : 'manutenzione_cliente'),
+      tipo:
+        parametri.get('tipo') ??
+        (mezzo ? 'mezzo_assicurazione' : parametri.get('attrezzatura') ? 'taratura_strumento' : perCliente ? 'manutenzione_cliente' : 'altro'),
       titolo: '',
       data_scadenza: '',
       giorni_preavviso: '',
@@ -115,11 +126,13 @@ export function ScadenzaScheda() {
       lavoro_id: parametri.get('lavoro') ?? '',
       mezzo_id: mezzo,
       attrezzatura_id: parametri.get('attrezzatura') ?? '',
+      ente: '',
       note: '',
     }
   }
 
   useEffect(() => {
+    caricaEnti().then(setEnti, () => setEnti([]))
     caricaLavori().then(setLavori, () => setLavori([]))
     caricaMezzi().then(setMezzi, () => setMezzi([]))
     caricaAttrezzature().then(setAttrezzature, () => setAttrezzature([]))
@@ -161,12 +174,36 @@ export function ScadenzaScheda() {
     setEsito(null)
   }
 
+  /** Nella scadenza nuova tipo e mezzo propongono titolo, ripetizione e preavviso del tipo. */
+  function proponi(codiceTipo: string, mezzoId: string) {
+    if (!nuova) return
+    const t = tipi?.find((x) => x.codice === codiceTipo)
+    if (!t) return
+    const m = mezzi.find((x) => x.id === mezzoId)
+    const titolo = [t.codice === 'altro' ? '' : t.nome, t.ambito === 'mezzo' ? (m?.descrizione ?? m?.targa) : '']
+      .filter(Boolean)
+      .join(' ')
+    setModulo((attuale) => ({
+      ...attuale,
+      titolo: !attuale.titolo.trim() || attuale.titolo === titoloProposto ? titolo : attuale.titolo,
+      ricorrenza_mesi: t.ricorrenza_mesi ? String(t.ricorrenza_mesi) : '',
+      giorni_preavviso: t.giorni_preavviso !== null ? String(t.giorni_preavviso) : '',
+    }))
+    setTitoloProposto(titolo)
+  }
+
+  // All'apertura di una scadenza nuova, appena ci sono tipi e mezzi.
+  useEffect(() => {
+    if (nuova && tipi && (!modulo.titolo || modulo.titolo === titoloProposto)) proponi(modulo.tipo, modulo.mezzo_id)
+  }, [nuova, tipi, mezzi])
+
   const preavviso = modulo.giorni_preavviso.trim()
   const errori: Errori = {}
   if (!modulo.titolo.trim()) errori.titolo = 'Scrivi cosa scade, per esempio "Tagliando Ducato" o "Manutenzione caldaia".'
   if (!modulo.data_scadenza) errori.data_scadenza = 'Indica la data di scadenza.'
   if (preavviso && !/^\d{1,3}$/.test(preavviso)) errori.giorni_preavviso = 'Scrivi un numero di giorni, da 0 a 999.'
-  const avvisoFurgone = eTipoFurgone(modulo.tipo) && !modulo.mezzo_id ? 'Per le scadenze dei furgoni scegli il furgone.' : null
+  const tipoScelto = tipi?.find((t) => t.codice === modulo.tipo)
+  const avvisoMezzo = tipoScelto?.ambito === 'mezzo' && !modulo.mezzo_id ? 'Per le scadenze dei mezzi scegli il mezzo.' : null
 
   async function salva(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -182,6 +219,7 @@ export function ScadenzaScheda() {
       lavoro_id: modulo.lavoro_id || null,
       mezzo_id: modulo.mezzo_id || null,
       attrezzatura_id: modulo.attrezzatura_id || null,
+      ente: modulo.ente.trim() || null,
       note: modulo.note.trim() || null,
     }
     setInCorso(true)
@@ -249,7 +287,7 @@ export function ScadenzaScheda() {
         {scadenza?.mezzo && (
           <>
             {' '}
-            · <Link to={`/scadenze/furgoni/${scadenza.mezzo.id}`}>{scadenza.mezzo.targa}</Link>
+            · <Link to={`/scadenze/mezzi/${scadenza.mezzo.id}`}>{scadenza.mezzo.targa}</Link>
           </>
         )}
       </p>
@@ -277,13 +315,31 @@ export function ScadenzaScheda() {
         <Gruppo titolo="La scadenza">
           <label className="campo">
             <span>Tipo</span>
-            <select value={modulo.tipo} onChange={(e) => cambia('tipo', e.target.value)}>
-              {TIPI_SCADENZA.map((t) => (
-                <option key={t.valore} value={t.valore}>
-                  {t.etichetta}
-                </option>
+            <select
+              value={modulo.tipo}
+              onChange={(e) => {
+                cambia('tipo', e.target.value)
+                proponi(e.target.value, modulo.mezzo_id)
+              }}
+            >
+              {tipiPerAmbito(
+                (tipi ?? []).filter((t) => t.attivo || t.codice === modulo.tipo),
+                ['azienda', 'mezzo', 'cliente', 'attrezzatura'],
+              ).map((g) => (
+                <optgroup key={g.valore} label={g.etichetta}>
+                  {g.tipi.map((t) => (
+                    <option key={t.codice} value={t.codice}>
+                      {t.nome}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
+              {tipi && !tipi.some((t) => t.codice === modulo.tipo) && <option value={modulo.tipo}>{modulo.tipo}</option>}
             </select>
+            <small className="campo__aiuto">
+              Manca un tipo? Aggiungilo in <Link to="/scadenze/tipi">Tipi</Link>. Corsi e visite si inseriscono dalla scheda della persona.
+            </small>
+            {tipoScelto?.note && <small className="campo__aiuto">{tipoScelto.note}</small>}
           </label>
           <Campo
             etichetta="Cosa scade"
@@ -329,8 +385,15 @@ export function ScadenzaScheda() {
 
         <Gruppo titolo="Collegata a">
           <label className="campo">
-            <span>Furgone</span>
-            <select value={modulo.mezzo_id} onChange={(e) => cambia('mezzo_id', e.target.value)} aria-invalid={avvisoFurgone && provato ? true : undefined}>
+            <span>Mezzo</span>
+            <select
+              value={modulo.mezzo_id}
+              onChange={(e) => {
+                cambia('mezzo_id', e.target.value)
+                proponi(modulo.tipo, e.target.value)
+              }}
+              aria-invalid={avvisoMezzo && provato ? true : undefined}
+            >
               <option value="">Nessuno</option>
               {mezzi
                 .filter((m) => m.attivo || m.id === modulo.mezzo_id)
@@ -340,10 +403,10 @@ export function ScadenzaScheda() {
                   </option>
                 ))}
             </select>
-            {avvisoFurgone && <small className="campo__aiuto">{avvisoFurgone}</small>}
+            {avvisoMezzo && <small className="campo__aiuto">{avvisoMezzo}</small>}
             {mezzi.length === 0 && (
               <small className="campo__aiuto">
-                Nessun furgone ancora: aggiungilo in <Link to="/scadenze/furgoni/nuovo">Furgoni</Link>.
+                Nessun mezzo ancora: aggiungilo in <Link to="/scadenze/mezzi/nuovo">Mezzi</Link>.
               </small>
             )}
           </label>
@@ -371,6 +434,21 @@ export function ScadenzaScheda() {
               if (l?.cliente && !modulo.cliente_id) cambia('cliente_id', l.cliente.id)
             }}
           />
+          <label className="campo">
+            <span>Ente</span>
+            <input
+              value={modulo.ente}
+              list="enti-scadenze"
+              placeholder="Chi rilascia, certifica o assicura"
+              onChange={(e) => cambia('ente', e.target.value)}
+            />
+            <datalist id="enti-scadenze">
+              {enti.map((e) => (
+                <option key={e} value={e} />
+              ))}
+            </datalist>
+            <small className="campo__aiuto">Per esempio la compagnia assicurativa, l'ente certificatore o l'officina.</small>
+          </label>
           <label className="campo campo--largo">
             <span>Note</span>
             <textarea

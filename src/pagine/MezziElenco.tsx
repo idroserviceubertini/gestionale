@@ -19,7 +19,7 @@ type Lettura =
   | { stato: 'pronto'; mezzi: Mezzo[]; scadenze: ScadenzaCompleta[] }
   | { stato: 'errore'; messaggio: string }
 
-/** I furgoni con la prossima scadenza di ciascuno. */
+/** I mezzi con la prossima scadenza di ciascuno. */
 export function MezziElenco() {
   const [lettura, setLettura] = useState<Lettura>({ stato: 'caricamento' })
   const [nonAttivi, setNonAttivi] = useState(false)
@@ -46,8 +46,8 @@ export function MezziElenco() {
   return (
     <>
       <IntestazionePagina titolo="Scadenze" guida="uso/09-scadenze">
-        <Link to="/scadenze/furgoni/nuovo" className="pulsante pulsante--primario">
-          Nuovo furgone
+        <Link to="/scadenze/mezzi/nuovo" className="pulsante pulsante--primario">
+          Nuovo mezzo
         </Link>
       </IntestazionePagina>
 
@@ -55,7 +55,7 @@ export function MezziElenco() {
 
       <section className="scheda">
         <p className="testo-tenue">
-          I furgoni dell'azienda con tagliando, revisione, assicurazione, bollo e gomme. Apri un furgone per vedere e aggiungere le sue
+          I mezzi dell'azienda con tagliando, revisione, assicurazione, bollo e gomme. Apri un mezzo per vedere e aggiungere le sue
           scadenze.
         </p>
         {nascosti > 0 && (
@@ -67,12 +67,12 @@ export function MezziElenco() {
         {lettura.stato === 'caricamento' && <Caricamento />}
         {lettura.stato === 'errore' && (
           <p className="messaggio messaggio--errore" role="alert">
-            Impossibile leggere i furgoni: {lettura.messaggio}
+            Impossibile leggere i mezzi: {lettura.messaggio}
           </p>
         )}
         {lettura.stato === 'pronto' && mezzi.length === 0 && (
           <div className="vuoto">
-            <p>Non ci sono ancora furgoni. Aggiungili con Nuovo furgone: targa e descrizione.</p>
+            <p>Non ci sono ancora mezzi. Aggiungili con Nuovo mezzo: targa e descrizione.</p>
           </div>
         )}
         {visibili.length > 0 && (
@@ -81,7 +81,7 @@ export function MezziElenco() {
               <thead>
                 <tr>
                   <th>Targa</th>
-                  <th>Furgone</th>
+                  <th>Mezzo</th>
                   <th>Prossima scadenza</th>
                   <th className="numero solo-schermo-largo">Aperte</th>
                 </tr>
@@ -92,9 +92,9 @@ export function MezziElenco() {
                   const prima = sue[0]
                   const info = prima ? infoSituazione(situazione(prima, oggi)) : null
                   return (
-                    <tr key={m.id} className={m.attivo ? undefined : 'riga--archiviata'} onClick={() => naviga(`/scadenze/furgoni/${m.id}`)}>
+                    <tr key={m.id} className={m.attivo ? undefined : 'riga--archiviata'} onClick={() => naviga(`/scadenze/mezzi/${m.id}`)}>
                       <td className="non-a-capo">
-                        <Link to={`/scadenze/furgoni/${m.id}`} className="collegamento-riga" onClick={(e) => e.stopPropagation()}>
+                        <Link to={`/scadenze/mezzi/${m.id}`} className="collegamento-riga" onClick={(e) => e.stopPropagation()}>
                           {m.targa}
                         </Link>
                         {!m.attivo && <span className="etichetta etichetta--spazio">Non attivo</span>}

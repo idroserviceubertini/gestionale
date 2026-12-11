@@ -1,6 +1,6 @@
 # Personale
 
-La schermata **Ore e personale** ha quattro schede, in alto: **Personale** raccoglie le persone di Idroservice (tecnici, titolari e ufficio) con i dati principali e i soprannomi con cui firmano i rapportini; **Ore** mostra le ore di ogni persona, dai rapportini e d'ufficio, con il riepilogo dell'anno; **Assenze** tiene ferie, permessi, malattia, maternità e paternità, corsi e fiere; **Mese per le paghe** mette tutto insieme nella griglia del mese, con straordinari e buoni pasto, e la scarica in Excel per le buste paga.
+La schermata **Ore e personale** ha cinque schede, in alto: **Personale** raccoglie le persone di Idroservice (tecnici, titolari e ufficio) con i dati principali e i soprannomi con cui firmano i rapportini; **Ore** mostra le ore di ogni persona, dai rapportini e d'ufficio, con il riepilogo dell'anno; **Assenze** tiene ferie, permessi, malattia, maternità e paternità, corsi e fiere; **Corsi e visite** dice chi ha quale corso, patentino o visita e quando scade; **Mese per le paghe** mette tutto insieme nella griglia del mese, con straordinari e buoni pasto, e la scarica in Excel per le buste paga.
 
 ## L'elenco
 
@@ -39,6 +39,32 @@ Una persona senza soprannomi si salva lo stesso: la lettura dei rapportini la po
 ## Disattivare una persona
 
 Chi non lavora più con Idroservice non si elimina, perché le sue ore devono restare nello storico: si disattiva con **Disattiva** in alto nella scheda. Una persona non attiva non compare nell'elenco (salvo con **Mostra non attivi**) e il terminale di magazzino non la vede più. **Riattiva** la rimette com'era.
+
+## Corsi, patentini e visite
+
+Ogni persona ha i suoi corsi sulla sicurezza, patentini (per esempio F-gas), certificazioni (ICIM, FER) e visite mediche. Si vedono in fondo alla scheda della persona, nel riquadro **Corsi, patentini e visite**, e tutti insieme nella scheda **Corsi e visite**.
+
+**Lo specchietto.** In **Corsi e visite** le persone sono sulle righe e i tipi di corso o documento sulle colonne. Ogni casella ha la data di scadenza dell'ultimo corso di quel tipo: rossa se è scaduto, arancione se è dentro il preavviso, verde se è valido, grigia se non scade (per esempio la formazione generale). Un clic sulla casella apre il documento; su una casella vuota, con il **+**, lo aggiunge già con la persona e il tipo. Di partenza si vedono solo i tipi che almeno una persona ha; **Mostra anche i tipi che nessuno ha** fa vedere tutte le colonne. Sotto lo specchietto ci sono i documenti **Da assegnare**, che non hanno ancora una persona.
+
+**La scheda del documento.**
+
+| Campo | Cosa scrivere |
+| --- | --- |
+| Persona | Chi ha fatto il corso o la visita. Vuota: resta tra quelli da assegnare |
+| Tipo | Il corso, patentino o visita (obbligatorio). I tipi e la loro validità sono in Scadenze, scheda Tipi, tra quelli del Personale |
+| Precisazione | Facoltativa: per esempio "Mantenimento", la categoria del patentino, "Aggiornamento" |
+| Fatto il | Il giorno del corso, della visita o del rilascio. Si può lasciare vuoto se non si sa |
+| Scade il | L'app la propone dalla data più la validità del tipo (per esempio primo soccorso 3 anni); si cambia se sull'attestato è diversa. Vuota se non scade. Per le visite la scrive il medico sul giudizio |
+| Giorni di preavviso | Da quanti giorni prima compare tra quelle in scadenza. Vuoto: quello del tipo o delle Impostazioni |
+| Ente | Chi ha fatto il corso o rilasciato il documento, per esempio Forma Srl o SINCA. Propone quelli già scritti |
+| Attestato su Drive | Il collegamento al file su Google Drive |
+| Note | Quello che serve ricordare |
+
+Per le visite mediche si registrano solo le date: nessun dato sanitario, nemmeno l'esito.
+
+**Il rinnovo.** Quando una persona rifà un corso o una visita, apri il documento e premi **Registra il rinnovo**: si apre un documento nuovo con la stessa persona, lo stesso tipo e lo stesso ente, dove scrivi la data nuova (la scadenza si ricalcola). Da quel momento vale il più recente; il vecchio resta nello **Storico** in fondo alla scheda e non compare più tra le scadenze.
+
+Le scadenze di corsi e visite compaiono anche nell'elenco di **Scadenze** (con **Di chi**: Personale) e nel riquadro della Home. I DPI consegnati non si registrano: è stato deciso così l'11 dicembre 2026.
 
 ## Le ore
 

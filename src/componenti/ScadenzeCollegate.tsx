@@ -3,18 +3,19 @@ import { Link } from 'react-router'
 import { formattaData } from '../lib/formato'
 import {
   caricaScadenze,
-  etichettaTipoScadenza,
   infoSituazione,
+  nomeTipo,
   oggiInTesto,
   quandoScade,
   situazione,
   type FiltroCollegamento,
   type ScadenzaCompleta,
 } from '../lib/scadenze'
+import { useTipiScadenza } from '../lib/useTipiScadenza'
 import { Caricamento } from './SchermataSemplice'
 
 interface Props {
-  /** A cosa sono collegate: un cliente, un lavoro, un furgone o un'attrezzatura. */
+  /** A cosa sono collegate: un cliente, un lavoro, un mezzo o un'attrezzatura. */
   filtro: FiltroCollegamento
   /** Parametri per "Aggiungi una scadenza", per esempio "cliente=…". */
   nuova: string
@@ -22,11 +23,12 @@ interface Props {
   titolo?: string
 }
 
-/** Le scadenze aperte di un cliente, un lavoro, un furgone o un'attrezzatura, con le ultime fatte e il pulsante per aggiungerne. */
+/** Le scadenze aperte di un cliente, un lavoro, un mezzo o un'attrezzatura, con le ultime fatte e il pulsante per aggiungerne. */
 export function ScadenzeCollegate({ filtro, nuova, titolo = 'Scadenze' }: Props) {
   const [scadenze, setScadenze] = useState<ScadenzaCompleta[] | null>(null)
   const [errore, setErrore] = useState<string | null>(null)
   const [tutteLeFatte, setTutteLeFatte] = useState(false)
+  const tipi = useTipiScadenza()
   const chiave = JSON.stringify(filtro)
 
   useEffect(() => {
@@ -71,7 +73,7 @@ export function ScadenzeCollegate({ filtro, nuova, titolo = 'Scadenze' }: Props)
                   {s.titolo}
                 </Link>{' '}
                 <span className="testo-tenue">
-                  {etichettaTipoScadenza(s.tipo)}, {formattaData(s.data_scadenza)}, {quandoScade(s, oggi)}
+                  {nomeTipo(tipi, s.tipo)}, {formattaData(s.data_scadenza)}, {quandoScade(s, oggi)}
                 </span>
               </li>
             )

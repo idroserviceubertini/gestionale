@@ -3171,3 +3171,75 @@ tr.da-controllare > td:first-child {
 .tabella td.colonna-lavoro {
   min-width: 220px;
 }
+
+/* ---------- Corsi e visite del personale ---------- */
+
+.pulsante-testo {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.specchietto th,
+.specchietto td {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.specchietto th:first-child,
+.specchietto td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bianco);
+  text-align: left;
+}
+
+.specchietto th:not(:first-child) {
+  max-width: 96px;
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.specchietto__cella {
+  display: inline-block;
+  min-width: 78px;
+  padding: 4px 8px;
+  border-radius: var(--raggio-piccolo);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--testo-tenue);
+}
+
+.specchietto__cella:hover {
+  outline: 2px solid var(--blu);
+}
+
+.specchietto__cella--scaduta {
+  background: var(--rosso-sfondo);
+  color: var(--rosso);
+}
+
+.specchietto__cella--avviso {
+  background: var(--arancio-sfondo);
+  color: var(--arancio);
+}
+
+.specchietto__cella--prossima {
+  background: var(--verde-sfondo);
+  color: var(--verde);
+}
+
+.specchietto__cella--non_scade {
+  background: var(--grigio-sfondo);
+  color: var(--grigio);
+}
+
+.specchietto__cella--vuota {
+  font-weight: 400;
+}

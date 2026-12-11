@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { VERSIONE_APP } from '../config'
 import { useAccesso } from '../lib/auth'
 import { Icona, type NomeIcona } from './Icona'
+import { Caricamento } from './SchermataSemplice'
 import { Marchio } from './Marchio'
 import { TornaSu } from './TornaSu'
 
@@ -143,7 +144,10 @@ export function Layout() {
       </aside>
       <main className="contenuto" id="contenuto" tabIndex={-1}>
         <div className="contenuto__interno">
-          <Outlet />
+          {/* Le schermate si scaricano quando si aprono: intanto la rotellina, dentro la cornice dell'app. */}
+          <Suspense fallback={<Caricamento />}>
+            <Outlet />
+          </Suspense>
         </div>
         <TornaSu />
       </main>
