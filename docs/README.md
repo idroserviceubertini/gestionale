@@ -17,7 +17,7 @@ La stessa guida si legge in due posti: nell'app, dalla voce **Guida** del menu o
 - Per usare l'app: [Accesso e password](uso/01-accesso.md), [Le schermate e le fasi](uso/02-schermate.md), [Clienti](uso/03-clienti.md), [Cantieri e interventi](uso/04-lavori.md), [Personale e ore](uso/05-personale.md), [Magazzino](uso/06-magazzino.md), [Rapportini](uso/07-rapportini.md), [Da fatturare, fatture e certificazioni](uso/08-fatture-e-certificazioni.md), [Scadenze](uso/09-scadenze.md).
 - Per lavorare sul codice: [Architettura](tecnica/01-architettura.md), poi [Sviluppo](tecnica/04-sviluppo.md).
 - Per prendere in mano il progetto: [Passaggio di consegne](consegne/01-passaggio-di-consegne.md).
-- Per riprendere lo sviluppo: [Prossima sessione](consegne/02-prossima-sessione.md).
+- Per riprendere lo sviluppo: [Prossima sessione](consegne/02-prossima-sessione.md); il racconto dei blocchi già fatti è nello [Storico delle sessioni](consegne/03-storico-sessioni.md).
 
 ## Stato attuale
 

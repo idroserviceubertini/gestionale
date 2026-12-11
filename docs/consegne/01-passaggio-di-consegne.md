@@ -13,7 +13,7 @@ L'app, il codice e i dati appartengono a Idroservice s.r.l. Tutti gli account so
 | Supabase, organizzazione "Idroservice S.R.L." (piano Free) | Progetto `gestionale`: database, accessi, archivio file | Da verificare |
 | Cloudflare, account di Idroservice | Worker `gestionale`: pubblicazione dell'app | Sì |
 
-Dal 4 dicembre 2026 lo sviluppo si fa con l'account Claude di Idroservice, collegato a GitHub, Supabase, Cloudflare e al Notion di Idroservice. Prima si usava l'account Claude di Manu. Come è stato configurato: [progetto/nuovo-account-claude.md](../../progetto/nuovo-account-claude.md).
+Dal 4 all'11 dicembre 2026 lo sviluppo si è fatto con l'account Claude di Idroservice, in un progetto claude.ai collegato a GitHub, Supabase, Cloudflare e al Notion di Idroservice (come è stato configurato: [progetto/nuovo-account-claude.md](../../progetto/nuovo-account-claude.md)); prima si usava l'account Claude di Manu. Dall'11 dicembre si continua con Claude Code di Manu, collegato a GitHub, Supabase e Notion: si riparte solo dal repository, da [Prossima sessione](02-prossima-sessione.md).
 
 Il piano Free di Supabase può mettere in pausa i progetti inattivi: se l'app non riesce a collegarsi al database, controlla lo stato del progetto nella dashboard di Supabase e riattivalo. All'avvio (fase 5) è previsto il passaggio al piano Pro, che non va in pausa, pagato con la carta aziendale.
 
@@ -42,15 +42,15 @@ Il piano Free di Supabase può mettere in pausa i progetti inattivi: se l'app no
 
 ## Stato del progetto
 
-Aggiornato al 4 dicembre 2026.
+Aggiornato all'11 dicembre 2026. Il dettaglio e le cose in sospeso sono in [Prossima sessione](02-prossima-sessione.md), le fasi in `progetto/fasi.md`.
 
 | Fase | Stato | Note |
 | --- | --- | --- |
 | 0: preparazione | Completata | Account, hosting, struttura del database |
-| 1: fondamenta | Completata | Struttura del progetto, database su Supabase, accesso, schermate di base, Guida (prima sessione); clienti con import ed export, Impostazioni modificabili (seconda sessione); cantieri e interventi con numero per anno, riepilogo economico, extra, certificazioni e pratiche con cosa manca, link a Drive e campi personalizzati (terza sessione); personale con i soprannomi dei rapportini (quarta sessione); magazzino con articoli, prezzi collegati, inventario, import ed export, attrezzature e fornitori (quinta sessione) |
-| 2: rapportini e ore | Da iniziare | |
-| 3: magazzino | Da iniziare | Anagrafiche già pronte dalla fase 1: restano terminale TC22, uscite e rientri, bolle e fatture dei fornitori |
-| 4: scadenze e personale | Da iniziare | |
+| 1: fondamenta | Completata | Accesso, clienti, cantieri e interventi, personale, magazzino con articoli, etichette, attrezzature e fornitori (fino alla 0.5.0 del 5 dicembre) |
+| 2: rapportini e ore | Completata | Rapportini a mano e letti dalle foto, ore, assenze e mese per le paghe, bolle dalle foto, da fatturare, fatture e incassi, certificazioni (0.6.0-0.10.0, confermata da Manu il 10 dicembre) |
+| 3: magazzino | Costruita, prove in corso | Fattura elettronica XML, terminale TC22 con uscite, rientri e attrezzature, materiali del lavoro e bolle in cantiere, anagrafica con doppioni, confezioni e codici produttore (0.11.0-0.19.0) |
+| 4: scadenze e personale | In corso | Blocco 1 scadenze in ufficio con i furgoni (0.20.0); restano personale completo, avvisi via email, calendario Google |
 | 5: integrazione e avvio | Da iniziare | |
 
 ## Decisioni aperte
