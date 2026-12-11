@@ -7,7 +7,7 @@ import { useImpostazioni } from '../lib/useImpostazioni'
 const FASI = [
   { nome: 'Fase 1: fondamenta', cosa: 'Accesso, clienti, cantieri e interventi, personale, magazzino', stato: 'Completata' },
   { nome: 'Fase 2: rapportini e ore', cosa: 'Rapportini, ore, conti del lavoro, lettura con IA, da fatturare, fatture', stato: 'Completata' },
-  { nome: 'Fase 3: magazzino', cosa: 'Fattura elettronica dei fornitori, terminale TC22, uscite e rientri, materiali del lavoro, bolle in cantiere', stato: 'In corso' },
+  { nome: 'Fase 3: magazzino', cosa: 'Fattura elettronica dei fornitori, terminale TC22, uscite e rientri, attrezzature, materiali del lavoro, bolle in cantiere, anagrafica degli articoli', stato: 'In corso' },
   { nome: 'Fase 4: scadenze e personale', cosa: 'Scadenze e furgoni, database del personale, avvisi, calendario Google', stato: 'In corso' },
   { nome: 'Fase 5: integrazione e avvio', cosa: 'Import dei dati reali, inventario, prova con la carta', stato: 'Da iniziare' },
 ]
@@ -30,7 +30,8 @@ export function Home() {
             controlli, extra, certificazioni, documenti e conti; rapportini inseriti a mano o letti dalle foto; ore per persona,
             anche d'ufficio, assenze e mese per le buste paga; lavori da fatturare, registro di fatture e incassi, certificazioni
             da fare; scadenze con i furgoni; personale con i soprannomi dei rapportini; magazzino con articoli, prezzi, inventario, bolle anche dalle
-            foto, attrezzature e fornitori; campi personalizzati e Impostazioni.
+            foto, attrezzature e fornitori; terminale di magazzino TC22 per uscite e rientri di materiale e attrezzature;
+            campi personalizzati e Impostazioni.
           </p>
           <Link to="/guida/uso/02-schermate" className="collegamento-forte">
             Schermate e fasi

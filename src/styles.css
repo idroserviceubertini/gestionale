@@ -1576,6 +1576,15 @@ a.scelta-carico:focus-visible {
   gap: 4px 20px;
 }
 
+.unisci-articolo .scelta-cliente__risultati {
+  margin-bottom: 12px;
+}
+
+.unisci-articolo .tabella th[scope='row'] {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .unisci-fornitore__nome legend {
   font-size: 14px;
   font-weight: 600;
@@ -2013,6 +2022,28 @@ a.scelta-carico:focus-visible {
 .pannello-abbina h3 {
   margin: 8px 0 0;
   font-size: 15px;
+}
+
+/* Articolo scelto in un'unità diversa da quella della riga: si chiede il fattore di conversione. */
+.conversione-unita {
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border-radius: var(--raggio-piccolo);
+  background: var(--arancio-sfondo);
+  display: grid;
+  gap: 8px;
+}
+
+.conversione-unita p {
+  margin: 0;
+}
+
+.conversione-unita .azioni {
+  margin-top: 0;
+}
+
+.campo--fattore {
+  max-width: 200px;
 }
 
 .elenco-semplice {
@@ -3042,6 +3073,75 @@ tr.da-controllare > td:first-child {
 }
 
 .terminale__togli {
+  color: var(--rosso);
+}
+
+.terminale__solo {
+  align-self: flex-start;
+}
+
+.terminale__sezione {
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.terminale__nota {
+  color: var(--testo-tenue);
+  font-size: 13px;
+}
+
+.terminale__nota--avviso {
+  color: var(--arancio);
+  font-weight: 600;
+}
+
+.terminale__nota--ok {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.terminale__pezzi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terminale__pezzo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.terminale__pezzo > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--bordo-campo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--bianco);
+  color: var(--testo);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.terminale__pezzo > button strong {
+  color: var(--verde);
+  white-space: nowrap;
+}
+
+.terminale__pezzo--manca > button {
+  border-color: var(--rosso);
+  background: var(--rosso-sfondo);
+}
+
+.terminale__pezzo--manca > button strong {
   color: var(--rosso);
 }
 

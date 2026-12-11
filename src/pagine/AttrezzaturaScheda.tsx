@@ -21,7 +21,7 @@ import {
   type PrestitoCompleto,
 } from '../lib/attrezzature'
 import { pulisciTesto } from '../lib/clienti'
-import { formattaDataOra } from '../lib/formato'
+import { formattaData, formattaDataOra } from '../lib/formato'
 import { caricaPersonale, nomeCompleto, type PersonaConSoprannomi } from '../lib/personale'
 import { supabase } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
@@ -327,8 +327,10 @@ function UsciteRientri({ attrezzatura }: { attrezzatura: Attrezzatura }) {
   const [persona, setPersona] = useState('')
   const [lavoro, setLavoro] = useState('')
   const [nota, setNota] = useState('')
+  const [chiRiporta, setChiRiporta] = useState('')
+  const [mancanti, setMancanti] = useState('')
   const [inCorso, setInCorso] = useState(false)
-  const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
+  const [esito, setEsito] = useState<{ tipo: 'ok' | 'avviso' | 'errore'; testo: string } | null>(null)
 
   const leggi = useCallback(() => {
     caricaPrestiti(attrezzatura.id).then(setPrestiti, (e: Error) => setEsito({ tipo: 'errore', testo: e.message }))
@@ -341,6 +343,9 @@ function UsciteRientri({ attrezzatura }: { attrezzatura: Attrezzatura }) {
   }, [leggi])
 
   const aperto = prestiti?.find((p) => p.riportato_il === null) ?? null
+  // Cosa mancava all'ultimo rientro, finché l'ufficio non segna che è stato ritrovato o sistemato.
+  const ultimo = prestiti?.[0] ?? null
+  const incompleta = ultimo && ultimo.riportato_il && ultimo.mancanti && !ultimo.mancanti_ritrovati_il ? ultimo : null
 
   async function registraUscita(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -362,13 +367,32 @@ function UsciteRientri({ attrezzatura }: { attrezzatura: Attrezzatura }) {
   async function registraRientro(prestito: PrestitoCompleto) {
     setInCorso(true)
     setEsito(null)
+    const manca = attrezzatura.tipo === 'gruppo' ? mancanti.trim() || null : null
     const { error } = await supabase
       .from('prestiti_attrezzature')
-      .update({ riportato_il: new Date().toISOString() })
+      .update({ riportato_il: new Date().toISOString(), riportato_da: chiRiporta || null, mancanti: manca })
       .eq('id', prestito.id)
     setInCorso(false)
     if (error) return setEsito({ tipo: 'errore', testo: `Rientro non registrato: ${error.message}` })
-    setEsito({ tipo: 'ok', testo: 'Rientro registrato: è di nuovo in magazzino.' })
+    setChiRiporta('')
+    setMancanti('')
+    setEsito({
+      tipo: manca ? 'avviso' : 'ok',
+      testo: manca ? `Rientro registrato, con i pezzi che mancano: ${manca}.` : 'Rientro registrato: è di nuovo in magazzino.',
+    })
+    leggi()
+  }
+
+  async function segnaRitrovati(prestito: PrestitoCompleto) {
+    setInCorso(true)
+    setEsito(null)
+    const { error } = await supabase
+      .from('prestiti_attrezzature')
+      .update({ mancanti_ritrovati_il: new Date().toISOString() })
+      .eq('id', prestito.id)
+    setInCorso(false)
+    if (error) return setEsito({ tipo: 'errore', testo: `Modifica non riuscita: ${error.message}` })
+    setEsito({ tipo: 'ok', testo: "Segnato: l'attrezzatura è di nuovo completa. Il rientro resta nello storico." })
     leggi()
   }
 
@@ -383,22 +407,60 @@ function UsciteRientri({ attrezzatura }: { attrezzatura: Attrezzatura }) {
               <p>
                 <strong>Fuori dal magazzino</strong>: presa da {chiELHa(aperto)} il {formattaDataOra(aperto.preso_il)}.
               </p>
-              <p>
-                <button
-                  type="button"
-                  className="pulsante pulsante--primario"
-                  disabled={inCorso}
-                  onClick={() => void registraRientro(aperto)}
-                >
+              <form
+                className="riga-aggiunta"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void registraRientro(aperto)
+                }}
+                noValidate
+              >
+                <label className="campo">
+                  <span>Chi la riporta</span>
+                  <select value={chiRiporta} onChange={(e) => setChiRiporta(e.target.value)}>
+                    <option value="">Non specificato</option>
+                    {persone.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {nomeCompleto(p)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {attrezzatura.tipo === 'gruppo' && (
+                  <label className="campo">
+                    <span>Cosa manca</span>
+                    <input value={mancanti} onChange={(e) => setMancanti(e.target.value)} placeholder="Vuoto se c'è tutto" maxLength={1000} />
+                  </label>
+                )}
+                <button type="submit" className="pulsante pulsante--primario" disabled={inCorso}>
                   Registra il rientro
                 </button>
-              </p>
+              </form>
             </div>
           ) : (
             <>
               <p>
                 <span className="etichetta etichetta--ok">In magazzino</span>
               </p>
+              {incompleta && (
+                <div className="messaggio messaggio--avviso">
+                  <p>
+                    <strong>All'ultimo rientro mancava</strong>: {incompleta.mancanti}
+                    {incompleta.riportato_il && ` (rientro del ${formattaDataOra(incompleta.riportato_il)}`}
+                    {incompleta.riportatoDa ? `, riportata da ${incompleta.riportatoDa})` : ')'}.
+                  </p>
+                  <p>
+                    <button
+                      type="button"
+                      className="pulsante pulsante--secondario"
+                      disabled={inCorso}
+                      onClick={() => void segnaRitrovati(incompleta)}
+                    >
+                      Ritrovato tutto
+                    </button>
+                  </p>
+                </div>
+              )}
               {attrezzatura.attiva && (
                 <form className="riga-aggiunta riga-aggiunta--uscita" onSubmit={(e) => void registraUscita(e)} noValidate>
                   <label className="campo">
@@ -466,8 +528,21 @@ function UsciteRientri({ attrezzatura }: { attrezzatura: Attrezzatura }) {
                           chiELHa(p)
                         )}
                       </td>
-                      <td className="non-a-capo">
-                        {p.riportato_il ? formattaDataOra(p.riportato_il) : <span className="etichetta etichetta--attesa">Ancora fuori</span>}
+                      <td>
+                        {p.riportato_il ? (
+                          <>
+                            <span className="non-a-capo">{formattaDataOra(p.riportato_il)}</span>
+                            {p.riportatoDa && <span className="sotto">da {p.riportatoDa}</span>}
+                            {p.mancanti && (
+                              <span className={p.mancanti_ritrovati_il ? 'sotto' : 'sotto sotto--avviso'}>
+                                Mancava: {p.mancanti}
+                                {p.mancanti_ritrovati_il && ` (ritrovato il ${formattaData(p.mancanti_ritrovati_il)})`}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className="etichetta etichetta--attesa">Ancora fuori</span>
+                        )}
                       </td>
                       <td>{p.note}</td>
                     </tr>
@@ -477,7 +552,7 @@ function UsciteRientri({ attrezzatura }: { attrezzatura: Attrezzatura }) {
             </div>
           )}
           <p className="testo-tenue">
-            Dalla fase 3 uscite e rientri si registrano dal terminale TC22 leggendo il codice a barre: qui si vedono tutti, e
+            Uscite e rientri si registrano dal terminale di magazzino TC22 leggendo l'etichetta: qui si vedono tutti, e
             l'ufficio può registrarli a mano.
           </p>
         </>

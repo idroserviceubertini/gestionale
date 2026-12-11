@@ -2,7 +2,7 @@
 
 La schermata **Magazzino** ha sei parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori**, **Bolle da foto**, **Da abbinare** e **Uscite e rientri**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Bolle da foto si caricano le foto delle bolle dei fornitori, che legge Claude, e aspettano quelle da verificare; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto; in Uscite e rientri ci sono le operazioni registrate dal terminale, con quelle da assegnare a un lavoro. Accanto a Bolle da foto, Da abbinare e Uscite e rientri c'è quante ne aspettano. I pulsanti stanno negli elenchi: aprendo un articolo, un'attrezzatura, un fornitore o un'operazione spariscono, e il collegamento sopra il titolo (per esempio **‹ Uscite e rientri**) riporta all'elenco. Negli elenchi e nelle schede si legge prima il nome dell'articolo, il codice è più piccolo accanto o sotto.
 
-Dal terminale Zebra TC22 i tecnici registrano uscite e rientri di materiale leggendo le etichette (vedi [Il terminale di magazzino](#il-terminale-di-magazzino-tc22)). Dall'ufficio si preparano articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, si caricano le bolle dalle foto, le fatture dal file XML della fattura elettronica e bolle e fatture da un file Excel, si stampano le etichette e si controllano uscite e rientri del terminale (vedi [Uscite e rientri in ufficio](#uscite-e-rientri-in-ufficio)).
+Dal terminale Zebra TC22 i tecnici registrano uscite e rientri di materiale e attrezzature leggendo le etichette (vedi [Il terminale di magazzino](#il-terminale-di-magazzino-tc22)). Dall'ufficio si preparano articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, si caricano le bolle dalle foto, le fatture dal file XML della fattura elettronica e bolle e fatture da un file Excel, si stampano le etichette e si controllano uscite e rientri del terminale (vedi [Uscite e rientri in ufficio](#uscite-e-rientri-in-ufficio)).
 
 ## Il codice
 
@@ -11,6 +11,7 @@ Ogni articolo e ogni attrezzatura ha un codice: quello stampato sull'etichetta i
 - Il codice è unico: lo stesso codice non può stare su due articoli, e nemmeno su un articolo e un'attrezzatura, altrimenti il terminale non saprebbe cosa ha letto. Maiuscole e minuscole non contano.
 - Un articolo nuovo senza codice prende il numero di 8 cifre che segue quelli di Levante, dal 12973698 in poi; i numeri già usati si saltano. Finché si creano articoli anche in Levante i due programmi possono dare lo stesso numero a cose diverse: l'app non accetta due codici uguali, ma conviene creare gli articoli in un posto solo.
 - Negli import fa fede il codice: se in un file un articolo ha un nome diverso ma lo stesso codice, è lo stesso articolo e l'anteprima segnala il cambio di nome.
+- Quando due articoli doppi si uniscono, il codice di quello che sparisce resta valido: le sue etichette portano all'articolo rimasto e nessun articolo o attrezzatura nuova può prendere quel codice (vedi [Unire due articoli doppi](#unire-due-articoli-doppi)).
 
 ## Gli articoli
 
@@ -72,6 +73,28 @@ Lo stesso materiale si compra da più fornitori e ognuno lo chiama con il suo co
 - Spazi e maiuscole non contano: "his 123 45" e "HIS12345" sono lo stesso codice.
 - Per ogni fornitore un codice porta a un solo articolo. Se lo aggiungi a un secondo articolo, l'app dice a quale è già assegnato.
 - I codici si aggiungono anche con l'import (colonne "Codici EDIF", "Codici AEF"…) e si imparano abbinando le righe di bolle e fatture: vedi sotto.
+- Accanto a ogni codice la tabella mostra la **descrizione del fornitore** (come lo chiama nell'ultimo documento caricato), la **data dell'ultimo acquisto** e l'**ultimo costo** pagato a quel fornitore, già nell'unità dell'articolo. Si aggiornano da soli caricando bolle e fatture con quel codice; per i codici imparati prima della versione 0.18.0 compaiono dal primo carico successivo.
+
+**Confezioni.** Se un fornitore vende a confezioni quello che in magazzino si conta a pezzi (per esempio EDIF "KIT 10 DADI" in sf, con 10 dadi in una), premi **Confezione** accanto al suo codice e scrivi l'unità del fornitore (sf) e quante unità dell'articolo ci sono in una (10). Da quel momento, caricando bolle e fatture con quel codice, l'app converte da sola: 3 sf diventano 30 pz in giacenza e un costo di 2,50 € a sf diventa 0,25 € a pz. La conversione vale quando il documento è nell'unità del fornitore o non scrive l'unità; se il documento è già nell'unità dell'articolo non cambia niente. Con **Togli la confezione** il codice torna normale. La confezione si può scrivere anche in Da abbinare, quando si abbina la prima volta.
+
+### I codici produttore
+
+Il codice produttore è il codice con cui la casa produttrice chiama l'articolo, con la sua marca: per esempio GEWISS GW44206. È uguale da qualsiasi fornitore, quindi serve a riconoscere l'articolo anche nella prima bolla o fattura di un fornitore da cui non l'hai mai comprato. Nella scheda, sezione **Codici produttore**, si aggiungono marca e codice (la marca si sceglie tra quelle già usate, per scriverla sempre allo stesso modo) e si tolgono con **Togli**.
+
+- Una marca con un codice porta a un solo articolo. Spazi e maiuscole non contano; nella marca non conta nemmeno la punteggiatura (G.E.W. e GEW sono uguali). Lo stesso codice con due marche diverse (GEW e GEWISS) può stare sullo stesso articolo.
+- I fornitori che scrivono la sigla della marca all'inizio dei loro codici, come EDIF ("GEW GW44206"), hanno nella loro scheda la casella **I suoi codici cominciano con la sigla della marca**: ogni loro codice imparato diventa da solo anche un codice produttore, con la sigla come marca. I codici EDIF già presenti sono stati ricopiati l'11 dicembre (169). Se attivi la casella per un altro fornitore, vale per i codici imparati da quel momento.
+- Caricando bolle e fatture (foglio Carichi, bolla da foto, fattura XML), una riga che non si riconosce dal codice del fornitore si riconosce dal codice produttore solo se il codice della riga è un codice produttore noto **e** la marca compare nella riga (anche come sigla: GEW per GEWISS), e solo se porta a un articolo solo. La riga ha l'avviso "Riconosciuto da marca e codice produttore: controlla che sia l'articolo giusto" e, caricando, l'app impara anche il codice di quel fornitore. Nella bolla da foto la riga è evidenziata.
+- Se manca la marca, o il codice è solo nella descrizione, la riga va in **Da abbinare** con l'articolo proposto (vedi sotto): un codice nella descrizione può essere quello di un altro articolo, per esempio "PLENUM PER DAIKIN FBA50A9" cita il codice dell'unità interna.
+
+### Unire due articoli doppi
+
+Lo stesso materiale può finire in magazzino due volte, per esempio una volta da Levante e una da una bolla, o con due descrizioni diverse. In fondo alla scheda di uno dei due c'è **Unisci a un altro articolo**: **Cerca il doppione** mostra gli articoli più simili (con le parole in comune) e una ricerca per codice, descrizione, marca o codice fornitore. Scelto l'altro, una tabella mette a confronto i due articoli; si sceglie **Quale tenere**, si preme **Unisci gli articoli** e si conferma.
+
+- Resta l'articolo scelto, con il suo codice, la descrizione e il ricarico. Il costo è il più recente dei due; marca, fornitore abituale, ubicazione e scorta minima si prendono dall'altro se mancano; le note si uniscono, con una riga che ricorda l'unione.
+- Passano all'articolo che resta giacenza e movimenti (inventari, uscite e rientri), righe delle bolle, righe dei rapportini ed extra, codici dei fornitori e codici produttore e righe già abbinate in Da abbinare. L'altro articolo sparisce.
+- Le etichette dell'articolo che sparisce valgono ancora: il terminale le legge come l'articolo che resta. Nella scheda, **Etichette di articoli uniti** elenca questi codici; quando le etichette sugli scaffali sono state sostituite, **Togli** li leva e il codice torna libero.
+- Non si uniscono un materiale e una lavorazione, né due articoli con unità di misura diverse (per esempio pz e m), perché le giacenze non si possono sommare: se sono davvero lo stesso articolo, prima si corregge l'unità e la quantità di uno dei due.
+- L'unione non si può annullare. Un export fatto prima dell'unione, se reimportato, segnala come errore le righe con il codice dell'articolo sparito.
 
 ### Giacenza e inventario
 
@@ -144,7 +167,7 @@ Si carica una bolla alla volta, con al massimo 8 pagine.
 - **Fornitore**: scelto dall'elenco dei fornitori, dal nome o dalla partita IVA scritti sulla bolla. La partita IVA di Idroservice (02891490423), che sulle bolle compare come destinatario, non conta mai come quella del fornitore. Se Claude non lo riconosce, sotto c'è il nome letto sulla bolla: se il fornitore non è nell'elenco va aggiunto da **Fornitori** e poi si ricarica la pagina.
 - **Numero** e **Data** del DDT. Sotto la data c'è come è scritta sulla bolla.
 - **Consegnata in**: **Magazzino** o il cantiere dove è arrivata la merce. Ogni bolla carica il magazzino: il cantiere è un'indicazione, che serve a proporre la bolla sui rapportini di quel lavoro e a ricordarla nella sua scheda. Il materiale va al lavoro solo quando il rapportino dice di averlo usato ("vedi bolla", vedi [Rapportini](07-rapportini.md#materiale-arrivato-con-una-bolla)). Claude elenca le scritte della bolla che possono indicare un cantiere o un intervento: luogo di consegna, riferimento d'ordine con un nome, note stampate o a penna (per esempio "x Rossi", "cantiere via Zara Osimo", "2026/007"). Le trovi sotto il campo, in **Sulla bolla, per il cantiere**, con i **lavori che somigliano** (cliente, titolo, via e comune, prima quelli aperti): tocca quello giusto per sceglierlo. Se una scritta nomina senza dubbi un lavoro aperto (il numero 2026/007 o il titolo), il cantiere è già scelto; se ci sono scritte ma nessun lavoro sicuro, resta da scegliere; senza scritte è il magazzino. Se il lavoro non c'è ancora, crealo in un'altra scheda e premi **Aggiorna i lavori**: le correzioni fatte sulla bolla restano. Le scritte si vedono anche nell'elenco delle bolle da verificare, sotto il fornitore.
-- **Righe**: codice del fornitore, descrizione, quantità e unità, tutte correggibili, con **Togli** e **Aggiungi una riga**. Sotto ogni descrizione l'app dice cosa succederà: **Si carica** sull'articolo riconosciuto dal codice del fornitore, **Da abbinare** se il codice non è ancora noto, **Non si carica** per resi e quantità zero.
+- **Righe**: codice del fornitore, descrizione, quantità e unità, tutte correggibili, con **Togli** e **Aggiungi una riga**. Sotto ogni descrizione l'app dice cosa succederà: **Si carica** sull'articolo riconosciuto dal codice del fornitore (se il codice ha una confezione, anche la quantità convertita, per esempio "Si carica come 30 pz"), **Da abbinare** se il codice non è ancora noto, **Non si carica** per resi e quantità zero.
 
 Le righe evidenziate sono da controllare sulla foto: Claude ha un dubbio, la quantità stampata è stata corretta a penna (si carica quella corretta e sotto si vede quella stampata) oppure l'unità della bolla è diversa da quella dell'articolo (vedi sotto, Unità di misura). In cima ci sono i dubbi sul resto della bolla e le righe che Claude non ha trascritto perché non sono merce (trasporto, imballo, RAEE, CONAI e simili). I prezzi della bolla non si leggono: i costi li aggiorna la fattura.
 
@@ -205,23 +228,25 @@ La regola è semplice: **la bolla carica le quantità, la fattura aggiorna i cos
 
 Regole:
 
-- L'articolo si trova dal **Codice articolo**, altrimenti dal **Codice fornitore**. Se l'app non lo riconosce **non crea niente**: la riga va in **Da abbinare** (vedi sotto).
+- L'articolo si trova dal **Codice articolo**, altrimenti dal **Codice fornitore**, altrimenti da marca e codice produttore (vedi [I codici produttore](#i-codici-produttore)). Se l'app non lo riconosce **non crea niente**: la riga va in **Da abbinare** (vedi sotto).
 - Un codice fornitore scritto accanto a un codice articolo si aggiunge ai codici di quell'articolo.
 - Ogni bolla (fornitore, numero, data) si carica una volta sola: se c'è già, la si salta.
 - Nell'anteprima si sceglie, in **Consegnata in**, dove è arrivata ogni bolla: **Magazzino** o un lavoro. Tutte caricano il magazzino; il cantiere è un'indicazione per i rapportini (vedi sopra). L'app lo propone dalla colonna Cantiere; se non riconosce il cantiere chiede di sceglierlo.
 - Costi (solo fattura): per ogni articolo vale il documento più recente e, nello stesso documento, il prezzo più alto. Se in magazzino c'è un costo con una data più recente, non cambia. Le righe a costo zero (omaggi) e quelle negative (resi, note di credito) si saltano.
-- **Unità di misura**: prima di confrontarle l'app traduce le sigle dei fornitori (NR, N e NUM diventano pz; MT e ML diventano m; CF diventa conf), quindi NR al posto di pz va bene così. Una riga riconosciuta si carica sempre nell'unità dell'articolo, con la quantità scritta: se l'unità è davvero diversa (per esempio 2 CF su un articolo in pz, con scatole da 10) l'app la segnala con "Unità diversa" e la quantità va corretta a mano (20) cambiando l'unità in pz, altrimenti entrerebbero 2 pezzi invece di 20. Per la fattura l'avviso chiede di controllare che il costo sia per l'unità dell'articolo. La conversione automatica (fattore di conversione sul codice del fornitore, per esempio CF = 10 pz) arriverà più avanti.
+- **Unità di misura**: prima di confrontarle l'app traduce le sigle dei fornitori (NR, N e NUM diventano pz; MT e ML diventano m; CF diventa conf), quindi NR al posto di pz va bene così. Una riga riconosciuta si carica sempre nell'unità dell'articolo. Se il codice del fornitore ha una **confezione** (vedi I codici dei fornitori), l'app converte da sola quantità e costo e sotto la riga scrive com'era sul documento, per esempio "Convertita: sul documento 3 sf a 2,50 € (1 sf = 10 pz)". Se invece l'unità è diversa e il codice non ha una confezione (per esempio 2 CF su un articolo in pz, con scatole da 10) l'app la segnala con "Unità diversa" e la quantità va corretta a mano (20) cambiando l'unità in pz, altrimenti entrerebbero 2 pezzi invece di 20; per la fattura l'avviso chiede di controllare che il costo sia per l'unità dell'articolo. Se il fornitore lo vende sempre così, conviene scrivere la confezione sul suo codice: dalla volta dopo la conversione è automatica.
 - Finché ci sono righe con errori non si carica niente. Il carico si registra tutto insieme: se qualcosa va storto non resta scritto niente, così nessuna bolla resta a metà.
 
 ### Da abbinare
 
 Qui finiscono le righe che l'app non ha riconosciuto. Righe uguali (stesso fornitore e stesso codice) stanno insieme e si abbinano in una volta. Con **Abbina** si apre la riga e si sceglie:
 
-- **È questo**, accanto a uno degli articoli proposti o a uno trovato con la ricerca. L'app propone gli articoli che hanno lo stesso codice presso un altro fornitore, la stessa descrizione, il codice del fornitore scritto nella descrizione (va controllato: a volte sbaglia) o una descrizione simile. Le descrizioni simili partono dalla più vicina: contano le parole in comune, e di più misure e codici (32X3, 3/4, 41.10.20) e le parole rare; un'abbreviazione vale come la parola intera (RACC come RACCORDO). Accanto a ogni proposta ci sono le parole in comune. Si confrontano descrizione, marca e codici fornitore degli articoli. Anche i risultati della ricerca partono dai più simili alla riga. Nessuna proposta si abbina da sola.
+- **È questo**, accanto a uno degli articoli proposti o a uno trovato con la ricerca. L'app propone gli articoli che hanno lo stesso codice presso un altro fornitore, lo stesso codice produttore (più in alto se nella riga c'è anche la marca; se è solo nella descrizione va controllato), la stessa descrizione, il codice del fornitore scritto nella descrizione (va controllato: a volte sbaglia) o una descrizione simile. Le descrizioni simili partono dalla più vicina: contano le parole in comune, e di più misure e codici (32X3, 3/4, 41.10.20) e le parole rare; un'abbreviazione vale come la parola intera (RACC come RACCORDO). Accanto a ogni proposta ci sono le parole in comune. Si confrontano descrizione, marca e codici fornitore degli articoli. Anche i risultati della ricerca partono dai più simili alla riga. Nessuna proposta si abbina da sola.
 - **Crea articolo nuovo**, se l'articolo non c'è: crea l'articolo con il codice automatico e il fornitore della riga, e gli collega il codice del fornitore, così la prossima volta la riga si riconosce da sola. Conviene una descrizione generica, che vada bene anche per lo stesso materiale di altre marche, per esempio "Interruttore bipolare 16A". Poi si apre la scheda e si stampa l'etichetta.
+
+**Unità diverse.** Se la riga è in un'unità diversa da quella dell'articolo scelto (la riga in sf, l'articolo in pz), dopo **È questo** l'app chiede quanti pz ci sono in 1 sf e mostra l'effetto su quantità e costo della riga. **Abbina con la conversione** converte le righe nell'unità del fornitore e scrive la confezione sul codice, così la volta dopo la conversione è automatica; **Abbina senza conversione** abbina così com'è (per esempio se la quantità è già in pezzi). Lo stesso vale creando un articolo nuovo: se scegli un'unità diversa da quella della riga compare il campo "1 sf = quanti pz?", che si può lasciare vuoto.
 - **Non è materiale: scarta**, per righe come trasporto e imballo: non entrano in magazzino e non cambiano costi.
 
-Quando la riga ha una proposta forte (stesso codice presso un altro fornitore, stessa descrizione o codice scritto nella descrizione), la proposta compare già nell'elenco, sotto la descrizione: va controllata prima di creare un articolo, per non fare doppioni.
+Quando la riga ha una proposta forte (stesso codice presso un altro fornitore, codice produttore, stessa descrizione o codice scritto nella descrizione), la proposta compare già nell'elenco, sotto la descrizione: va controllata prima di creare un articolo, per non fare doppioni.
 
 **Più righe insieme (in blocco).** Con le caselle a sinistra si scelgono più righe; la casella nell'intestazione sceglie tutte quelle **senza** una proposta forte, che sono quasi sempre articoli davvero nuovi. Compare una barra con due azioni, e ognuna chiede conferma prima di fare qualcosa:
 
@@ -265,14 +290,14 @@ Sul TC22 l'app si apre in Chrome con l'accesso **Magazzino** e mostra solo quest
 Ogni operazione ha quattro passi, riassunti nella fascia azzurra in alto: toccando una voce (**Chi**, **Cosa**, **Lavoro**) la si cambia senza perdere gli articoli già letti.
 
 1. **Chi sei?**: il tecnico tocca il suo nome. Ci sono le persone interne e attive di Ore e personale.
-2. **Cosa fai?**: **Uscita** se prende materiale, **Rientro** se riporta materiale non usato.
-3. **Per quale lavoro?**: i cantieri e gli interventi accettati o in corso, con il cliente; si cerca per cliente, via, comune, numero o per i nomi usati sui rapportini. Se il lavoro non c'è, **Non lo trovo: scrivo il nome** fa scrivere cliente, via o comune: l'uscita resta **da assegnare** e l'ufficio la collega al lavoro giusto.
-4. **Leggi il materiale**: si punta l'etichetta e si preme il tasto giallo. Ogni lettura aggiunge l'articolo, o ne aumenta di 1 la quantità se c'è già; il terminale vibra e dice cosa ha letto. La quantità si cambia con **−** e **+** o toccando il numero e scrivendola (metri e chili anche con i decimali, per esempio 25,5); **Togli** leva la riga. Se l'etichetta manca o non si legge: **Cerca per nome** o **Scrivi il codice**. Alla fine **Registra l'uscita** (o il rientro).
+2. **Cosa fai?**: **Uscita** se prende materiale o attrezzature, **Rientro** se riporta materiale non usato o attrezzature.
+3. **Per quale lavoro?**: i cantieri e gli interventi accettati o in corso, con il cliente; si cerca per cliente, via, comune, numero o per i nomi usati sui rapportini. Se il lavoro non c'è, **Non lo trovo: scrivo il nome** fa scrivere cliente, via o comune: l'uscita resta **da assegnare** e l'ufficio la collega al lavoro giusto. Chi prende o riporta solo attrezzature, senza materiale, tocca **Solo attrezzature, senza lavoro** in cima.
+4. **Leggi**: si punta l'etichetta e si preme il tasto giallo. Ogni lettura aggiunge l'articolo, o ne aumenta di 1 la quantità se c'è già; il terminale vibra e dice cosa ha letto. La quantità si cambia con **−** e **+** o toccando il numero e scrivendola (metri e chili anche con i decimali, per esempio 25,5); **Togli** leva la riga. Le etichette delle attrezzature finiscono sotto, in **Attrezzature** (vedi [Le attrezzature dal terminale](#le-attrezzature-dal-terminale)). Se l'etichetta manca o non si legge: **Cerca per nome** (articoli e attrezzature) o **Scrivi il codice**. Alla fine **Registra l'uscita** (o il rientro): materiale e attrezzature si registrano insieme.
 
 Cosa può succedere:
 
 - **Codice non trovato**: l'etichetta non corrisponde a nessun articolo attivo. Si cerca l'articolo per nome; se non c'è, il pezzo si mette da parte per l'ufficio.
-- Il codice di un'**attrezzatura** (ATT0001...) per ora non si registra dal terminale: i prestiti si segnano in ufficio, dalla scheda dell'attrezzatura, finché non arriva la parte del terminale per le attrezzature.
+- Con **Solo attrezzature** il materiale non si registra: il terminale lo dice e, per prenderlo, si tocca **Lavoro** in alto e si sceglie il lavoro.
 - Le **lavorazioni** non escono dal magazzino.
 - Se il codice letto è il codice di un fornitore, l'app trova l'articolo dai codici dei fornitori; se porta a più articoli chiede quale.
 - **Senza Wi-Fi** la registrazione non parte: le letture restano sullo schermo e si riprova. Anche se la prima volta il terminale non ha ricevuto la risposta, l'operazione non viene registrata due volte.
@@ -280,6 +305,16 @@ Cosa può succedere:
 - Dopo la registrazione **Altra operazione** riparte con la stessa persona, **Ho finito** torna alla scelta del nome; dopo 45 secondi ci torna da solo.
 
 Ogni uscita copia il prezzo di vendita dell'articolo in quel momento, come i rapportini; se l'articolo non ha un costo resta senza prezzo. Uscite e rientri cambiano subito la giacenza e si vedono nella scheda dell'articolo, in **Movimenti**, con il lavoro o la scritta **Da assegnare** e il nome scritto dal tecnico; toccando Uscita o Rientro si apre l'operazione. In ufficio si controllano tutte in [Uscite e rientri](#uscite-e-rientri-in-ufficio).
+
+### Le attrezzature dal terminale
+
+Le etichette delle attrezzature (ATT0001... o il codice scritto nella scheda) si leggono nella stessa operazione del materiale. Ogni attrezzatura entra una volta sola, senza quantità.
+
+- **All'uscita** si apre il prestito: chi la prende, quando e per quale lavoro (o il nome scritto, o nessun lavoro). Per i gruppi il terminale mostra cosa contengono. Se l'attrezzatura risultava ancora fuori, perché qualcuno non ha registrato il rientro, il terminale lo dice e alla registrazione quel prestito si chiude da solo, con una nota nello storico. Se all'ultimo rientro mancava qualcosa, il terminale lo ricorda.
+- **Al rientro** il prestito si chiude con chi la riporta, anche se l'aveva presa un altro. Per un **gruppo** compare l'elenco di cosa contiene: si tocca quello che manca (per i pezzi uguali, con **−** e **+**, quanti ne mancano) e si conferma, oppure **C'è tutto**. **Ricontrolla** riapre l'elenco prima di registrare. Un'attrezzatura che risulta già in magazzino non si aggiunge: non c'è niente da registrare.
+- Cambiando tra uscita e rientro le attrezzature lette si tolgono e si rileggono, perché i controlli sono diversi.
+
+L'ufficio vede tutto nella scheda dell'attrezzatura (vedi [Le attrezzature](#le-attrezzature)). Le attrezzature non hanno valore e non entrano nei conti del lavoro.
 
 ### Preparare il TC22
 
@@ -298,7 +333,7 @@ In **Magazzino**, **Uscite e rientri** ci sono le operazioni registrate dal term
 
 ### Assegnare a un lavoro
 
-Si spuntano una o più operazioni da assegnare (di solito quelle con lo stesso nome) e sotto i filtri compare **Assegna a un lavoro**: l'app propone i lavori che somigliano ai nomi scritti dai tecnici, oppure si cerca per numero, titolo, cliente, via o comune. Si può scegliere anche un lavoro chiuso, fatturato o incassato (per esempio un rientro dopo la chiusura): l'app avvisa che quei materiali non sono nelle fatture già registrate. Con **Ricorda tra i nomi del lavoro**, già spuntato, il nome scritto dal tecnico si aggiunge ai nomi del lavoro, così la volta dopo il terminale lo trova cercando quel nome. Il nome scritto resta comunque nell'operazione, come promemoria.
+Si spuntano una o più operazioni da assegnare (di solito quelle con lo stesso nome) e sotto i filtri compare **Assegna a un lavoro** (le attrezzature uscite nella stessa operazione prendono lo stesso lavoro): l'app propone i lavori che somigliano ai nomi scritti dai tecnici, oppure si cerca per numero, titolo, cliente, via o comune. Si può scegliere anche un lavoro chiuso, fatturato o incassato (per esempio un rientro dopo la chiusura): l'app avvisa che quei materiali non sono nelle fatture già registrate. Con **Ricorda tra i nomi del lavoro**, già spuntato, il nome scritto dal tecnico si aggiunge ai nomi del lavoro, così la volta dopo il terminale lo trova cercando quel nome. Il nome scritto resta comunque nell'operazione, come promemoria.
 
 ### Correggere o eliminare un'operazione
 
@@ -308,7 +343,8 @@ Toccando una riga si apre l'operazione. In cima si cambiano **Cosa** (uscita o r
 - Per i pezzi la quantità è un numero intero; metri, chili e litri ammettono i decimali. Una quantità o un prezzo sbagliati si segnano in rosso con il perché sotto il campo; premendo **Salva le correzioni** il riepilogo di cosa sistemare compare sopra il pulsante.
 - Il prezzo è quello di vendita copiato all'uscita. Cambiarlo qui vale solo per quella riga, cioè per il valore del materiale in quel lavoro: costo e prezzo dell'articolo in magazzino non cambiano. Una riga è senza prezzo quando l'articolo, all'uscita, non aveva ancora un costo d'acquisto e quindi nemmeno un prezzo di vendita; se nel frattempo il costo è arrivato con la fattura, **Prendi i prezzi di oggi** scrive il prezzo attuale, altrimenti si scrive a mano.
 - Un articolo dimenticato non si aggiunge qui: si registra un'altra operazione dal **Terminale**, anche dall'ufficio.
-- **Elimina l'operazione** toglie tutte le sue righe, dopo una conferma: non si può annullare.
+- **Elimina l'operazione** toglie tutte le sue righe, dopo una conferma: non si può annullare. Le attrezzature lette nella stessa operazione non cambiano: si sistemano dalla loro scheda.
+- Qui ci sono solo le righe di materiale: un'operazione di sole attrezzature non compare, si vede nella scheda dell'attrezzatura.
 
 Nella scheda del lavoro la parte **Materiali dal magazzino** mostra cosa è uscito per quel lavoro: vedi [Cantieri e interventi](04-lavori.md#materiali-dal-magazzino). Uscite meno rientri entrano nei conti del lavoro e in **Da fatturare**, insieme ai materiali scritti sui rapportini; le operazioni da assegnare contano solo dopo l'assegnazione (vedi [Quali materiali contano](04-lavori.md#quali-materiali-contano)).
 
@@ -332,16 +368,18 @@ Sono gli attrezzi che si prendono in magazzino e si riportano: pressatrici, avvi
 - **Gruppo di attrezzi**: più attrezzi che escono sempre insieme con un solo codice. Invece di leggere dieci etichette se ne legge una. Nella scheda si scrive cosa contiene, un attrezzo per riga; per più pezzi uguali si mette la quantità con una x davanti, per esempio "2 x chiave a pappagallo". Al rientro serve a controllare che torni tutto.
 - **Codice**: se lo lasci vuoto lo assegna l'app (ATT0001, ATT0002...). È quello da stampare sull'etichetta.
 
-L'elenco dice per ognuna se è **In magazzino** o **Fuori**, con chi l'ha presa, per quale lavoro e da quando. Il filtro **Dove si trova** mostra solo quelle fuori.
+L'elenco dice per ognuna se è **In magazzino** o **Fuori**, con chi l'ha presa, per quale lavoro (o il nome scritto sul terminale) e da quando. Un gruppo rientrato con dei pezzi mancanti ha sotto **Rientrata incompleta** con cosa manca. Il filtro **Dove si trova** mostra solo quelle fuori o solo quelle rientrate incomplete.
 
-Nella scheda, **Uscite e rientri** ha lo storico. Finché il terminale non è in uso l'ufficio registra a mano l'uscita (chi la prende, per quale lavoro, una nota) e poi il rientro. Un'attrezzatura fuori non può uscire una seconda volta prima del rientro. Le attrezzature non si eliminano: si disattivano e lo storico resta.
+Nella scheda, **Uscite e rientri** ha lo storico: uscita, chi e per quale lavoro, rientro con chi l'ha riportata e cosa mancava. Di solito uscite e rientri arrivano dal terminale (vedi [Le attrezzature dal terminale](#le-attrezzature-dal-terminale)); l'ufficio può registrarli anche a mano: l'uscita con chi la prende, il lavoro e una nota, il rientro con chi la riporta e, per i gruppi, cosa manca (vuoto se c'è tutto). Un'attrezzatura fuori non può uscire una seconda volta prima del rientro.
+
+Se all'ultimo rientro mancava qualcosa, in cima allo storico c'è l'avviso con cosa mancava: quando i pezzi sono stati ritrovati o sistemati, **Ritrovato tutto** toglie l'avviso, e nello storico resta quello che mancava con la data in cui è stato ritrovato. Se un pezzo è perso per sempre, conviene anche toglierlo da **Cosa contiene il gruppo**. Le attrezzature non si eliminano: si disattivano e lo storico resta.
 
 ## I fornitori
 
-L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale; il numero porta agli articoli. La scheda ha nome, partita IVA, telefono, email e note. Due fornitori con lo stesso nome non si possono creare: maiuscole, punti e forma societaria non contano, quindi "Cambielli" e "CAMBIELLI S.p.A." sono lo stesso. I fornitori non si eliminano: si disattivano, e articoli e bolle restano collegati.
+L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale; il numero porta agli articoli. La scheda ha nome, partita IVA, telefono, email, note e la casella **I suoi codici cominciano con la sigla della marca** (attiva per EDIF: vedi [I codici produttore](#i-codici-produttore)). Due fornitori con lo stesso nome non si possono creare: maiuscole, punti e forma societaria non contano, quindi "Cambielli" e "CAMBIELLI S.p.A." sono lo stesso. I fornitori non si eliminano: si disattivano, e articoli e bolle restano collegati.
 
 **Unire due fornitori.** Se lo stesso fornitore è stato creato due volte (per esempio "Pesaresi" e "PESARESI RENATO S.R.L."), in fondo alla scheda di uno dei due c'è **Unisci a un altro fornitore**: scegli l'altro, scegli quale nome tenere, premi **Unisci i fornitori** e conferma. Resta un solo fornitore, con il nome scelto: articoli, codici fornitore, bolle e righe in Da abbinare passano a lui; partita IVA, telefono, email e note si tengono se ci sono in uno dei due (le note di tutti e due). Se lo stesso codice fornitore porta a due articoli diversi, vale quello del fornitore di cui hai tenuto il nome. L'app non unisce due fornitori con partite IVA diverse, né due che hanno la stessa bolla (stesso numero e stessa data): sono quasi sempre fornitori diversi o una bolla caricata due volte. L'unione non si può annullare.
 
 ## Cosa arriva dopo
 
-- Fase 3: prestiti delle attrezzature dal terminale; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.
+- Fase 3: Unione degli articoli doppi, confezioni sul codice del fornitore e codici produttore sono arrivati con la versione 0.19.0; restano i ritocchi dopo le prove.

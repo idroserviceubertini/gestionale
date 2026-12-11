@@ -22,9 +22,11 @@ interface Modulo {
   telefono: string
   email: string
   note: string
+  /** I suoi codici cominciano con la sigla della marca (EDIF): diventano anche codici produttore. */
+  codici_con_marca: boolean
 }
 
-const MODULO_VUOTO: Modulo = { denominazione: '', partita_iva: '', telefono: '', email: '', note: '' }
+const MODULO_VUOTO: Modulo = { denominazione: '', partita_iva: '', telefono: '', email: '', note: '', codici_con_marca: false }
 
 function daFornitore(f: Fornitore): Modulo {
   return {
@@ -33,6 +35,7 @@ function daFornitore(f: Fornitore): Modulo {
     telefono: f.telefono ?? '',
     email: f.email ?? '',
     note: f.note ?? '',
+    codici_con_marca: f.codici_con_marca,
   }
 }
 
@@ -93,7 +96,7 @@ export function FornitoreScheda() {
   const modificato = (Object.keys(MODULO_VUOTO) as (keyof Modulo)[]).some((c) => modulo[c] !== iniziale[c])
   useAvvisoUscita(modificato)
 
-  function cambia(campo: keyof Modulo, valore: string) {
+  function cambia<K extends keyof Modulo>(campo: K, valore: Modulo[K]) {
     setModulo((m) => ({ ...m, [campo]: valore }))
     setEsito(null)
   }
@@ -104,6 +107,7 @@ export function FornitoreScheda() {
     telefono: normalizzaTelefono(modulo.telefono),
     email: normalizzaEmail(modulo.email),
     note: modulo.note.trim() || null,
+    codici_con_marca: modulo.codici_con_marca,
   }
   const avvisi = [
     ...(dati.partita_iva && !partitaIvaValida(dati.partita_iva) ? ['Partita IVA non valida.'] : []),
@@ -225,6 +229,15 @@ export function FornitoreScheda() {
               placeholder="Per esempio: agente di zona, giorni di consegna, sconti concordati"
               onChange={(e) => cambia('note', e.target.value)}
             />
+          </label>
+          <label className="spunta campo--largo">
+            <input
+              type="checkbox"
+              checked={modulo.codici_con_marca}
+              onChange={(e) => cambia('codici_con_marca', e.target.checked)}
+            />
+            I suoi codici cominciano con la sigla della marca, come EDIF ("GEW GW44206"): ogni codice imparato diventa anche un
+            codice produttore, che riconosce l'articolo con gli altri fornitori
           </label>
         </Gruppo>
 

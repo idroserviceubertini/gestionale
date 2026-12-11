@@ -1,5 +1,6 @@
 import type { Articolo } from './articoli'
 import { chiaveCodice, type CodiceFornitore } from './codiciFornitore'
+import { cercaProduttore, type IndiceProduttore } from './codiciProduttore'
 import { gettoni, indiceSomiglianza, piuSimili, somiglianza, type IndiceSomiglianza } from './somiglianza'
 import { supabase, type Riga } from './supabase'
 
@@ -91,11 +92,18 @@ function testoGruppo(gruppo: GruppoDaAbbinare): string {
 /**
  * Articoli proposti per un gruppo, dal più probabile. Nessuno si abbina da solo: decide chi abbina.
  * - stesso codice usato per lo stesso articolo da un altro fornitore;
+ * - codice produttore noto nel codice o nella descrizione della riga (più forte se c'è anche la marca);
  * - stessa descrizione, senza contare spazi, maiuscole e il prefisso "TH/";
  * - codice del fornitore scritto nella descrizione dell'articolo (con Levante dava anche falsi positivi);
  * - descrizioni simili: parole in comune pesate per rarità, con misure e codici che contano di più (somiglianza.ts).
  */
-export function candidati(gruppo: GruppoDaAbbinare, articoli: Articolo[], codici: CodiceFornitore[], quanti = 8): Candidato[] {
+export function candidati(
+  gruppo: GruppoDaAbbinare,
+  articoli: Articolo[],
+  codici: CodiceFornitore[],
+  quanti = 8,
+  produttori?: IndiceProduttore,
+): Candidato[] {
   const materiali = articoli.filter((a) => a.tipo === 'materiale' && a.attivo)
   const perId = new Map(materiali.map((a) => [a.id, a]))
   const punteggi = new Map<string, Candidato>()
@@ -120,6 +128,14 @@ export function candidati(gruppo: GruppoDaAbbinare, articoli: Articolo[], codici
         if (pezzi.some((p) => descrizione.includes(` ${p} `))) proponi(a, 70, 'Codice nella descrizione: controlla')
       }
   }
+
+  if (produttori)
+    for (const t of cercaProduttore(produttori, gruppo.codiceFornitore, gruppo.descrizione)) {
+      const nome = `${t.codice.marca} ${t.codice.codice}`
+      if (t.nelCodice)
+        proponi(perId.get(t.codice.articolo_id), t.conMarca ? 97 : 93, t.conMarca ? `Stessi marca e codice produttore (${nome})` : `Stesso codice produttore (${nome}): controlla la marca`)
+      else proponi(perId.get(t.codice.articolo_id), t.conMarca ? 85 : 72, `Codice produttore ${nome} nella descrizione: controlla`)
+    }
 
   const descrizione = normale(gruppo.descrizione)
   for (const a of materiali) if (normale(a.descrizione) === descrizione) proponi(a, 90, 'Stessa descrizione')
@@ -167,19 +183,33 @@ export function cercaArticoli(
   return trovati.slice(0, quanti)
 }
 
-/** Abbina il gruppo (basta una riga: il database prende anche le altre uguali). Restituisce le righe abbinate. */
-export async function abbina(rigaId: string, articoloId: string): Promise<number> {
-  const { data, error } = await supabase.rpc('abbina_riga', { p_riga: rigaId, p_articolo: articoloId })
+/**
+ * Abbina il gruppo (basta una riga: il database prende anche le altre uguali). Restituisce le righe abbinate. Con il
+ * fattore la riga è in confezioni (1 sf = 10 pz): le righe nella stessa unità si convertono e il codice del fornitore
+ * ricorda unità e fattore per i carichi successivi.
+ */
+export async function abbina(rigaId: string, articoloId: string, fattore: number | null = null): Promise<number> {
+  const { data, error } = fattore
+    ? await supabase.rpc('abbina_riga_con_fattore', { p_riga: rigaId, p_articolo: articoloId, p_fattore: fattore })
+    : await supabase.rpc('abbina_riga', { p_riga: rigaId, p_articolo: articoloId })
   if (error) throw new Error(error.message)
   return data
 }
 
-export async function creaEAbbina(rigaId: string, descrizione: string, unita: string): Promise<{ id: string; codice: string; righe: number }> {
-  const { data, error } = await supabase.rpc('crea_articolo_da_riga', {
-    p_riga: rigaId,
-    p_descrizione: descrizione,
-    p_unita_misura: unita,
-  })
+export async function creaEAbbina(
+  rigaId: string,
+  descrizione: string,
+  unita: string,
+  fattore: number | null = null,
+): Promise<{ id: string; codice: string; righe: number }> {
+  const { data, error } = fattore
+    ? await supabase.rpc('crea_articolo_da_riga_con_fattore', {
+        p_riga: rigaId,
+        p_descrizione: descrizione,
+        p_unita_misura: unita,
+        p_fattore: fattore,
+      })
+    : await supabase.rpc('crea_articolo_da_riga', { p_riga: rigaId, p_descrizione: descrizione, p_unita_misura: unita })
   if (error) throw new Error(error.message)
   return data as { id: string; codice: string; righe: number }
 }
