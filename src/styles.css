@@ -3045,6 +3045,75 @@ tr.da-controllare > td:first-child {
   color: var(--rosso);
 }
 
+.terminale__solo {
+  align-self: flex-start;
+}
+
+.terminale__sezione {
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.terminale__nota {
+  color: var(--testo-tenue);
+  font-size: 13px;
+}
+
+.terminale__nota--avviso {
+  color: var(--arancio);
+  font-weight: 600;
+}
+
+.terminale__nota--ok {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.terminale__pezzi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terminale__pezzo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.terminale__pezzo > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--bordo-campo);
+  border-radius: var(--raggio-piccolo);
+  background: var(--bianco);
+  color: var(--testo);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.terminale__pezzo > button strong {
+  color: var(--verde);
+  white-space: nowrap;
+}
+
+.terminale__pezzo--manca > button {
+  border-color: var(--rosso);
+  background: var(--rosso-sfondo);
+}
+
+.terminale__pezzo--manca > button strong {
+  color: var(--rosso);
+}
+
 .terminale__fondo {
   position: sticky;
   bottom: 0;

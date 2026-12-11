@@ -48,7 +48,8 @@ export function AttrezzatureElenco() {
       if (tipo && a.tipo !== tipo) return false
       if (dove === 'magazzino' && a.fuori) return false
       if (dove === 'fuori' && !a.fuori) return false
-      const testo = [a.codice, a.descrizione, a.numero_serie, a.ubicazione, a.note, a.fuori ? chiELHa(a.fuori) : '']
+      if (dove === 'incompleta' && !a.mancanti) return false
+      const testo = [a.codice, a.descrizione, a.numero_serie, a.ubicazione, a.note, a.fuori ? chiELHa(a.fuori) : '', a.mancanti]
         .filter(Boolean)
         .join(' ')
         .toLowerCase()
@@ -57,6 +58,7 @@ export function AttrezzatureElenco() {
   }, [attrezzature, ricerca, tipo, dove, nonAttive])
   const nascoste = nonAttive ? 0 : attrezzature.filter((a) => !a.attiva).length
   const fuori = attrezzature.filter((a) => a.attiva && a.fuori).length
+  const incomplete = attrezzature.filter((a) => a.attiva && a.mancanti).length
   const filtriAttivi = Boolean(ricerca || tipo || dove || nonAttive)
 
   return (
@@ -95,6 +97,7 @@ export function AttrezzatureElenco() {
                 <option value="">Ovunque</option>
                 <option value="magazzino">In magazzino</option>
                 <option value="fuori">Fuori, presa da qualcuno</option>
+                <option value="incompleta">Rientrata incompleta</option>
               </select>
             </label>
             <label className="spunta filtri__spunta">
@@ -112,6 +115,12 @@ export function AttrezzatureElenco() {
                 <p>
                   <strong>{visibili.length}</strong> {visibili.length === 1 ? 'attrezzatura' : 'attrezzature'}
                   {fuori > 0 && <span className="testo-tenue"> · {fuori} fuori dal magazzino</span>}
+                  {incomplete > 0 && (
+                    <span className="testo-tenue">
+                      {' '}
+                      · {incomplete} {incomplete === 1 ? 'rientrata incompleta' : 'rientrate incomplete'}
+                    </span>
+                  )}
                   {nascoste > 0 && <span className="testo-tenue"> · {nascoste} non attive nascoste</span>}
                 </p>
                 {filtriAttivi && (
@@ -184,7 +193,10 @@ export function AttrezzatureElenco() {
                             </span>
                           </>
                         ) : (
-                          <span className="etichetta etichetta--ok">In magazzino</span>
+                          <>
+                            <span className="etichetta etichetta--ok">In magazzino</span>
+                            {a.mancanti && <span className="sotto sotto--avviso">Rientrata incompleta: manca {a.mancanti}</span>}
+                          </>
                         )}
                       </td>
                     </tr>
@@ -194,7 +206,7 @@ export function AttrezzatureElenco() {
             </div>
             <p className="testo-tenue">
               Le attrezzature non hanno costo e non vanno in fattura: servono a sapere chi le ha prese, quando e per quale
-              lavoro. Dalla fase 3 uscite e rientri si registrano dal terminale TC22 leggendo il codice a barre.
+              lavoro. Uscite e rientri si registrano dal terminale di magazzino TC22 leggendo l'etichetta, insieme al materiale.
             </p>
           </>
         )}
