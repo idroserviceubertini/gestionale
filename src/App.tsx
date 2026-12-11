@@ -16,7 +16,6 @@ import { FornitoreScheda } from './pagine/FornitoreScheda'
 import { FornitoriElenco } from './pagine/FornitoriElenco'
 import { Home } from './pagine/Home'
 import { Impostazioni } from './pagine/Impostazioni'
-import { InArrivo } from './pagine/InArrivo'
 import { LavoriElenco } from './pagine/LavoriElenco'
 import { LavoroScheda } from './pagine/LavoroScheda'
 import { PersonaleElenco } from './pagine/PersonaleElenco'
@@ -49,6 +48,10 @@ const BollaScheda = lazy(() => import('./pagine/BollaScheda').then((modulo) => (
 const Terminale = lazy(() => import('./pagine/Terminale').then((modulo) => ({ default: modulo.Terminale })))
 const UsciteRientri = lazy(() => import('./pagine/UsciteRientri').then((modulo) => ({ default: modulo.UsciteRientri })))
 const OperazioneScheda = lazy(() => import('./pagine/OperazioneScheda').then((modulo) => ({ default: modulo.OperazioneScheda })))
+const ScadenzeElenco = lazy(() => import('./pagine/ScadenzeElenco').then((modulo) => ({ default: modulo.ScadenzeElenco })))
+const ScadenzaScheda = lazy(() => import('./pagine/ScadenzaScheda').then((modulo) => ({ default: modulo.ScadenzaScheda })))
+const MezziElenco = lazy(() => import('./pagine/MezziElenco').then((modulo) => ({ default: modulo.MezziElenco })))
+const MezzoScheda = lazy(() => import('./pagine/MezzoScheda').then((modulo) => ({ default: modulo.MezzoScheda })))
 const CarichiImporta = lazy(() => import('./pagine/CarichiImporta').then((modulo) => ({ default: modulo.CarichiImporta })))
 
 export default function App() {
@@ -205,7 +208,54 @@ function Instradamento() {
             </Suspense>
           }
         />
-        <Route path="scadenze" element={<InArrivo schermata="scadenze" />} />
+        <Route
+          path="scadenze"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <ScadenzeElenco />
+            </Suspense>
+          }
+        />
+        <Route
+          path="scadenze/nuova"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <ScadenzaScheda />
+            </Suspense>
+          }
+        />
+        <Route
+          path="scadenze/furgoni"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <MezziElenco />
+            </Suspense>
+          }
+        />
+        <Route
+          path="scadenze/furgoni/nuovo"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <MezzoScheda />
+            </Suspense>
+          }
+        />
+        <Route
+          path="scadenze/furgoni/:id"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <MezzoScheda />
+            </Suspense>
+          }
+        />
+        <Route
+          path="scadenze/:id"
+          element={
+            <Suspense fallback={<Caricamento />}>
+              <ScadenzaScheda />
+            </Suspense>
+          }
+        />
         <Route path="personale" element={<PersonaleElenco />} />
         <Route
           path="personale/ore"

@@ -7,6 +7,8 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 | Data | Modifica |
 | --- | --- |
 | 11/12/2026 | Pull request #26 unita da Manu (0.16.0 online); chiave esterna di chi riporta le attrezzature (migrazione `riportato_da_personale` applicata dal connettore, pull request #29): stato e consegna aggiornati. |
+| 11/12/2026 | Unite in `main` la #26 e la #27 nel ramo della #28: conflitti di versione (0.20.0), Home, stato, decisioni, fasi e registro risolti tenendo entrambe le parti. |
+| 11/12/2026 | Fase 4 avviata, blocco 1 scadenze in ufficio (0.20.0, pull request #28, da provare): 1 decisione nuova, domande per Manu in docs/consegne, stato e fasi |
 | 11/12/2026 | Unita in `main` la pull request #26 (0.16.0) dentro il ramo della #27: conflitti di versione, stato, decisioni, fasi e registro risolti tenendo entrambe le parti. |
 | 11/12/2026 | Fase 3, blocco 4 parte 3, codici produttore (0.19.0, stessa pull request #27, migrazione `codici_produttore` applicata dal connettore, da provare): 1 decisione nuova, stato, fasi, prossimo passo e consegna aggiornati. |
 | 11/12/2026 | Fase 3, blocco 4 parte 2, confezioni sul codice del fornitore (0.18.0, stessa pull request #27, migrazione `confezioni_fornitore` applicata dal connettore, da provare): 1 decisione nuova, consegna aggiornata. |

@@ -102,7 +102,8 @@ Nascondere una schermata non protegge niente: i permessi veri sono le regole del
 | `/da-fatturare/fatture` | Registro delle fatture emesse con gli incassi; `?anno=` (0 = tutti), `?q=`, `?incasso=`, `?tipo=`; incasso di più fatture con `segna_incasso` | `src/pagine/FattureElenco.tsx` |
 | `/da-fatturare/fatture/nuova` e `/da-fatturare/fatture/<id>` | Registrazione o modifica di una fattura con `salva_fattura`, eliminazione con `elimina_fattura`; `?cliente=<id>` e `?lavori=<id>,<id>` precompilano la nuova | `src/pagine/FatturaScheda.tsx` |
 | `/certificazioni` | Certificazioni e pratiche di tutti i lavori con cosa manca; `?situazione=`, `?tipo=`, `?mancanti=1`, `?q=`; stato cambiato una alla volta o insieme | `src/pagine/CertificazioniElenco.tsx` |
-| `/scadenze` | Schermata in arrivo con cosa farà e in quale fase | `src/pagine/InArrivo.tsx` |
+| `/scadenze`, `/scadenze/nuova` e `/scadenze/<id>` | Scadenze con le viste Da guardare, Tutte le aperte e Fatte (`?vista=`, `?q=`, `?tipo=`); scheda con Segna fatta (`segna_scadenza_fatta`), riapertura ed eliminazione; `?mezzo=`, `?cliente=`, `?lavoro=`, `?attrezzatura=`, `?tipo=` precompilano la nuova | `src/pagine/ScadenzeElenco.tsx`, `src/pagine/ScadenzaScheda.tsx`, logica in `src/lib/scadenze.ts`, schede in `src/componenti/SchedeScadenze.tsx`, riquadri in `src/componenti/ScadenzeCollegate.tsx` (cliente, lavoro, furgone, attrezzatura) e `src/componenti/ScadenzeHome.tsx` |
+| `/scadenze/furgoni`, `/scadenze/furgoni/nuovo` e `/scadenze/furgoni/<id>` | Furgoni (tabella `mezzi`) con la prossima scadenza; scheda con targa, descrizione, note, disattivazione e scadenze | `src/pagine/MezziElenco.tsx`, `src/pagine/MezzoScheda.tsx` |
 | `/impostazioni` | Impostazioni, con i campi personalizzati in `src/pagine/ImpostazioniCampi.tsx` | `src/pagine/Impostazioni.tsx` |
 | `/guida` e `/guida/<pagina>` | Guida | `src/pagine/Guida.tsx` |
 | `/accesso` | Accesso e password dimenticata | `src/pagine/Accesso.tsx` |
