@@ -2,7 +2,7 @@
 
 La schermata **Magazzino** ha sei parti, che si scelgono con i pulsanti sotto il titolo: **Articoli**, **Attrezzature**, **Fornitori**, **Bolle da foto**, **Da abbinare** e **Uscite e rientri**. Gli articoli sono materiali e lavorazioni che si fatturano; le attrezzature sono gli attrezzi che si prestano ai tecnici e tornano indietro, senza costo e mai in fattura; i fornitori sono quelli da cui si compra; in Bolle da foto si caricano le foto delle bolle dei fornitori, che legge Claude, e aspettano quelle da verificare; in Da abbinare aspettano le righe di bolle e fatture che l'app non ha riconosciuto; in Uscite e rientri ci sono le operazioni registrate dal terminale, con quelle da assegnare a un lavoro. Accanto a Bolle da foto, Da abbinare e Uscite e rientri c'è quante ne aspettano. I pulsanti stanno negli elenchi: aprendo un articolo, un'attrezzatura, un fornitore o un'operazione spariscono, e il collegamento sopra il titolo (per esempio **‹ Uscite e rientri**) riporta all'elenco. Negli elenchi e nelle schede si legge prima il nome dell'articolo, il codice è più piccolo accanto o sotto.
 
-Dal terminale Zebra TC22 i tecnici registrano uscite e rientri di materiale leggendo le etichette (vedi [Il terminale di magazzino](#il-terminale-di-magazzino-tc22)). Dall'ufficio si preparano articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, si caricano le bolle dalle foto, le fatture dal file XML della fattura elettronica e bolle e fatture da un file Excel, si stampano le etichette e si controllano uscite e rientri del terminale (vedi [Uscite e rientri in ufficio](#uscite-e-rientri-in-ufficio)).
+Dal terminale Zebra TC22 i tecnici registrano uscite e rientri di materiale e attrezzature leggendo le etichette (vedi [Il terminale di magazzino](#il-terminale-di-magazzino-tc22)). Dall'ufficio si preparano articoli, prezzi, inventario, codici dei fornitori, attrezzature e fornitori, si caricano le bolle dalle foto, le fatture dal file XML della fattura elettronica e bolle e fatture da un file Excel, si stampano le etichette e si controllano uscite e rientri del terminale (vedi [Uscite e rientri in ufficio](#uscite-e-rientri-in-ufficio)).
 
 ## Il codice
 
@@ -290,14 +290,14 @@ Sul TC22 l'app si apre in Chrome con l'accesso **Magazzino** e mostra solo quest
 Ogni operazione ha quattro passi, riassunti nella fascia azzurra in alto: toccando una voce (**Chi**, **Cosa**, **Lavoro**) la si cambia senza perdere gli articoli già letti.
 
 1. **Chi sei?**: il tecnico tocca il suo nome. Ci sono le persone interne e attive di Ore e personale.
-2. **Cosa fai?**: **Uscita** se prende materiale, **Rientro** se riporta materiale non usato.
-3. **Per quale lavoro?**: i cantieri e gli interventi accettati o in corso, con il cliente; si cerca per cliente, via, comune, numero o per i nomi usati sui rapportini. Se il lavoro non c'è, **Non lo trovo: scrivo il nome** fa scrivere cliente, via o comune: l'uscita resta **da assegnare** e l'ufficio la collega al lavoro giusto.
-4. **Leggi il materiale**: si punta l'etichetta e si preme il tasto giallo. Ogni lettura aggiunge l'articolo, o ne aumenta di 1 la quantità se c'è già; il terminale vibra e dice cosa ha letto. La quantità si cambia con **−** e **+** o toccando il numero e scrivendola (metri e chili anche con i decimali, per esempio 25,5); **Togli** leva la riga. Se l'etichetta manca o non si legge: **Cerca per nome** o **Scrivi il codice**. Alla fine **Registra l'uscita** (o il rientro).
+2. **Cosa fai?**: **Uscita** se prende materiale o attrezzature, **Rientro** se riporta materiale non usato o attrezzature.
+3. **Per quale lavoro?**: i cantieri e gli interventi accettati o in corso, con il cliente; si cerca per cliente, via, comune, numero o per i nomi usati sui rapportini. Se il lavoro non c'è, **Non lo trovo: scrivo il nome** fa scrivere cliente, via o comune: l'uscita resta **da assegnare** e l'ufficio la collega al lavoro giusto. Chi prende o riporta solo attrezzature, senza materiale, tocca **Solo attrezzature, senza lavoro** in cima.
+4. **Leggi**: si punta l'etichetta e si preme il tasto giallo. Ogni lettura aggiunge l'articolo, o ne aumenta di 1 la quantità se c'è già; il terminale vibra e dice cosa ha letto. La quantità si cambia con **−** e **+** o toccando il numero e scrivendola (metri e chili anche con i decimali, per esempio 25,5); **Togli** leva la riga. Le etichette delle attrezzature finiscono sotto, in **Attrezzature** (vedi [Le attrezzature dal terminale](#le-attrezzature-dal-terminale)). Se l'etichetta manca o non si legge: **Cerca per nome** (articoli e attrezzature) o **Scrivi il codice**. Alla fine **Registra l'uscita** (o il rientro): materiale e attrezzature si registrano insieme.
 
 Cosa può succedere:
 
 - **Codice non trovato**: l'etichetta non corrisponde a nessun articolo attivo. Si cerca l'articolo per nome; se non c'è, il pezzo si mette da parte per l'ufficio.
-- Il codice di un'**attrezzatura** (ATT0001...) per ora non si registra dal terminale: i prestiti si segnano in ufficio, dalla scheda dell'attrezzatura, finché non arriva la parte del terminale per le attrezzature.
+- Con **Solo attrezzature** il materiale non si registra: il terminale lo dice e, per prenderlo, si tocca **Lavoro** in alto e si sceglie il lavoro.
 - Le **lavorazioni** non escono dal magazzino.
 - Se il codice letto è il codice di un fornitore, l'app trova l'articolo dai codici dei fornitori; se porta a più articoli chiede quale.
 - **Senza Wi-Fi** la registrazione non parte: le letture restano sullo schermo e si riprova. Anche se la prima volta il terminale non ha ricevuto la risposta, l'operazione non viene registrata due volte.
@@ -305,6 +305,16 @@ Cosa può succedere:
 - Dopo la registrazione **Altra operazione** riparte con la stessa persona, **Ho finito** torna alla scelta del nome; dopo 45 secondi ci torna da solo.
 
 Ogni uscita copia il prezzo di vendita dell'articolo in quel momento, come i rapportini; se l'articolo non ha un costo resta senza prezzo. Uscite e rientri cambiano subito la giacenza e si vedono nella scheda dell'articolo, in **Movimenti**, con il lavoro o la scritta **Da assegnare** e il nome scritto dal tecnico; toccando Uscita o Rientro si apre l'operazione. In ufficio si controllano tutte in [Uscite e rientri](#uscite-e-rientri-in-ufficio).
+
+### Le attrezzature dal terminale
+
+Le etichette delle attrezzature (ATT0001... o il codice scritto nella scheda) si leggono nella stessa operazione del materiale. Ogni attrezzatura entra una volta sola, senza quantità.
+
+- **All'uscita** si apre il prestito: chi la prende, quando e per quale lavoro (o il nome scritto, o nessun lavoro). Per i gruppi il terminale mostra cosa contengono. Se l'attrezzatura risultava ancora fuori, perché qualcuno non ha registrato il rientro, il terminale lo dice e alla registrazione quel prestito si chiude da solo, con una nota nello storico. Se all'ultimo rientro mancava qualcosa, il terminale lo ricorda.
+- **Al rientro** il prestito si chiude con chi la riporta, anche se l'aveva presa un altro. Per un **gruppo** compare l'elenco di cosa contiene: si tocca quello che manca (per i pezzi uguali, con **−** e **+**, quanti ne mancano) e si conferma, oppure **C'è tutto**. **Ricontrolla** riapre l'elenco prima di registrare. Un'attrezzatura che risulta già in magazzino non si aggiunge: non c'è niente da registrare.
+- Cambiando tra uscita e rientro le attrezzature lette si tolgono e si rileggono, perché i controlli sono diversi.
+
+L'ufficio vede tutto nella scheda dell'attrezzatura (vedi [Le attrezzature](#le-attrezzature)). Le attrezzature non hanno valore e non entrano nei conti del lavoro.
 
 ### Preparare il TC22
 
@@ -323,7 +333,7 @@ In **Magazzino**, **Uscite e rientri** ci sono le operazioni registrate dal term
 
 ### Assegnare a un lavoro
 
-Si spuntano una o più operazioni da assegnare (di solito quelle con lo stesso nome) e sotto i filtri compare **Assegna a un lavoro**: l'app propone i lavori che somigliano ai nomi scritti dai tecnici, oppure si cerca per numero, titolo, cliente, via o comune. Si può scegliere anche un lavoro chiuso, fatturato o incassato (per esempio un rientro dopo la chiusura): l'app avvisa che quei materiali non sono nelle fatture già registrate. Con **Ricorda tra i nomi del lavoro**, già spuntato, il nome scritto dal tecnico si aggiunge ai nomi del lavoro, così la volta dopo il terminale lo trova cercando quel nome. Il nome scritto resta comunque nell'operazione, come promemoria.
+Si spuntano una o più operazioni da assegnare (di solito quelle con lo stesso nome) e sotto i filtri compare **Assegna a un lavoro** (le attrezzature uscite nella stessa operazione prendono lo stesso lavoro): l'app propone i lavori che somigliano ai nomi scritti dai tecnici, oppure si cerca per numero, titolo, cliente, via o comune. Si può scegliere anche un lavoro chiuso, fatturato o incassato (per esempio un rientro dopo la chiusura): l'app avvisa che quei materiali non sono nelle fatture già registrate. Con **Ricorda tra i nomi del lavoro**, già spuntato, il nome scritto dal tecnico si aggiunge ai nomi del lavoro, così la volta dopo il terminale lo trova cercando quel nome. Il nome scritto resta comunque nell'operazione, come promemoria.
 
 ### Correggere o eliminare un'operazione
 
@@ -333,7 +343,8 @@ Toccando una riga si apre l'operazione. In cima si cambiano **Cosa** (uscita o r
 - Per i pezzi la quantità è un numero intero; metri, chili e litri ammettono i decimali. Una quantità o un prezzo sbagliati si segnano in rosso con il perché sotto il campo; premendo **Salva le correzioni** il riepilogo di cosa sistemare compare sopra il pulsante.
 - Il prezzo è quello di vendita copiato all'uscita. Cambiarlo qui vale solo per quella riga, cioè per il valore del materiale in quel lavoro: costo e prezzo dell'articolo in magazzino non cambiano. Una riga è senza prezzo quando l'articolo, all'uscita, non aveva ancora un costo d'acquisto e quindi nemmeno un prezzo di vendita; se nel frattempo il costo è arrivato con la fattura, **Prendi i prezzi di oggi** scrive il prezzo attuale, altrimenti si scrive a mano.
 - Un articolo dimenticato non si aggiunge qui: si registra un'altra operazione dal **Terminale**, anche dall'ufficio.
-- **Elimina l'operazione** toglie tutte le sue righe, dopo una conferma: non si può annullare.
+- **Elimina l'operazione** toglie tutte le sue righe, dopo una conferma: non si può annullare. Le attrezzature lette nella stessa operazione non cambiano: si sistemano dalla loro scheda.
+- Qui ci sono solo le righe di materiale: un'operazione di sole attrezzature non compare, si vede nella scheda dell'attrezzatura.
 
 Nella scheda del lavoro la parte **Materiali dal magazzino** mostra cosa è uscito per quel lavoro: vedi [Cantieri e interventi](04-lavori.md#materiali-dal-magazzino). Uscite meno rientri entrano nei conti del lavoro e in **Da fatturare**, insieme ai materiali scritti sui rapportini; le operazioni da assegnare contano solo dopo l'assegnazione (vedi [Quali materiali contano](04-lavori.md#quali-materiali-contano)).
 
@@ -357,9 +368,11 @@ Sono gli attrezzi che si prendono in magazzino e si riportano: pressatrici, avvi
 - **Gruppo di attrezzi**: più attrezzi che escono sempre insieme con un solo codice. Invece di leggere dieci etichette se ne legge una. Nella scheda si scrive cosa contiene, un attrezzo per riga; per più pezzi uguali si mette la quantità con una x davanti, per esempio "2 x chiave a pappagallo". Al rientro serve a controllare che torni tutto.
 - **Codice**: se lo lasci vuoto lo assegna l'app (ATT0001, ATT0002...). È quello da stampare sull'etichetta.
 
-L'elenco dice per ognuna se è **In magazzino** o **Fuori**, con chi l'ha presa, per quale lavoro e da quando. Il filtro **Dove si trova** mostra solo quelle fuori.
+L'elenco dice per ognuna se è **In magazzino** o **Fuori**, con chi l'ha presa, per quale lavoro (o il nome scritto sul terminale) e da quando. Un gruppo rientrato con dei pezzi mancanti ha sotto **Rientrata incompleta** con cosa manca. Il filtro **Dove si trova** mostra solo quelle fuori o solo quelle rientrate incomplete.
 
-Nella scheda, **Uscite e rientri** ha lo storico. Finché il terminale non è in uso l'ufficio registra a mano l'uscita (chi la prende, per quale lavoro, una nota) e poi il rientro. Un'attrezzatura fuori non può uscire una seconda volta prima del rientro. Le attrezzature non si eliminano: si disattivano e lo storico resta.
+Nella scheda, **Uscite e rientri** ha lo storico: uscita, chi e per quale lavoro, rientro con chi l'ha riportata e cosa mancava. Di solito uscite e rientri arrivano dal terminale (vedi [Le attrezzature dal terminale](#le-attrezzature-dal-terminale)); l'ufficio può registrarli anche a mano: l'uscita con chi la prende, il lavoro e una nota, il rientro con chi la riporta e, per i gruppi, cosa manca (vuoto se c'è tutto). Un'attrezzatura fuori non può uscire una seconda volta prima del rientro.
+
+Se all'ultimo rientro mancava qualcosa, in cima allo storico c'è l'avviso con cosa mancava: quando i pezzi sono stati ritrovati o sistemati, **Ritrovato tutto** toglie l'avviso, e nello storico resta quello che mancava con la data in cui è stato ritrovato. Se un pezzo è perso per sempre, conviene anche toglierlo da **Cosa contiene il gruppo**. Le attrezzature non si eliminano: si disattivano e lo storico resta.
 
 ## I fornitori
 
@@ -369,4 +382,4 @@ L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale
 
 ## Cosa arriva dopo
 
-- Fase 3: prestiti delle attrezzature dal terminale. Unione degli articoli doppi, confezioni sul codice del fornitore e codici produttore sono arrivati con la versione 0.19.0.
+- Fase 3: Unione degli articoli doppi, confezioni sul codice del fornitore e codici produttore sono arrivati con la versione 0.19.0; restano i ritocchi dopo le prove.
