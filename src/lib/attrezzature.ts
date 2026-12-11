@@ -29,6 +29,8 @@ export type AttrezzaturaElenco = Attrezzatura & {
 // Due colonne portano a personale (chi prende e chi riporta): la relazione si indica per nome.
 const CAMPI_PRESTITO =
   '*, persona:personale!prestiti_attrezzature_personale_id_fkey(nome, cognome), lavoro:lavori(id, codice, titolo)'
+const CAMPI_PRESTITO_CON_RIENTRO =
+  '*, persona:personale!prestiti_attrezzature_personale_id_fkey(nome, cognome), lavoro:lavori(id, codice, titolo), riportato:personale!prestiti_attrezzature_riportato_da_fkey(nome, cognome)'
 
 const confronto = new Intl.Collator('it', { sensitivity: 'base', numeric: true })
 
@@ -79,20 +81,15 @@ export async function caricaAttrezzature(): Promise<AttrezzaturaElenco[]> {
 export async function caricaPrestiti(attrezzaturaId: string): Promise<PrestitoCompleto[]> {
   const { data, error } = await supabase
     .from('prestiti_attrezzature')
-    .select(CAMPI_PRESTITO)
+    .select(CAMPI_PRESTITO_CON_RIENTRO)
     .eq('attrezzatura_id', attrezzaturaId)
     .order('preso_il', { ascending: false })
     .limit(200)
   if (error) throw new Error(error.message)
-  // Chi ha riportato: i nomi si leggono a parte (riportato_da per ora non ha la relazione con personale).
-  const ids = [...new Set(data.map((p) => p.riportato_da).filter((id): id is string => Boolean(id)))]
-  const nomi = new Map<string, string>()
-  if (ids.length > 0) {
-    const persone = await supabase.from('personale').select('id, nome, cognome').in('id', ids)
-    if (persone.error) throw new Error(persone.error.message)
-    for (const p of persone.data) nomi.set(p.id, [p.nome, p.cognome].filter(Boolean).join(' '))
-  }
-  return data.map((p) => ({ ...(p as PrestitoCompleto), riportatoDa: p.riportato_da ? (nomi.get(p.riportato_da) ?? null) : null }))
+  return data.map(({ riportato, ...p }) => ({
+    ...(p as PrestitoCompleto),
+    riportatoDa: riportato ? [riportato.nome, riportato.cognome].filter(Boolean).join(' ') : null,
+  }))
 }
 
 // ---------------------------------------------------------------------------

@@ -20,7 +20,7 @@ Dal 4 dicembre 2026 lo sviluppo si fa con l'account Claude di Idroservice. Le at
 
 ## Prossimo passo
 
-Manu prova i materiali del lavoro e le bolle in cantiere (0.15.0), le attrezzature dal terminale (0.16.0) e l'anagrafica degli articoli (0.19.0, pull request #27, unita l'11 dicembre), poi le scadenze (0.20.0, pull request #28) e risponde alle domande della fase 4; quindi il blocco 2 della fase 4, documenti e DPI del personale. Dettagli in [docs/consegne/02-prossima-sessione.md](../docs/consegne/02-prossima-sessione.md).
+Manu prova i materiali del lavoro e le bolle in cantiere (0.15.0), le attrezzature dal terminale (0.16.0) e l'anagrafica degli articoli (0.19.0, pull request #27, unita l'11 dicembre), poi le scadenze (0.20.0, pull request #28) e risponde alle domande della fase 4; quindi il blocco 2 della fase 4, documenti e DPI del personale. La chiave esterna di `prestiti_attrezzature.riportato_da` è applicata nel database (pull request #29, da unire). Dettagli in [docs/consegne/02-prossima-sessione.md](../docs/consegne/02-prossima-sessione.md).
 
 ## I file
 
