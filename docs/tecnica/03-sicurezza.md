@@ -18,6 +18,7 @@
 | App inserita dentro un altro sito per ingannare chi clicca | `X-Frame-Options: DENY` e `frame-ancestors 'none'` |
 | Script estranei nella pagina | Content Security Policy: script solo dal dominio dell'app, collegamenti solo verso Supabase |
 | Password debole | Almeno 12 caratteri quando la si sceglie dall'app |
+| Mail delle scadenze mandata da estranei | La Edge Function `avvisi-scadenze` non chiede l'accesso (la chiama pg_cron), ma manda solo con il gettone segreto del database, che resta nello schema `private`, oppure con l'accesso dell'ufficio per la prova; la chiave di Resend è nei segreti delle Edge Functions |
 | Lettura dei rapportini usata da estranei o con costi fuori controllo | La Edge Function `leggi-rapportino` accetta solo chi ha fatto l'accesso (controllo del token di Supabase) e legge rapportini e foto con i permessi di chi chiama, quindi solo l'ufficio; legge solo rapportini da verificare, al massimo 8 foto. La spesa si limita con il limite mensile dell'area di lavoro nella Console di Anthropic. Stesse regole per `leggi-bolla`, che legge solo bolle da verificare |
 
 ## Intestazioni di sicurezza

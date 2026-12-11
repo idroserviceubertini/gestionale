@@ -7,6 +7,7 @@ import { MODELLI_LETTURA, spazioFoto, testoPeso } from '../lib/letturaRapportino
 import { supabase } from '../lib/supabase'
 import { useAvvisoUscita } from '../lib/useAvvisoUscita'
 import { useImpostazioni, type Impostazioni as DatiImpostazioni } from '../lib/useImpostazioni'
+import { ImpostazioniAvvisi } from './ImpostazioniAvvisi'
 import { ImpostazioniCampi } from './ImpostazioniCampi'
 
 type Modello = (typeof MODELLI_LETTURA)[number]['valore']
@@ -226,6 +227,8 @@ export function Impostazioni() {
           </form>
         )}
       </section>
+
+      <ImpostazioniAvvisi />
 
       <section className="scheda scheda--stretta">
         <h2>Foto di rapportini e bolle</h2>
