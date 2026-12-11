@@ -60,7 +60,7 @@ export function Home() {
 
         <section className="scheda">
           <h2>Prossima sessione</h2>
-          <p>Fase 4: avvisi delle scadenze via email, poi le scadenze nel calendario Google.</p>
+          <p>Fase 4: le scadenze nel calendario Google.</p>
         </section>
       </div>
 

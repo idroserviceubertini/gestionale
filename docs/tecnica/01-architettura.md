@@ -36,7 +36,7 @@ src/
   pagine/              un file per schermata
   lib/                 collegamento a Supabase, gestione dell'accesso, tipi del database, formati
 supabase/migrations/   modifiche al database, in ordine di applicazione
-supabase/functions/    Edge Functions di Supabase: leggi-rapportino e leggi-bolla (lettura delle foto con Claude)
+supabase/functions/    Edge Functions di Supabase: leggi-rapportino e leggi-bolla (lettura delle foto con Claude), avvisi-scadenze (mail delle scadenze con Resend)
 index.html             pagina di partenza
 wrangler.jsonc         configurazione di Cloudflare
 CLAUDE.md              regole per le sessioni di sviluppo con Claude
@@ -243,3 +243,7 @@ Ogni titolo di livello 2, 3 e 4 ha un'ancora calcolata come su GitHub (minuscole
 **Ricerca.** La casella in cima alla Guida cerca in tutte le pagine, divise in sezioni (una per titolo) da `src/lib/ricercaGuida.ts`. Una sezione compare se contiene tutte le parole cercate, anche a metà, senza badare ad accenti e maiuscole; le parole comuni (di, la, in...) si ignorano. L'ordine: parola nel titolo della sezione, poi nel titolo della pagina, poi nel testo; le pagine di `uso` vengono prima di quelle tecniche e delle consegne. La ricerca sta nell'indirizzo (`/guida?cerca=...`), così il tasto Indietro riporta ai risultati. Cerca le parole, non il significato: se serve far trovare una sezione con un'altra parola (per esempio "DDT" per "bolla"), la si scrive nel testo della sezione.
 
 I link tra file `.md` funzionano sia su GitHub sia nell'app. La Guida si scarica solo quando la si apre, per non rallentare l'avvio. Il pulsante **?** di ogni schermata punta a una pagina della guida tramite la proprietà `guida` del componente `IntestazionePagina`.
+
+## Avvisi delle scadenze via email
+
+Edge Function `avvisi-scadenze` (`supabase/functions/avvisi-scadenze/`), pubblicata con `verify_jwt` disattivo perché la chiama pg_cron: i controlli sono nel codice. Ogni ora, al minuto 5, il job `avvisi-scadenze` di pg_cron esegue `private.chiama_avvisi_scadenze()`, che fa una POST con pg_net e l'intestazione `x-avvisi-gettone` (gettone casuale in `private.avvisi_gettone`, mai mostrato); la funzione lo verifica con `token_avvisi_valido` (solo `service_role`). La mail parte se `impostazioni.avvisi_attivi`, se l'ora italiana è almeno `avvisi_ora`, se dal giorno di `avvisi_ultimo_invio` sono passati `avvisi_ogni_giorni` giorni e se `v_calendario_scadenze` ha righe con `data_avviso` fino a oggi. Dall'app (`src/pagine/ImpostazioniAvvisi.tsx`) la prova si chiama con `{ prova: true }` e il token dell'utente: la funzione controlla che il profilo sia `ufficio`, manda sempre e non cambia `avvisi_ultimo_invio`. L'invio usa l'API di Resend (`RESEND_API_KEY` nei segreti delle Edge Functions); mittente `avvisi_mittente` o `onboarding@resend.dev`. L'esito va in `avvisi_ultimo_esito`, mostrato nelle Impostazioni. Le risposte delle chiamate di pg_net restano per qualche ora in `net._http_response`, utile per capire un invio mancato.

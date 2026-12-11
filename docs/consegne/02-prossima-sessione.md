@@ -2,7 +2,7 @@
 
 Questa pagina dice dove si è arrivati e cosa fare dopo. Va tenuta breve: stato, cose in sospeso, domande e prossimi passi. Il racconto di ogni blocco, con scelte, prove e cose lasciate fuori, sta nello [Storico delle sessioni](03-storico-sessioni.md): a fine sessione il resoconto del lavoro fatto va lì, in cima, e qui si aggiornano solo le sezioni sotto.
 
-Aggiornata l'11 dicembre 2026, dopo la versione 0.21.0 (scadenze per tutto).
+Aggiornata l'11 dicembre 2026, dopo la versione 0.22.0 (avvisi delle scadenze via email).
 
 ## Dove si lavora
 
@@ -10,13 +10,13 @@ Dall'11 dicembre 2026 lo sviluppo si fa da un thread del progetto claude.ai "Idr
 
 ## Stato verificato l'11 dicembre 2026
 
-- **Codice**: `main` al merge della pull request #31, versione 0.21.0 in `package.json`, pubblicata su Cloudflare. App: https://gestionale.idroservicesrlubertini.workers.dev
+- **Codice**: `main` al merge della pull request #33, versione 0.22.0 in `package.json`, pubblicata su Cloudflare. App: https://gestionale.idroservicesrlubertini.workers.dev
 - **Pull request**: nessuna aperta. I rami remoti sono tutti già uniti in `main`, ma dal thread di claude.ai non si possono cancellare (accesso negato): li toglie Manu dalla pagina Branches di GitHub (attività nel Notion).
-- **Database** (Supabase `sdclptqtaxwvmwtcmutn`, unico per produzione, anteprime e sviluppo): 35 migrazioni applicate, le stesse 35 di `supabase/migrations/`. `src/lib/database.types.ts` rigenerato dopo l'ultima. Edge Functions `leggi-rapportino` e `leggi-bolla` attive.
-- **Advisors di sicurezza**: solo "Leaked Password Protection Disabled" (si attiva con il piano Pro). Lo schema `backup_prove` e la colonna `lavori.numero` sono stati eliminati.
+- **Database** (Supabase `sdclptqtaxwvmwtcmutn`, unico per produzione, anteprime e sviluppo): 36 migrazioni applicate, le stesse 36 di `supabase/migrations/`. `src/lib/database.types.ts` rigenerato dopo l'ultima. Edge Functions `leggi-rapportino`, `leggi-bolla` e `avvisi-scadenze` attive; job orario `avvisi-scadenze` di pg_cron. Avvisi via email accesi: prima mail mandata l'11 dicembre alle 12:25 a idroservicesrlubertini@gmail.com (9 scadute, 5 in arrivo), poi ogni giorno dalle 7.
+- **Advisors di sicurezza**: "Leaked Password Protection Disabled" (si attiva con il piano Pro) e l'informazione voluta "RLS senza regole" su `private.avvisi_gettone`. Lo schema `backup_prove` e la colonna `lavori.numero` sono stati eliminati.
 - **Segnalazioni gestionale** nel Notion: nessuna.
 - **Dati veri già caricati** (11 dicembre, dal foglio Automezzi e dall'Excel "Fabbisogno formativo"): 6 mezzi, 36 scadenze (bollo, assicurazione e revisione dei mezzi, le revisioni del Mercedes, le scadenze dell'azienda, un bollino caldaia di un cliente), 67 documenti del personale (8 visite mediche, il corso FER di Francesco, 56 corsi, 2 ICIM F-gas da assegnare). Le scadenze di 3 addolcitori sono state lasciate fuori su indicazione di Manu, Moretti Nicholas non è stato caricato. Il resto dei dati è di prova (330 clienti, 13 lavori, 10 rapportini, 1.335 articoli e il resto): si cancella prima dell'avvio.
-- **Fasi** ([progetto/fasi.md](../../progetto/fasi.md)): 0, 1 e 2 completate; fase 3 costruita, con le prove in corso; fase 4 ai blocchi 1 e 2 di 4 (scadenze in ufficio e scadenze per tutto).
+- **Fasi** ([progetto/fasi.md](../../progetto/fasi.md)): 0, 1 e 2 completate; fase 3 costruita, con le prove in corso; fase 4 ai blocchi 1, 2 e 3 di 4 (scadenze in ufficio, scadenze per tutto, avvisi via email).
 
 ## Da provare (Manu)
 
@@ -28,6 +28,7 @@ Le prove si fanno sull'app online e scrivono nel database vero. Prima dell'avvio
 | 0.16.0 (#26, #29) | Attrezzature prestate e rientrate dal TC22 | Uscita con un materiale e un'attrezzatura (pressatrice 26950466 o gruppo ATT0001); rientro con Solo attrezzature, senza lavoro, segnando un pezzo mancante; in ufficio chi l'ha riportata, Rientrata incompleta, Ritrovato tutto |
 | 0.17.0-0.19.0 (#27) | Anagrafica: unione dei doppioni, confezioni sul codice del fornitore, codici produttore | Unire i doppi veri 12973788 e 12973820 (CENTRAL PAR IP65) e leggere col TC22 l'etichetta sparita; Confezione sf = 10 pz su un codice EDIF e abbinamento con la conversione in Da abbinare; Codici produttore nella scheda di un articolo EDIF e fattura di un altro fornitore con lo stesso codice |
 | 0.20.0 (#28) | Scadenze in ufficio | Home ed elenco delle scadenze; Segna fatta su una ricorrente e controllare la prossima; manutenzione dalla scheda di un cliente |
+| 0.22.0 (#33) | Avvisi delle scadenze via email | La mail delle 12:25 dell'11 dicembre è arrivata (confermato da Manu); il giorno dopo controllare che arrivi la mail delle 7; Impostazioni, Avvisi delle scadenze via email: Manda una prova adesso, poi cambiare frequenza o ora e salvare |
 | 0.21.0 (#31) | Scadenze per tutto: tipi modificabili, ente, mezzi, corsi e visite del personale | Scadenze con il filtro Di chi; una scadenza nuova di un mezzo (titolo, ripetizione e preavviso proposti dal tipo) con l'ente; Scadenze, Tipi: cambiare il preavviso di un tipo e aggiungerne uno; Ore e personale, Corsi e visite: lo specchietto, una casella vuota con il +, Registra il rinnovo su un corso; i due ICIM da assegnare a una persona; controllare le date caricate dai fogli |
 
 Se una prova va male: segnalazione nel Notion o messaggio, e la correzione si fa con una pull request nuova.
@@ -36,7 +37,7 @@ Se una prova va male: segnalazione nel Notion o messaggio, e la correzione si fa
 
 Gestionale:
 
-- **Manu**: le prove qui sopra; controllare le scadenze già passate trovate nei fogli (assicurazione della ditta 12/12/2026, cronotachigrafo del Mercedes 17/12/2026, revisioni del Peugeot e del Doblò CS418RB, scarico tessera e memoria del cronotachigrafo; corsi scaduti o in scadenza di Gobbi e Marco nello specchietto) e aggiornarle con Segna fatta o Registra il rinnovo; creare l'account Resend con idroservicesrlubertini@gmail.com e il progetto Google Cloud di Idroservice (le chiavi vanno nei segreti di Supabase, mai in chat); ricollegare il connettore Hostinger per i record DNS di idroserviceubertini.it; verificare il DPA di Anthropic per la lettura delle foto; il vecchio test di abbinamento delle fatture EDIF con gli articoli di Levante.
+- **Manu**: le prove qui sopra; controllare le scadenze già passate trovate nei fogli (assicurazione della ditta 12/12/2026, cronotachigrafo del Mercedes 17/12/2026, revisioni del Peugeot e del Doblò CS418RB, scarico tessera e memoria del cronotachigrafo; corsi scaduti o in scadenza di Gobbi e Marco nello specchietto) e aggiornarle con Segna fatta o Registra il rinnovo; creare il progetto Google Cloud di Idroservice (le chiavi vanno nei segreti di Supabase, mai in chat); se si vuole il mittente con il dominio dell'azienda e destinatari diversi da idroservicesrlubertini@gmail.com, verificare idroserviceubertini.it in Resend (ricollegare il connettore Hostinger per i record DNS); verificare il DPA di Anthropic per la lettura delle foto; il vecchio test di abbinamento delle fatture EDIF con gli articoli di Levante.
 - **Manu e Simone**: controllare con una bolla nuova di un fornitore già visto che Bolle da foto riconosca da sola le righe già abbinate.
 - **Simone e Martina**: provare rapportini e ore inseriti a mano (fase 2, blocco 1); completare i dati di prova (preventivo di 2026/001 Tesori, comune di via Appennini 3 per 2026/002 Sestilli, categoria di EDILDUE ed EDIL NO PROBLEM).
 - **Simone**: chiedere ai fornitori principali se mandano il DDT in PDF, dopo quanto rientrano le bolle dal cantiere e da quale programma si scaricano le fatture elettroniche; controllare la verifica in due passaggi su Google e Supabase.
@@ -53,10 +54,9 @@ Nessuna che blocchi il prossimo blocco. Le risposte dell'11 dicembre sono in [pr
 ## Prossimi passi
 
 1. **All'inizio di ogni sessione**: guardare le Segnalazioni gestionale nel Notion e le attività di prova; prima le correzioni, con una pull request nuova.
-2. **Fase 4, blocco 3, avvisi via email, versione 0.22.0** (serve l'account Resend): Edge Function programmata con pg_cron che legge `v_calendario_scadenze` e manda a idroservicesrlubertini@gmail.com le scadenze entrate nel preavviso, con la frequenza scelta nelle Impostazioni (per esempio ogni giorno quando c'è qualcosa, o un riepilogo settimanale); `scadenze.avviso_inviato_il` (e una colonna uguale per i documenti del personale) per non mandarle due volte. Resend gratis: 100 mail al giorno, 3.000 al mese. Per scrivere da un indirizzo di idroserviceubertini.it serve verificare il dominio nel DNS (oggi sull'hosting di Manu); senza, Resend scrive solo all'indirizzo dell'account. Chiave nei segreti delle Edge Functions, mai nel repository.
-3. **Fase 4, blocco 4, Google Calendar con le API, versione 0.23.0** (serve il progetto Google Cloud, Standard tier gratuito senza fatturazione): un calendario "Scadenze Idroservice" con un evento per ogni scadenza aperta, aggiornato dall'app quando una scadenza cambia o viene fatta.
-4. **Fase 5, integrazione e avvio**: cancellare i dati di prova (tranne scadenze, mezzi e documenti del personale) e importare quelli veri (articoli e clienti da Levante, Excel delle ore), inventario fisico, prova in parallelo con la carta, formazione dell'ufficio. Prima dell'avvio: Supabase Pro (niente pausa, protezione delle password), dominio dell'app e DNS di idroserviceubertini.it su Cloudflare, backup e ambiente di prova separato ([Sicurezza](../tecnica/03-sicurezza.md)), accesso di Idroservice a dominio e sito oggi sull'hosting di Manu.
-5. **Fase 6, dopo l'avvio**: scorte minime e riordino, inventari periodici, matricole e garanzie, collegamenti con Make, Zapier e Claude, più le idee per dopo.
+2. **Fase 4, blocco 4, Google Calendar con le API, versione 0.23.0** (serve il progetto Google Cloud, Standard tier gratuito senza fatturazione): un calendario "Scadenze Idroservice" con un evento per ogni scadenza aperta, aggiornato dall'app quando una scadenza cambia o viene fatta. Si può riusare lo schema degli avvisi: pg_cron, gettone in `private`, Edge Function con `verify_jwt` disattivo.
+3. **Fase 5, integrazione e avvio**: cancellare i dati di prova (tranne scadenze, mezzi e documenti del personale) e importare quelli veri (articoli e clienti da Levante, Excel delle ore), inventario fisico, prova in parallelo con la carta, formazione dell'ufficio. Prima dell'avvio: Supabase Pro (niente pausa, protezione delle password), dominio dell'app e DNS di idroserviceubertini.it su Cloudflare, backup e ambiente di prova separato ([Sicurezza](../tecnica/03-sicurezza.md)), accesso di Idroservice a dominio e sito oggi sull'hosting di Manu.
+4. **Fase 6, dopo l'avvio**: scorte minime e riordino, inventari periodici, matricole e garanzie, collegamenti con Make, Zapier e Claude, più le idee per dopo.
 
 ## Come si lavora
 

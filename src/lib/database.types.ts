@@ -995,6 +995,13 @@ export type Database = {
       impostazioni: {
         Row: {
           aggiornato_il: string
+          avvisi_attivi: boolean
+          avvisi_destinatari: string
+          avvisi_mittente: string | null
+          avvisi_ogni_giorni: number
+          avvisi_ora: number
+          avvisi_ultimo_esito: string | null
+          avvisi_ultimo_invio: string | null
           email_commercialista: string | null
           giorni_preavviso_predefiniti: number
           id: boolean
@@ -1007,6 +1014,13 @@ export type Database = {
         ComputedFields: never
         Insert: {
           aggiornato_il?: string
+          avvisi_attivi?: boolean
+          avvisi_destinatari?: string
+          avvisi_mittente?: string | null
+          avvisi_ogni_giorni?: number
+          avvisi_ora?: number
+          avvisi_ultimo_esito?: string | null
+          avvisi_ultimo_invio?: string | null
           email_commercialista?: string | null
           giorni_preavviso_predefiniti?: number
           id?: boolean
@@ -1018,6 +1032,13 @@ export type Database = {
         }
         Update: {
           aggiornato_il?: string
+          avvisi_attivi?: boolean
+          avvisi_destinatari?: string
+          avvisi_mittente?: string | null
+          avvisi_ogni_giorni?: number
+          avvisi_ora?: number
+          avvisi_ultimo_esito?: string | null
+          avvisi_ultimo_invio?: string | null
           email_commercialista?: string | null
           giorni_preavviso_predefiniti?: number
           id?: boolean
@@ -2659,6 +2680,7 @@ export type Database = {
           file: number
         }[]
       }
+      token_avvisi_valido: { Args: { gettone: string }; Returns: boolean }
       unisci_articoli: {
         Args: { p_tieni: string; p_togli: string }
         Returns: Json

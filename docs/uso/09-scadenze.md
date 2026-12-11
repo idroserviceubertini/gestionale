@@ -79,4 +79,19 @@ Un tipo già usato da qualche scadenza o documento non si elimina: si disattiva.
 
 Le schede di cliente, lavoro, mezzo e attrezzatura hanno in fondo il riquadro delle loro scadenze (per le attrezzature **Scadenze e tarature**), con le aperte, le ultime tre fatte e **Aggiungi una scadenza**. La scheda della persona ha il riquadro **Corsi, patentini e visite**.
 
-Gli avvisi via email e il calendario Google arrivano nei prossimi blocchi.
+## Avvisi via email
+
+Il gestionale manda da solo una mail con le scadenze da guardare: quelle scadute e quelle entrate nel preavviso, di azienda, mezzi, personale (l'ultimo corso o visita di ogni tipo), clienti e attrezzature. Ogni riga ha la data, quanto manca o da quanto è scaduta, il titolo, di chi è, il tipo e l'ente, e in fondo c'è il collegamento alle scadenze nel gestionale.
+
+| Cosa | Come funziona |
+| --- | --- |
+| Quando parte | Ogni quanti giorni e da che ora si sceglie in **Impostazioni**, riquadro **Avvisi delle scadenze via email**. Di partenza ogni giorno dalle 7:00. Il controllo si fa ogni ora, quindi la mail arriva entro l'ora dopo |
+| Se non c'è niente | Non parte: si riprova all'ora dopo |
+| A chi | Agli indirizzi scritti nelle Impostazioni, separati da virgola. Di partenza idroservicesrlubertini@gmail.com |
+| Da chi | Dall'indirizzo di prova di Resend (onboarding@resend.dev), finché il dominio dell'azienda non è verificato in Resend: fino ad allora la mail arriva solo all'indirizzo con cui è aperto l'account Resend. Se finisce nello spam, segnala che non è spam |
+| Come si toglie una scadenza dalla mail | Segnandola fatta, o registrando il rinnovo del corso o della visita |
+| Prova | **Manda una prova adesso** la manda subito, anche se c'è niente o gli avvisi sono spenti, e non sposta la mail programmata |
+
+Sotto i pulsanti l'app dice se gli avvisi sono attivi, quando è partita l'ultima mail programmata e l'esito dell'ultimo invio, compresi gli errori (per esempio la chiave di Resend mancante).
+
+Il calendario Google arriva nel prossimo blocco.
