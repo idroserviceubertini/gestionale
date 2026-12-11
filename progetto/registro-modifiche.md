@@ -6,6 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
+| 11/12/2026 | Fase 3, blocco 4 parte 3, codici produttore (0.19.0, stessa pull request #27, migrazione `codici_produttore` applicata dal connettore, da provare): 1 decisione nuova, stato, fasi, prossimo passo e consegna aggiornati. |
 | 11/12/2026 | Fase 3, blocco 4 parte 2, confezioni sul codice del fornitore (0.18.0, stessa pull request #27, migrazione `confezioni_fornitore` applicata dal connettore, da provare): 1 decisione nuova, consegna aggiornata. |
 | 11/12/2026 | Fase 3, blocco 4 parte 1, unione degli articoli doppi (0.17.0, migrazione `unisci_articoli` applicata dal connettore, da provare): 1 decisione nuova, piano del blocco in tre parti. |
 | 10/12/2026 | Pull request #24 unita da Manu: 0.15.0 online, da provare l'11 dicembre. Migrazione `togli_fonte_materiali` lanciata da Manu e verificata (pull request #25); stato, fasi e prossimo passo aggiornati. |

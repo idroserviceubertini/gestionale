@@ -39,6 +39,7 @@ Ogni modifica alla struttura è un file SQL in `supabase/migrations/`, applicato
 | 20261210233000 | togli_fonte_materiali | Toglie `impostazioni.fonte_materiali` (e il suo controllo sui valori), secondo passaggio della rimozione: dalla 0.14.0 non la legge nessuna vista o funzione e la 0.15.0 non la scrive. Lanciata da Manu nello SQL Editor il 10 dicembre (script `sql/2026-12-10-togli_fonte_materiali.sql`): verificata, tipi rigenerati, Advisors senza avvisi nuovi |
 | 20261210225446 | unisci_articoli | Unione degli articoli doppi: tabella `articoli_codici_uniti` (codici dei doppioni uniti, che le etichette continuano a usare; unici senza badare alle maiuscole, letti anche dal ruolo magazzino); `private.codice_magazzino_unico` controlla anche questi codici (e li toglie quando l'articolo rimasto riprende quel codice come principale), `private.assegna_codice_articolo` li salta; funzione `unisci_articoli(p_tieni, p_togli)`. Applicata dal connettore l'11 dicembre (versione registrata 20261210225446, prima di `bolle_dal_rapportino` perché quella ha una versione scelta a mano): solo aggiunte, compatibile con la versione online |
 | 20261211005414 | confezioni_fornitore | Confezioni e ultimo acquisto sul codice del fornitore: `articoli_codici_fornitore` con `unita_misura` e `fattore` (insieme o tutti e due vuoti, vincolo `articoli_codici_fornitore_confezione`), `descrizione`, `ultimo_acquisto`, `ultimo_costo` e `ultimo_costo_il`; funzioni nuove `abbina_riga_con_fattore(p_riga, p_articolo, p_fattore)` e `crea_articolo_da_riga_con_fattore(p_riga, p_descrizione, p_unita_misura, p_fattore)`; `abbina_riga` e `crea_articolo_da_riga` diventano involucri SQL che le chiamano senza fattore; `registra_carichi` accetta l'elenco facoltativo `acquisti`. Solo aggiunte e stessi argomenti: compatibile con la versione online. Applicata dal connettore l'11 dicembre |
+| 20261211010444 | codici_produttore | Tabella `articoli_codici_produttore` (marca + codice produttore per articolo, unici su `chiave_marca` e `chiave`, letti anche dal ruolo magazzino); `fornitori.codici_con_marca` (vero per EDIF) e trigger `articoli_codici_fornitore_produttore` (`private.codice_produttore_da_fornitore`) che da ogni codice di questi fornitori ricava il codice produttore (sigla + resto); copiati i 169 codici EDIF già presenti; `unisci_articoli` sposta anche i codici produttore e li conta in `produttore`. Solo aggiunte: compatibile con la versione online. Applicata dal connettore l'11 dicembre |
 | 20261209110311 | rapportini_stato_lettura | Stato della lettura dalle foto, che ora continua in sottofondo: `rapportini.lettura_stato` (`in_corso`, `fatta`, `errore`), `lettura_errore` (messaggio per l'ufficio) e `lettura_iniziata_il`; le letture già salvate passano a `fatta`. Applicata dal connettore |
 
 Una migrazione già applicata non si modifica mai: si scrive una migrazione nuova. La procedura è in [Sviluppo](04-sviluppo.md).
@@ -65,6 +66,8 @@ Articoli e attrezzature hanno un codice, quello dell'etichetta letto dal termina
 I codici dei fornitori stanno in `articoli_codici_fornitore`: un articolo ne ha quanti servono, anche più di uno per fornitore. La colonna calcolata `chiave` è il codice senza spazi e in maiuscolo, e il vincolo `articoli_codici_fornitore_unico` su (`fornitore_id`, `chiave`) fa sì che per ogni fornitore un codice porti a un solo articolo. Per EDIF il codice comprende la marca (per esempio HIS 1234567), come nella fattura.
 
 Dalla 0.18.0 il codice dice anche la **confezione**: `unita_misura` è l'unità in cui il fornitore vende con quel codice (per esempio `sf`, scritta come la normalizza l'app) e `fattore` quante unità dell'articolo ci sono in una (1 sf = 10 pz ha fattore 10); sono vuote o piene insieme. `preparaCarichi` converte le righe riconosciute con un codice che ha la confezione quando il documento è nell'unità del fornitore o non la scrive: quantità per il fattore, costo diviso per il fattore, unità dell'articolo, e `RigaCarico.conversione` dice com'era sul documento. `descrizione`, `ultimo_acquisto`, `ultimo_costo` (per unità dell'articolo, solo dalle fatture) e `ultimo_costo_il` si aggiornano caricando (elenco `acquisti` di `registra_carichi`: vale il documento più recente) e abbinando.
+
+I **codici produttore** (dalla 0.19.0) stanno in `articoli_codici_produttore`: `marca` e `codice` come scritti, `chiave_marca` (solo lettere e cifre, maiuscolo) e `chiave` (senza spazi, maiuscolo, come per i codici fornitore); il vincolo `articoli_codici_produttore_unico` su (`chiave_marca`, `chiave`) fa sì che una coppia porti a un solo articolo. Per i fornitori con `codici_con_marca` il trigger `articoli_codici_fornitore_produttore` (dopo insert o update di `codice`) copia ogni codice nella forma sigla (2-6 lettere o cifre) + resto, se il resto ha almeno 3 caratteri, senza errori se la coppia c'è già. Il riconoscimento sta nell'app (`src/lib/codiciProduttore.ts`): automatico in `preparaCarichi` solo con il codice nel campo del codice fornitore (intero o senza la prima parola), la marca nella riga e un articolo solo; altrimenti proposta in Da abbinare.
 
 ### Articoli doppi
 
@@ -149,12 +152,12 @@ Ogni lavoro ha `anno` e `progressivo`, e la colonna calcolata `codice` li mostra
 | Cantieri e interventi | `lavori` (il cliente, cioè chi paga, in `cliente_id`) |
 | Fatture e incassi | `fatture`, `fatture_lavori`. Solo il registro: le fatture si emettono con il programma di fatturazione |
 | Rapportini e ore | `rapportini`, `ore`, `rapportini_materiali`, `voci_extra` |
-| Articoli e fornitori | `fornitori`, `articoli` (materiali e lavorazioni, con costo netto e ricarico proprio), `articoli_codici_fornitore` (codici dei fornitori per articolo), `articoli_codici_uniti` (codici dei doppioni uniti, validi sulle etichette) |
+| Articoli e fornitori | `fornitori`, `articoli` (materiali e lavorazioni, con costo netto e ricarico proprio), `articoli_codici_fornitore` (codici dei fornitori per articolo), `articoli_codici_uniti` (codici dei doppioni uniti, validi sulle etichette), `articoli_codici_produttore` (marca e codice produttore) |
 | Magazzino | `bolle`, `bolle_righe`, `righe_da_abbinare` (coda delle righe non riconosciute), `movimenti_magazzino` |
 | Attrezzature e mezzi | `attrezzature` (singole o gruppi), `attrezzature_contenuto` (cosa contiene un gruppo), `prestiti_attrezzature`, `mezzi` |
 | Certificazioni e scadenze | `certificazioni` (anche pratiche come l'estensione della garanzia; `variante` è il tipo di impianto, il generatore o il prodotto, `requisiti` le spunte di cosa c'è per rilasciarla), `documenti_lavoro` (link a Drive con titolo), `scadenze` |
 
-In tutto 32 tabelle. Commenti su tabelle e colonne principali sono nel file della migrazione `schema_iniziale`.
+In tutto 33 tabelle. Commenti su tabelle e colonne principali sono nel file della migrazione `schema_iniziale`.
 
 ## Viste
 
@@ -200,7 +203,7 @@ La Row Level Security è attiva su tutte le tabelle. Il progetto ha anche l'opzi
 | --- | --- | --- | --- |
 | `ufficio_tutto` | Tutte le tabelle | Ufficio | Tutto (`righe_da_abbinare` ha solo questa: il magazzino non la vede) |
 | `profilo_proprio` | `profili` | Chiunque sia collegato | Leggere il proprio profilo |
-| `magazzino_legge` | `articoli` attivi, `articoli_codici_fornitore`, `articoli_codici_uniti`, `bolle`, `bolle_righe`, `lavori` accettati o in corso, `personale` attivo e interno, `personale_alias`, `attrezzature` attive, `attrezzature_contenuto`, `prestiti_attrezzature`, `impostazioni` | Magazzino | Leggere |
+| `magazzino_legge` | `articoli` attivi, `articoli_codici_fornitore`, `articoli_codici_uniti`, `articoli_codici_produttore`, `bolle`, `bolle_righe`, `lavori` accettati o in corso, `personale` attivo e interno, `personale_alias`, `attrezzature` attive, `attrezzature_contenuto`, `prestiti_attrezzature`, `impostazioni` | Magazzino | Leggere |
 | `magazzino_registra` | `movimenti_magazzino` | Magazzino | Inserire uscite e rientri |
 | `magazzino_presta` | `prestiti_attrezzature` | Magazzino | Inserire prestiti |
 | `magazzino_restituisce` | `prestiti_attrezzature` non ancora riportati | Magazzino | Registrare la restituzione |

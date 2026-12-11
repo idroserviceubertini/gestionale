@@ -180,6 +180,7 @@ export function UnisciArticolo({ articolo, fornitori, unito }: PropsUnisci) {
         n.rapportini && quanti(n.rapportini, 'riga di rapportino', 'righe di rapportino'),
         n.extra && quanti(n.extra, 'extra', 'extra'),
         n.codici && quanti(n.codici, 'codice fornitore', 'codici fornitore'),
+        n.produttore && quanti(n.produttore, 'codice produttore', 'codici produttore'),
         n.righe && quanti(n.righe, 'riga abbinata', 'righe abbinate'),
       ].filter(Boolean)
       unito(

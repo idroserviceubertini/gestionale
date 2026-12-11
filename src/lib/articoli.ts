@@ -281,6 +281,8 @@ export interface EsitoUnioneArticoli {
   extra: number
   righe: number
   uniti: number
+  /** Dalla 0.19.0: codici produttore passati. */
+  produttore?: number
   costo_preso: boolean
 }
 

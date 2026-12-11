@@ -7,6 +7,7 @@ import { SchedeMagazzino } from '../componenti/SchedeMagazzino'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { caricaArticoli, euro, leggiNumero, normalizzaUnita, numeroInTesto, UNITA_MISURA, type Articolo } from '../lib/articoli'
 import { caricaCodiciFornitore, type CodiceFornitore } from '../lib/codiciFornitore'
+import { caricaCodiciProduttore, indiceProduttore, type IndiceProduttore } from '../lib/codiciProduttore'
 import {
   abbina,
   caricaDaAbbinare,
@@ -24,7 +25,7 @@ import {
 
 type Stato =
   | { stato: 'caricamento' }
-  | { stato: 'pronto'; righe: RigaDaAbbinare[]; articoli: Articolo[]; codici: CodiceFornitore[] }
+  | { stato: 'pronto'; righe: RigaDaAbbinare[]; articoli: Articolo[]; codici: CodiceFornitore[]; produttori: IndiceProduttore }
   | { stato: 'errore'; messaggio: string }
 
 type Esito = { tipo: 'ok' | 'errore'; testo: string; articoloId?: string; creati?: DatiEtichetta[] }
@@ -43,8 +44,9 @@ export function DaAbbinare() {
   const etichette = useStampaEtichette()
 
   const carica = useCallback(() => {
-    Promise.all([caricaDaAbbinare(), caricaArticoli(), caricaCodiciFornitore()]).then(
-      ([righe, articoli, codici]) => setLettura({ stato: 'pronto', righe, articoli, codici }),
+    Promise.all([caricaDaAbbinare(), caricaArticoli(), caricaCodiciFornitore(), caricaCodiciProduttore()]).then(
+      ([righe, articoli, codici, produttori]) =>
+        setLettura({ stato: 'pronto', righe, articoli, codici, produttori: indiceProduttore(produttori) }),
       (errore: Error) => setLettura({ stato: 'errore', messaggio: errore.message }),
     )
   }, [])
@@ -55,7 +57,7 @@ export function DaAbbinare() {
   // Le proposte si calcolano una volta per gruppo: servono all'elenco, al pannello e a "Seleziona tutte".
   const proposte = useMemo(
     () =>
-      new Map(lettura.stato === 'pronto' ? gruppi.map((g) => [g.chiave, candidati(g, lettura.articoli, lettura.codici)]) : []),
+      new Map(lettura.stato === 'pronto' ? gruppi.map((g) => [g.chiave, candidati(g, lettura.articoli, lettura.codici, 8, lettura.produttori)]) : []),
     [gruppi, lettura],
   )
   const forte = (g: GruppoDaAbbinare) => (proposte.get(g.chiave)?.[0]?.punteggio ?? 0) >= PROPOSTA_FORTE

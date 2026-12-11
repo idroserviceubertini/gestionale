@@ -34,6 +34,14 @@ import {
   salvaConfezione,
   type CodiceFornitore,
 } from '../lib/codiciFornitore'
+import {
+  aggiungiCodiceProduttore,
+  caricaCodiciProduttore,
+  caricaCodiciProduttoreArticolo,
+  eliminaCodiceProduttore,
+  marcheNote,
+  type CodiceProduttore,
+} from '../lib/codiciProduttore'
 import { formattaData, formattaDataOra } from '../lib/formato'
 import { caricaFornitori, type FornitoreElenco } from '../lib/fornitori'
 import { supabase } from '../lib/supabase'
@@ -556,6 +564,8 @@ export function ArticoloScheda() {
         <CodiciFornitore key={`codici-${articolo.id}-${versione}`} articolo={articolo} fornitori={fornitori} />
       )}
 
+      {articolo && articolo.tipo === 'materiale' && <CodiciProduttore key={`produttore-${articolo.id}-${versione}`} articolo={articolo} />}
+
       {articolo && <CodiciUniti key={`uniti-${articolo.id}-${versione}`} articolo={articolo} />}
 
       {articolo && articolo.tipo === 'materiale' && (
@@ -707,6 +717,121 @@ function CodiciFornitore({ articolo, fornitori }: { articolo: Articolo; fornitor
           <input value={codice} onChange={(e) => setCodice(e.target.value)} />
         </label>
         <button type="submit" className="pulsante pulsante--secondario" disabled={inCorso || !codice.trim()}>
+          Aggiungi
+        </button>
+      </form>
+      {esito && (
+        <p className={`messaggio messaggio--${esito.tipo}`} role={esito.tipo === 'errore' ? 'alert' : 'status'}>
+          {esito.testo}
+        </p>
+      )}
+    </section>
+  )
+}
+
+/** Marca e codice del produttore: uguali da qualsiasi fornitore, riconoscono l'articolo anche con un fornitore nuovo. */
+function CodiciProduttore({ articolo }: { articolo: Articolo }) {
+  const [codici, setCodici] = useState<CodiceProduttore[] | null>(null)
+  const [marche, setMarche] = useState<string[]>([])
+  const [errore, setErrore] = useState<string | null>(null)
+  const [marca, setMarca] = useState('')
+  const [codice, setCodice] = useState('')
+  const [inCorso, setInCorso] = useState(false)
+  const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
+
+  useEffect(() => {
+    caricaCodiciProduttoreArticolo(articolo.id).then(setCodici, (e: Error) => setErrore(e.message))
+    // Le marche già usate, per scriverle sempre allo stesso modo. Se non si leggono si scrive a mano.
+    caricaCodiciProduttore().then(
+      (tutti) => setMarche(marcheNote(tutti)),
+      () => setMarche([]),
+    )
+  }, [articolo.id])
+
+  async function aggiungi(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    setInCorso(true)
+    setEsito(null)
+    try {
+      const nuovo = await aggiungiCodiceProduttore(articolo.id, marca, codice)
+      setCodici((c) => [...(c ?? []), nuovo])
+      setCodice('')
+      setEsito({ tipo: 'ok', testo: `Codice produttore ${nuovo.marca} ${nuovo.codice} aggiunto.` })
+    } catch (e) {
+      setEsito({ tipo: 'errore', testo: (e as Error).message })
+    }
+    setInCorso(false)
+  }
+
+  async function togli(c: CodiceProduttore) {
+    setInCorso(true)
+    setEsito(null)
+    try {
+      await eliminaCodiceProduttore(c.id)
+      setCodici((elenco) => (elenco ?? []).filter((x) => x.id !== c.id))
+      setEsito({ tipo: 'ok', testo: `Codice produttore ${c.marca} ${c.codice} tolto.` })
+    } catch (e) {
+      setEsito({ tipo: 'errore', testo: `Codice non tolto: ${(e as Error).message}` })
+    }
+    setInCorso(false)
+  }
+
+  return (
+    <section className="scheda">
+      <h2>Codici produttore</h2>
+      <p className="testo-tenue">
+        Marca e codice con cui la casa produttrice chiama questo articolo (per esempio GEWISS GW44206): sono uguali da
+        qualsiasi fornitore, così l'app riconosce l'articolo anche nella prima bolla o fattura di un fornitore nuovo. Quelli
+        di EDIF si aggiungono da soli dai suoi codici, con la sigla della marca.
+      </p>
+      {errore && (
+        <p className="messaggio messaggio--errore" role="alert">
+          Impossibile leggere i codici produttore: {errore}
+        </p>
+      )}
+      {codici === null && !errore && <Caricamento />}
+      {codici && codici.length > 0 && (
+        <table className="tabella tabella--compatta">
+          <thead>
+            <tr>
+              <th>Marca</th>
+              <th>Codice</th>
+              <th>
+                <span className="nascosto">Azioni</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {codici.map((c) => (
+              <tr key={c.id}>
+                <td>{c.marca}</td>
+                <td className="codice">{c.codice}</td>
+                <td>
+                  <button type="button" className="collegamento" disabled={inCorso} onClick={() => void togli(c)}>
+                    Togli
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {codici && codici.length === 0 && <p className="testo-tenue">Nessun codice produttore.</p>}
+      <form className="riga-aggiunta riga-aggiunta--inventario" onSubmit={(e) => void aggiungi(e)} noValidate>
+        <label className="campo">
+          <span>Marca</span>
+          <input value={marca} list={`marche-${articolo.id}`} placeholder="GEWISS" onChange={(e) => setMarca(e.target.value)} />
+          <datalist id={`marche-${articolo.id}`}>
+            {marche.map((m) => (
+              <option key={m} value={m} />
+            ))}
+          </datalist>
+        </label>
+        <label className="campo">
+          <span>Codice del produttore</span>
+          <input value={codice} onChange={(e) => setCodice(e.target.value)} />
+        </label>
+        <button type="submit" className="pulsante pulsante--secondario" disabled={inCorso || !codice.trim() || !marca.trim()}>
           Aggiungi
         </button>
       </form>

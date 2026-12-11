@@ -1,6 +1,7 @@
 import { euro, normalizzaUnita, leggiNumero, numeroInTesto, variazione, type Articolo } from './articoli'
 import { aBlocchi, pulisciTesto } from './clienti'
 import { chiaveCodice, indiceCodici, type CodiceFornitore } from './codiciFornitore'
+import { cercaProduttore, indiceProduttore, riconosciDaProduttore, type CodiceProduttore } from './codiciProduttore'
 import { trovaFornitore, type Fornitore } from './fornitori'
 import type { FileLetto } from './importClienti'
 import { SOGLIA_VARIAZIONE } from './importArticoli'
@@ -246,6 +247,8 @@ interface ContestoCarichi {
   articoli: Articolo[]
   fornitori: Pick<Fornitore, 'id' | 'denominazione'>[]
   codici: CodiceFornitore[]
+  /** Codici produttore: riconoscono un articolo anche con un fornitore nuovo (marca e codice nella riga). */
+  produttori: CodiceProduttore[]
   lavori: LavoroScelta[]
   /** chiavi "fornitore|numero|data" delle bolle già nel database */
   bolleCaricate: Set<string>
@@ -280,6 +283,7 @@ export function preparaCarichi(
   const perCodice = new Map(contesto.articoli.map((a) => [a.codice.toLowerCase(), a]))
   const perId = new Map(contesto.articoli.map((a) => [a.id, a]))
   const codiciPresenti = indiceCodici(contesto.codici)
+  const produttori = indiceProduttore(contesto.produttori)
   const bolle = new Map<string, BollaCarico>()
   const codici = new Map<string, CodiceDaImparare>()
   const coda = new Map<string, RigaCodaFattura>()
@@ -372,10 +376,18 @@ export function preparaCarichi(
       }
     }
 
-    // L'articolo: per codice interno, altrimenti per codice del fornitore, altrimenti va abbinato.
+    // L'articolo: per codice interno, altrimenti per codice del fornitore, altrimenti per marca e codice produttore (con un
+    // avviso da controllare), altrimenti va abbinato.
     const codiceInterno = testo('codice')
     const chiaveFornitore = riga.codiceFornitore ? `${fornitore.id}|${chiaveCodice(riga.codiceFornitore)}` : null
     const daCodiceFornitore = chiaveFornitore ? codiciPresenti.get(chiaveFornitore) : undefined
+    // Codice fornitore imparato da una riga precedente dello stesso file (per codice interno o codice produttore).
+    const imparato = !codiceInterno && !daCodiceFornitore && chiaveFornitore ? codici.get(chiaveFornitore) : undefined
+    const daProduttore =
+      !codiceInterno && !daCodiceFornitore && !imparato
+        ? riconosciDaProduttore(cercaProduttore(produttori, riga.codiceFornitore, riga.descrizione))
+        : null
+    const articoloProduttore = daProduttore ? perId.get(daProduttore.codice.articolo_id) : undefined
     if (codiceInterno) {
       const articolo = perCodice.get(codiceInterno.toLowerCase())
       if (!articolo) return sbaglio(`Il codice articolo ${codiceInterno} non c'è in magazzino. Lascialo vuoto e la riga andrà da abbinare.`)
@@ -397,6 +409,19 @@ export function preparaCarichi(
       if (!articolo) return sbaglio('Articolo del codice fornitore non trovato.')
       riga.articolo = articolo
       riga.come = 'Per codice fornitore'
+    } else if (imparato && perId.get(imparato.articoloId)) {
+      riga.articolo = perId.get(imparato.articoloId) ?? null
+      riga.come = 'Per codice fornitore, imparato da una riga sopra'
+    } else if (daProduttore && articoloProduttore) {
+      riga.articolo = articoloProduttore
+      riga.come = 'Per codice produttore'
+      const { marca, codice } = daProduttore.codice
+      avvisi.push(
+        `Riconosciuto da marca e codice produttore (${marca} ${codice}): controlla che sia l'articolo giusto.` +
+          (riga.codiceFornitore ? ` Caricando, l'app impara anche il codice ${riga.codiceFornitore} di ${fornitore.denominazione}.` : ''),
+      )
+      if (riga.codiceFornitore && chiaveFornitore && !codici.has(chiaveFornitore))
+        codici.set(chiaveFornitore, { articoloId: articoloProduttore.id, fornitoreId: fornitore.id, codice: riga.codiceFornitore })
     } else if (!riga.descrizione && !riga.codiceFornitore) {
       return sbaglio('Riga senza codice né descrizione: non si sa che articolo sia.')
     }

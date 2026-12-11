@@ -154,6 +154,55 @@ export type Database = {
           },
         ]
       }
+      articoli_codici_produttore: {
+        Row: {
+          aggiornato_il: string
+          articolo_id: string
+          chiave: string | null
+          chiave_marca: string | null
+          codice: string
+          creato_il: string
+          id: string
+          marca: string
+        }
+        ComputedFields: never
+        Insert: {
+          aggiornato_il?: string
+          articolo_id: string
+          chiave?: never
+          chiave_marca?: never
+          codice: string
+          creato_il?: string
+          id?: string
+          marca: string
+        }
+        Update: {
+          aggiornato_il?: string
+          articolo_id?: string
+          chiave?: never
+          chiave_marca?: never
+          codice?: string
+          creato_il?: string
+          id?: string
+          marca?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articoli_codici_produttore_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "articoli"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articoli_codici_produttore_articolo_id_fkey"
+            columns: ["articolo_id"]
+            isOneToOne: false
+            referencedRelation: "v_articoli"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       articoli_codici_uniti: {
         Row: {
           aggiornato_il: string
@@ -905,6 +954,7 @@ export type Database = {
           aggiornato_il: string
           attivo: boolean
           codice_esterno: string | null
+          codici_con_marca: boolean
           creato_il: string
           denominazione: string
           email: string | null
@@ -918,6 +968,7 @@ export type Database = {
           aggiornato_il?: string
           attivo?: boolean
           codice_esterno?: string | null
+          codici_con_marca?: boolean
           creato_il?: string
           denominazione: string
           email?: string | null
@@ -930,6 +981,7 @@ export type Database = {
           aggiornato_il?: string
           attivo?: boolean
           codice_esterno?: string | null
+          codici_con_marca?: boolean
           creato_il?: string
           denominazione?: string
           email?: string | null

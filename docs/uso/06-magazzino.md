@@ -77,12 +77,21 @@ Lo stesso materiale si compra da più fornitori e ognuno lo chiama con il suo co
 
 **Confezioni.** Se un fornitore vende a confezioni quello che in magazzino si conta a pezzi (per esempio EDIF "KIT 10 DADI" in sf, con 10 dadi in una), premi **Confezione** accanto al suo codice e scrivi l'unità del fornitore (sf) e quante unità dell'articolo ci sono in una (10). Da quel momento, caricando bolle e fatture con quel codice, l'app converte da sola: 3 sf diventano 30 pz in giacenza e un costo di 2,50 € a sf diventa 0,25 € a pz. La conversione vale quando il documento è nell'unità del fornitore o non scrive l'unità; se il documento è già nell'unità dell'articolo non cambia niente. Con **Togli la confezione** il codice torna normale. La confezione si può scrivere anche in Da abbinare, quando si abbina la prima volta.
 
+### I codici produttore
+
+Il codice produttore è il codice con cui la casa produttrice chiama l'articolo, con la sua marca: per esempio GEWISS GW44206. È uguale da qualsiasi fornitore, quindi serve a riconoscere l'articolo anche nella prima bolla o fattura di un fornitore da cui non l'hai mai comprato. Nella scheda, sezione **Codici produttore**, si aggiungono marca e codice (la marca si sceglie tra quelle già usate, per scriverla sempre allo stesso modo) e si tolgono con **Togli**.
+
+- Una marca con un codice porta a un solo articolo. Spazi e maiuscole non contano; nella marca non conta nemmeno la punteggiatura (G.E.W. e GEW sono uguali). Lo stesso codice con due marche diverse (GEW e GEWISS) può stare sullo stesso articolo.
+- I fornitori che scrivono la sigla della marca all'inizio dei loro codici, come EDIF ("GEW GW44206"), hanno nella loro scheda la casella **I suoi codici cominciano con la sigla della marca**: ogni loro codice imparato diventa da solo anche un codice produttore, con la sigla come marca. I codici EDIF già presenti sono stati ricopiati l'11 dicembre (169). Se attivi la casella per un altro fornitore, vale per i codici imparati da quel momento.
+- Caricando bolle e fatture (foglio Carichi, bolla da foto, fattura XML), una riga che non si riconosce dal codice del fornitore si riconosce dal codice produttore solo se il codice della riga è un codice produttore noto **e** la marca compare nella riga (anche come sigla: GEW per GEWISS), e solo se porta a un articolo solo. La riga ha l'avviso "Riconosciuto da marca e codice produttore: controlla che sia l'articolo giusto" e, caricando, l'app impara anche il codice di quel fornitore. Nella bolla da foto la riga è evidenziata.
+- Se manca la marca, o il codice è solo nella descrizione, la riga va in **Da abbinare** con l'articolo proposto (vedi sotto): un codice nella descrizione può essere quello di un altro articolo, per esempio "PLENUM PER DAIKIN FBA50A9" cita il codice dell'unità interna.
+
 ### Unire due articoli doppi
 
 Lo stesso materiale può finire in magazzino due volte, per esempio una volta da Levante e una da una bolla, o con due descrizioni diverse. In fondo alla scheda di uno dei due c'è **Unisci a un altro articolo**: **Cerca il doppione** mostra gli articoli più simili (con le parole in comune) e una ricerca per codice, descrizione, marca o codice fornitore. Scelto l'altro, una tabella mette a confronto i due articoli; si sceglie **Quale tenere**, si preme **Unisci gli articoli** e si conferma.
 
 - Resta l'articolo scelto, con il suo codice, la descrizione e il ricarico. Il costo è il più recente dei due; marca, fornitore abituale, ubicazione e scorta minima si prendono dall'altro se mancano; le note si uniscono, con una riga che ricorda l'unione.
-- Passano all'articolo che resta giacenza e movimenti (inventari, uscite e rientri), righe delle bolle, righe dei rapportini ed extra, codici dei fornitori e righe già abbinate in Da abbinare. L'altro articolo sparisce.
+- Passano all'articolo che resta giacenza e movimenti (inventari, uscite e rientri), righe delle bolle, righe dei rapportini ed extra, codici dei fornitori e codici produttore e righe già abbinate in Da abbinare. L'altro articolo sparisce.
 - Le etichette dell'articolo che sparisce valgono ancora: il terminale le legge come l'articolo che resta. Nella scheda, **Etichette di articoli uniti** elenca questi codici; quando le etichette sugli scaffali sono state sostituite, **Togli** li leva e il codice torna libero.
 - Non si uniscono un materiale e una lavorazione, né due articoli con unità di misura diverse (per esempio pz e m), perché le giacenze non si possono sommare: se sono davvero lo stesso articolo, prima si corregge l'unità e la quantità di uno dei due.
 - L'unione non si può annullare. Un export fatto prima dell'unione, se reimportato, segnala come errore le righe con il codice dell'articolo sparito.
@@ -219,7 +228,7 @@ La regola è semplice: **la bolla carica le quantità, la fattura aggiorna i cos
 
 Regole:
 
-- L'articolo si trova dal **Codice articolo**, altrimenti dal **Codice fornitore**. Se l'app non lo riconosce **non crea niente**: la riga va in **Da abbinare** (vedi sotto).
+- L'articolo si trova dal **Codice articolo**, altrimenti dal **Codice fornitore**, altrimenti da marca e codice produttore (vedi [I codici produttore](#i-codici-produttore)). Se l'app non lo riconosce **non crea niente**: la riga va in **Da abbinare** (vedi sotto).
 - Un codice fornitore scritto accanto a un codice articolo si aggiunge ai codici di quell'articolo.
 - Ogni bolla (fornitore, numero, data) si carica una volta sola: se c'è già, la si salta.
 - Nell'anteprima si sceglie, in **Consegnata in**, dove è arrivata ogni bolla: **Magazzino** o un lavoro. Tutte caricano il magazzino; il cantiere è un'indicazione per i rapportini (vedi sopra). L'app lo propone dalla colonna Cantiere; se non riconosce il cantiere chiede di sceglierlo.
@@ -231,13 +240,13 @@ Regole:
 
 Qui finiscono le righe che l'app non ha riconosciuto. Righe uguali (stesso fornitore e stesso codice) stanno insieme e si abbinano in una volta. Con **Abbina** si apre la riga e si sceglie:
 
-- **È questo**, accanto a uno degli articoli proposti o a uno trovato con la ricerca. L'app propone gli articoli che hanno lo stesso codice presso un altro fornitore, la stessa descrizione, il codice del fornitore scritto nella descrizione (va controllato: a volte sbaglia) o una descrizione simile. Le descrizioni simili partono dalla più vicina: contano le parole in comune, e di più misure e codici (32X3, 3/4, 41.10.20) e le parole rare; un'abbreviazione vale come la parola intera (RACC come RACCORDO). Accanto a ogni proposta ci sono le parole in comune. Si confrontano descrizione, marca e codici fornitore degli articoli. Anche i risultati della ricerca partono dai più simili alla riga. Nessuna proposta si abbina da sola.
+- **È questo**, accanto a uno degli articoli proposti o a uno trovato con la ricerca. L'app propone gli articoli che hanno lo stesso codice presso un altro fornitore, lo stesso codice produttore (più in alto se nella riga c'è anche la marca; se è solo nella descrizione va controllato), la stessa descrizione, il codice del fornitore scritto nella descrizione (va controllato: a volte sbaglia) o una descrizione simile. Le descrizioni simili partono dalla più vicina: contano le parole in comune, e di più misure e codici (32X3, 3/4, 41.10.20) e le parole rare; un'abbreviazione vale come la parola intera (RACC come RACCORDO). Accanto a ogni proposta ci sono le parole in comune. Si confrontano descrizione, marca e codici fornitore degli articoli. Anche i risultati della ricerca partono dai più simili alla riga. Nessuna proposta si abbina da sola.
 - **Crea articolo nuovo**, se l'articolo non c'è: crea l'articolo con il codice automatico e il fornitore della riga, e gli collega il codice del fornitore, così la prossima volta la riga si riconosce da sola. Conviene una descrizione generica, che vada bene anche per lo stesso materiale di altre marche, per esempio "Interruttore bipolare 16A". Poi si apre la scheda e si stampa l'etichetta.
 
 **Unità diverse.** Se la riga è in un'unità diversa da quella dell'articolo scelto (la riga in sf, l'articolo in pz), dopo **È questo** l'app chiede quanti pz ci sono in 1 sf e mostra l'effetto su quantità e costo della riga. **Abbina con la conversione** converte le righe nell'unità del fornitore e scrive la confezione sul codice, così la volta dopo la conversione è automatica; **Abbina senza conversione** abbina così com'è (per esempio se la quantità è già in pezzi). Lo stesso vale creando un articolo nuovo: se scegli un'unità diversa da quella della riga compare il campo "1 sf = quanti pz?", che si può lasciare vuoto.
 - **Non è materiale: scarta**, per righe come trasporto e imballo: non entrano in magazzino e non cambiano costi.
 
-Quando la riga ha una proposta forte (stesso codice presso un altro fornitore, stessa descrizione o codice scritto nella descrizione), la proposta compare già nell'elenco, sotto la descrizione: va controllata prima di creare un articolo, per non fare doppioni.
+Quando la riga ha una proposta forte (stesso codice presso un altro fornitore, codice produttore, stessa descrizione o codice scritto nella descrizione), la proposta compare già nell'elenco, sotto la descrizione: va controllata prima di creare un articolo, per non fare doppioni.
 
 **Più righe insieme (in blocco).** Con le caselle a sinistra si scelgono più righe; la casella nell'intestazione sceglie tutte quelle **senza** una proposta forte, che sono quasi sempre articoli davvero nuovi. Compare una barra con due azioni, e ognuna chiede conferma prima di fare qualcosa:
 
@@ -354,10 +363,10 @@ Nella scheda, **Uscite e rientri** ha lo storico. Finché il terminale non è in
 
 ## I fornitori
 
-L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale; il numero porta agli articoli. La scheda ha nome, partita IVA, telefono, email e note. Due fornitori con lo stesso nome non si possono creare: maiuscole, punti e forma societaria non contano, quindi "Cambielli" e "CAMBIELLI S.p.A." sono lo stesso. I fornitori non si eliminano: si disattivano, e articoli e bolle restano collegati.
+L'elenco mostra i fornitori con quanti articoli li hanno come fornitore abituale; il numero porta agli articoli. La scheda ha nome, partita IVA, telefono, email, note e la casella **I suoi codici cominciano con la sigla della marca** (attiva per EDIF: vedi [I codici produttore](#i-codici-produttore)). Due fornitori con lo stesso nome non si possono creare: maiuscole, punti e forma societaria non contano, quindi "Cambielli" e "CAMBIELLI S.p.A." sono lo stesso. I fornitori non si eliminano: si disattivano, e articoli e bolle restano collegati.
 
 **Unire due fornitori.** Se lo stesso fornitore è stato creato due volte (per esempio "Pesaresi" e "PESARESI RENATO S.R.L."), in fondo alla scheda di uno dei due c'è **Unisci a un altro fornitore**: scegli l'altro, scegli quale nome tenere, premi **Unisci i fornitori** e conferma. Resta un solo fornitore, con il nome scelto: articoli, codici fornitore, bolle e righe in Da abbinare passano a lui; partita IVA, telefono, email e note si tengono se ci sono in uno dei due (le note di tutti e due). Se lo stesso codice fornitore porta a due articoli diversi, vale quello del fornitore di cui hai tenuto il nome. L'app non unisce due fornitori con partite IVA diverse, né due che hanno la stessa bolla (stesso numero e stessa data): sono quasi sempre fornitori diversi o una bolla caricata due volte. L'unione non si può annullare.
 
 ## Cosa arriva dopo
 
-- Fase 3: prestiti delle attrezzature dal terminale; fattore di conversione delle confezioni, codici produttore e unione degli articoli doppi.
+- Fase 3: prestiti delle attrezzature dal terminale. Unione degli articoli doppi, confezioni sul codice del fornitore e codici produttore sono arrivati con la versione 0.19.0.
