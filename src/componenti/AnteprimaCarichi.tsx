@@ -141,6 +141,7 @@ export function TabellaRigheCarico({ righe, etichetta, dettaglio, intestazione =
                 </td>
                 <td>
                   <EsitoCarico riga={r} />
+                  {r.conversione && <span className="sotto">{r.conversione}</span>}
                   {r.notaCosto && <span className="sotto testo-tenue">{r.notaCosto}</span>}
                   {r.avvisi.map((a) => (
                     <span key={a} className="sotto sotto--avviso">

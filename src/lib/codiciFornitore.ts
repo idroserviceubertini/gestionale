@@ -94,6 +94,21 @@ export async function aggiungiCodiceFornitore(articoloId: string, fornitoreId: s
   )
 }
 
+/**
+ * Confezione del codice: il fornitore vende in `unita` (sf, conf) e in una ci sono `fattore` unità dell'articolo. Con
+ * tutti e due null il codice torna nell'unità dell'articolo. Caricando bolle e fatture l'app converte quantità e costi.
+ */
+export async function salvaConfezione(id: string, unita: string | null, fattore: number | null): Promise<CodiceFornitore> {
+  const { data, error } = await supabase
+    .from('articoli_codici_fornitore')
+    .update({ unita_misura: unita && fattore ? unita : null, fattore: unita && fattore ? fattore : null })
+    .eq('id', id)
+    .select('*')
+    .single()
+  if (error) throw new Error(error.message)
+  return data
+}
+
 export async function eliminaCodiceFornitore(id: string): Promise<void> {
   const { error } = await supabase.from('articoli_codici_fornitore').delete().eq('id', id)
   if (error) throw new Error(error.message)

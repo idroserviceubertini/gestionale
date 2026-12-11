@@ -1,4 +1,4 @@
-import { normalizzaUnita, leggiNumero, variazione, type Articolo } from './articoli'
+import { euro, normalizzaUnita, leggiNumero, numeroInTesto, variazione, type Articolo } from './articoli'
 import { aBlocchi, pulisciTesto } from './clienti'
 import { chiaveCodice, indiceCodici, type CodiceFornitore } from './codiciFornitore'
 import { trovaFornitore, type Fornitore } from './fornitori'
@@ -169,6 +169,11 @@ export interface RigaCarico {
   aggiornaCosto: boolean
   /** Fattura, riga riconosciuta che non cambia il costo: perché. */
   notaCosto: string | null
+  /**
+   * Riga in confezioni convertita con il fattore del codice fornitore: com'era sul documento. Quantità, costo e unità della
+   * riga sono già nell'unità dell'articolo.
+   */
+  conversione: string | null
 }
 
 export interface BollaCarico {
@@ -200,6 +205,20 @@ export interface CodiceDaImparare {
   codice: string
 }
 
+/**
+ * Acquisto con un codice del fornitore che porta all'articolo: aggiorna descrizione del fornitore, ultimo acquisto e (con
+ * la fattura) ultimo costo del codice. Uno per codice: vale il documento più recente e, nello stesso giorno, il prezzo
+ * più alto.
+ */
+export interface AcquistoCodice {
+  fornitoreId: string
+  codice: string
+  descrizione: string
+  data: string
+  /** Fattura: costo per unità dell'articolo. Bolle: null. */
+  costo: number | null
+}
+
 /** Riga di fattura non riconosciuta: una sola per codice (o descrizione) e documento, con il prezzo più alto. */
 export interface RigaCodaFattura {
   chiave: string
@@ -220,6 +239,7 @@ export interface AnteprimaCarichi {
   costi: CostoCarico[]
   codici: CodiceDaImparare[]
   coda: RigaCodaFattura[]
+  acquisti: AcquistoCodice[]
 }
 
 interface ContestoCarichi {
@@ -291,6 +311,7 @@ export function preparaCarichi(
       come: '',
       aggiornaCosto: false,
       notaCosto: null,
+      conversione: null,
     }
     righe.push(riga)
     const sbaglio = (messaggio: string) => {
@@ -381,16 +402,36 @@ export function preparaCarichi(
     }
     if (riga.articolo && riga.articolo.tipo !== 'materiale') return sbaglio(`L'articolo ${riga.articolo.codice} è una lavorazione: non arriva con bolle e fatture.`)
 
-    // Unità del documento diversa da quella dell'articolo (dopo aver tradotto NR in pz, MT in m, CF in conf...): la quantità
-    // e il costo si caricano così come sono, nell'unità dell'articolo, quindi una confezione contata come pezzo va corretta
-    // a mano. Finché non c'è il fattore di conversione sul codice del fornitore, l'app lo segnala.
+    // Unità del documento (dopo aver tradotto NR in pz, MT in m, CF in conf...). Se il codice del fornitore della riga porta
+    // a questo articolo e dice che il fornitore vende in confezioni (1 sf = 10 pz), la riga si converte: quantità per il
+    // fattore, costo diviso per il fattore. Vale quando il documento è nell'unità del fornitore o non la scrive. Se invece
+    // l'unità è diversa e non c'è un fattore, la riga si carica così com'è e l'app lo segnala.
     const unitaScritta = normalizzaUnita(testo('unita_misura'))
     const unitaArticolo = riga.articolo ? normalizzaUnita(riga.articolo.unita_misura) : null
-    if (unitaScritta && unitaArticolo && unitaScritta !== unitaArticolo) {
+    const confezione =
+      riga.articolo && daCodiceFornitore?.articolo_id === riga.articolo.id && daCodiceFornitore.fattore && daCodiceFornitore.unita_misura
+        ? { unita: normalizzaUnita(daCodiceFornitore.unita_misura) ?? daCodiceFornitore.unita_misura, fattore: daCodiceFornitore.fattore }
+        : null
+    if (confezione && unitaArticolo && confezione.unita !== unitaArticolo && (!unitaScritta || unitaScritta === confezione.unita)) {
+      const sulDocumento = [
+        riga.quantita !== null ? `${numeroInTesto(riga.quantita, 0, 3)} ${confezione.unita}` : null,
+        riga.costo !== null ? `a ${euro(riga.costo)}` : null,
+      ]
+        .filter(Boolean)
+        .join(' ')
+      riga.conversione = `Convertita: sul documento ${sulDocumento} (1 ${confezione.unita} = ${numeroInTesto(confezione.fattore, 0, 4)} ${unitaArticolo}).`
+      if (riga.quantita !== null) riga.quantita = Math.round(riga.quantita * confezione.fattore * 1000) / 1000
+      if (riga.costo !== null) riga.costo = Math.round((riga.costo / confezione.fattore) * 10000) / 10000
+      riga.unita = unitaArticolo
+    } else if (unitaScritta && unitaArticolo && unitaScritta !== unitaArticolo) {
+      const fattore =
+        riga.codiceFornitore && (daCodiceFornitore?.articolo_id === riga.articolo?.id || !daCodiceFornitore)
+          ? ` Se il fornitore lo vende sempre in ${unitaScritta}, scrivi sul suo codice nella scheda dell'articolo quanti ${unitaArticolo} ci sono in 1 ${unitaScritta}: dalla volta dopo l'app converte da sola.`
+          : ''
       avvisi.push(
-        tipo === 'bolle'
+        (tipo === 'bolle'
           ? `Unità diversa: sul documento ${unitaScritta}, l'articolo è in ${unitaArticolo}. Controlla la quantità: scrivila in ${unitaArticolo} e cambia l'unità in ${unitaArticolo}.`
-          : `Unità diversa: sul documento ${unitaScritta}, l'articolo è in ${unitaArticolo}. Controlla che il costo sia per ${unitaArticolo}.`,
+          : `Unità diversa: sul documento ${unitaScritta}, l'articolo è in ${unitaArticolo}. Controlla che il costo sia per ${unitaArticolo}.`) + fattore,
       )
     }
 
@@ -483,7 +524,30 @@ export function preparaCarichi(
     }
   }
 
-  return { tipo, righe, bolle: [...bolle.values()], costi, codici: [...codici.values()], coda: [...coda.values()] }
+  // Acquisti per i codici del fornitore che portano all'articolo della riga (già noti o imparati adesso).
+  const acquisti = new Map<string, AcquistoCodice>()
+  for (const r of righe) {
+    if ((r.esito !== 'carica' && r.esito !== 'costo') || !r.articolo || !r.codiceFornitore) continue
+    const chiave = `${r.fornitoreId}|${chiaveCodice(r.codiceFornitore)}`
+    const noto = codiciPresenti.get(chiave)
+    const suo = noto ? noto.articolo_id === r.articolo.id : codici.get(chiave)?.articoloId === r.articolo.id
+    if (!suo) continue
+    const costo = tipo === 'fattura' ? r.costo : null
+    const gia = acquisti.get(chiave)
+    if (!gia || r.data > gia.data)
+      acquisti.set(chiave, { fornitoreId: r.fornitoreId, codice: r.codiceFornitore, descrizione: r.descrizione, data: r.data, costo })
+    else if (r.data === gia.data && costo !== null && (gia.costo === null || costo > gia.costo)) gia.costo = costo
+  }
+
+  return {
+    tipo,
+    righe,
+    bolle: [...bolle.values()],
+    costi,
+    codici: [...codici.values()],
+    coda: [...coda.values()],
+    acquisti: [...acquisti.values()],
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -503,7 +567,8 @@ const arrotonda = (valore: number | null, decimali: number) =>
 
 /**
  * Registra tutto in un colpo solo con la funzione registra_carichi del database: codici fornitore imparati, bolle nuove
- * con le loro righe (quelle non riconosciute senza articolo e nella coda), costi e righe di fattura da abbinare. Se
+ * con le loro righe (quelle non riconosciute senza articolo e nella coda), costi, righe di fattura da abbinare e ultimo
+ * acquisto dei codici fornitore. Se
  * qualcosa non va non resta scritto niente. `destinazioni` dice per ogni bolla il lavoro scelto, o null per il magazzino.
  */
 export async function eseguiCarichi(anteprima: AnteprimaCarichi, destinazioni: Map<string, string | null>): Promise<RisultatoCarichi> {
@@ -542,6 +607,13 @@ export async function eseguiCarichi(anteprima: AnteprimaCarichi, destinazioni: M
       unita_misura: c.unita,
       quantita: arrotonda(c.quantita, 3),
       costo: arrotonda(c.costo, 4),
+    })),
+    acquisti: anteprima.acquisti.map((a) => ({
+      fornitore_id: a.fornitoreId,
+      codice: a.codice,
+      descrizione: a.descrizione || null,
+      data: a.data,
+      costo: arrotonda(a.costo, 4),
     })),
   }
   const { data, error } = await supabase.rpc('registra_carichi', { dati })

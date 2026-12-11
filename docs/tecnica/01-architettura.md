@@ -204,12 +204,12 @@ La logica sta in `src/lib/`:
 
 - `articoli.ts`: tipi (materiale, lavorazione), unità di misura e loro sinonimi (NR e PZ diventano pz), lettura dei numeri all'italiana, calcolo di prezzo di vendita e ricarico, controlli, lettura di articoli e movimenti, inventario, controllo dei codici già usati (anche quelli dei doppioni uniti), unione di due articoli e codici uniti;
 - `importArticoli.ts` ed `esportaArticoli.ts`: import con il codice come chiave e anteprima dei cambiamenti, export con le stesse intestazioni più una colonna di codici per fornitore e il foglio vuoto "Carichi";
-- `codiciFornitore.ts`: codici dei fornitori per articolo, confronto senza spazi e maiuscole, più codici in una cella separati da " / ";
-- `importCarichi.ts`: lettura del foglio Carichi, abbinamento delle righe (codice articolo, poi codice fornitore, altrimenti articolo nuovo), bolle, costi e scrittura;
+- `codiciFornitore.ts`: codici dei fornitori per articolo, confronto senza spazi e maiuscole, più codici in una cella separati da " / ", confezione del codice (`salvaConfezione`);
+- `importCarichi.ts`: lettura del foglio Carichi, abbinamento delle righe (codice articolo, poi codice fornitore, altrimenti articolo nuovo), conversione delle confezioni con il fattore del codice fornitore, bolle, costi, ultimo acquisto dei codici (`acquisti`) e scrittura;
 - `codice128.ts` e il componente `Etichette.tsx`: codice a barre Code 128 (set C per le cifre in numero pari, B per il resto) e stampa delle etichette Dymo 89 x 36 mm con la stampa del browser;
 - `attrezzature.ts`: attrezzature, contenuto dei gruppi, uscite e rientri;
 - `fornitori.ts`: fornitori con il numero di articoli e confronto dei nomi.
-- `daAbbinare.ts` e `somiglianza.ts`: coda Da abbinare e articoli proposti. La somiglianza pesa le parole in comune per rarità (le misure e i codici di più), riconosce le abbreviazioni come inizio di parola e confronta descrizione, marca e codici fornitore; l'indice si calcola una volta per elenco di articoli. Le proposte per somiglianza restano sotto la soglia di quelle forti (70).
+- `daAbbinare.ts` e `somiglianza.ts`: coda Da abbinare e articoli proposti. La somiglianza pesa le parole in comune per rarità (le misure e i codici di più), riconosce le abbreviazioni come inizio di parola e confronta descrizione, marca e codici fornitore; l'indice si calcola una volta per elenco di articoli. Le proposte per somiglianza restano sotto la soglia di quelle forti (70). Se l'unità della riga è diversa da quella dell'articolo scelto, `DaAbbinare.tsx` chiede il fattore e chiama `abbina_riga_con_fattore` (o `crea_articolo_da_riga_con_fattore` per un articolo nuovo).
 
 Scelte da conoscere:
 

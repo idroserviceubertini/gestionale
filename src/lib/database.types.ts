@@ -90,8 +90,14 @@ export type Database = {
           chiave: string | null
           codice: string
           creato_il: string
+          descrizione: string | null
+          fattore: number | null
           fornitore_id: string
           id: string
+          ultimo_acquisto: string | null
+          ultimo_costo: number | null
+          ultimo_costo_il: string | null
+          unita_misura: string | null
         }
         ComputedFields: never
         Insert: {
@@ -100,8 +106,14 @@ export type Database = {
           chiave?: never
           codice: string
           creato_il?: string
+          descrizione?: string | null
+          fattore?: number | null
           fornitore_id: string
           id?: string
+          ultimo_acquisto?: string | null
+          ultimo_costo?: number | null
+          ultimo_costo_il?: string | null
+          unita_misura?: string | null
         }
         Update: {
           aggiornato_il?: string
@@ -109,8 +121,14 @@ export type Database = {
           chiave?: never
           codice?: string
           creato_il?: string
+          descrizione?: string | null
+          fattore?: number | null
           fornitore_id?: string
           id?: string
+          ultimo_acquisto?: string | null
+          ultimo_costo?: number | null
+          ultimo_costo_il?: string | null
+          unita_misura?: string | null
         }
         Relationships: [
           {
@@ -2439,6 +2457,10 @@ export type Database = {
         Args: { p_articolo: string; p_riga: string }
         Returns: number
       }
+      abbina_riga_con_fattore: {
+        Args: { p_articolo: string; p_fattore: number; p_riga: string }
+        Returns: number
+      }
       assegna_operazioni: {
         Args: {
           p_lavoro: string
@@ -2451,6 +2473,15 @@ export type Database = {
       crea_articoli_da_righe: { Args: { p_righe: string[] }; Returns: Json }
       crea_articolo_da_riga: {
         Args: { p_descrizione: string; p_riga: string; p_unita_misura: string }
+        Returns: Json
+      }
+      crea_articolo_da_riga_con_fattore: {
+        Args: {
+          p_descrizione: string
+          p_fattore: number
+          p_riga: string
+          p_unita_misura: string
+        }
         Returns: Json
       }
       elimina_fattura: { Args: { p_id: string }; Returns: number }

@@ -167,19 +167,33 @@ export function cercaArticoli(
   return trovati.slice(0, quanti)
 }
 
-/** Abbina il gruppo (basta una riga: il database prende anche le altre uguali). Restituisce le righe abbinate. */
-export async function abbina(rigaId: string, articoloId: string): Promise<number> {
-  const { data, error } = await supabase.rpc('abbina_riga', { p_riga: rigaId, p_articolo: articoloId })
+/**
+ * Abbina il gruppo (basta una riga: il database prende anche le altre uguali). Restituisce le righe abbinate. Con il
+ * fattore la riga è in confezioni (1 sf = 10 pz): le righe nella stessa unità si convertono e il codice del fornitore
+ * ricorda unità e fattore per i carichi successivi.
+ */
+export async function abbina(rigaId: string, articoloId: string, fattore: number | null = null): Promise<number> {
+  const { data, error } = fattore
+    ? await supabase.rpc('abbina_riga_con_fattore', { p_riga: rigaId, p_articolo: articoloId, p_fattore: fattore })
+    : await supabase.rpc('abbina_riga', { p_riga: rigaId, p_articolo: articoloId })
   if (error) throw new Error(error.message)
   return data
 }
 
-export async function creaEAbbina(rigaId: string, descrizione: string, unita: string): Promise<{ id: string; codice: string; righe: number }> {
-  const { data, error } = await supabase.rpc('crea_articolo_da_riga', {
-    p_riga: rigaId,
-    p_descrizione: descrizione,
-    p_unita_misura: unita,
-  })
+export async function creaEAbbina(
+  rigaId: string,
+  descrizione: string,
+  unita: string,
+  fattore: number | null = null,
+): Promise<{ id: string; codice: string; righe: number }> {
+  const { data, error } = fattore
+    ? await supabase.rpc('crea_articolo_da_riga_con_fattore', {
+        p_riga: rigaId,
+        p_descrizione: descrizione,
+        p_unita_misura: unita,
+        p_fattore: fattore,
+      })
+    : await supabase.rpc('crea_articolo_da_riga', { p_riga: rigaId, p_descrizione: descrizione, p_unita_misura: unita })
   if (error) throw new Error(error.message)
   return data as { id: string; codice: string; righe: number }
 }

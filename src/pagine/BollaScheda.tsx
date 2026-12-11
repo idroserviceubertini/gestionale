@@ -4,7 +4,7 @@ import { IntestazionePagina } from '../componenti/IntestazionePagina'
 import { Gruppo } from '../componenti/Modulo'
 import { PannelloFoto } from '../componenti/PannelloFoto'
 import { Caricamento } from '../componenti/SchermataSemplice'
-import { caricaArticoli, type Articolo } from '../lib/articoli'
+import { caricaArticoli, numeroInTesto, type Articolo } from '../lib/articoli'
 import { caricaCodiciFornitore, type CodiceFornitore } from '../lib/codiciFornitore'
 import { formattaDataOra } from '../lib/formato'
 import { caricaFornitori, trovaFornitore, type FornitoreElenco } from '../lib/fornitori'
@@ -790,6 +790,11 @@ function EsitoRiga({ esito }: { esito: RigaCarico | undefined }) {
               </>
             )}
           </span>
+          {esito.conversione && esito.quantita !== null && (
+            <span className="sotto">
+              Si carica come {numeroInTesto(esito.quantita, 0, 3)} {esito.unita}. {esito.conversione}
+            </span>
+          )}
           {esito.avvisi.map((a) => (
             <span key={a} className="sotto sotto--avviso">
               {a}
