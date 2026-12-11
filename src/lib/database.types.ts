@@ -1446,7 +1446,7 @@ export type Database = {
           giorni_preavviso: number | null
           id: string
           note: string | null
-          personale_id: string
+          personale_id: string | null
           tipo: string
         }
         ComputedFields: never
@@ -1461,7 +1461,7 @@ export type Database = {
           giorni_preavviso?: number | null
           id?: string
           note?: string | null
-          personale_id: string
+          personale_id?: string | null
           tipo: string
         }
         Update: {
@@ -1475,7 +1475,7 @@ export type Database = {
           giorni_preavviso?: number | null
           id?: string
           note?: string | null
-          personale_id?: string
+          personale_id?: string | null
           tipo?: string
         }
         Relationships: [
