@@ -16,7 +16,7 @@ Primo blocco fatto da un thread del progetto claude.ai di Manu. Ramo `claude/sca
 
 **Dati veri caricati dal connettore.** Dal foglio Automezzi: 6 mezzi, bollo, assicurazione e revisione di ciascuno, le scadenze del Mercedes, quelle dell'azienda e un bollino caldaia del cliente IMMOBILIARE FOLGORE 87 (36 scadenze); scarico tessera ogni mese e memoria del cronotachigrafo ogni 3 mesi, con la regola di legge nelle note del tipo. Dall'Excel "Fabbisogno formativo": 56 corsi con l'ente (Forma Srl o SINCA, quelli di Simone senza), 8 visite mediche con la sola scadenza, il corso FER di Francesco e i 2 ICIM F-gas da assegnare. Alcune date risultano già passate: sono nella consegna, da controllare con Manu.
 
-**Lasciato fuori.** DPI (decisione di Manu); scheda del contratto di manutenzione; avvisi via email e calendario (blocchi 3 e 4).
+**Lasciato fuori.** La cancellazione dei rami remoti già uniti: dal thread l'API di GitHub la rifiuta, la fa Manu. DPI (decisione di Manu); scheda del contratto di manutenzione; avvisi via email e calendario (blocchi 3 e 4).
 
 ## Fatto l'11 dicembre 2026: chiave esterna di chi riporta le attrezzature
 
