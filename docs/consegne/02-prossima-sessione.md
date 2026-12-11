@@ -11,7 +11,7 @@ Dall'11 dicembre 2026 lo sviluppo si fa da un thread del progetto claude.ai "Idr
 ## Stato verificato l'11 dicembre 2026
 
 - **Codice**: `main` al merge della pull request #31, versione 0.21.0 in `package.json`, pubblicata su Cloudflare. App: https://gestionale.idroservicesrlubertini.workers.dev
-- **Pull request**: nessuna aperta. Rami remoti già uniti cancellati.
+- **Pull request**: nessuna aperta. I rami remoti sono tutti già uniti in `main`, ma dal thread di claude.ai non si possono cancellare (accesso negato): li toglie Manu dalla pagina Branches di GitHub (attività nel Notion).
 - **Database** (Supabase `sdclptqtaxwvmwtcmutn`, unico per produzione, anteprime e sviluppo): 35 migrazioni applicate, le stesse 35 di `supabase/migrations/`. `src/lib/database.types.ts` rigenerato dopo l'ultima. Edge Functions `leggi-rapportino` e `leggi-bolla` attive.
 - **Advisors di sicurezza**: solo "Leaked Password Protection Disabled" (si attiva con il piano Pro). Lo schema `backup_prove` e la colonna `lavori.numero` sono stati eliminati.
 - **Segnalazioni gestionale** nel Notion: nessuna.
