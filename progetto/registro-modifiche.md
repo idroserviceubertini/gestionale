@@ -6,7 +6,7 @@ Ogni sessione che cambia questo documento aggiunge una riga in cima.
 
 | Data | Modifica |
 | --- | --- |
-| 11/12/2026 | Fase 4, blocco 2, scadenze per tutto (0.21.0, pull request #PR, unita, da provare; migrazioni `scadenze_per_tutto`, `pulizie_numero_backup` e `documenti_da_assegnare` applicate dal connettore; dati veri di mezzi, scadenze e corsi caricati): 4 decisioni nuove, 2 domande chiuse, stato, fasi, consegna e `CLAUDE.md` (si lavora da un thread del progetto claude.ai). |
+| 11/12/2026 | Fase 4, blocco 2, scadenze per tutto (0.21.0, pull request #31, unita, da provare; migrazioni `scadenze_per_tutto`, `pulizie_numero_backup` e `documenti_da_assegnare` applicate dal connettore; dati veri di mezzi, scadenze e corsi caricati): 4 decisioni nuove, 2 domande chiuse, stato, fasi, consegna e `CLAUDE.md` (si lavora da un thread del progetto claude.ai). |
 | 11/12/2026 | Passaggio a Claude Code: stato verificato (pull request, migrazioni, tipi, Notion), consegna riscritta breve con sospesi, domande e prossimi passi, storico delle sessioni in `docs/consegne/03-storico-sessioni.md`, `CLAUDE.md` con le regole del progetto claude.ai, 1 decisione nuova, stato e prossimo passo aggiornati. |
 | 11/12/2026 | Pull request #26 unita da Manu (0.16.0 online); chiave esterna di chi riporta le attrezzature (migrazione `riportato_da_personale` applicata dal connettore, pull request #29): stato e consegna aggiornati. |
 | 11/12/2026 | Unite in `main` la #26 e la #27 nel ramo della #28: conflitti di versione (0.20.0), Home, stato, decisioni, fasi e registro risolti tenendo entrambe le parti. |

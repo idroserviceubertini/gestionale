@@ -8,7 +8,7 @@ Dal 4 dicembre 2026 si lavora con l'account Claude di Idroservice. Il magazzino 
 
 ## Fatto l'11 dicembre 2026: scadenze per tutto (0.21.0)
 
-Primo blocco fatto da un thread del progetto claude.ai di Manu. Ramo `claude/scadenze-per-tutto`, pull request #PR, unita dopo la build come deciso da Manu (le prove si fanno dopo). Prima del codice Claude ha fatto a Manu 14 domande; le risposte sono le decisioni dell'11 dicembre in `progetto/decisioni.md`.
+Primo blocco fatto da un thread del progetto claude.ai di Manu. Ramo `claude/scadenze-per-tutto`, pull request #31, unita dopo la build come deciso da Manu (le prove si fanno dopo). Prima del codice Claude ha fatto a Manu 14 domande; le risposte sono le decisioni dell'11 dicembre in `progetto/decisioni.md`.
 
 **Database.** Migrazione `scadenze_per_tutto`: tabella `tipi_scadenza` con 48 tipi di partenza (cliente, mezzo, attrezzatura, azienda, personale) e i vecchi codici tenuti uguali, così la 0.20.0 online continuava a funzionare; `scadenze.tipo` e `personale_documenti.tipo` diventano chiavi esterne verso i tipi al posto dei vincoli `check`; `ente` su entrambe; `v_calendario_scadenze` ricreata. Migrazione `pulizie_numero_backup`: via `backup_prove` e `lavori.numero`, con le quattro viste che la elencavano ricreate senza (nessun codice la leggeva, controllato prima). Migrazione `documenti_da_assegnare`: `personale_documenti.personale_id` facoltativo e vista sostituita con le stesse colonne. Nel thread la migrazione con `drop view` ha chiesto una conferma scaduta senza risposta; riscritta con `create or replace view` è passata.
 

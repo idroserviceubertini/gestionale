@@ -10,7 +10,7 @@ Dall'11 dicembre 2026 lo sviluppo si fa da un thread del progetto claude.ai "Idr
 
 ## Stato verificato l'11 dicembre 2026
 
-- **Codice**: `main` al merge della pull request #PR, versione 0.21.0 in `package.json`, pubblicata su Cloudflare. App: https://gestionale.idroservicesrlubertini.workers.dev
+- **Codice**: `main` al merge della pull request #31, versione 0.21.0 in `package.json`, pubblicata su Cloudflare. App: https://gestionale.idroservicesrlubertini.workers.dev
 - **Pull request**: nessuna aperta. Rami remoti già uniti cancellati.
 - **Database** (Supabase `sdclptqtaxwvmwtcmutn`, unico per produzione, anteprime e sviluppo): 35 migrazioni applicate, le stesse 35 di `supabase/migrations/`. `src/lib/database.types.ts` rigenerato dopo l'ultima. Edge Functions `leggi-rapportino` e `leggi-bolla` attive.
 - **Advisors di sicurezza**: solo "Leaked Password Protection Disabled" (si attiva con il piano Pro). Lo schema `backup_prove` e la colonna `lavori.numero` sono stati eliminati.
@@ -28,7 +28,7 @@ Le prove si fanno sull'app online e scrivono nel database vero. Prima dell'avvio
 | 0.16.0 (#26, #29) | Attrezzature prestate e rientrate dal TC22 | Uscita con un materiale e un'attrezzatura (pressatrice 26950466 o gruppo ATT0001); rientro con Solo attrezzature, senza lavoro, segnando un pezzo mancante; in ufficio chi l'ha riportata, Rientrata incompleta, Ritrovato tutto |
 | 0.17.0-0.19.0 (#27) | Anagrafica: unione dei doppioni, confezioni sul codice del fornitore, codici produttore | Unire i doppi veri 12973788 e 12973820 (CENTRAL PAR IP65) e leggere col TC22 l'etichetta sparita; Confezione sf = 10 pz su un codice EDIF e abbinamento con la conversione in Da abbinare; Codici produttore nella scheda di un articolo EDIF e fattura di un altro fornitore con lo stesso codice |
 | 0.20.0 (#28) | Scadenze in ufficio | Home ed elenco delle scadenze; Segna fatta su una ricorrente e controllare la prossima; manutenzione dalla scheda di un cliente |
-| 0.21.0 (#PR) | Scadenze per tutto: tipi modificabili, ente, mezzi, corsi e visite del personale | Scadenze con il filtro Di chi; una scadenza nuova di un mezzo (titolo, ripetizione e preavviso proposti dal tipo) con l'ente; Scadenze, Tipi: cambiare il preavviso di un tipo e aggiungerne uno; Ore e personale, Corsi e visite: lo specchietto, una casella vuota con il +, Registra il rinnovo su un corso; i due ICIM da assegnare a una persona; controllare le date caricate dai fogli |
+| 0.21.0 (#31) | Scadenze per tutto: tipi modificabili, ente, mezzi, corsi e visite del personale | Scadenze con il filtro Di chi; una scadenza nuova di un mezzo (titolo, ripetizione e preavviso proposti dal tipo) con l'ente; Scadenze, Tipi: cambiare il preavviso di un tipo e aggiungerne uno; Ore e personale, Corsi e visite: lo specchietto, una casella vuota con il +, Registra il rinnovo su un corso; i due ICIM da assegnare a una persona; controllare le date caricate dai fogli |
 
 Se una prova va male: segnalazione nel Notion o messaggio, e la correzione si fa con una pull request nuova.
 
