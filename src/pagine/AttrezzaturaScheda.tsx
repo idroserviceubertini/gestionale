@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useStampaEtichette } from '../componenti/Etichette'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
+import { ScadenzeCollegate } from '../componenti/ScadenzeCollegate'
 import { Campo, Gruppo } from '../componenti/Modulo'
 import { Caricamento } from '../componenti/SchermataSemplice'
 import { codiceOccupato } from '../lib/articoli'
@@ -311,6 +312,9 @@ export function AttrezzaturaScheda() {
       </form>
 
       {attrezzatura && <UsciteRientri attrezzatura={attrezzatura} />}
+      {attrezzatura && (
+        <ScadenzeCollegate filtro={{ attrezzatura_id: attrezzatura.id }} nuova={`attrezzatura=${attrezzatura.id}`} titolo="Scadenze e tarature" />
+      )}
     </>
   )
 }

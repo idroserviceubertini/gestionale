@@ -1788,6 +1788,7 @@ export type Database = {
           lavoro_id: string | null
           mezzo_id: string | null
           note: string | null
+          precedente_id: string | null
           ricorrenza_mesi: number | null
           tipo: string
           titolo: string
@@ -1807,6 +1808,7 @@ export type Database = {
           lavoro_id?: string | null
           mezzo_id?: string | null
           note?: string | null
+          precedente_id?: string | null
           ricorrenza_mesi?: number | null
           tipo: string
           titolo: string
@@ -1825,6 +1827,7 @@ export type Database = {
           lavoro_id?: string | null
           mezzo_id?: string | null
           note?: string | null
+          precedente_id?: string | null
           ricorrenza_mesi?: number | null
           tipo?: string
           titolo?: string
@@ -1877,6 +1880,13 @@ export type Database = {
             columns: ["mezzo_id"]
             isOneToOne: false
             referencedRelation: "mezzi"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scadenze_precedente_id_fkey"
+            columns: ["precedente_id"]
+            isOneToOne: false
+            referencedRelation: "scadenze"
             referencedColumns: ["id"]
           },
         ]
@@ -2407,6 +2417,10 @@ export type Database = {
       registra_uscite_rientri: { Args: { p: Json }; Returns: Json }
       salva_fattura: { Args: { p: Json }; Returns: Json }
       salva_rapportino: { Args: { p: Json }; Returns: string }
+      segna_scadenza_fatta: {
+        Args: { p_fatta_il: string; p_prossima?: string; p_scadenza: string }
+        Returns: string
+      }
       segna_incasso: {
         Args: {
           p_data: string

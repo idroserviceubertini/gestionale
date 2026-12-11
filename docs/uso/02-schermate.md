@@ -6,18 +6,19 @@ Negli elenchi (clienti, lavori, rapportini, personale, articoli, attrezzature, f
 
 Nelle schede (cliente, lavoro, rapportino, articolo e le altre) il collegamento sopra il titolo, con la freccia **‹**, riporta all'elenco. Se c'è un errore, il campo sbagliato diventa rosso con il perché sotto, e il messaggio compare vicino al pulsante di salvataggio. Se ci sono modifiche non salvate e premi una voce del menu o un altro collegamento dell'app, l'app chiede se uscire senza salvare; chiudendo o ricaricando la pagina lo chiede il browser. Il tasto Indietro del browser invece non avvisa.
 
-Le schermate arrivano a fasi. Quelle non ancora pronte si aprono lo stesso e mostrano cosa faranno e in quale fase arrivano.
+Le schermate arrivano a fasi: quelle che mancano sono elencate in fondo, in **In arrivo**.
 
 ## Pronte
 
 | Schermata | Cosa fa |
 | --- | --- |
-| Home | Saluto con la data, stato del collegamento al database con la tariffa oraria in uso, prossima sessione di sviluppo e avanzamento delle fasi |
+| Home | Saluto con la data, scadenze scadute o in arrivo, stato del collegamento al database con la tariffa oraria in uso, prossima sessione di sviluppo e avanzamento delle fasi |
 | Clienti | Elenco con ricerca, filtri, controlli dei dati e ordinamento; scheda modificabile; nuovo cliente; archiviazione; import da Excel e CSV con anteprima; export in Excel. Tutto in [Clienti](03-clienti.md) |
 | Cantieri e interventi | Elenco con numero per anno, ricerca, filtri, controlli e ordinamento; scheda con cliente, luogo dei lavori, modalità a consuntivo o a preventivo, riepilogo economico, rapportini, extra con il riepilogo da mandare al cliente, certificazioni e pratiche con cosa manca per rilasciarle, link a Drive. Tutto in [Cantieri e interventi](04-lavori.md) |
 | Rapportini | Elenco con ricerca e filtri; inserimento a mano con gli stessi campi del modulo di carta: squadra con gli orari, lavoro svolto, stato del lavoro, materiali dal magazzino o voci libere, extra con ore e operai, conti del rapportino; rapportino letto dalle foto con Claude e verificato accanto alla foto. Tutto in [Rapportini](07-rapportini.md) |
 | Da fatturare | Lavori con qualcosa da fatturare, dal più urgente, con quanto resta e da quanto aspetta il primo rapportino; registro delle fatture emesse con gli incassi; registrazione di una fattura con i lavori coperti, che segna fatturati i rapportini. Tutto in [Da fatturare, fatture e certificazioni](08-fatture-e-certificazioni.md) |
 | Certificazioni | Certificazioni e pratiche di tutti i lavori, anche già incassati, con cosa manca per rilasciarle, e stato da cambiare una alla volta o insieme. Tutto in [Da fatturare, fatture e certificazioni](08-fatture-e-certificazioni.md) |
+| Scadenze | Manutenzioni dei clienti, contratti, controlli F-gas, furgoni, tarature e garanzie: elenco con le viste Da guardare, Tutte le aperte e Fatte; scheda con preavviso, ripetizione e collegamenti; Segna fatta che prepara la prossima; furgoni con le loro scadenze. Tutto in [Scadenze](09-scadenze.md) |
 | Ore e personale | Personale: elenco con ricerca, filtri e controlli; scheda con i soprannomi scritti sui rapportini; disattivazione. Ore: ore di ogni persona dai rapportini e d'ufficio, riepilogo dell'anno, ufficio mese per mese, giorno per giorno. Assenze: ferie, permessi, malattia, corsi e fiere, anche per più persone e più giorni insieme. Mese per le paghe: la griglia del mese con straordinari e buoni pasto, da scaricare in Excel o da mandare al commercialista con una mail Gmail già scritta. Tutto in [Personale](05-personale.md) |
 | Magazzino | Articoli (materiali e lavorazioni) con codice dell'etichetta, codici dei fornitori, costo netto, ricarico e prezzo di vendita collegati, giacenza e inventario, export e reimport in Excel, bolle lette dalle foto con Claude, fatture caricate dal file XML della fattura elettronica, bolle e fatture caricate da file Excel, etichette Dymo; attrezzature singole e gruppi di attrezzi con uscite e rientri; fornitori. Tutto in [Magazzino](06-magazzino.md). Dal pulsante **Terminale** si apre la schermata del TC22; in **Uscite e rientri** si controllano e si assegnano le operazioni del terminale |
 | Impostazioni | Valori usati nei calcoli, modificabili: tariffa oraria, ricarico predefinito sugli articoli, anticipo degli avvisi di scadenza, da dove si prendono i materiali da fatturare, modello usato per leggere rapportini e bolle dalle foto, soglie di straordinari e buoni pasto del mese per le paghe, mail del commercialista. Spazio occupato dalle foto. Campi personalizzati di lavori e clienti. Da qui si cambia anche la password |
@@ -50,7 +51,8 @@ Nome e voci dell'elenco si cambiano in qualunque momento; il tipo no. Un campo c
 | Schermata | Cosa farà | Fase |
 | --- | --- | --- |
 | Attrezzature dal terminale | Prestiti e rientri delle attrezzature leggendo l'etichetta sul TC22 | 3 |
-| Scadenze | Manutenzioni dei clienti, controlli F-gas, contratti di manutenzione, furgoni, tarature, garanzie e scadenze del personale, con avvisi via email e calendario Google | 4 |
+| Scadenze del personale | Patentini, corsi e visite nella scheda della persona, con i DPI consegnati | 4 |
+| Avvisi e calendario | Avvisi delle scadenze via email e calendario Google | 4 |
 
 ## Le fasi
 
@@ -60,5 +62,5 @@ Nome e voci dell'elenco si cambiano in qualunque momento; il tipo no. Un campo c
 | 1: fondamenta | Accesso, clienti, cantieri e interventi, personale, magazzino | Completata |
 | 2: rapportini e ore | Rapportini, ore, conti del lavoro, lettura con IA, da fatturare, fatture | Completata |
 | 3: magazzino | Fattura elettronica dei fornitori (fatta), terminale TC22, uscite e rientri, materiali da fatturare dal magazzino | In corso |
-| 4: scadenze e personale | Avvisi, calendario Google, database del personale | Da iniziare |
+| 4: scadenze e personale | Scadenze e furgoni (fatte), database del personale, avvisi, calendario Google | In corso |
 | 5: integrazione e avvio | Import dei dati reali, inventario, prova con la carta | Da iniziare |

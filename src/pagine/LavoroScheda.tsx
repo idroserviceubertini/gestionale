@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { CampiPersonalizzati } from '../componenti/CampiPersonalizzati'
 import { IntestazionePagina } from '../componenti/IntestazionePagina'
+import { ScadenzeCollegate } from '../componenti/ScadenzeCollegate'
 import { Campo, Gruppo } from '../componenti/Modulo'
 import { SceltaCliente } from '../componenti/SceltaCliente'
 import { Caricamento } from '../componenti/SchermataSemplice'
@@ -535,6 +536,12 @@ export function LavoroScheda() {
       </form>
 
       {lavoro && <LavoroAllegati lavoro={lavoro} onCambioImporti={() => setVersioneImporti((v) => v + 1)} />}
+      {lavoro && (
+        <ScadenzeCollegate
+          filtro={{ lavoro_id: lavoro.id }}
+          nuova={`lavoro=${lavoro.id}${lavoro.cliente_id ? `&cliente=${lavoro.cliente_id}` : ''}`}
+        />
+      )}
     </>
   )
 }
